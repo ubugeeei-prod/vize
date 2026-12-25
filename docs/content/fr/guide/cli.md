@@ -342,7 +342,7 @@ Par défaut, `vize upgrade` met à jour le package npm via Vite+ :
 vp install -D vize@latest
 ```
 
-Jusqu’à la sortie de la v1, ses versions alpha sont publiées sous `latest`.
+Les préversions `1.0.0-*` suivent le tag `latest`. Les autres préversions suivent leur propre tag. Par exemple, la version `1.1.0-alpha.1` installe `vize@alpha`.
 
 Utilisez `--source cargo` uniquement pour des installations locales explicites de Cargo.
 

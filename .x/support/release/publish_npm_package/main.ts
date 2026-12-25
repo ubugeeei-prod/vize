@@ -14,7 +14,14 @@ import {
 } from "../command_runtime.ts";
 import { isJsonObject, parseJson, stringMember, type JsonValue } from "../ordered_json.ts";
 import { npmTagForVersion } from "../npm-tag.ts";
-import { npmVersionIsVisible, waitForRegistryVisibility, type NpmPackageInfo } from "./registry.ts";
+import { backfillTag } from "../npm_resume/policy.ts";
+import {
+  isNewerVersionOnSameChannel,
+  npmTagVersion,
+  npmVersionIsVisible,
+  waitForRegistryVisibility,
+  type NpmPackageInfo,
+} from "./registry.ts";
 import { isStagedPublishError } from "./staged_error.ts";
 import { isRepositoryRoot } from "../../repository-layout.ts";
 
@@ -210,8 +217,8 @@ export async function publishNpmPackage(args: readonly string[]): Promise<number
     return 1;
   }
   const info: NpmPackageInfo = { name, version, tag: npmTag(version) };
-  const publishTag = nonEmptyEnv("NPM_PUBLISH_TAG") ?? info.tag;
-  const allowNewerTag = envTrue("NPM_ALLOW_NEWER_TAG");
+  let publishTag = nonEmptyEnv("NPM_PUBLISH_TAG") ?? info.tag;
+  let allowNewerTag = envTrue("NPM_ALLOW_NEWER_TAG");
   const missingEntrypoints = validatePublishEntrypoints(directory, packageJson);
   if (missingEntrypoints.length > 0) {
     writeStderr(
@@ -221,6 +228,29 @@ export async function publishNpmPackage(args: readonly string[]): Promise<number
       writeStderr(`  - ${missingPath}\n`);
     }
     return 1;
+  }
+  if (await npmVersionIsVisible(info.name, info.version, 0)) {
+    println(`${info.name}@${info.version} is already published. Skipping publish.`);
+    return waitVisible
+      ? waitForRegistryVisibility(info, resolutionRetries, resolutionDelaySeconds, {
+          allowNewerTag: true,
+        })
+      : 0;
+  }
+  // A normal 0.x cut can follow a 1.0.0 prerelease that already owns latest.
+  if (version.startsWith("0.") && publishTag === "latest") {
+    let missing = false;
+    const latest = await npmTagVersion(name, "latest", 0, (probe) => {
+      missing = probe.curlExit === 0 && probe.httpStatus === "404";
+    });
+    if (latest === undefined && !missing) {
+      writeStderr(`Refusing to publish ${name}@${version}: cannot determine npm latest.\n`);
+      return 1;
+    }
+    if (latest !== undefined && isNewerVersionOnSameChannel(latest, version)) {
+      publishTag = backfillTag(version);
+      allowNewerTag = true;
+    }
   }
   const publishArgs = [
     "pm",
@@ -236,14 +266,6 @@ export async function publishNpmPackage(args: readonly string[]): Promise<number
   }
 
   const maxAttempts = retries > 0 ? retries : 1;
-  if (await npmVersionIsVisible(info.name, info.version, 0)) {
-    println(`${info.name}@${info.version} is already published. Skipping publish.`);
-    return waitVisible
-      ? waitForRegistryVisibility(info, resolutionRetries, resolutionDelaySeconds, {
-          allowNewerTag: true,
-        })
-      : 0;
-  }
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const commandDisplay = publishArgs.join(" ");
     println(

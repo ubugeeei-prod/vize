@@ -4,9 +4,10 @@ const url = new URL(process.argv.at(-1));
 const state = fs.existsSync(process.env.NPM_FAKE_STATE_PATH)
   ? JSON.parse(fs.readFileSync(process.env.NPM_FAKE_STATE_PATH, "utf8"))
   : {};
-if (url.pathname.endsWith("/1.2.3")) {
+const version = process.env.NPM_FAKE_VERSION;
+if (url.pathname.endsWith(`/${version}`)) {
   const body = state.published
-    ? { name: "@vizejs/example", version: "1.2.3", dist: fakeDist("@vizejs/example", "1.2.3") }
+    ? { name: "@vizejs/example", version, dist: fakeDist("@vizejs/example", version) }
     : {};
   process.stdout.write(
     JSON.stringify(body) + `VIZE_HTTP_STATUS:${state.published ? "200" : "404"}`,
@@ -16,6 +17,6 @@ if (url.pathname.endsWith("/1.2.3")) {
 process.stdout.write(
   JSON.stringify({
     name: "@vizejs/example",
-    "dist-tags": { latest: "1.3.0", "backfill-1-2-3": "1.2.3" },
+    "dist-tags": { latest: process.env.NPM_FAKE_LATEST },
   }) + "VIZE_HTTP_STATUS:200",
 );

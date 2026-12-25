@@ -1,7 +1,8 @@
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { collectOutput, println, sleepSeconds, writeStderr } from "../command_io.ts";
-import { parseMoonInt, replaceEvery } from "../command_runtime.ts";
+import { replaceEvery } from "../command_runtime.ts";
+import { higherReleasesOnSameTag } from "../npm_resume/policy.ts";
 import { isJsonObject, parseJson, stringMember, type JsonValue } from "../ordered_json.ts";
 
 /** Minimal package metadata for registry checks. */
@@ -32,40 +33,9 @@ export function jsonDistTagMatches(value: JsonValue, tag: string, version: strin
   return tagVersion !== undefined && tagVersion === version;
 }
 
-interface ComparableVersion {
-  major: number;
-  minor: number;
-  patch: number;
-  channel: string | null;
-  channelVersion: number | null;
-}
-
-function comparableVersion(value: string): ComparableVersion | null {
-  const match = /^(\d+)\.(\d+)\.(\d+)(?:-([A-Za-z][0-9A-Za-z-]*)(?:\.(\d+))?)?$/.exec(value);
-  if (match === null) return null;
-  const major = parseMoonInt(match[1]);
-  const minor = parseMoonInt(match[2]);
-  const patch = parseMoonInt(match[3]);
-  const channelVersion = match[5] === undefined ? null : parseMoonInt(match[5]);
-  if (
-    major === null ||
-    minor === null ||
-    patch === null ||
-    (match[5] !== undefined && channelVersion === null)
-  ) {
-    return null;
-  }
-  return { major, minor, patch, channel: match[4] ?? null, channelVersion };
-}
-
-/** True when a dist-tag has moved forward within the target's release channel. */
+/** Use the same dist-tag and version ordering as release resume. */
 export function isNewerVersionOnSameChannel(candidate: string, target: string): boolean {
-  const left = comparableVersion(candidate);
-  const right = comparableVersion(target);
-  if (left === null || right === null || left.channel !== right.channel) return false;
-  const stable = left.major - right.major || left.minor - right.minor || left.patch - right.patch;
-  if (stable !== 0) return stable > 0;
-  return (left.channelVersion ?? -1) > (right.channelVersion ?? -1);
+  return higherReleasesOnSameTag(target, [candidate]).length > 0;
 }
 
 /** Escapes scoped package names for npm's registry URL path. */
@@ -292,7 +262,7 @@ export async function npmTagPointsToVersion(
   return (await npmTagVersion(name, tag, probe, observe)) === version;
 }
 
-async function npmTagVersion(
+export async function npmTagVersion(
   name: string,
   tag: string,
   probe: number,
