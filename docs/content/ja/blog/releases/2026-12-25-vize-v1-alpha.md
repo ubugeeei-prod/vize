@@ -58,6 +58,7 @@ macOS，Linux，Windows の x64 と arm64 で動きます．Node.js は 22 以�
 
 古いバージョンのサポートを終える予定はありません．TypeScript 7.1 未満なら `vize check` で，Vue 3 未満なら
 `vue.version` で使っている系統を選んで，これからも使えます．TypeScript 7.1 以降なら，次に書く content mapper がおすすめです．
+content mapper は `vue.version` を読まないので，Vue 2.7 では tsconfig の `vueCompilerOptions.target` に `2.7` を書いてください．
 
 alpha なので，v1 までに破壊的変更が入ることはあります．入れるときはリリースノートに書きます．
 どのパッケージをどこまで約束しているかは[安定性のページ](../../stability.md)を見てください．
@@ -84,6 +85,11 @@ npx tsc --runExternalCode --noEmit
 npx tsrs --runExternalCode --noEmit
 bun check --no-script --runExternalCode
 ```
+
+create-vue のようにルートの `tsconfig.json` が `references` だけを持つ構成では，ルートはファイルを 1 つもチェックせず，
+参照先のプロジェクトはルートの mapper を引き継ぎません．`contentMappers` は `tsconfig.app.json` に書き，
+`tsc -b --runExternalCode` か `tsc --runExternalCode --noEmit -p tsconfig.app.json` で実行してください．
+詳しくは [content mapper のガイド](../../guide/content-mapper.md)にあります．
 
 生成した 15,000 個の SFC で測ると，`tsrs` が 1.77 秒，`tsc` が 2.55 秒，`bun check` が 3.13 秒，`vue-tsc` が 262 秒でした．
 生成したコードでの数字なので，[測定条件](../../benchmarks.md)と合わせて見てください．

@@ -59,6 +59,8 @@ It runs on macOS, Linux and Windows, x64 and arm64. You need Node.js 22 or newer
 
 I have no plan to drop older versions. With TypeScript below 7.1, use `vize check`. With Vue below 3, set
 `vue.version` to the line you are on. From TypeScript 7.1 on, I recommend the content mapper, which comes next.
+The content mapper does not read `vue.version`. For Vue 2.7, set `vueCompilerOptions.target` to `2.7` in the
+tsconfig instead.
 
 It is an alpha, so there will be breaking changes before v1. I will write them in the release
 notes. What each package promises is on the [stability page](../../stability.md).
@@ -86,6 +88,11 @@ npx tsc --runExternalCode --noEmit
 npx tsrs --runExternalCode --noEmit
 bun check --no-script --runExternalCode
 ```
+
+If your root `tsconfig.json` only lists `references`, as create-vue sets it up, the root checks no files
+and referenced projects do not inherit its mapper. Put `contentMappers` in `tsconfig.app.json` and run
+`tsc -b --runExternalCode` or `tsc --runExternalCode --noEmit -p tsconfig.app.json`. The
+[content mapper guide](../../guide/content-mapper.md#project-references-solution-style-tsconfig) has the details.
 
 On 15,000 generated SFCs, `tsrs` took 1.77 s, `tsc` 2.55 s, `bun check` 3.13 s and `vue-tsc` 262 s.
 Those are generated files, so please read [how it was measured](../../benchmarks.md) too. If you use
