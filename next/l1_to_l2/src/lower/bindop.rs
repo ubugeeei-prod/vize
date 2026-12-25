@@ -252,6 +252,11 @@ fn validate_bind_value(
     static_arg: Option<&str>,
     span: vize_shared_lib::Span,
 ) {
+    // Attribute interpolation identifies the pre-Vue-2 dialects, whose
+    // binding getters permit empty values rather than this modern error.
+    if cx.caps.attr_value_interpolation {
+        return;
+    }
     if matches!(
         (owner_tag, directive.arg),
         ("component" | "Component", Some(Arg::Static("is"))) | ("slot", Some(Arg::Static("name")))

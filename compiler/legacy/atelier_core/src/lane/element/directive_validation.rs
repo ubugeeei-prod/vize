@@ -8,6 +8,14 @@ use crate::{
 };
 
 pub(super) fn validate_bind_values(ctx: &mut TransformContext<'_>, el: &ElementNode<'_>) {
+    // Vue 1 accepts empty directive getters. This modern missing-binding
+    // diagnostic was not part of the older dialects' binding contract.
+    if matches!(
+        ctx.options.dialect,
+        VueVersion::V0_10 | VueVersion::V0_11 | VueVersion::V1
+    ) {
+        return;
+    }
     for prop in &el.props {
         let PropNode::Directive(dir) = prop else {
             continue;

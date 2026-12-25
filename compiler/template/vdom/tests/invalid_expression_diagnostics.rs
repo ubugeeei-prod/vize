@@ -254,3 +254,51 @@ fn vue2_empty_class_and_style_compatibility_is_dialect_specific() {
         }
     }
 }
+
+#[cfg(feature = "legacy")]
+#[test]
+fn vue1_empty_bind_getters_do_not_acquire_modern_missing_value_diagnostics() {
+    use vize_shared_lib::config::VueVersion;
+    let fixture: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../tests/_fixtures/differential/compiler/malformed-bind-15183/vue1-empty-bind.json"
+    ))
+    .expect("pinned Vue 1 fixture");
+    for dialect in [VueVersion::V1, VueVersion::V0_10, VueVersion::V0_11] {
+        for case in fixture["cases"].as_array().expect("cases") {
+            let name = case["name"].as_str().expect("name");
+            let value = case["value"].as_str().expect("value");
+            let source = if case["authoredValue"].as_bool() == Some(false) {
+                format!("<div {name}></div>")
+            } else {
+                format!("<div {name}=\"{value}\"></div>")
+            };
+            let allocator = Allocator::new();
+            let opts = DomCompilerOptions {
+                dialect,
+                ..analyzed_options()
+            };
+            let (_, errors, result) =
+                compile_template_with_options(&allocator, &source, opts.clone());
+            assert!(
+                !errors
+                    .iter()
+                    .any(|error| error.code == ErrorCode::VBindNoExpression),
+                "{dialect:?}: {source}: {errors:?}"
+            );
+            assert!(!result.code.is_empty(), "{dialect:?}: {source}");
+            #[cfg(feature = "legacy-differential")]
+            {
+                let (_, retained_errors, retained_result) =
+                    vize_compiler_vdom::compile_template_legacy_with_options(
+                        &allocator, &source, opts,
+                    );
+                assert_eq!(
+                    format!("{errors:?}"),
+                    format!("{retained_errors:?}"),
+                    "{dialect:?}: {source}"
+                );
+                assert_eq!(result.code, retained_result.code, "{dialect:?}: {source}");
+            }
+        }
+    }
+}
