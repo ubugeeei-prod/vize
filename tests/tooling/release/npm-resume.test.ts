@@ -3,8 +3,7 @@ import { test } from "node:test";
 
 import {
   backfillTag,
-  compareStableVersions,
-  higherStableVersions,
+  higherReleasesOnSameTag,
   releaseRunSource,
   validateResumePolicy,
   type ResumePolicyInput,
@@ -30,16 +29,22 @@ const valid = (): ResumePolicyInput => ({
   incompleteHigherPackages: [],
 });
 
-test("npm resume compares only stable releases and derives a non-latest backfill tag", () => {
-  assert.equal(compareStableVersions("0.506.0", "0.505.0"), 1);
-  assert.equal(compareStableVersions("1.0.0", "0.999.0"), 1);
-  assert.equal(compareStableVersions("0.505.0", "0.505.0"), 0);
-  assert.equal(compareStableVersions("0.506.0-rc.1", "0.505.0"), null);
-  assert.deepEqual(
-    higherStableVersions("0.505.0", ["0.504.0", "0.507.0", "0.506.0", "0.506.0-rc.1"]),
-    ["0.506.0", "0.507.0"],
-  );
+test("npm resume finds the newer releases that hold the same npm tag", () => {
+  const released = ["0.504.0", "0.507.0", "0.506.0", "1.0.0-alpha.2", "1.0.0-beta.1", "0.506.0-rc"];
+  assert.deepEqual(higherReleasesOnSameTag("0.505.0", released), ["0.506.0", "0.507.0"]);
+  assert.deepEqual(higherReleasesOnSameTag("1.0.0-alpha.1", released), ["1.0.0-alpha.2"]);
+  assert.deepEqual(higherReleasesOnSameTag("1.0.0-alpha.2", released), []);
+  assert.deepEqual(higherReleasesOnSameTag("latest", released), []);
   assert.equal(backfillTag("0.505.0"), "backfill-0-505-0");
+  assert.equal(backfillTag("1.0.0-alpha.1"), "backfill-1-0-0-alpha-1");
+});
+
+test("npm resume accepts a numbered prerelease and refuses any other label", () => {
+  assert.deepEqual(validateResumePolicy({ ...valid(), targetVersion: "1.0.0-alpha.1" }), []);
+  for (const targetVersion of ["1.0.0-alpha", "1.0.0-canary.1", "v1.0.0"])
+    assert.deepEqual(validateResumePolicy({ ...valid(), targetVersion }), [
+      "version must be stable or a numbered alpha, beta or rc",
+    ]);
 });
 
 test("npm resume accepts only a finished release run with its complete immutable artifact set", () => {

@@ -9,10 +9,10 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { isPublishableVersion } from "../release/versions.ts";
 import { jsrPackageDirectory, jsrPackages, type JsrPackageDescriptor } from "./packages.ts";
 
 const repository = fileURLToPath(new URL("../../../../", import.meta.url));
-const versionPattern = /^0\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const defaultJsrPackage = "@vizejs/vize";
 export const publicPollIntervalMs = 30_000;
 export const publicPollAttempts = 201;
@@ -67,7 +67,7 @@ export function facadeSpecifier(entrypoint: Entrypoint, version: string): string
 }
 
 function writePackage(output: string, root: string, version: string, exactSource: boolean): string {
-  if (!versionPattern.test(version)) throw new Error(`Invalid JSR version ${version}`);
+  if (!isPublishableVersion(version)) throw new Error(`Invalid JSR version ${version}`);
   if (!output || resolve(output) === resolve(root, "cli/jsr")) {
     throw new Error("Generate the JSR package in a separate staging directory");
   }
@@ -105,7 +105,7 @@ function writeStandalonePackage(
   descriptor: JsrPackageDescriptor,
   exactSource: boolean,
 ): string {
-  if (!versionPattern.test(version)) throw new Error(`Invalid JSR version ${version}`);
+  if (!isPublishableVersion(version)) throw new Error(`Invalid JSR version ${version}`);
   const npmManifest = readJson(resolve(root, descriptor.directory, "package.json"));
   if (npmManifest.name !== descriptor.npmName) {
     throw new Error(`${descriptor.directory} must publish ${descriptor.npmName}`);
@@ -175,7 +175,7 @@ export function assertPublishedNpmVersion(
   packageName: string,
   version: string,
 ): void {
-  if (!versionPattern.test(version)) throw new Error(`Invalid JSR version ${version}`);
+  if (!isPublishableVersion(version)) throw new Error(`Invalid JSR version ${version}`);
   const value = record(metadata);
   const dist = record(value?.dist);
   if (
@@ -209,7 +209,7 @@ async function verifyPublishedNpmVersion(
   version: string,
   options: NpmPublicationOptions,
 ): Promise<void> {
-  if (!versionPattern.test(version)) throw new Error(`Invalid JSR version ${version}`);
+  if (!isPublishableVersion(version)) throw new Error(`Invalid JSR version ${version}`);
   const readMetadata = options.readMetadata ?? readPublicNpmMetadata;
   assertPublishedNpmVersion(await readMetadata(packageName, version), packageName, version);
 }
@@ -337,7 +337,7 @@ function record(value: unknown): Record<string, unknown> | undefined {
 
 /** Returns the registry publication time, or undefined while the version is absent. */
 export function publishedAt(metadata: unknown, version: string): string | undefined {
-  if (!versionPattern.test(version)) throw new Error(`Invalid JSR version ${version}`);
+  if (!isPublishableVersion(version)) throw new Error(`Invalid JSR version ${version}`);
   const versions = record(record(metadata)?.versions);
   if (!versions || versions[version] === undefined) return undefined;
   const createdAt = record(versions[version])?.createdAt;

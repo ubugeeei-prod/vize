@@ -37,7 +37,7 @@ void test(
   },
   (t) => {
     const version = process.env.VIZE_PUBLIC_VERSION;
-    assert.match(version ?? "", /^\d+\.\d+\.\d+$/u);
+    assert.match(version ?? "", /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/u);
     const base = shortTemporaryDirectory();
     t.after(() => fs.rmSync(base, { recursive: true, force: true }));
     const enginePackage = `@typescript/typescript-win32-${process.arch}`;

@@ -1,3 +1,6 @@
+import { npmTagForVersion } from "../npm-tag.ts";
+import { compareReleaseVersions, isPublishableVersion } from "../release/versions.ts";
+
 export interface ReleaseRunFacts {
   repository: string;
   workflowPath: string;
@@ -26,24 +29,21 @@ export interface ResumePolicyInput {
   incompleteHigherPackages: readonly string[];
 }
 
-const stableVersion = /^(\d+)\.(\d+)\.(\d+)$/;
-
-export function compareStableVersions(left: string, right: string): number | null {
-  const a = stableVersion.exec(left);
-  const b = stableVersion.exec(right);
-  if (a === null || b === null) return null;
-  for (let index = 1; index <= 3; index++) {
-    const difference = Number(a[index]) - Number(b[index]);
-    if (difference !== 0) return difference;
-  }
-  return 0;
-}
-
-export function higherStableVersions(target: string, versions: readonly string[]): string[] {
-  if (stableVersion.exec(target) === null) return [];
+/**
+ * Releases above `target` that share its npm dist-tag, lowest first. Only these
+ * would lose their tag to a resume of `target`.
+ */
+export function higherReleasesOnSameTag(target: string, versions: readonly string[]): string[] {
+  if (!isPublishableVersion(target)) return [];
+  const tag = npmTagForVersion(target);
   return versions
-    .filter((version) => (compareStableVersions(version, target) ?? -1) > 0)
-    .toSorted((left, right) => compareStableVersions(left, right) ?? 0);
+    .filter(
+      (version) =>
+        isPublishableVersion(version) &&
+        npmTagForVersion(version) === tag &&
+        compareReleaseVersions(version, target)! > 0,
+    )
+    .toSorted((left, right) => compareReleaseVersions(left, right)!);
 }
 
 export function backfillTag(version: string): string {
@@ -52,8 +52,8 @@ export function backfillTag(version: string): string {
 
 export function validateResumePolicy(input: ResumePolicyInput): string[] {
   const errors: string[] = [];
-  if (stableVersion.exec(input.targetVersion) === null)
-    errors.push("version must be stable semver");
+  if (!isPublishableVersion(input.targetVersion))
+    errors.push("version must be stable or a numbered alpha, beta or rc");
   if (input.run.repository !== input.repository) errors.push("run belongs to another repository");
   if (input.run.workflowPath !== ".github/workflows/release.yml")
     errors.push("run did not use release.yml");

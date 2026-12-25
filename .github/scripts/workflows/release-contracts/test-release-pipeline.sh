@@ -3,6 +3,7 @@
 # Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 node --test \
   tests/tooling/release/npm-resume.test.ts \
+  tests/tooling/release/prerelease-versions.test.ts \
   tests/tooling/release/public-provider.test.ts \
   tests/tooling/release/release-workflow.test.ts \
   tests/tooling/release/release-notes.test.ts \

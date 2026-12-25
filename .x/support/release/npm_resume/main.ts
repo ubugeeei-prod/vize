@@ -3,9 +3,10 @@ import { collectStdout, println, run, runMain, writeStderr } from "../command_io
 import { cliArgs, nonEmptyEnv, readFileToString } from "../command_runtime.ts";
 import { npmRegistryPackagePath } from "../publish_npm_package/registry.ts";
 import { editorArtifactsForResume } from "../editor-platforms.ts";
+import { isPublishableVersion } from "../release/versions.ts";
 import {
   backfillTag,
-  higherStableVersions,
+  higherReleasesOnSameTag,
   releaseRunSource,
   validateResumePolicy,
   type ReleaseRunFacts,
@@ -105,8 +106,8 @@ async function githubJson<T>(path: string): Promise<T | null> {
 function remoteReleaseVersions(output: string): string[] {
   return output
     .split("\n")
-    .map((line) => /refs\/tags\/v(\d+\.\d+\.\d+)$/.exec(line)?.[1])
-    .filter((value): value is string => value !== undefined);
+    .map((line) => line.split("refs/tags/v")[1])
+    .filter((value): value is string => value !== undefined && isPublishableVersion(value));
 }
 
 async function visiblePackage(name: string, version: string): Promise<boolean> {
@@ -125,8 +126,8 @@ async function visiblePackage(name: string, version: string): Promise<boolean> {
 }
 
 async function npmResume(version: string, runId: string): Promise<number> {
-  if (!/^\d+\.\d+\.\d+$/.test(version) || !/^[1-9]\d*$/.test(runId)) {
-    return fail("Usage: npm_resume/main.ts <stable-version> <release-run-id>");
+  if (!isPublishableVersion(version) || !/^[1-9]\d*$/.test(runId)) {
+    return fail("Usage: npm_resume/main.ts <version> <release-run-id>");
   }
   if ((nonEmptyEnv("RELEASE_SOURCE_INPUT") ?? "") !== "") {
     return fail("source cannot be combined with npm resume");
@@ -151,7 +152,7 @@ async function npmResume(version: string, runId: string): Promise<number> {
 
   const tags = await collectStdout("git", ["ls-remote", "--tags", "--refs", "origin", "v*"]);
   if (tags.status !== 0) return fail("Failed to read release tags");
-  const higherVersions = higherStableVersions(version, remoteReleaseVersions(tags.stdout));
+  const higherVersions = higherReleasesOnSameTag(version, remoteReleaseVersions(tags.stdout));
   const packageNames = releasePackageNames();
   const artifacts = requiredArtifacts();
   if (packageNames === null || artifacts === null) return fail("Failed to read release manifests");
@@ -220,7 +221,7 @@ async function npmResume(version: string, runId: string): Promise<number> {
   println(
     higherVersions.length === 0
       ? `Resuming current release ${tag} from run ${runId}`
-      : `Backfilling ${tag} from run ${runId} without moving latest beyond ${higherVersions.at(-1)}`,
+      : `Backfilling ${tag} from run ${runId} without moving its npm tag back from ${higherVersions.at(-1)}`,
   );
   return 0;
 }

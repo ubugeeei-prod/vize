@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { asArray, asNumber, asRecord, asString } from "../json-value.ts";
+import { isPublishableVersion } from "./release/versions.ts";
 
 export interface NativeImage {
   bytes: number;
@@ -28,7 +29,7 @@ export function validatePublicProvider(
 }
 
 export async function verifyPublicProvider(version: string, source: string, image: NativeImage) {
-  assert.match(version, /^[0-9]+\.[0-9]+\.[0-9]+$/);
+  assert.ok(isPublishableVersion(version), `invalid release version: ${version}`);
   assert.match(source, /^[a-f0-9]{40}$/);
   const target = (process.platform === "win32" ? "win32" : process.platform) + "-" + process.arch;
   const url =

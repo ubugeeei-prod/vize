@@ -8,7 +8,7 @@ import {
   decodeCrateInventoryFile,
   releaseCrateInventory,
 } from "./quota/inventory.ts";
-import { highestReleaseVersion } from "./versions.ts";
+import { isPublishableVersion, priorReleaseVersion } from "./versions.ts";
 import { readRollingCrateQuota, type CrateQuotaReport } from "./quota.ts";
 import { readReleaseIdentity, releaseFile } from "./quota_ownership.ts";
 
@@ -52,14 +52,15 @@ export async function releaseQuota(
   publication = false,
   source?: string,
 ): Promise<CrateQuotaReport> {
-  requireValue(/^\d+\.\d+\.\d+$/.test(version), "stable quota target required");
+  requireValue(isPublishableVersion(version), "release version required as quota target");
   const tags = await collectStdout("git", ["ls-remote", "--tags", "--refs", "origin", "v*"]);
   requireValue(tags.status === 0, "release tags unavailable for quota admission");
-  const previous = highestReleaseVersion(
+  const previous = priorReleaseVersion(
     tags.stdout
       .split("\n")
       .map((line) => line.split("refs/tags/")[1])
       .filter((tag): tag is string => tag !== undefined && tag !== `v${version}`),
+    version,
   );
   let ownership = null;
   if (publication) {

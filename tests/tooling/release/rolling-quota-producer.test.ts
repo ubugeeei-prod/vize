@@ -25,6 +25,12 @@ test("actual producer capture requires physical candidate, single parent and com
     commit = "tree " + "a".repeat(40) + "\nparent " + owner.producerSource + "\n\nrelease\n";
   const manifest = JSON.stringify({ name: "@vizejs/native", version: owner.version });
   assert.deepEqual(producerCandidateRecord(record, owner.candidateSha, commit, manifest), record);
+  const alpha = { ...record, version: "1.0.0-alpha.1" };
+  const alphaManifest = manifest.replace(owner.version, alpha.version);
+  assert.deepEqual(
+    producerCandidateRecord(alpha, owner.candidateSha, commit, alphaManifest),
+    alpha,
+  );
   assert.throws(() => producerCandidateRecord(record, "9".repeat(40), commit, manifest));
   assert.throws(() =>
     producerCandidateRecord(
@@ -101,6 +107,15 @@ test("public crate full bytes and Cargo VCS must both identify the intended C", 
     ).candidateSha,
     owner.candidateSha,
   );
+  const alpha = mockCrate("alpha", "1.0.0-alpha.1", owner.candidateSha);
+  const source = await readOwnedCrateSource(
+    "alpha",
+    "1.0.0-alpha.1",
+    alpha.checksum,
+    owner.candidateSha,
+    (async () => new Response(new Uint8Array(alpha.archive))) as typeof fetch,
+  );
+  assert.equal(source.candidateSha, owner.candidateSha);
   await assert.rejects(
     readOwnedCrateSource("alpha", owner.version, "0".repeat(64), owner.candidateSha, fetchImpl),
     /checksum/,

@@ -28,6 +28,18 @@ export function isReleaseVersion(value: string): boolean {
   );
 }
 
+const publishableVersion =
+  /^(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-(?:alpha|beta|rc)\.(?:0|[1-9][0-9]*))?$/;
+
+/**
+ * True for a version the Release workflow may publish: a stable one, or a
+ * numbered alpha, beta or rc. Every other label has no npm channel of its own
+ * and would land on `latest`.
+ */
+export function isPublishableVersion(value: string): boolean {
+  return publishableVersion.test(value);
+}
+
 export async function isGitIgnored(target: string): Promise<boolean> {
   return (await run("git", ["check-ignore", "-q", target])) === 0;
 }
@@ -186,8 +198,42 @@ function compareStable(left: Version, right: Version): number {
   return left.major - right.major || left.minor - right.minor || left.patch - right.patch;
 }
 
+function comparePrereleaseParts(left: string, right: string): number {
+  const leftIsNumber = /^[0-9]+$/.test(left);
+  const rightIsNumber = /^[0-9]+$/.test(right);
+  if (leftIsNumber && rightIsNumber) return Number(left) - Number(right);
+  if (leftIsNumber !== rightIsNumber) return leftIsNumber ? -1 : 1;
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
+/** Orders two release versions by semver precedence; null when either is not one. */
+export function compareReleaseVersions(left: string, right: string): number | null {
+  if (!isReleaseVersion(left) || !isReleaseVersion(right)) return null;
+  const [a, b] = [left, right].map((value) => {
+    const version = value.split("+")[0];
+    const dash = version.indexOf("-");
+    return {
+      base: (dash < 0 ? version : version.slice(0, dash)).split(".").map(Number),
+      prerelease: dash < 0 ? [] : version.slice(dash + 1).split("."),
+    };
+  });
+  for (let index = 0; index < 3; index++) {
+    if (a.base[index] !== b.base[index]) return a.base[index] - b.base[index];
+  }
+  // A stable version follows every prerelease of the same base.
+  if (a.prerelease.length === 0 || b.prerelease.length === 0)
+    return b.prerelease.length - a.prerelease.length;
+  for (let index = 0; index < Math.min(a.prerelease.length, b.prerelease.length); index++) {
+    const difference = comparePrereleaseParts(a.prerelease[index], b.prerelease[index]);
+    if (difference !== 0) return difference;
+  }
+  return a.prerelease.length - b.prerelease.length;
+}
+
+const withoutTagPrefix = (value: string) => (value.startsWith("v") ? value.slice(1) : value);
+
 function parseClaimed(value: string): Version | null {
-  const version = parseVersion(value.startsWith("v") ? value.slice(1) : value);
+  const version = parseVersion(withoutTagPrefix(value));
   return version === null || version.prerelease !== null ? null : version;
 }
 
@@ -211,6 +257,22 @@ export function highestReleaseVersion(claimed: readonly string[]): string | null
 }
 
 /**
+ * The release that must be complete before `requested` is cut: the newest
+ * stable one, or for a prerelease the newest one of any kind.
+ */
+export function priorReleaseVersion(claimed: readonly string[], requested?: string): string | null {
+  if (requested === undefined || !requested.includes("-")) return highestReleaseVersion(claimed);
+  return claimed
+    .map(withoutTagPrefix)
+    .filter(isReleaseVersion)
+    .reduce<string | null>(
+      (highest, version) =>
+        highest === null || compareReleaseVersions(version, highest)! > 0 ? version : highest,
+      null,
+    );
+}
+
+/**
  * Every release bumps the minor of the highest version already claimed
  * anywhere (workspace manifest, git tags, npm), so a burned or partial release
  * never collides with the next one.
@@ -222,12 +284,16 @@ export function nextReleaseVersion(claimed: readonly string[]): string | null {
     : formatVersion(highest.major, increment(highest.minor), 0, null, null);
 }
 
-/** True when `candidate` is a stable version above every claimed one. */
+/**
+ * True when `candidate` may be published and is above every claimed version.
+ * A stable candidate ignores prereleases: 0.x fixes still ship during a 1.0 alpha.
+ */
 export function isUnclaimedVersion(candidate: string, claimed: readonly string[]): boolean {
-  const version = parseClaimed(candidate);
-  if (version === null || candidate.startsWith("v")) return false;
-  return claimed.every((value) => {
-    const other = parseClaimed(value);
-    return other === null || compareStable(version, other) > 0;
+  if (!isPublishableVersion(candidate)) return false;
+  const stable = !candidate.includes("-");
+  return claimed.map(withoutTagPrefix).every((version) => {
+    if (stable && version.includes("-")) return true;
+    const order = compareReleaseVersions(candidate, version);
+    return order === null || order > 0;
   });
 }
