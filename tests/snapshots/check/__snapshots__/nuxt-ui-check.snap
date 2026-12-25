@@ -682,9 +682,7 @@
     },
     {
       "file": "src/runtime/components/AuthForm.vue",
-      "diagnostics": [
-        "error:349:30 [TS2322] Type 'boolean | undefined' is not assignable to type 'boolean'.\nType 'undefined' is not assignable to type 'boolean'. (source: <slot name=\"submit\" :loading=\"props.loading\">; binding: 'loading')"
-      ]
+      "diagnostics": []
     },
     {
       "file": "src/runtime/components/Avatar.vue",
@@ -1603,7 +1601,7 @@
       "diagnostics": []
     }
   ],
-  "errorCount": 6,
+  "errorCount": 5,
   "warningCount": 0,
   "fileCount": 398
 }
