@@ -280,13 +280,24 @@ fn validate_bind_value(
         _ => false,
     };
     if invalid {
-        // Historical class/style transforms consume exact unmodified names
+        // Historical special-attribute transforms consume exact unmodified names
         // and omit authored whitespace-only values. Vue 2 does not decode
         // arbitrary numerical references in these attributes.
         if cx.caps.scoped_slot_attrs
             && matches!(
                 attr.name.text,
-                ":class" | "v-bind:class" | ":style" | "v-bind:style"
+                ":class"
+                    | "v-bind:class"
+                    | ":style"
+                    | "v-bind:style"
+                    | ":key"
+                    | "v-bind:key"
+                    | ":ref"
+                    | "v-bind:ref"
+                    | ":slot"
+                    | "v-bind:slot"
+                    | ":is"
+                    | "v-bind:is"
             )
             && attr
                 .value

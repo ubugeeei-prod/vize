@@ -19,7 +19,7 @@ const fixture: Fixture = JSON.parse(
   ),
 );
 
-test("pinned Vue 2 class and style transforms omit empty unmodified bindings", () => {
+test("pinned Vue 2 special-attribute transforms omit empty unmodified bindings", () => {
   assert.equal(fixture.version, "2.7.16");
   for (const entry of fixture.cases) {
     const result = compiler.compile(entry.source, { outputSourceRange: true });

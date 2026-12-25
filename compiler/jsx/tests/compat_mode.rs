@@ -371,3 +371,29 @@ fn babel_v_text_keeps_empty_and_whitespace_literals() {
         );
     }
 }
+
+#[test]
+fn babel_compat_valueless_v_text_keeps_existing_synthetic_bind_behavior() {
+    let allocator = vize_shared_lib::Allocator::new();
+    let config = JsxCompileConfig {
+        compat: JsxCompatMode::Babel,
+        default_mode: JsxOutputMode::Vdom,
+        ..Default::default()
+    };
+    // Babel itself rejects this syntax. Vize previously emitted undefined;
+    // template-only missing-bind validation must not alter that extension.
+    let source = "const A = () => <div v-text/>;";
+    let out = compile_jsx(&allocator, source, JsxLang::Jsx, &config);
+    assert_eq!(out.diagnostics.len(), 0, "{:?}", out.diagnostics);
+    assert_eq!(
+        out.module_code().as_str(),
+        concat!(
+            "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n",
+            "const A = () => (() => {\n",
+            "return ((_ctx, _cache) => {\n",
+            "  return (_openBlock(), _createElementBlock(\"div\", { textContent: undefined }, null, 8 /* PROPS */, [\"textContent\"]))\n",
+            "})(undefined, [])\n",
+            "})();"
+        ),
+    );
+}

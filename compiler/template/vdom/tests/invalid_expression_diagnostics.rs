@@ -197,7 +197,7 @@ fn malformed_bindings_match_official_messages_and_spans() {
 
 #[cfg(feature = "legacy")]
 #[test]
-fn vue2_empty_class_and_style_compatibility_is_dialect_specific() {
+fn vue2_empty_special_attribute_compatibility_is_dialect_specific() {
     use vize_shared_lib::config::VueVersion;
     let fixture: serde_json::Value = serde_json::from_str(include_str!(
         "../../../../tests/_fixtures/differential/compiler/malformed-bind-15183/vue2-class-style.json"
