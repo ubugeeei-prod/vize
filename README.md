@@ -257,65 +257,96 @@ This project draws inspiration from [Volar.js](https://github.com/volarjs/volar.
 [Storybook](https://github.com/storybookjs/storybook), and
 [OXC](https://github.com/oxc-project/oxc).
 
-Special thanks to:
+### Sponsors and supporters
 
-- [Blacksmith](https://www.blacksmith.sh/) for sponsoring high-performance CI/CD runners and
-  Testbox infrastructure for frequent benchmarks and real-project compatibility checks.
-- [Mates Inc.](https://eng.mates.education/) for allowing ubugeeei, its employee, to dedicate
-  discretionary work time to OSS and for adopting Vize in the build for the company's engineering
-  website.
-- Anthropic, through [Claude for Open Source](https://claude.com/contact-sales/claude-for-oss),
-  for supporting Vize's ongoing open-source development.
-- [OpenAI Codex for Open Source](https://openai.com/form/codex-for-oss/) for past support of
-  Vize's open-source development. That support ended in September 2026.
-- [dmnlk](https://github.com/dmnlk) for sustained code contributions and performance improvements,
-  especially to Canon's type checker. As a Vize committer, dmnlk is entrusted with write access to
-  the repository. Thank you for helping develop and maintain Vize.
-- [かっこかり](https://github.com/kakkokari-gtyih) for continuously testing Vize's compiler and
-  Vite Plugin on [Misskey](https://github.com/misskey-dev/misskey) (~103k lines of Vue across 586
-  SFCs), with timely reports as the implementation changed
+- **[Blacksmith](https://www.blacksmith.sh/)**<br />
+  Sponsoring high-performance CI/CD runners and Testbox infrastructure for frequent benchmarks and
+  real-project compatibility checks.
+
+- **[Mates Inc.](https://eng.mates.education/)**<br />
+  Allowing ubugeeei, its employee, to dedicate discretionary work time to OSS, and adopting Vize in
+  the build for the company's engineering website.
+
+- **Anthropic**, through [Claude for Open Source](https://claude.com/contact-sales/claude-for-oss)<br />
+  Supporting Vize's ongoing open-source development.
+
+- **[OpenAI Codex for Open Source](https://openai.com/form/codex-for-oss/)**<br />
+  Past support of Vize's open-source development. That support ended in September 2026.
+
+### Contributors and early adopters
+
+- **[dmnlk](https://github.com/dmnlk)**<br />
+  Sustained code contributions and performance improvements, especially to Canon's type checker. As
+  a Vize committer, dmnlk is entrusted with write access to the repository. Thank you for helping
+  develop and maintain Vize.
+
+- **[かっこかり](https://github.com/kakkokari-gtyih)**<br />
+  Continuously testing Vize's compiler and Vite Plugin on
+  [Misskey](https://github.com/misskey-dev/misskey) (~103k lines of Vue across 586 SFCs), with
+  timely reports as the implementation changed
   ([report](https://github.com/ubugeeei-prod/vize/discussions/71)).
-- [ushironoko](https://github.com/ushironoko) for compiler, linter, and CLI fix reports,
-  reference implementations, and reproduction repositories.
-- [dannote](https://github.com/dannote) for bringing Vize into the Elixir community through
-  [Volt](https://hexdocs.pm/volt/readme.html), an Elixir-native frontend toolchain built on Vize,
-  and for reporting missing pieces and sending PRs as Volt adopted Vize as a foundation.
-- [n13u](https://x.com/%5Fn13u%5F) and `#frontend_phpcon_do` for persistently reporting fix cases while
-  building a Nuxt-based conference website with Vize, then carrying that validation all the way to
-  production adoption
+
+- **[ushironoko](https://github.com/ushironoko)**<br />
+  Compiler, linter, and CLI fix reports, reference implementations, and reproduction repositories.
+
+- **[dannote](https://github.com/dannote)**<br />
+  Bringing Vize into the Elixir community through [Volt](https://hexdocs.pm/volt/readme.html), an
+  Elixir-native frontend toolchain built on Vize, and reporting missing pieces and sending PRs as
+  Volt adopted Vize as a foundation.
+
+- **[n13u](https://x.com/%5Fn13u%5F)** and `#frontend_phpcon_do`<br />
+  Persistently reporting fix cases while building a Nuxt-based conference website with Vize, then
+  carrying that validation all the way to production adoption
   ([report](https://x.com/%5Fn13u%5F/status/2061408599788892230?s=20),
   [write-up](https://www.n13u.dev/ja/blog/detail/nYZKQ3UmslmWfXaP)).
-- yamanoku for accessibility-focused feedback around Vize and for using the project in the Vue Fes
-  Japan speaker-site migration documented in the v-tokyo Meetup #25 LT notes
+
+- **yamanoku**<br />
+  Accessibility-focused feedback around Vize, and using the project in the Vue Fes Japan
+  speaker-site migration documented in the v-tokyo Meetup #25 LT notes
   ([write-up](https://scrapbox.io/yamanoku/%E3%81%A8%E3%81%82%E3%82%8B%E3%82%B5%E3%82%A4%E3%83%88%E3%81%8Ckingnize%E3%81%95%E3%82%8C%E3%82%8B%E3%81%BE%E3%81%A7%EF%BD%9ENuxt%E3%81%8B%E3%82%89vuerend_%26_Vize%E3%81%B8)).
-- [sevenc-nanashi](https://github.com/sevenc-nanashi) for using the
-  [VOICEVOX](https://github.com/VOICEVOX/voicevox) editor (~26k lines of Vue across 128 SFCs) as a
-  real-world target for improving compiler precision
+
+- **[sevenc-nanashi](https://github.com/sevenc-nanashi)**<br />
+  Using the [VOICEVOX](https://github.com/VOICEVOX/voicevox) editor (~26k lines of Vue across 128
+  SFCs) as a real-world target for improving compiler precision
   ([report](https://github.com/ubugeeei-prod/vize/discussions/955)).
-- [Q16solver](https://github.com/Q16solver) for moving a Nuxt monorepo's Vue tooling onto Vize
-  (type checking with tsrs and the content mapper, library builds, and the Nuxt app build) and
-  turning every gap against `vue-tsc` into a precise, minimal report covering generic and dynamic
-  components, inline callback props, event maps, and declaration emit.
-- [naitokosuke](https://github.com/naitokosuke) for reports spanning nearly the whole toolchain
-  (compiler SSR and Vapor output, linter rules, Nuxt builds, the language server, the VS Code
-  extension, the content mapper, and Musea) and for fixes to the VS Code extension, the install
-  guide, and the development shell.
-- [FLPPPPPP](https://github.com/FLPPPPPP) for Windows `oxlint-vize` and type-aware `vize lint`
-  reports, and for precise gaps between Vize rules and eslint-plugin-vue.
-- [warflash](https://github.com/warflash) for a precise report where `defineProps<Props>()`
-  resolved an imported `interface Props` instead of the local `type Props`.
-- [wattanx](https://github.com/wattanx) for bringing Vize into their projects and reporting what they
-  ran into: unstyled flashes in Nuxt SSR, Vite 7 support, Nuxt route typing, and component instance
-  types in tests.
-- [miyaoka](https://github.com/miyaoka) for bringing Vize into their projects and sending precise
-  reports on type checking and the content mapper — Options API components, runtime props, pnpm
-  workspace imports, and narrowing in nested `v-if` — and on linter rules.
-- [Hal](https://github.com/Hal-Spidernight) for trialling Vize on a production Nuxt app and
-  reporting gaps across `vize check`, the content mapper, `vize fmt`, linter rules, and
-  `nuxt generate`.
-- [naokihaba](https://github.com/naokihaba) for bringing Vize into their projects and reporting what
-  they found, including `useTemplateRef` imported from `#imports` being typed `{}`.
-- Everyone who has mentioned, shared, tested, or amplified Vize across the community.
+
+- **[Q16solver](https://github.com/Q16solver)**<br />
+  Moving a Nuxt monorepo's Vue tooling onto Vize (type checking with tsrs and the content mapper,
+  library builds, and the Nuxt app build) and turning every gap against `vue-tsc` into a precise,
+  minimal report covering generic and dynamic components, inline callback props, event maps, and
+  declaration emit.
+
+- **[naitokosuke](https://github.com/naitokosuke)**<br />
+  Reports spanning nearly the whole toolchain (compiler SSR and Vapor output, linter rules, Nuxt
+  builds, the language server, the VS Code extension, the content mapper, and Musea), and fixes to
+  the VS Code extension, the install guide, and the development shell.
+
+- **[FLPPPPPP](https://github.com/FLPPPPPP)**<br />
+  Windows `oxlint-vize` and type-aware `vize lint` reports, and precise gaps between Vize rules and
+  eslint-plugin-vue.
+
+- **[warflash](https://github.com/warflash)**<br />
+  A precise report where `defineProps<Props>()` resolved an imported `interface Props` instead of
+  the local `type Props`.
+
+- **[wattanx](https://github.com/wattanx)**<br />
+  Bringing Vize into their projects and reporting what they ran into: unstyled flashes in Nuxt SSR,
+  Vite 7 support, Nuxt route typing, and component instance types in tests.
+
+- **[miyaoka](https://github.com/miyaoka)**<br />
+  Bringing Vize into their projects and sending precise reports on type checking and the content
+  mapper — Options API components, runtime props, pnpm workspace imports, and narrowing in nested
+  `v-if` — and on linter rules.
+
+- **[Hal](https://github.com/Hal-Spidernight)**<br />
+  Trialling Vize on a production Nuxt app and reporting gaps across `vize check`, the content
+  mapper, `vize fmt`, linter rules, and `nuxt generate`.
+
+- **[naokihaba](https://github.com/naokihaba)**<br />
+  Bringing Vize into their projects and reporting what they found, including `useTemplateRef`
+  imported from `#imports` being typed `{}`.
+
+Thank you also to everyone who has mentioned, shared, tested, or amplified Vize across the community.
 
 Vize is a personal project by ubugeeei, licensed under the MIT License and maintained as a
 non-commercial OSS effort. It is not owned by any specific company, is intended to remain open, and
