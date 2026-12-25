@@ -1024,7 +1024,7 @@
     "tests/tooling/support/native-beta-dto/after4-cleanup-source.ts": {
       "from": "tests/tooling/support/native-beta-dto/after4-cleanup-source.ts",
       "before": "7279a896183bc1feb1d370e1d2cd54d8ff51a9cc85a76c0db948059de733e851",
-      "after": "3f65fc918ec339ca6ffd5c525688052cd2f107e0f88f7b158bacdb04f7e97f09"
+      "after": "50e48c11331d07f274c6807901b0d5f379cd8b8c1a248befd23a4f8ea450cc59"
     },
     "tests/tooling/support/native-beta-dto/beta-attached-route.ts": {
       "from": "tests/tooling/support/native-beta-dto/beta-attached-route.ts",
