@@ -10,6 +10,8 @@ defineProps<{ name: string }>();
     <svg><g role="img"><title>Badge</title><path d="M0 0" /></g></svg>
     <svg data-unnamed role="img"><path d="M0 0" /></svg>
     <svg data-unnamed role="img"><title></title><path d="M0 0" /></svg>
+    <svg data-unnamed role="img"><title v-text="''" /><path d="M0 0" /></svg>
+    <svg data-unnamed role="img"><title v-html="' '" /><path d="M0 0" /></svg>
     <svg data-unnamed role="img"><desc>Logo</desc><path d="M0 0" /></svg>
     <svg data-unnamed role="img"><g><title>Part</title><path d="M0 0" /></g></svg>
     <span data-unnamed role="img"><title>Logo</title></span>
