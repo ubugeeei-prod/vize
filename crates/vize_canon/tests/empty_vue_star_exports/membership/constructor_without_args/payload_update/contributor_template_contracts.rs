@@ -7,7 +7,7 @@ const RECORD: &str = "tests/_fixtures/tooling/contributor-template-contracts-147
 const RECORD_SHA: &str = "06c93db6b394520690c404e29c43d6ae641c144e808e835680cb0116a96bf531";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(
@@ -86,7 +86,7 @@ mod tests {
                     entry,
                     super::super::global_html_element_contracts::source_before(
                         path,
-                        fs::read_to_string(support::repository().join(path)).unwrap(),
+                        fs::read_to_string(support::source(path)).unwrap(),
                     ),
                 )
             })

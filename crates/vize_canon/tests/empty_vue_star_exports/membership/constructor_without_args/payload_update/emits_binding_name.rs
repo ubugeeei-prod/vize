@@ -7,7 +7,7 @@ const RECORD: &str = "tests/_fixtures/tooling/emits-binding-name.json";
 const RECORD_SHA: &str = "624e358e3bc656521f13a4d19a4d3b0367588e27c5a734a81f84c74633e1876e";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.emitsBindingNameSource.v1");
@@ -60,7 +60,7 @@ mod tests {
         assert_eq!(record["files"].as_array().unwrap().len(), 1);
         let file = &record["files"][0];
         let path = file["path"].as_str().unwrap();
-        let current = fs::read_to_string(support::repository().join(path)).unwrap();
+        let current = fs::read_to_string(support::source(path)).unwrap();
         assert!(is_after(&current, file));
         let previous = source_before(path, current.clone());
         assert_eq!(support::hash(previous.as_bytes()), file["before"]["sha256"]);

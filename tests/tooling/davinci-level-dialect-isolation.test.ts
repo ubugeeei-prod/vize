@@ -9,6 +9,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { maskRustSource } from "./davinci-storage-rust-syntax.ts";
+import { rustPackageDirectory } from "../../tools/support/repository-layout.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const crates = ["vize_l1_to_l2", "vize_l2", "vize_l2_to_l3", "vize_l3", "vize_l4"];
@@ -149,7 +150,7 @@ test("one L0 file descriptor owns every input axis and legacy types only re-expo
 
 test("each level has one registry and policy consumers do not rematch variants", () => {
   for (const crate of registryCrates) {
-    const root = path.join(repoRoot, "davinci", crate, "src");
+    const root = path.join(repoRoot, rustPackageDirectory(repoRoot, crate)!, "src");
     assert.ok(fs.existsSync(path.join(root, "registry.rs")), `${crate} has no registry.rs`);
     assert.match(
       fs.readFileSync(path.join(root, "lib.rs"), "utf8"),
@@ -159,17 +160,15 @@ test("each level has one registry and policy consumers do not rematch variants",
   }
 
   const consumers = [
-    "vize_l1/src/container/vue/descriptor/policy.rs",
-    "vize_l1/src/container/vue/descriptor/vue1/view.rs",
-    "vize_l1/src/container/vue/descriptor/vue2/view.rs",
-    "vize_l1_to_l2/src/dialect/vue3/native_file/selected_scoped.rs",
-    "vize_l2/src/lang/js/file/native/scoped.rs",
-    "vize_l4/src/framework/vue.rs",
+    "davinci/vize_l1/src/container/vue/descriptor/policy.rs",
+    "davinci/vize_l1/src/container/vue/descriptor/vue1/view.rs",
+    "davinci/vize_l1/src/container/vue/descriptor/vue2/view.rs",
+    "davinci/vize_l1_to_l2/src/dialect/vue3/native_file/selected_scoped.rs",
+    "davinci/vize_l2/src/lang/js/file/native/scoped.rs",
+    "davinci/vize_l4/src/framework/vue.rs",
   ];
   for (const relative of consumers) {
-    const source = maskRustSource(
-      fs.readFileSync(path.join(repoRoot, "davinci", relative), "utf8"),
-    );
+    const source = maskRustSource(fs.readFileSync(path.join(repoRoot, relative), "utf8"));
     assert.match(source, /registry::/u, `${relative} does not use its level registry`);
     assert.doesNotMatch(
       source,

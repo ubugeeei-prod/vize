@@ -103,7 +103,7 @@ fn authenticate_published(current: &str) {
 }
 
 fn authenticate_current_module() {
-    let body = std::fs::read_to_string(support::repository().join(PUBLISHED_PATH)).unwrap();
+    let body = std::fs::read_to_string(support::source(PUBLISHED_PATH)).unwrap();
     let body = super::canon_leftovers::source_before(PUBLISHED_PATH, body);
     authenticate_published(&body);
 }

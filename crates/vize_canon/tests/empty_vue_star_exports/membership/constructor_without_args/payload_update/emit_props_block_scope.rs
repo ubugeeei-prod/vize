@@ -8,7 +8,7 @@ const RECORD: &str = "tests/_fixtures/tooling/emit-props-block-scope.json";
 const RECORD_SHA: &str = "edc0eaff6dcf0189992bbcb5e86c058c43a92348017a7c87923719cd8eae3d5f";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.emitPropsBlockScopeSource.v1");
@@ -67,7 +67,7 @@ mod tests {
             let path = file["path"].as_str().unwrap();
             let current = super::super::shared_usage_gates::source_before(
                 path,
-                fs::read_to_string(support::repository().join(path)).unwrap(),
+                fs::read_to_string(support::source(path)).unwrap(),
             );
             assert!(is_after(&current, file), "{path}");
             let previous = source_before(path, current.clone());

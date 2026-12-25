@@ -8,7 +8,7 @@ const RECORD: &str = "tests/_fixtures/tooling/authored-component-infer-13113.jso
 const RECORD_SHA: &str = "0698d1a514fab517c63ec516202a2dffbe33467107b8b0062437a8f3f64a795f";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.authoredComponentInferSource.v1");

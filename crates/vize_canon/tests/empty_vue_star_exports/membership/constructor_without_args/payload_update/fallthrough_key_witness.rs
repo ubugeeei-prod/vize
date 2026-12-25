@@ -7,7 +7,7 @@ const RECORD: &str = "tests/_fixtures/tooling/fallthrough-key-witness.json";
 const RECORD_SHA: &str = "f0ed0802bbc05e787c2da25a9878be7cfc2eb5ef957c08286243f01a94cec616";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.fallthroughKeyWitnessSource.v1");
@@ -79,7 +79,7 @@ mod tests {
             .iter()
             .map(|file| {
                 let path = file["path"].as_str().unwrap();
-                let current = fs::read_to_string(support::repository().join(path)).unwrap();
+                let current = fs::read_to_string(support::source(path)).unwrap();
                 (
                     file,
                     super::super::dashed_attribute_camel::source_before(path, current),

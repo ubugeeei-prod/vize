@@ -8,11 +8,11 @@ import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { toolingProgram } from "./support/program-path.ts";
 import YAML from "yaml";
+import { javascriptPackageDirectories } from "../../tools/support/repository-layout.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const require = createRequire(import.meta.url);
 const tsdownRequire = createRequire(require.resolve("tsdown/package.json"));
-const npmDir = path.join(root, "npm");
 
 function collectStrings(value: unknown, out: string[]): void {
   if (typeof value === "string") {
@@ -60,7 +60,7 @@ interface BundlerPluginManifest {
 
 function readManifest(packageDir: string): BundlerPluginManifest {
   return JSON.parse(
-    fs.readFileSync(path.join(root, "npm", packageDir, "package.json"), "utf-8"),
+    fs.readFileSync(path.join(root, packageDir, "package.json"), "utf-8"),
   ) as BundlerPluginManifest;
 }
 
@@ -83,7 +83,7 @@ function leadingMajor(pin: string): number {
 }
 
 test("Musea Nuxt exposes one runtime subpath under its public package identity", () => {
-  const manifest = readManifest("framework/musea-nuxt");
+  const manifest = readManifest("npm/framework/musea-nuxt");
   assert.equal(manifest.name, "@vizejs/musea-nuxt");
   assert.deepEqual(manifest.exports, {
     ".": { import: "./dist/index.mjs", types: "./dist/index.d.mts" },
@@ -113,7 +113,7 @@ test("Musea Nuxt exposes one runtime subpath under its public package identity",
 });
 
 test("@vizejs/unplugin exposes per-bundler subpath entries with jiti-safe webpack", () => {
-  const manifest = readManifest("builder/unplugin");
+  const manifest = readManifest("npm/builder/unplugin");
   assert.equal(manifest.name, "@vizejs/unplugin");
 
   for (const subpath of [
@@ -160,7 +160,7 @@ test("@vizejs/unplugin exposes per-bundler subpath entries with jiti-safe webpac
 });
 
 test("@vizejs/unplugin declares the webpack peer range and the workspace pins webpack 5.x", () => {
-  const manifest = readManifest("builder/unplugin");
+  const manifest = readManifest("npm/builder/unplugin");
   assert.equal(manifest.peerDependencies?.webpack, "^4.46.0 || ^5.0.0");
 
   const webpackPin = catalogPin(readWorkspaceYaml(), "bundlers", "webpack");
@@ -169,7 +169,7 @@ test("@vizejs/unplugin declares the webpack peer range and the workspace pins we
 });
 
 test("@vizejs/rspack-plugin peer range matches the catalog @rspack/core major", () => {
-  const manifest = readManifest("builder/rspack");
+  const manifest = readManifest("npm/builder/rspack");
   assert.equal(manifest.name, "@vizejs/rspack-plugin");
   assert.equal(manifest.peerDependencies?.["@rspack/core"], "^1.0.0 || ^2.0.0");
 
@@ -184,10 +184,10 @@ test("@vizejs/rspack-plugin peer range matches the catalog @rspack/core major", 
 
 test("Vite integrations accept Nuxt 3.19's Vite 7.3 range and Vite 8", () => {
   for (const packageDir of [
-    "builder/vite",
-    "builder/vite-musea",
-    "framework/musea-nuxt",
-    "framework/nuxt",
+    "npm/builder/vite",
+    "npm/builder/vite-musea",
+    "npm/framework/musea-nuxt",
+    "npm/framework/nuxt",
   ]) {
     const manifest = readManifest(packageDir);
     assert.equal(
@@ -206,7 +206,7 @@ test("Vite integrations accept Nuxt 3.19's Vite 7.3 range and Vite 8", () => {
 });
 
 test("@vizejs/vite-plugin does not import Vite 8-only parser APIs", () => {
-  const manifest = readManifest("builder/vite");
+  const manifest = readManifest("npm/builder/vite");
   const moduleOutput = fs.readFileSync(
     path.join(root, "npm/builder/vite/src/utils/module-output.ts"),
     "utf-8",
@@ -220,7 +220,7 @@ test("@vizejs/vite-plugin does not import Vite 8-only parser APIs", () => {
 });
 
 test("all three bundler-plugin packages require Node >= 22", () => {
-  for (const packageDir of ["builder/unplugin", "builder/rspack", "builder/vite"]) {
+  for (const packageDir of ["npm/builder/unplugin", "npm/builder/rspack", "npm/builder/vite"]) {
     const manifest = readManifest(packageDir);
     const nodeEngine = manifest.engines?.node;
     assert.ok(nodeEngine, `${packageDir} engines.node`);
@@ -240,10 +240,8 @@ test("all three bundler-plugin packages require Node >= 22", () => {
 test("esm packed npm manifests point at mjs and d.mts outputs", () => {
   const failures: string[] = [];
 
-  for (const entry of fs.readdirSync(npmDir, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-
-    const packageDir = path.join(npmDir, entry.name);
+  for (const directory of javascriptPackageDirectories(root)) {
+    const packageDir = path.join(root, directory);
     if (!isEsmPackPackage(packageDir)) continue;
 
     const packageJsonPath = path.join(packageDir, "package.json");
@@ -267,7 +265,7 @@ test("esm packed npm manifests point at mjs and d.mts outputs", () => {
       if (!publishedPath.includes("dist/")) continue;
 
       if (publishedPath.endsWith(".js") || publishedPath.endsWith(".d.ts")) {
-        failures.push(`${packageJson.name ?? entry.name}: ${publishedPath}`);
+        failures.push(`${packageJson.name ?? directory}: ${publishedPath}`);
       }
     }
   }
@@ -307,7 +305,7 @@ test("vite plugin type entry resolves direct Vue imports", () => {
     fs.mkdirSync(srcDir, { recursive: true });
 
     for (const file of ["package.json", "index.d.mts", "client.d.ts"]) {
-      fs.copyFileSync(path.join(root, "npm", "builder/vite", file), path.join(pluginDir, file));
+      fs.copyFileSync(path.join(root, "npm/builder/vite", file), path.join(pluginDir, file));
     }
 
     fs.writeFileSync(path.join(pluginDir, "dist", "index.mjs"), "\n");

@@ -7,7 +7,7 @@ const RECORD: &str = "tests/_fixtures/tooling/dom-property-shared-types.json";
 const RECORD_SHA: &str = "ec9d5a7930e7e2db4cc90f8234abf0ae0a4c51d939203a2034fdc9c6969da464";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.domPropertySharedTypesSource.v1");
@@ -82,7 +82,7 @@ mod tests {
             .iter()
             .map(|file| {
                 let path = file["path"].as_str().unwrap();
-                let current = fs::read_to_string(support::repository().join(path)).unwrap();
+                let current = fs::read_to_string(support::source(path)).unwrap();
                 // The newer layers are peeled first.
                 (
                     file,

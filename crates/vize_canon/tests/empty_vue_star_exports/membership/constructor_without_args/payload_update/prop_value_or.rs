@@ -7,7 +7,7 @@ const RECORD: &str = "tests/_fixtures/tooling/prop-value-or-12431.json";
 const RECORD_SHA: &str = "3d59c50e8efb0b0b983302d422397af84a830a4b8ab2477886e91f0520ab9c6b";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.propValueOrSource.v1");

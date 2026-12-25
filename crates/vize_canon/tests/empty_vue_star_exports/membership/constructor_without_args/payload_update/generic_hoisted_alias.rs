@@ -7,7 +7,7 @@ const RECORD: &str = "tests/_fixtures/tooling/generic-hoisted-alias-forwarding.j
 const RECORD_SHA: &str = "2d9612946f753c1507d13cc1adfe958dde3bc6b620b9d0abd652de92e34dd08f";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.genericHoistedAliasSource.v1");

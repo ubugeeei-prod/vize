@@ -7,7 +7,7 @@ const RECORD: &str = "tests/_fixtures/tooling/static-emit-gate-source.json";
 const RECORD_SHA: &str = "3dcff6d84c6ce53b58c546e6df6db87f7b282963f0097d2d0dc0af79b01257b0";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.staticEmitGateSource.v1");
@@ -56,7 +56,7 @@ pub(super) fn read_current(path: &str) -> String {
         path,
         super::constructor_noinfer_return::source_before(
             path,
-            fs::read_to_string(support::repository().join(path)).unwrap(),
+            fs::read_to_string(support::source(path)).unwrap(),
         ),
     )
 }

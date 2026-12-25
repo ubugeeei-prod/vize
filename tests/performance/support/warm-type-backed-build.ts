@@ -13,6 +13,7 @@ import {
   assertChangedDependenciesBuilt,
   changedSourceDependencies,
 } from "./warm-type-backed-dependency-custody.ts";
+import { rustPackageDirectory } from "../../../tools/support/repository-layout.ts";
 
 const side = process.argv[2];
 assert.ok(side === "before" || side === "after");
@@ -127,8 +128,9 @@ const artifacts = required.map((expected) => {
   );
   assert.equal(selected.length, 1, `one ${expected.name} ${expected.kind} artifact is required`);
   const artifact = selected[0];
-  const manifest = path.join(root, "crates", expected.name, "Cargo.toml");
-  const source = path.join(root, "crates", expected.name, "src", expected.file);
+  const directory = rustPackageDirectory(root, expected.name)!;
+  const manifest = path.join(root, directory, "Cargo.toml");
+  const source = path.join(root, directory, "src", expected.file);
   assert.equal(artifact.manifest_path, manifest);
   assert.equal(artifact.target.src_path, source);
   assert.equal(artifact.fresh, false, "the relevant rustc invocation must actually execute");

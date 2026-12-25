@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
 import { assertCompilerSuccessors } from "../../tools/commands/fixtures/compiler-successors.ts";
 import { loadProductManifest, readPinnedArtifact, sha256 } from "./harness.mjs";
 import type { ObserverSpec } from "./observer-build.ts";
@@ -11,6 +12,7 @@ import type {
   JsonValue,
   PinnedSfcOptions,
 } from "./compiler-api-types.ts";
+import { rustPackageDirectory } from "../../tools/support/repository-layout.ts";
 
 const NATIVE_REASON = "whole-product native compiler path unavailable";
 const ARCHIVED_SFC_OPTIONS_WITH_EXTERNAL_WITNESS = new Set([
@@ -47,6 +49,8 @@ const names = {
   ],
 };
 
+const checkout = fileURLToPath(new URL("../../", import.meta.url));
+
 function observer(target: CompilerTarget): ObserverSpec {
   const product = target === "dom" ? "sfc" : target;
   const packageName = `vize_atelier_${product}`;
@@ -55,7 +59,7 @@ function observer(target: CompilerTarget): ObserverSpec {
     product: "compiler",
     packageName,
     exampleName,
-    sourcePath: `crates/${packageName}/examples/${exampleName}/main.rs`,
+    sourcePath: `${rustPackageDirectory(checkout, packageName)}/examples/${exampleName}/main.rs`,
     probes: [["--contract"]],
     expectedFeatures:
       target === "dom" ? ["default", "native"] : target === "ssr" ? ["default"] : [],

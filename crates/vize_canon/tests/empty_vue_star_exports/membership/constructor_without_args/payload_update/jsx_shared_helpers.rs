@@ -59,7 +59,7 @@ mod tests {
 
     #[test]
     fn current_sources_and_preambles_restore_the_exact_predecessors() {
-        let current = fs::read_to_string(support::repository().join(GLOBALS_PATH)).unwrap();
+        let current = fs::read_to_string(support::source(GLOBALS_PATH)).unwrap();
         let previous = source_before(GLOBALS_PATH, current);
         authenticate(&previous, GLOBALS_BEFORE);
         assert_eq!(source_before(GLOBALS_PATH, previous.clone()), previous);

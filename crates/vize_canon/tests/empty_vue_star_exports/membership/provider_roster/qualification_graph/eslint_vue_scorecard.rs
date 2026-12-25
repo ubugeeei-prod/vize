@@ -31,7 +31,7 @@ pub(super) fn authorize(
     workspace: &[u8],
 ) -> Checked<Value> {
     let update = update();
-    let manifest = fs::read(support::repository().join(MANIFEST))
+    let manifest = fs::read(support::source(MANIFEST))
         .map_err(|_| "complete eslint-plugin-vue scorecard manifest")?;
     let graph = EslintVueScorecardQualificationGraph {
         lock,

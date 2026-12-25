@@ -17,7 +17,7 @@ const HUNKS: [(&str, &str); 2] = [
 ];
 
 fn recorded() -> String {
-    let frozen = support::repository().join("tests/_fixtures/byte-custody");
+    let frozen = support::source("tests/_fixtures/byte-custody");
     fs::read_to_string(frozen.join(PRODUCER)).unwrap()
 }
 
@@ -43,7 +43,7 @@ mod tests {
 
     #[test]
     fn current_producer_restores_its_exact_predecessor() {
-        let current = fs::read_to_string(support::repository().join(PRODUCER)).unwrap();
+        let current = fs::read_to_string(support::source(PRODUCER)).unwrap();
         let previous = source_before(PRODUCER, current.clone());
         assert_ne!(previous, current);
         assert_eq!(previous, recorded());

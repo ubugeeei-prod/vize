@@ -40,8 +40,7 @@ struct Edit {
 
 pub(crate) fn read(path: &str) -> io::Result<String> {
     let source = if path == "npm/cli/package.json" {
-        support::repository()
-            .join("tests/_fixtures/tooling/instance-props-sharing/package-before.json.txt")
+        support::source("tests/_fixtures/tooling/instance-props-sharing/package-before.json.txt")
     } else {
         support::reviewed_source(path)
     };
@@ -121,7 +120,7 @@ fn reverse(path: &str, mut current: String, revision: &PackageRevision) -> Strin
 #[test]
 fn altered_launchers_and_unrelated_bytes_cannot_reconstruct_a_frozen_manifest() {
     let path = "npm/cli/package.json";
-    let current = fs::read_to_string(support::repository().join(path)).unwrap();
+    let current = fs::read_to_string(support::source(path)).unwrap();
     for changed in [
         current.replace("package-tasks.cjs build", "package-tasks.cjs test"),
         format!("{current}\n"),

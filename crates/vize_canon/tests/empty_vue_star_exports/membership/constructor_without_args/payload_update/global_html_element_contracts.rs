@@ -7,7 +7,7 @@ const RECORD: &str = "tests/_fixtures/tooling/global-html-element-contracts-1479
 const RECORD_SHA: &str = "c1ddb7f99e03f32fd8739346818f027c66c8c9dd2fcecec44e20119d480f97a3";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.globalHtmlElementContractsSource.v1");
@@ -83,7 +83,7 @@ mod tests {
                     entry,
                     super::super::fallthrough_spread_values::source_before(
                         path,
-                        fs::read_to_string(support::repository().join(path)).unwrap(),
+                        fs::read_to_string(support::source(path)).unwrap(),
                     ),
                 )
             })

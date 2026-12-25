@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { rewrite, run } from "../../tools/support/levels/rename-differential-features.ts";
 import { differentialSteps } from "../../tools/support/compat/github/rust-differential-lanes.ts";
+import { rustPackageDirectory } from "../../tools/support/repository-layout.ts";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
@@ -203,7 +204,7 @@ test("v0.429.1 Cargo feature names remain temporary aliases", () => {
   ];
   for (const name of manifests) {
     assert.match(
-      read(`${name.startsWith("vize_l") ? "davinci" : "crates"}/${name}/Cargo.toml`),
+      read(`${rustPackageDirectory(root, name)}/Cargo.toml`),
       new RegExp(`^${publishedDifferentialAlias} = \\["legacy-differential"\\]$`, "m"),
       `${name} lost its published feature alias`,
     );

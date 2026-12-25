@@ -5,7 +5,7 @@ use std::fs;
 
 fn record() -> Value {
     let bytes = fs::read(
-        support::repository().join("tests/_fixtures/tooling/installed-wrapper-props-14187.json"),
+        support::source("tests/_fixtures/tooling/installed-wrapper-props-14187.json"),
     )
     .unwrap();
     assert_eq!(

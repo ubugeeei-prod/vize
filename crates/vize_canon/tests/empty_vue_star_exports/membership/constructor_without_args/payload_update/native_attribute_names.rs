@@ -7,7 +7,7 @@ const RECORD: &str = "tests/_fixtures/tooling/native-attribute-names.json";
 const RECORD_SHA: &str = "fe243cf71584788a45418f3604f98c56b74e96bc6d69216eae2874ea2ab9e553";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.nativeAttributeNamesSource.v1");
@@ -79,7 +79,7 @@ mod tests {
             .iter()
             .map(|file| {
                 let path = file["path"].as_str().unwrap();
-                let current = fs::read_to_string(support::repository().join(path)).unwrap();
+                let current = fs::read_to_string(support::source(path)).unwrap();
                 (
                     file,
                     super::super::native_fallthrough_keys::source_before(path, current),

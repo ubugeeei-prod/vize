@@ -7,7 +7,7 @@ const RECORD: &str = "tests/_fixtures/tooling/shared-template-ref-targets.json";
 const RECORD_SHA: &str = "d92978d537c3565bb977852212856ff475306ec80dec601b9d15b9e2e0776dcd";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.sharedTemplateRefTargetsSource.v1");

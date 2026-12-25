@@ -7,7 +7,7 @@ const RECORD: &str = "tests/_fixtures/tooling/lib-type-qualification-12536.json"
 const RECORD_SHA: &str = "f518d9170414c91f1134227ec810aca7c1bb5488311e374056f1f39305d7c9db";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.libTypeQualificationSource.v1");
@@ -54,7 +54,7 @@ pub(super) fn source_before(path: &str, current: String) -> String {
 pub(super) fn read_current(path: &str) -> String {
     source_before(
         path,
-        fs::read_to_string(support::repository().join(path)).unwrap(),
+        fs::read_to_string(support::source(path)).unwrap(),
     )
 }
 

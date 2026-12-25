@@ -5,8 +5,7 @@ use serde_json::Value;
 
 fn record() -> Value {
     let bytes = std::fs::read(
-        support::repository()
-            .join("tests/_fixtures/tooling/third-party-triage-audit-20261201.json"),
+        support::source("tests/_fixtures/tooling/third-party-triage-audit-20261201.json"),
     )
     .unwrap();
     assert_eq!(
@@ -26,8 +25,7 @@ pub(super) fn before_package_retirement(path: &str, body: &[u8]) -> Option<Vec<u
         return None;
     }
     let previous = std::fs::read(
-        support::repository()
-            .join("tests/_fixtures/tooling/retired-application-contract/pnpm-lock.yaml.before.txt"),
+        support::source("tests/_fixtures/tooling/retired-application-contract/pnpm-lock.yaml.before.txt"),
     )
     .ok()?;
     (support::hash(&previous) == "24665ef7e98026fee362254627a6ed617aa70a32a5edd59d40767ba45fdb70ae")
@@ -48,8 +46,7 @@ pub(crate) fn before_audit_dependencies(path: &str, body: &[u8]) -> Option<Vec<u
         return None;
     }
     let previous = std::fs::read(
-        support::repository()
-            .join("tests/_fixtures/byte-custody")
+        support::source("tests/_fixtures/byte-custody")
             .join(format!("{path}.txt")),
     )
     .ok()?;

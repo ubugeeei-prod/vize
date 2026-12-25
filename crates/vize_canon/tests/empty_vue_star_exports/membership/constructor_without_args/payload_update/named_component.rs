@@ -13,7 +13,7 @@ pub(super) fn source_before(path: &str, current: String) -> String {
         return current;
     }
     let current = super::wrapper_props::source_before(path, current);
-    let raw = fs::read(support::repository().join(RECORD)).unwrap();
+    let raw = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&raw), RECORD_SHA);
     let record: Value = serde_json::from_slice(&raw).unwrap();
     assert_eq!(record["schema"], "vize.namedComponentSource.v1");
@@ -40,7 +40,7 @@ pub(super) fn source_before(path: &str, current: String) -> String {
         previous = previous.replacen(after, hunk["before"].as_str().unwrap(), 1);
     }
     let frozen = fs::read_to_string(
-        support::repository().join(format!("tests/_fixtures/byte-custody/{SOURCE}")),
+        support::source(format!("tests/_fixtures/byte-custody/{SOURCE}")),
     )
     .unwrap();
     assert_eq!(previous, frozen);
@@ -54,7 +54,7 @@ pub(super) fn source_before(path: &str, current: String) -> String {
 
 #[test]
 fn named_component_restores_every_predecessor_byte() {
-    let current = fs::read_to_string(support::repository().join(SOURCE)).unwrap();
+    let current = fs::read_to_string(support::source(SOURCE)).unwrap();
     let previous = source_before(SOURCE, current.clone());
     assert_ne!(current, previous);
     assert_eq!(source_before(SOURCE, previous.clone()), previous);

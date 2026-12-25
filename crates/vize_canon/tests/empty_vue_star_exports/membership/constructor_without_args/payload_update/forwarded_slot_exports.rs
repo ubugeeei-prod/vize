@@ -105,7 +105,7 @@ pub(super) fn source_edits_before(path: &str, current: String) -> String {
 fn authenticate_added_owners(record: &Value) {
     for identity in record["addedOwners"].as_array().unwrap() {
         let path = identity["path"].as_str().unwrap();
-        let current = fs::read_to_string(support::repository().join(path)).unwrap();
+        let current = fs::read_to_string(support::source(path)).unwrap();
         authenticate(&current, identity);
     }
 }
@@ -125,7 +125,7 @@ mod tests {
         let record = load();
         authenticate_added_owners(&record);
         for path in CHANGED_PATHS {
-            let current = fs::read_to_string(support::repository().join(path)).unwrap();
+            let current = fs::read_to_string(support::source(path)).unwrap();
             let previous = source_before(path, current.clone());
             let entry = record["files"]
                 .as_array()

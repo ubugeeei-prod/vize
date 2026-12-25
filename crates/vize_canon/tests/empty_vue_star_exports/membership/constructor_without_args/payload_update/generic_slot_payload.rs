@@ -8,7 +8,7 @@ const RECORD: &str = "tests/_fixtures/tooling/generic-slot-payload-13239.json";
 const RECORD_SHA: &str = "757bead9659fb95f54499946baf85ff4a129b7cab7ceb41dda195c734d30f1da";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.genericSlotPayloadSource.v1");

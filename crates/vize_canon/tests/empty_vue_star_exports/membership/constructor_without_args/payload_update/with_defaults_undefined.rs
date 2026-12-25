@@ -8,7 +8,7 @@ const RECORD: &str = "tests/_fixtures/tooling/with-defaults-undefined-13179.json
 const RECORD_SHA: &str = "d42e8c0f6f8c3f9a41701ba5c23870d593c1fb9acee609e9024b4219794f94a8";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.withDefaultsUndefinedSource.v1");
@@ -80,7 +80,7 @@ mod tests {
         let record = record();
         for file in record["files"].as_array().unwrap() {
             let path = file["path"].as_str().unwrap();
-            let current = fs::read_to_string(support::repository().join(path)).unwrap();
+            let current = fs::read_to_string(support::source(path)).unwrap();
             let current = super::super::jsx_shared_helpers::source_before(path, current);
             assert!(is_after(&current, file), "{path}");
             let previous = source_before(path, current.clone());

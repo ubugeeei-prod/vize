@@ -7,7 +7,7 @@ const RECORD: &str = "tests/_fixtures/tooling/library-generic-slots-14178.json";
 const RECORD_SHA: &str = "c4bc8f3fc0323699d9ce99e335d43a767254de9390fd0e884e41edf72c727b03";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.libraryGenericSlotSource.v1");
@@ -82,7 +82,7 @@ mod tests {
                 let path = file["path"].as_str().unwrap();
                 let current = super::super::installed_wrapper_props::source_before(
                     path,
-                    fs::read_to_string(support::repository().join(path)).unwrap(),
+                    fs::read_to_string(support::source(path)).unwrap(),
                 );
                 (file, current)
             })

@@ -128,7 +128,7 @@ mod tests {
     use serde_json::json;
 
     fn current(path: &str) -> String {
-        let current = std::fs::read_to_string(super::support::repository().join(path)).unwrap();
+        let current = std::fs::read_to_string(super::support::source(path)).unwrap();
         super::super::canon_leftovers::source_before(path, current)
     }
 

@@ -11,6 +11,7 @@ import path from "node:path";
 import { test } from "node:test";
 
 import { repoRoot } from "./_helpers/tool-commands.ts";
+import { rustRoots } from "../../tools/support/repository-layout.ts";
 
 const REGISTRY = "davinci/vize_l1/src/container/lang.rs";
 
@@ -301,7 +302,7 @@ void test("the gate leaves tag names, test modules and comments alone", () => {
 
 void test("only the block-language registry names a template or style language", () => {
   const files: string[] = [];
-  for (const root of ["crates", "davinci"]) rustSources(path.join(repoRoot, root), files);
+  for (const root of rustRoots) rustSources(path.join(repoRoot, root), files);
   const found: string[] = [];
   for (const file of files) {
     const relative = path.relative(repoRoot, file).split(path.sep).join("/");

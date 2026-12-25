@@ -306,6 +306,7 @@ npm/native-host-fixture/src/App.vue text eol=lf
 
 # Frozen source copies are hashed byte for byte.
 tests/_fixtures/byte-custody/** -text
+tests/_fixtures/byte-custody-history/** -text
 
 # Keep the imported-props reporter inputs byte-identical on Windows.
 tools/benchmarks/fixtures/client-vue-resolution-13795/** -text

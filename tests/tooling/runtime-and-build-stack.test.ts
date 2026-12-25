@@ -4,9 +4,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { javascriptRoots } from "../../tools/support/repository-layout.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const npmDir = path.join(root, "npm");
 
 interface PackageJson {
   bin?: Record<string, string> | string;
@@ -34,32 +34,20 @@ function isGitIgnored(relativePath: string): boolean {
 function workspaceIgnoredPackageDirs(workspaceYaml: string): Set<string> {
   const ignored = new Set<string>();
   for (const line of workspaceYaml.split("\n")) {
-    const match = line.match(/^\s*-\s*"!(npm|editors)\/([^"]+)"\s*$/);
+    const match = line.match(/^\s*-\s*"!([^"]+)"\s*$/);
     if (match) {
-      ignored.add(`${match[1]}/${match[2]}`);
+      ignored.add(match[1]);
     }
   }
   return ignored;
 }
 
-// Directory names under npm/ that pnpm-workspace.yaml explicitly excludes.
-function workspaceIgnoredNpmDirs(workspaceYaml: string): Set<string> {
-  return new Set(
-    [...workspaceIgnoredPackageDirs(workspaceYaml)]
-      .filter((dir) => dir.startsWith("npm/"))
-      .map((dir) => dir.slice("npm/".length)),
-  );
-}
-
 function readNpmPackages(): NpmPackage[] {
   const packages: NpmPackage[] = [];
   const visit = (relativeDir: string) => {
-    const absoluteDir = path.join(npmDir, relativeDir);
+    const absoluteDir = path.join(root, relativeDir);
     const packagePath = path.join(absoluteDir, "package.json");
-    const relativePackagePath = path
-      .join("npm", relativeDir, "package.json")
-      .split(path.sep)
-      .join("/");
+    const relativePackagePath = `${relativeDir}/package.json`;
     if (fs.existsSync(packagePath) && !isGitIgnored(relativePackagePath)) {
       const json = JSON.parse(fs.readFileSync(packagePath, "utf-8")) as PackageJson;
       packages.push({ dir: relativeDir, json, name: json.name ?? relativeDir });
@@ -68,15 +56,11 @@ function readNpmPackages(): NpmPackage[] {
     for (const entry of fs.readdirSync(absoluteDir, { withFileTypes: true })) {
       if (!entry.isDirectory()) continue;
       if (entry.name === "node_modules" || entry.name === "dist") continue;
-      visit(path.join(relativeDir, entry.name));
+      visit(`${relativeDir}/${entry.name}`);
     }
   };
 
-  for (const entry of fs.readdirSync(npmDir, { withFileTypes: true })) {
-    if (entry.isDirectory()) {
-      visit(entry.name);
-    }
-  }
+  for (const directory of javascriptRoots) visit(directory);
 
   return packages;
 }
@@ -84,7 +68,7 @@ function readNpmPackages(): NpmPackage[] {
 // The set of packages whose runtime portability invariants we lock down:
 // published (not private) and not a workspace-ignored editor extension.
 function publishedPortablePackages(): NpmPackage[] {
-  const ignoredDirs = workspaceIgnoredNpmDirs(readWorkspaceYaml());
+  const ignoredDirs = workspaceIgnoredPackageDirs(readWorkspaceYaml());
   return readNpmPackages().filter((pkg) => pkg.json.private !== true && !ignoredDirs.has(pkg.dir));
 }
 
@@ -162,7 +146,7 @@ test("workspace-ignored editor extensions are correctly excluded from the portab
   // carry an engines.vscode field, and are therefore not in the portable published set.
   assert.ok(ignoredDirs.size >= 1, "expected at least one workspace-ignored package dir");
 
-  const portableDirs = new Set(publishedPortablePackages().map((pkg) => `npm/${pkg.dir}`));
+  const portableDirs = new Set(publishedPortablePackages().map((pkg) => pkg.dir));
   for (const dir of ignoredDirs) {
     const pkgPath = path.join(root, dir, "package.json");
     assert.ok(fs.existsSync(pkgPath), `${dir}: ignored extension package should exist`);
@@ -174,14 +158,14 @@ test("workspace-ignored editor extensions are correctly excluded from the portab
 
 test("CLI bin entry files use the portable env-node shebang", () => {
   const binPackages = [
-    { dir: "cli", binName: "vize" },
-    { dir: "linter/oxlint", binName: "oxlint-vize" },
+    { dir: "npm/cli", binName: "vize" },
+    { dir: "npm/linter/oxlint", binName: "oxlint-vize" },
   ] as const;
 
   const checked: string[] = [];
 
   for (const { dir, binName } of binPackages) {
-    const pkgPath = path.join(npmDir, dir, "package.json");
+    const pkgPath = path.join(root, dir, "package.json");
     assert.ok(fs.existsSync(pkgPath), `${dir}/package.json should exist`);
     const json = JSON.parse(fs.readFileSync(pkgPath, "utf-8")) as PackageJson;
 
@@ -190,7 +174,7 @@ test("CLI bin entry files use the portable env-node shebang", () => {
     const binRel = (bin as Record<string, string>)[binName];
     assert.ok(binRel, `${dir}: expected bin.${binName}`);
 
-    const binAbs = path.join(npmDir, dir, binRel);
+    const binAbs = path.join(root, dir, binRel);
     if (!fs.existsSync(binAbs)) {
       // Narrow to existing bin files only and note the gap rather than fail spuriously.
       continue;

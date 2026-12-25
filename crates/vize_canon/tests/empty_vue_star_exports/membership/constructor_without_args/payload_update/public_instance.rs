@@ -166,7 +166,7 @@ fn physical() -> Vec<String> {
     PATHS
         .iter()
         .map(|path| {
-            let current = fs::read_to_string(support::repository().join(path)).unwrap();
+            let current = fs::read_to_string(support::source(path)).unwrap();
             super::forwarded_slot_exports::source_before(path, current)
         })
         .collect()

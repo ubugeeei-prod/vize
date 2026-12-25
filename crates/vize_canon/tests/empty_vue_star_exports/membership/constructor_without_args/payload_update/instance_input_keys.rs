@@ -7,7 +7,7 @@ const RECORD: &str = "tests/_fixtures/tooling/instance-input-keys-11654.json";
 const RECORD_SHA: &str = "42f8f517d05587cc8c889813690f9bebf7887e7ccf9fe91cac056978d2cb9c5a";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.instanceInputKeysSource.v1");
@@ -82,7 +82,7 @@ mod tests {
                     file,
                     super::super::unowned_owned_keys::source_before(
                         path,
-                        fs::read_to_string(support::repository().join(path)).unwrap(),
+                        fs::read_to_string(support::source(path)).unwrap(),
                     ),
                 )
             })

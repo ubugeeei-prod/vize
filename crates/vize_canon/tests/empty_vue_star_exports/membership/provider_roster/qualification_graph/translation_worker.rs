@@ -11,7 +11,7 @@ pub(super) fn successor(previous: &Value, previous_lock: &[u8], lock: &[u8]) -> 
         return Err("exact translation worker lock predecessor");
     }
     let path = "docs/package.json";
-    let docs = fs::read(support::repository().join(path)).map_err(|_| "complete docs manifest")?;
+    let docs = fs::read(support::source(path)).map_err(|_| "complete docs manifest")?;
     let previous_docs =
         before_translation_worker(path, &docs).ok_or("exact translation worker manifest")?;
     Ok(json!({

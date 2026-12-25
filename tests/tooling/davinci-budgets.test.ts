@@ -21,6 +21,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { parseTomlLite } from "../../tools/support/compat/davinci/toml-lite.ts";
+import { rustPackages } from "../../tools/support/repository-layout.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const budgetsPath = path.join(repoRoot, "docs/davinci", "plan", "budgets.toml");
@@ -65,16 +66,19 @@ function ladderNames(): string[] {
 
 function benchSources(): { file: string; text: string }[] {
   const sources: { file: string; text: string }[] = [];
-  for (const root of ["crates", "davinci", path.join("tools", "benchmarks", "crates")]) {
-    for (const pkg of fs.readdirSync(path.join(repoRoot, root))) {
-      const benchesDir = path.join(repoRoot, root, pkg, "benches");
-      if (!fs.existsSync(benchesDir)) continue;
-      for (const name of fs.readdirSync(benchesDir)) {
-        if (!name.endsWith(".rs")) continue;
-        const file = path.join(root, pkg, "benches", name);
-        const text = fs.readFileSync(path.join(repoRoot, file), "utf8");
-        if (text.includes("_with_metrics(")) sources.push({ file, text });
-      }
+  const harnesses = "tools/benchmarks/crates";
+  const packages = [
+    ...rustPackages(repoRoot).map(({ directory }) => directory),
+    ...fs.readdirSync(path.join(repoRoot, harnesses)).map((name) => `${harnesses}/${name}`),
+  ];
+  for (const directory of packages) {
+    const benchesDir = path.join(repoRoot, directory, "benches");
+    if (!fs.existsSync(benchesDir)) continue;
+    for (const name of fs.readdirSync(benchesDir)) {
+      if (!name.endsWith(".rs")) continue;
+      const file = path.join(directory, "benches", name);
+      const text = fs.readFileSync(path.join(repoRoot, file), "utf8");
+      if (text.includes("_with_metrics(")) sources.push({ file, text });
     }
   }
   assert.ok(sources.length > 0, "no davinci bench sources found (bench_with_metrics users)");

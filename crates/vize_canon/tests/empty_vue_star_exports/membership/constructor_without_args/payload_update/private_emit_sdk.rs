@@ -28,7 +28,7 @@ fn load_uncached() -> Value {
     assert_eq!(record["newAssets"].as_array().unwrap().len(), 1);
     for asset in record["newAssets"].as_array().unwrap() {
         let current =
-            fs::read_to_string(support::repository().join(asset["path"].as_str().unwrap()))
+            fs::read_to_string(support::source(asset["path"].as_str().unwrap()))
                 .unwrap();
         let current =
             super::emit_member_infer::source_before(asset["path"].as_str().unwrap(), current);

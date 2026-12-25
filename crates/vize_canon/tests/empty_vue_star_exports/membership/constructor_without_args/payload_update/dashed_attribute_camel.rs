@@ -7,7 +7,7 @@ const RECORD: &str = "tests/_fixtures/tooling/dashed-attribute-camel.json";
 const RECORD_SHA: &str = "a678b71fa4b9fd6d216614a82cd6c5cf44f58715caab1541a8c2a7dc6e1e301d";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.dashedAttributeCamelSource.v1");
@@ -81,7 +81,7 @@ mod tests {
             .iter()
             .map(|file| {
                 let path = file["path"].as_str().unwrap();
-                let current = fs::read_to_string(support::repository().join(path)).unwrap();
+                let current = fs::read_to_string(support::source(path)).unwrap();
                 (
                     file,
                     super::super::component_listener_keys::source_before(path, current),

@@ -7,6 +7,7 @@ import {
   validateManifestEdges,
 } from "../../tools/support/levels/i18n-host-preflight.ts";
 import { edges } from "../../tools/support/levels/i18n-host-contract.ts";
+import { rustPackageDirectory } from "../../tools/support/repository-layout.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
 function state(overrides: Record<string, string> = {}) {
@@ -89,7 +90,7 @@ test("mixed module ownership and missing host manifest edges reject before repla
 test("old manifests reject existing false, quoted or table dependency keys before insertion", () => {
   const original: Record<string, string> = {};
   for (const [name, additions] of edges) {
-    const file = `crates/${name}/Cargo.toml`;
+    const file = `${rustPackageDirectory(root, name)}/Cargo.toml`;
     let source = readFileSync(path.join(root, file), "utf8");
     for (const dependency of additions)
       source = source.replace(`${dependency}.workspace = true\n`, "");
@@ -98,7 +99,7 @@ test("old manifests reject existing false, quoted or table dependency keys befor
   validateManifestEdges((file) => original[file], true);
   for (const [name, additions] of edges)
     for (const dependency of additions) {
-      const file = `crates/${name}/Cargo.toml`;
+      const file = `${rustPackageDirectory(root, name)}/Cargo.toml`;
       for (const declaration of [
         `${dependency}.workspace = false`,
         `"${dependency}".workspace = false`,

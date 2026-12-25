@@ -8,7 +8,7 @@ const RECORD: &str = "tests/_fixtures/tooling/shared-kebab-case.json";
 const RECORD_SHA: &str = "8cca9098b24f14c0f1ac1407c55e0e8f8ea9910966d58714b5609923c7204869";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.sharedKebabCaseSource.v1");

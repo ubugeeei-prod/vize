@@ -23,12 +23,10 @@ pub(super) fn before_source_distribution(path: &str, body: &[u8]) -> Option<Vec<
         return None;
     }
     let predecessor = if path == "tools/package.json" {
-        support::repository()
-            .join("tests/_fixtures/byte-custody")
+        support::source("tests/_fixtures/byte-custody")
             .join(path)
     } else {
-        support::repository()
-            .join("tests/_fixtures/tooling/modular-lib-dependencies")
+        support::source("tests/_fixtures/tooling/modular-lib-dependencies")
             .join(format!("{path}.before.txt"))
     };
     let bytes = std::fs::read(predecessor).ok()?;

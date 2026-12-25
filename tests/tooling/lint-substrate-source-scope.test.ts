@@ -18,6 +18,11 @@ import {
   localImportInputs,
   planToolingTests,
 } from "../../tools/support/compat/github/plan-tooling-tests.mjs";
+import {
+  inJavascriptRoots,
+  inRustRoots,
+  productRoots,
+} from "../../tools/support/repository-layout.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const ledger = "docs/davinci/plan/lint-substrate-ledger.tsv";
@@ -97,20 +102,20 @@ void test("the mandatory source inventory and exact stale-ledger reader remain e
 void test("actual Rust and npm product sources retain no ledger read consumer", () => {
   const tracked = execFileSync(
     "git",
-    ["ls-files", "-z", "--", "crates", "davinci", "npm", "tests/davinci_test_support"],
+    ["ls-files", "-z", "--", ...productRoots, "tests/davinci_test_support"],
     { cwd: root, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 },
   ).split("\0");
   const sources = tracked.filter((path) =>
-    path.startsWith("npm/")
+    inJavascriptRoots(path)
       ? /\.(?:[cm]?[jt]sx?|json|vue|sh|py|ya?ml|toml)$/u.test(path)
       : /(?:\.rs|(?:^|\/)Cargo\.toml)$/u.test(path),
   );
   assert.equal(
-    sources.some((path) => path.startsWith("crates/")),
+    sources.some((path) => inRustRoots(path)),
     true,
   );
   assert.equal(
-    sources.some((path) => path.startsWith("npm/")),
+    sources.some((path) => inJavascriptRoots(path)),
     true,
   );
   for (const path of sources)

@@ -8,7 +8,7 @@ const RECORD: &str = "tests/_fixtures/tooling/generic-constructor-bound-instance
 const RECORD_SHA: &str = "aa01b902b0632c718a040db50a8da37fff14b77d86a95f55184bfcf7cdc6c48a";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(
@@ -70,7 +70,7 @@ mod tests {
             let path = file["path"].as_str().unwrap();
             let current = super::super::instance_spread_probe::source_before(
                 path,
-                fs::read_to_string(support::repository().join(path)).unwrap(),
+                fs::read_to_string(support::source(path)).unwrap(),
             );
             assert!(is_after(&current, file), "{path}");
             let previous = source_before(path, current.clone());

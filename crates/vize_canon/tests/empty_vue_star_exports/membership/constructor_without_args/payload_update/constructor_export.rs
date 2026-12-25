@@ -35,7 +35,7 @@ pub(super) fn source_before(path: &str, current: String) -> String {
         previous = previous.replacen(addition, "", 1);
     }
     let frozen = fs::read_to_string(
-        support::repository().join(format!("tests/_fixtures/byte-custody/{SOURCE}")),
+        support::source(format!("tests/_fixtures/byte-custody/{SOURCE}")),
     )
     .unwrap();
     assert_eq!(previous.len(), 12_480);
@@ -142,7 +142,7 @@ fn before_public_props(path: &str, mut current: String) -> String {
 
 #[test]
 fn constructor_export_preserves_the_complete_frozen_predecessor() {
-    let current = fs::read_to_string(support::repository().join(SOURCE)).unwrap();
+    let current = fs::read_to_string(support::source(SOURCE)).unwrap();
     let previous = source_before(SOURCE, current.clone());
     assert_eq!(support::hash(previous.as_bytes()), BEFORE);
     assert_eq!(source_before(SOURCE, previous.clone()), previous);

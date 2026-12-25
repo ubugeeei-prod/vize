@@ -334,7 +334,7 @@ pub(super) fn authorize(previous: &Value, lock: &[u8], package: &[u8]) -> Checke
     }
     let predecessor = oracle_update();
     let jsx_oracle =
-        fs::read(support::repository().join(JSX_ORACLE)).map_err(|_| "complete JSX oracle")?;
+        fs::read(support::source(JSX_ORACLE)).map_err(|_| "complete JSX oracle")?;
     if verify_oracle_update(previous, &predecessor, lock, package, &jsx_oracle).is_ok() {
         return Ok(Some(predecessor));
     }
@@ -354,11 +354,11 @@ pub(super) fn authorize(previous: &Value, lock: &[u8], package: &[u8]) -> Checke
             .unwrap_or(picomatch_predecessor);
     let workspace = node_forge_security::reconstruct_workspace_predecessor(&runtime_predecessor)
         .unwrap_or(runtime_predecessor);
-    let tests_package = fs::read(support::repository().join(TESTS_PACKAGE))
+    let tests_package = fs::read(support::source(TESTS_PACKAGE))
         .map_err(|_| "complete tests manifest")?;
-    let oracle = fs::read(support::repository().join(SETUP_AWAIT_ORACLE))
+    let oracle = fs::read(support::source(SETUP_AWAIT_ORACLE))
         .map_err(|_| "complete setup-await oracle manifest")?;
-    let support_script = fs::read(support::repository().join(SETUP_AWAIT_SUPPORT))
+    let support_script = fs::read(support::source(SETUP_AWAIT_SUPPORT))
         .map_err(|_| "complete setup-await support script")?;
     let graph = QualificationGraph {
         lock,
@@ -383,12 +383,12 @@ pub(super) fn authorize(previous: &Value, lock: &[u8], package: &[u8]) -> Checke
     let predecessor_bytes = fs::read(support::corpus().join(LOCKFILE_UPDATE))
         .map_err(|_| "complete Parcel qualification predecessor")?;
     let update = parcel_update();
-    let parcel_manifest = fs::read(support::repository().join(PARCEL_MANIFEST))
+    let parcel_manifest = fs::read(support::source(PARCEL_MANIFEST))
         .map_err(|_| "complete Parcel native manifest")?;
-    let cargo_workspace = fs::read(support::repository().join(CARGO_WORKSPACE))
+    let cargo_workspace = fs::read(support::source(CARGO_WORKSPACE))
         .map_err(|_| "complete Cargo workspace manifest")?;
     let cargo_lock =
-        fs::read(support::repository().join(CARGO_LOCK)).map_err(|_| "complete Cargo lockfile")?;
+        fs::read(support::source(CARGO_LOCK)).map_err(|_| "complete Cargo lockfile")?;
     let graph = ParcelQualificationGraph {
         lock,
         package,
@@ -403,13 +403,13 @@ pub(super) fn authorize(previous: &Value, lock: &[u8], package: &[u8]) -> Checke
     let predecessor_bytes = fs::read(support::corpus().join(PARCEL_UPDATE))
         .map_err(|_| "complete JavaScript tooling qualification predecessor")?;
     let update = tooling_update();
-    let babel_manifest = fs::read(support::repository().join(BABEL_MANIFEST))
+    let babel_manifest = fs::read(support::source(BABEL_MANIFEST))
         .map_err(|_| "complete Babel manifest")?;
-    let eslint_manifest = fs::read(support::repository().join(ESLINT_MANIFEST))
+    let eslint_manifest = fs::read(support::source(ESLINT_MANIFEST))
         .map_err(|_| "complete ESLint manifest")?;
-    let oxlint_manifest = fs::read(support::repository().join(OXLINT_MANIFEST))
+    let oxlint_manifest = fs::read(support::source(OXLINT_MANIFEST))
         .map_err(|_| "complete Oxlint manifest")?;
-    let prettier_manifest = fs::read(support::repository().join(PRETTIER_MANIFEST))
+    let prettier_manifest = fs::read(support::source(PRETTIER_MANIFEST))
         .map_err(|_| "complete Prettier manifest")?;
     let graph = ToolingQualificationGraph {
         lock,
@@ -427,7 +427,7 @@ pub(super) fn authorize(previous: &Value, lock: &[u8], package: &[u8]) -> Checke
     let predecessor_bytes = fs::read(support::corpus().join(TOOLING_UPDATE))
         .map_err(|_| "complete Fresco qualification predecessor")?;
     let update = fresco_update();
-    let fresco_manifest = fs::read(support::repository().join(FRESCO_MANIFEST))
+    let fresco_manifest = fs::read(support::source(FRESCO_MANIFEST))
         .map_err(|_| "complete Fresco manifest")?;
     let graph = FrescoQualificationGraph {
         lock,

@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { inRustRoots } from "../../tools/support/repository-layout.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const npmStabilityLink =
@@ -156,9 +157,7 @@ test("Rust crate stability table matches Cargo metadata and crate documentation"
   ) as { packages: CargoPackage[] };
   const publishableCrates = metadata.packages.filter(
     (pkg) =>
-      ["crates", "davinci"].some((directory) =>
-        path.relative(root, pkg.manifest_path).startsWith(`${directory}${path.sep}`),
-      ) &&
+      inRustRoots(path.relative(root, pkg.manifest_path).split(path.sep).join("/")) &&
       (pkg.publish === null || pkg.publish.length > 0),
   );
 

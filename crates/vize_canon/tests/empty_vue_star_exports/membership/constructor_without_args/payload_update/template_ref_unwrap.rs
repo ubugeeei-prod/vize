@@ -7,7 +7,7 @@ const RECORD: &str = "tests/_fixtures/tooling/shared-template-ref-unwrap.json";
 const RECORD_SHA: &str = "65387e707f6c3dfad315dbaca797dbd36fbe2da5edfaba39321fe37b783151f2";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.sharedTemplateRefUnwrapSource.v1");
@@ -79,7 +79,7 @@ mod tests {
         let record = record();
         for file in record["files"].as_array().unwrap() {
             let path = file["path"].as_str().unwrap();
-            let current = fs::read_to_string(support::repository().join(path)).unwrap();
+            let current = fs::read_to_string(support::source(path)).unwrap();
             let current = super::super::usage_helpers::source_before(path, current);
             assert!(is_after(&current, file), "{path}");
             let previous = source_before(path, current.clone());

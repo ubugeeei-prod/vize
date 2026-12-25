@@ -130,7 +130,7 @@ mod tests {
         let record = load();
         for file in record["files"].as_array().unwrap() {
             let path = file["path"].as_str().unwrap();
-            let body = std::fs::read_to_string(super::support::repository().join(path)).unwrap();
+            let body = std::fs::read_to_string(super::support::source(path)).unwrap();
             let body = super::super::strict_extra_keys::source_before(path, body);
             let body = super::super::integrated_source::repair_before(path, body);
             assert_eq!(forward(source_edits_before(path, body.clone()), file), body);
@@ -157,7 +157,7 @@ mod tests {
         let record = load();
         for file in record["files"].as_array().unwrap() {
             let path = file["path"].as_str().unwrap();
-            let body = std::fs::read_to_string(super::support::repository().join(path)).unwrap();
+            let body = std::fs::read_to_string(super::support::source(path)).unwrap();
             let body = super::super::strict_extra_keys::source_before(path, body);
             let body = super::super::integrated_source::repair_before(path, body);
             let before = file["edits"][0]["before"].as_str().unwrap();
