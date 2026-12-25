@@ -90,7 +90,8 @@ bun check --no-script --runExternalCode
 ```
 
 If your root `tsconfig.json` only lists `references`, as create-vue sets it up, the root checks no files
-and referenced projects do not inherit its mapper. Put `contentMappers` in `tsconfig.app.json` and run
+and referenced projects do not inherit its settings. Put `contentMappers`, and for Vue 2.7 also
+`vueCompilerOptions.target`, in `tsconfig.app.json` or a base config it extends, and run
 `tsc -b --runExternalCode` or `tsc --runExternalCode --noEmit -p tsconfig.app.json`. The
 [content mapper guide](../../guide/content-mapper.md#project-references-solution-style-tsconfig) has the details.
 
