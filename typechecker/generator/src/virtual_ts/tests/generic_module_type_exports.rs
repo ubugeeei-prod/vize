@@ -262,7 +262,7 @@ const modelValue = ref() as Ref<T | 'indeterminate'>
 
     assert_eq!(
         virtual_ts
-            .matches("__vizeSlotOutlet((undefined as unknown as $Slots<T> & Record<string, unknown>)[\"default\"])")
+            .matches("__vizeSlotOutlet((undefined as unknown as Readonly<$Slots<T>> & $Slots<T> & Record<string, unknown>)[\"default\"])")
             .count(),
         1,
         "the outlet must read the slots of this setup's T, not its default:\n{virtual_ts}"
