@@ -43,6 +43,16 @@ rustRoots: List<String> = List(
 /// Every file below a Rust root.
 rustSources: List<String> = rustRoots.map((root) -> "\(root)/**")
 
+/// Follows `rustSources` in the filter of a workflow that builds no test target,
+/// `cfg(test)` module or snapshot, so a change to only those leaves it alone.
+/// Later patterns win: test fixture and program directories stay included
+/// because library sources embed files from them.
+rustTestOnlyExclusions: List<String> =
+  List("tests/**", "src/**/tests.rs", "src/**/tests/**", "src/**/snapshots/**")
+    .flatMap((testOnly) -> rustRoots.map((root) -> "!\(root)/**/\(testOnly)"))
+  + List("_fixtures", "fixtures", "programs", "snapshots")
+    .flatMap((embedded) -> rustRoots.map((root) -> "\(root)/**/tests/\(embedded)/**"))
+
 /// `hashFiles` arguments for the sources and manifests of every Rust package.
 rustHashInputs: String =
   (rustRoots.map((root) -> "'\(root)/**/*.rs'") + rustRoots.map((root) -> "'\(root)/**/Cargo.toml'"))

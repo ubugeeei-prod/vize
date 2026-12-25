@@ -27,19 +27,10 @@ on {
       ".x/support/github/release-platforms.ts"
       ".x/support/github/build-napi-package.ts"
       ".x/support/github/clean-node-binaries.ts"
-      // Release builds never compile test targets, cfg(test) modules or
-      // snapshots, so a push changing only those leaves the warm disks
-      // current. Later patterns win: test fixture and program directories stay
-      // included because library sources embed files from them.
-      for (testOnly in List("tests/**", "src/**/tests.rs", "src/**/tests/**", "src/**/snapshots/**")) {
-        for (root in layout.rustRoots) {
-          "!\(root)/**/\(testOnly)"
-        }
-      }
-      for (embedded in List("_fixtures", "fixtures", "programs", "snapshots")) {
-        for (root in layout.rustRoots) {
-          "\(root)/**/tests/\(embedded)/**"
-        }
+      // Release builds compile no tests, so a push changing only those leaves
+      // the warm disks current.
+      for (pattern in layout.rustTestOnlyExclusions) {
+        pattern
       }
     }
   }
