@@ -44,8 +44,10 @@ function relativeInsideAliasedReleaseSmokeRoot(root: string, target: string): st
   const targetParts = target.split("/");
   const rootPartsLower = rootParts.map((part) => part.toLowerCase());
   const targetPartsLower = targetParts.map((part) => part.toLowerCase());
-  const markerIndex = rootPartsLower.findIndex((part) => part.startsWith("vz-"));
-  if (markerIndex === -1 || rootPartsLower[markerIndex + 1] !== "fresh") return null;
+  const markerIndex = rootPartsLower.findIndex(
+    (part, index) => part.startsWith("vz-") && rootPartsLower[index + 1] === "fresh",
+  );
+  if (markerIndex === -1) return null;
 
   const suffix = rootPartsLower.slice(markerIndex);
   const lastStart = targetParts.length - suffix.length;
