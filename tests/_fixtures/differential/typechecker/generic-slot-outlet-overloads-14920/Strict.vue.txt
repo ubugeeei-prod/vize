@@ -1,0 +1,9 @@
+<script setup lang="ts" generic="T, Readonly">
+defineSlots<{ submit?(props: { loading: boolean }): unknown; data?(props: { value: T }): unknown }>()
+const loading = undefined as boolean | undefined
+</script>
+<template>
+  <slot name="submit" :loading="true" />
+  <slot name="submit" :loading="loading" />
+  <slot name="data" :value="42" />
+</template>

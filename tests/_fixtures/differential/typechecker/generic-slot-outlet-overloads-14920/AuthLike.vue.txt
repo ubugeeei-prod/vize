@@ -1,0 +1,11 @@
+<script setup lang="ts" generic="T">
+type DynamicSlots<T> = Record<`${keyof T extends string ? keyof T : never}-field` | (string & {}), (props: { state: T }) => unknown>
+type OtherSlots<T> = Record<`${keyof T extends string ? keyof T : never}-label` | (string & {}), (props?: {}) => unknown>
+type Slots<T> = { submit?(props: { loading: boolean }): unknown } & DynamicSlots<T> & OtherSlots<T>
+const slots = defineSlots<Slots<T>>()
+const props: { loading?: boolean } = {}
+</script>
+<template>
+  <slot name="submit" :loading="props.loading"><div /></slot>
+  <slot name="submit" :loading="props.loading" />
+</template>

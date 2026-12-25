@@ -72012,6 +72012,45 @@
       }
     },
     {
+      "id": "typechecker/regression/generic-slot-outlet-overloads-14920",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "generic-slot-outlet-overloads-14920/AuthLike.vue.txt",
+          "sha256": "b6b413d2ffdabc67d4cbc4fd2dabaa243c518313d806b2a7a675f0c41e708216",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "generic-slot-outlet-overloads-14920/Strict.vue.txt",
+          "sha256": "2c3dc28455a41922aa2dae3e29f2be8ab2c891925eb245c6a7229789446f2007",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "generic-slot-outlet-overloads-14920/tsconfig.json.txt",
+          "sha256": "c5b5beb2f99c1520536749a44de7f7fb07811f7e77631277cb19ea2bde1d7b5d",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "check_canon_nuxt_parity_cli::check_generic_slot_outlet_preserves_applicable_overloads; named and mapped generic slots retain Vue defineSlots intersection semantics; strict controls retain TS2322."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/global-augmentation-stub-precedence",
       "state": "active",
       "targets": [

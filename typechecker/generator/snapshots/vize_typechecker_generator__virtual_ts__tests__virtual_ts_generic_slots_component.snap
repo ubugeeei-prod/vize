@@ -181,7 +181,7 @@ function onClick(): void {
   type $SlotNameConstraint<T> = unknown extends T ? any : T extends object ? T & Record<PropertyKey, unknown> : T;
   type $SlotNameBound0 = $SlotNameConstraint<string>;
   void (undefined as unknown as { [K in keyof $Slots<$SlotNameBound0>]: unknown }[/*__vizeSlotNameCheck__*/"default"]);
-  __vizeSlotOutlet((undefined as unknown as $Slots<T> & Record<string, unknown>)["default"])({
+  __vizeSlotOutlet((undefined as unknown as Readonly<$Slots<T>> & $Slots<T> & Record<string, unknown>)["default"])({
     "value": value,
   });
 
