@@ -29,6 +29,7 @@ runs {
   steps = new Listing {
     ci.use("./.github/actions/cache-vp-bootstrap")
     ci.workspaceVp()
+    ci.use("./.github/actions/cache-rust-toolchain")
     ci.rust("1.100.0")
     new Dynamic {
       uses = "./.github/actions/setup-wild-http-recovery"

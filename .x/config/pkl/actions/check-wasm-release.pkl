@@ -12,6 +12,7 @@ runs {
         `package-manager-cache` = false
       }
     }
+    ci.use("./.github/actions/cache-rust-toolchain")
     new Dynamic {
       uses = ci.setupRust
       with {

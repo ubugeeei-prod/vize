@@ -25,6 +25,7 @@ on {
       ".github/actions/setup-rust-sticky-cache/**"
       ".github/actions/reuse-rust-target/**"
       ".github/actions/cache-vp-bootstrap/**"
+      ".github/actions/cache-rust-toolchain/**"
       ".github/workflows/rust-pr-target-seed.yml"
       ".github/scripts/workflows/rust-pr-target-seed/**"
       "package.json"
@@ -268,6 +269,27 @@ jobs {
         name = "Build the CI addon like UI conformance"
         `if` = "${{ matrix.lane == 'js-packages' }}"
         run = "vp run --filter './ffi/node' build:ci"
+      }
+    }
+  }
+
+  // Writes the rust-toolchain.toml channel with every component and target it
+  // lists. The tooling, application and WASM check lanes restore it before
+  // dtolnay/rust-toolchain, so rustup downloads nothing in pull requests.
+  `seed-rust-toolchain` {
+    name = "Seed the pinned Rust toolchain"
+    `if` = "github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule')"
+    permissions {
+      contents = "read"
+      actions = "write"
+    }
+    `runs-on` = ci.linuxLight
+    `timeout-minutes` = 10
+    steps = new Listing {
+      ci.use(ci.checkout)
+      new Dynamic {
+        uses = "./.github/actions/cache-rust-toolchain"
+        with { save = "true" }
       }
     }
   }

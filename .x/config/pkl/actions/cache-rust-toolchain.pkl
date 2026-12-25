@@ -1,0 +1,65 @@
+import "../../../ci/lib/Actions.pkl" as ci
+
+name = "Cache the pinned Rust toolchain"
+description = "Restore the rust-toolchain.toml channel with every component and target it lists, so rustup finds them installed instead of downloading them. Only a trusted default-branch run that asks to save writes the entry."
+
+inputs {
+  save {
+    description = "Install the complete toolchain and save it when the event is a trusted default-branch run and no entry exists. Pull requests and the merge queue only restore."
+    required = false
+    ["default"] = "false"
+  }
+}
+
+// One entry per rust-toolchain.toml: a channel bump or a new component or
+// target changes the key, so a lane never restores a toolchain that differs
+// from the one the file asks for. Linux x64 only, where every Check lane runs.
+local toolchainKey = "rust-toolchain-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('rust-toolchain.toml') }}"
+
+runs {
+  using = "composite"
+  steps = new Listing {
+    new Dynamic {
+      name = "Resolve the pinned Rust toolchain directory"
+      id = "toolchain"
+      `if` = "${{ runner.os == 'Linux' && runner.arch == 'X64' }}"
+      shell = "bash"
+      env {
+        EVENT_NAME = "${{ github.event_name }}"
+        REF = "${{ github.ref }}"
+        DEFAULT_BRANCH = "${{ github.event.repository.default_branch }}"
+        SAVE_REQUESTED = "${{ inputs.save }}"
+      }
+      run = ci.actionScript("resolve-the-pinned-rust-toolchain-directory.sh")
+    }
+    // A saving run only looks the entry up: an existing one is left alone.
+    new Dynamic {
+      name = "Restore the pinned Rust toolchain"
+      id = "restore"
+      `if` = "${{ steps.toolchain.outputs.path != '' }}"
+      uses = "actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae"  // v5
+      with {
+        path = "${{ steps.toolchain.outputs.path }}"
+        key = toolchainKey
+        `lookup-only` = "${{ steps.toolchain.outputs.save }}"
+      }
+    }
+    new Dynamic {
+      name = "Install every component and target the toolchain file lists"
+      id = "install"
+      `if` = "${{ steps.toolchain.outputs.save == 'true' && steps.restore.outputs.cache-hit != 'true' }}"
+      shell = "bash"
+      env { CHANNEL = "${{ steps.toolchain.outputs.channel }}" }
+      run = ci.actionScript("install-every-component-and-target-the-toolchain-file-lists.sh")
+    }
+    new Dynamic {
+      name = "Save the pinned Rust toolchain from a trusted default branch"
+      `if` = "${{ steps.install.outcome == 'success' }}"
+      uses = "actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae"  // v5
+      with {
+        path = "${{ steps.toolchain.outputs.path }}"
+        key = toolchainKey
+      }
+    }
+  }
+}

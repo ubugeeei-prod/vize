@@ -1,0 +1,13 @@
+amends "../../../../../../../ci/lib/ShellScript.pkl"
+
+interpreter = "bash"
+
+commands {
+  #"""
+  # The lanes install the minimal profile and rustup adds the file's components
+  # and targets on top. The saved directory holds exactly that, without docs.
+  rustup toolchain install "$CHANNEL" --profile minimal --no-self-update
+  rustup toolchain install --no-self-update
+  rustup component list --installed --toolchain "$CHANNEL"
+  """#
+}
