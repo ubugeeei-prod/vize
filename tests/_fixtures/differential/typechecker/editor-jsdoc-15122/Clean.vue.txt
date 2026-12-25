@@ -1,0 +1,5 @@
+<script setup>
+/** @param {number} amount */
+const format = (amount) => amount.toFixed(2)
+format(42)
+</script>

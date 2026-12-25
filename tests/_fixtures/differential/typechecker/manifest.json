@@ -71033,6 +71033,44 @@
       }
     },
     {
+      "id": "typechecker/regression/editor-jsdoc-15122",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "editor-jsdoc-15122/Clean.vue.txt",
+          "sha256": "fcbe38b67d8ee02bf6ab5fda0e1f67cbb5329a51c2d18019f482771a15ad3cbd",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "editor-jsdoc-15122/Broken.vue.txt",
+          "sha256": "221d3ebdf49c1bafc8b03503a9c891016fe7413102a115c385e6e56b8c60ff9a",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "editor-jsdoc-15122/tsconfig.json.txt",
+          "sha256": "47a8aa189f2f55e89a7c4ac1d305b70c03c8ef2e2a918d381fb6dcf6549e59ef",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "js"
+            ],
+            "selector": "jsdoc_editor::native_editor_uses_jsdoc_types_and_check_js_policy; pins the actual clean and broken JavaScript SFCs with allowJs/checkJs. Input-only registration for shared Canon generation; native editor acceptance remains covered by the LSP regression."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/editor-mirror-hash-sampling",
       "state": "active",
       "targets": [

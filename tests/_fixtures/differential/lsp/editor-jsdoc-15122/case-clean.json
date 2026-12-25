@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "lsp/regression/editor-jsdoc-15122-clean",
+  "provenance": {
+    "fixCommit": "664bd92f501f97d03ff9fa82909ba9a762448e2b",
+    "issue": 15122,
+    "witnessPath": "language_tools/server/tests/jsdoc_editor.rs",
+    "witnessTest": "native_editor_uses_jsdoc_types_and_check_js_policy",
+    "inputOrigin": "The minimized issue reproduction and wrong property/argument control used by the native editor regression.",
+    "contractOrigin": "Exact authored hover and complete diagnostic packets are independently specified from JSDoc number semantics and compared with the native editor."
+  },
+  "files": [
+    {
+      "source": "Clean.vue.txt",
+      "runtimePath": "Clean.vue",
+      "sha256": "fcbe38b67d8ee02bf6ab5fda0e1f67cbb5329a51c2d18019f482771a15ad3cbd"
+    },
+    {
+      "source": "tsconfig.json.txt",
+      "runtimePath": "tsconfig.json",
+      "sha256": "47a8aa189f2f55e89a7c4ac1d305b70c03c8ef2e2a918d381fb6dcf6549e59ef"
+    }
+  ],
+  "entry": "Clean.vue",
+  "expected": {
+    "source": "responses.expected.json",
+    "sha256": "329f58acc16ea49919e15e134bc8c737823036151f3999c725057f9fc2ca1cea"
+  },
+  "method": "textDocument/hover",
+  "documentVersion": 1,
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": true,
+    "hover": true,
+    "ecosystem": false
+  },
+  "initialDiagnostics": [],
+  "scope": "JavaScript SFC JSDoc is read by the editor; no native whole-product parity claim."
+}

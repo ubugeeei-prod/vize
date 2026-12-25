@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "id": "lsp/regression/editor-jsdoc-15122-broken",
+  "provenance": {
+    "fixCommit": "664bd92f501f97d03ff9fa82909ba9a762448e2b",
+    "issue": 15122,
+    "witnessPath": "language_tools/server/tests/jsdoc_editor.rs",
+    "witnessTest": "native_editor_uses_jsdoc_types_and_check_js_policy",
+    "inputOrigin": "The minimized issue reproduction and wrong property/argument control used by the native editor regression.",
+    "contractOrigin": "Exact authored hover and complete diagnostic packets are independently specified from JSDoc number semantics and compared with the native editor."
+  },
+  "files": [
+    {
+      "source": "Broken.vue.txt",
+      "runtimePath": "Broken.vue",
+      "sha256": "221d3ebdf49c1bafc8b03503a9c891016fe7413102a115c385e6e56b8c60ff9a"
+    },
+    {
+      "source": "tsconfig.json.txt",
+      "runtimePath": "tsconfig.json",
+      "sha256": "47a8aa189f2f55e89a7c4ac1d305b70c03c8ef2e2a918d381fb6dcf6549e59ef"
+    }
+  ],
+  "entry": "Broken.vue",
+  "expected": {
+    "source": "responses.expected.json",
+    "sha256": "329f58acc16ea49919e15e134bc8c737823036151f3999c725057f9fc2ca1cea"
+  },
+  "method": "textDocument/hover",
+  "documentVersion": 1,
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": true,
+    "hover": true,
+    "ecosystem": false
+  },
+  "initialDiagnostics": [
+    {
+      "code": 2339,
+      "message": "Property 'missing' does not exist on type 'number'.",
+      "range": {
+        "start": {
+          "line": 2,
+          "character": 34
+        },
+        "end": {
+          "line": 2,
+          "character": 41
+        }
+      },
+      "severity": 1,
+      "source": "vize/types"
+    },
+    {
+      "code": 2345,
+      "message": "Argument of type 'string' is not assignable to parameter of type 'number'.",
+      "range": {
+        "start": {
+          "line": 3,
+          "character": 7
+        },
+        "end": {
+          "line": 3,
+          "character": 14
+        }
+      },
+      "severity": 1,
+      "source": "vize/types"
+    }
+  ],
+  "scope": "JavaScript SFC JSDoc is read by the editor; no native whole-product parity claim."
+}

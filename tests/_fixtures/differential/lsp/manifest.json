@@ -3101,6 +3101,98 @@
       }
     },
     {
+      "id": "lsp/regression/editor-jsdoc-15122-broken",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "editor-jsdoc-15122",
+        "files": [
+          {
+            "path": "Broken.vue.txt",
+            "sha256": "221d3ebdf49c1bafc8b03503a9c891016fe7413102a115c385e6e56b8c60ff9a"
+          },
+          {
+            "path": "tsconfig.json.txt",
+            "sha256": "47a8aa189f2f55e89a7c4ac1d305b70c03c8ef2e2a918d381fb6dcf6549e59ef"
+          }
+        ]
+      },
+      "case": {
+        "path": "editor-jsdoc-15122/case-broken.json",
+        "sha256": "155c5793bda91c70d3a2b0749f6ca89575f7530c19749e8b6211793abe475456"
+      },
+      "requestCount": 2,
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": true,
+        "hover": true,
+        "ecosystem": false
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "js"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lsp/regression/editor-jsdoc-15122-clean",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "editor-jsdoc-15122",
+        "files": [
+          {
+            "path": "Clean.vue.txt",
+            "sha256": "fcbe38b67d8ee02bf6ab5fda0e1f67cbb5329a51c2d18019f482771a15ad3cbd"
+          },
+          {
+            "path": "tsconfig.json.txt",
+            "sha256": "47a8aa189f2f55e89a7c4ac1d305b70c03c8ef2e2a918d381fb6dcf6549e59ef"
+          }
+        ]
+      },
+      "case": {
+        "path": "editor-jsdoc-15122/case-clean.json",
+        "sha256": "41f95d95918db7681f38cafdc306c2991875081e764dd6b9c52084061b50a3fb"
+      },
+      "requestCount": 2,
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": true,
+        "hover": true,
+        "ecosystem": false
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "js"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "lsp/regression/exit-editor-session-removal",
       "state": "active",
       "targets": [
