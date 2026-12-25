@@ -20,6 +20,7 @@ use vize_typechecker_input::{
 };
 
 mod collect;
+mod content_mapper_hint;
 mod default_imports;
 mod diagnostics;
 mod direct;
