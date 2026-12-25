@@ -16,7 +16,7 @@ const pack = JSON.parse(
 );
 const hash = (text: string) => createHash("sha256").update(text).digest("hex");
 const fromUi = createRequire(
-  process.env.VIZE_TEST_VUE_PACKAGE ?? new URL("../../ui/ui/package.json", import.meta.url),
+  process.env.VIZE_TEST_VUE_PACKAGE ?? new URL("../../ui/core/package.json", import.meta.url),
 );
 const fromVue = createRequire(fromUi.resolve("vue/package.json"));
 const fromSfc = createRequire(fromVue.resolve("@vue/compiler-sfc/package.json"));

@@ -56,4 +56,4 @@ export default defineConfig({}).withVue({
 
 - [エコシステムと Nuxt のルール](../ecosystem.md)
 - [全ルール](../all.md)
-- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/ecosystem/router_link_require_to.rs)
+- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/ecosystem/router_link_require_to.rs)

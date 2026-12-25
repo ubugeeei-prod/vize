@@ -26,10 +26,10 @@ void test("byte identity only qualifies a closed set of feature-gated changes", 
     "compiler/sfc/src/parse/native.rs",
     "compiler/sfc/src/compile_script/inline/compiler/model.rs",
     "compiler/sfc/src/bundler/blocks.rs",
-    "ffi/ffi/src/napi/sfc/bundler.rs",
+    "ffi/core/src/napi/sfc/bundler.rs",
     "Cargo.toml",
     "Cargo.lock",
-    "ffi/ffi/build.rs",
+    "ffi/core/build.rs",
     ".x/support/compat/npm/stock-addon-rustc.rs",
     "unknown/production.rs",
     "docs/input.vue",
@@ -95,7 +95,7 @@ void test("runtime qualification authenticates images and rejects forged scope o
       return {
         revision,
         pluginHostBuildId,
-        manifest: "ffi/ffi/Cargo.toml",
+        manifest: "ffi/core/Cargo.toml",
         target: { name: "vize_ffi", kind: ["cdylib"], source: "src/lib.rs" },
         lock: createHash("sha256")
           .update(execFileSync("git", ["show", `${revision}:Cargo.lock`], { cwd: root }))

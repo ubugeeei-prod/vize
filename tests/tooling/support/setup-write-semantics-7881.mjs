@@ -5,7 +5,7 @@ import { Script } from "node:vm";
 const evidence = { vue: null, observations: [] };
 try {
   assert.equal(process.env.NODE_ENV, "production");
-  const fromUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
+  const fromUi = createRequire(new URL("../../../ui/core/package.json", import.meta.url));
   const vue = fromUi("vue-vapor-runtime");
   assert.equal(vue.version, "3.6.0-rc.9");
   evidence.vue = vue.version;

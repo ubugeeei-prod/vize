@@ -226,7 +226,7 @@ function run(base, head, destination) {
       "--profile",
       "ci-opt",
       "--manifest-path",
-      "../../ffi/ffi/Cargo.toml",
+      "../../ffi/core/Cargo.toml",
       "-p",
       "vize_ffi",
       "--features",

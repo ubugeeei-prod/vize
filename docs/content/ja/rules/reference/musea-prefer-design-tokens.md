@@ -82,4 +82,4 @@ export default defineConfig({}).withVue({
 - [Musea ルール](../musea.md)
 - [ルールのオプション](../options.md)
 - [全ルール](../all.md)
-- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/musea/prefer_design_tokens.rs)
+- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/musea/prefer_design_tokens.rs)

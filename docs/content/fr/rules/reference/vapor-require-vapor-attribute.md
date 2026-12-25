@@ -61,4 +61,4 @@ Lancez ensuite `vp run lint`.
 
 - [Règles Vapor](../vapor.md)
 - [Toutes les règles](../all.md)
-- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/opinionated/vapor/require_vapor_attribute.rs)
+- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/opinionated/vapor/require_vapor_attribute.rs)

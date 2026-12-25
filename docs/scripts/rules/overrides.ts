@@ -56,29 +56,29 @@ export const overrides: Record<string, RuleExample> = {
   "css/prefer-nested-selectors": pair(
     vue("<style scoped>\n.card .title { color: red; }\n</style>"),
     vue("<style scoped>\n.card { .title { color: red; } }\n</style>"),
-    "linter/linter/src/rules/css/prefer_nested_selectors.rs",
+    "linter/core/src/rules/css/prefer_nested_selectors.rs",
   ),
   "vue/no-invalid-html-attribute": pair(
     template('<a href="/guide" rel="stylesheet">Guide</a>'),
     template('<a href="/guide" rel="help">Guide</a>'),
-    "linter/linter/src/rules/vue/no_invalid_html_attribute.rs",
+    "linter/core/src/rules/vue/no_invalid_html_attribute.rs",
   ),
   "vue/no-deprecated-inline-template": pair(
     template("<Card inline-template><p>Details</p></Card>"),
     template("<Card><p>Details</p></Card>"),
-    "linter/linter/src/rules/vue/no_deprecated_inline_template.rs",
+    "linter/core/src/rules/vue/no_deprecated_inline_template.rs",
   ),
   "vue/no-static-inline-styles": pair(
     template('<p style="color: red">Notice</p>'),
     vue(
       '<template><p class="notice">Notice</p></template>\n<style scoped>.notice { color: red; }</style>',
     ),
-    "linter/linter/src/rules/vue/no_static_inline_styles.rs",
+    "linter/core/src/rules/vue/no_static_inline_styles.rs",
   ),
   "vue/no-undefined-refs": pair(
     vue('<script setup>const message = "Hello";</script>\n<template>{{ missing }}</template>'),
     vue('<script setup>const message = "Hello";</script>\n<template>{{ message }}</template>'),
-    "linter/linter/src/rules/vue/no_undefined_refs.rs",
+    "linter/core/src/rules/vue/no_undefined_refs.rs",
     {
       ruleOptions: { globals: ["formatCount"] },
       note: "`globals` lists names a build step defines for every template, such as `unplugin-auto-import` imports. In a Nuxt project, `vize lint` reads the auto-imports from the generated `.nuxt/types/imports.d.ts` and adds them, so they need no entry; until `nuxi prepare` has generated that file, the rule is skipped with a notice. Names are exact. Options do not enable the rule. Later layers replace the list; an empty list clears inherited names.",
@@ -93,12 +93,12 @@ export const overrides: Record<string, RuleExample> = {
     template(
       '<p v-if="ready">Ready</p>\n<template v-else><p v-for="item in items" :key="item.id">{{ item.name }}</p></template>',
     ),
-    "linter/linter/src/rules/vue/no_use_v_else_with_v_for.rs",
+    "linter/core/src/rules/vue/no_use_v_else_with_v_for.rs",
   ),
   "vue/no-multiple-template-root": pair(
     template("<p>First</p>\n<p>Second</p>"),
     template("<section><p>First</p><p>Second</p></section>"),
-    "linter/linter/src/rules/vue/no_multiple_template_root.rs",
+    "linter/core/src/rules/vue/no_multiple_template_root.rs",
     {
       note: "Enable only for a single-root contract. Vue 3 normally supports fragments.",
       noteJa: "単一ルートを要求する場合に有効にします。通常の Vue 3 は複数ルートを許可します。",
@@ -107,17 +107,17 @@ export const overrides: Record<string, RuleExample> = {
   "script/return-in-computed-property": pair(
     script('import { computed } from "vue";\nconst total = computed(() => { 1 + 2; });'),
     script('import { computed } from "vue";\nconst total = computed(() => { return 1 + 2; });'),
-    "linter/linter/src/rules/script/return_in_computed_property.rs",
+    "linter/core/src/rules/script/return_in_computed_property.rs",
   ),
   "script/no-ref-as-operand": pair(
     script('import { ref } from "vue";\nconst count = ref(0);\nconst next = count + 1;'),
     script('import { ref } from "vue";\nconst count = ref(0);\nconst next = count.value + 1;'),
-    "linter/linter/src/rules/script/no_ref_as_operand.rs",
+    "linter/core/src/rules/script/no_ref_as_operand.rs",
   ),
   "script/no-reserved-keys": pair(
     script('export default { data() { return { $el: "custom" }; } };', false),
     script('export default { data() { return { elementLabel: "custom" }; } };', false),
-    "linter/linter/src/rules/script/no_reserved_keys.rs",
+    "linter/core/src/rules/script/no_reserved_keys.rs",
   ),
   "script/no-use-computed-property-like-method": pair(
     script(
@@ -128,22 +128,22 @@ export const overrides: Record<string, RuleExample> = {
       "export default { computed: { total() { return 3; } }, methods: { log() { console.log(this.total); } } };",
       false,
     ),
-    "linter/linter/src/rules/script/no_use_computed_property_like_method.rs",
+    "linter/core/src/rules/script/no_use_computed_property_like_method.rs",
   ),
   "nuxt/no-page-meta-runtime-values": pair(
     script("definePageMeta({ title: useRoute() });"),
     script("definePageMeta({ validate: () => Boolean(useRoute().params.id) });"),
-    "linter/linter/src/rules/script/no_page_meta_runtime_values.rs",
+    "linter/core/src/rules/script/no_page_meta_runtime_values.rs",
   ),
   "script/no-potential-component-option-typo": pair(
     script("export default { method: { save() {} } };", false),
     script("export default { methods: { save() {} } };", false),
-    "linter/linter/src/rules/script/no_potential_component_option_typo.rs",
+    "linter/core/src/rules/script/no_potential_component_option_typo.rs",
   ),
   "script/no-deprecated-destroyed-lifecycle": pair(
     script("export default { beforeDestroy() { clearTimeout(this.timer); } };", false),
     script("export default { beforeUnmount() { clearTimeout(this.timer); } };", false),
-    "linter/linter/src/rules/script/no_deprecated_destroyed_lifecycle.rs",
+    "linter/core/src/rules/script/no_deprecated_destroyed_lifecycle.rs",
   ),
   "script/no-unstable-nested-components": pair(
     script(
@@ -154,19 +154,19 @@ export const overrides: Record<string, RuleExample> = {
       'import { defineComponent } from "vue";\nconst Child = defineComponent({ render() { return null; } });\nexport default { setup() { return { Child }; } };',
       false,
     ),
-    "linter/linter/src/rules/script/no_unstable_nested_components.rs",
+    "linter/core/src/rules/script/no_unstable_nested_components.rs",
   ),
   "script/no-export-in-script-setup": pair(
     script("export const count = 1;"),
     script("const count = 1;"),
-    "linter/linter/src/rules/script/no_export_in_script_setup.rs",
+    "linter/core/src/rules/script/no_export_in_script_setup.rs",
   ),
   "script/consistent-props-emits-key-quotes": pair(
     script('const emit = defineEmits<{\n  "update:modelValue": [value: string]\n  close: []\n}>()'),
     script(
       'const emit = defineEmits<{\n  "update:modelValue": [value: string]\n  "close": []\n}>()\nconst props = defineProps({\n  "aria-label": String,\n  "disabled": Boolean,\n})',
     ),
-    "linter/linter/src/rules/script/props_emits/consistent_key_quotes.rs",
+    "linter/core/src/rules/script/props_emits/consistent_key_quotes.rs",
     {
       note: '## Formatter compatibility\n\nThis lint rule owns declaration-specific quoting. Configure Prettier, Oxfmt, and the Vize formatter with `quoteProps: "preserve"` so formatting does not remove quotes required by the rule.',
       noteJa:
@@ -180,30 +180,30 @@ export const overrides: Record<string, RuleExample> = {
     vue(
       '<script setup lang="ts">\nimport { Bar } from "./Foo";\nimport type { Foo } from "./Foo";\n\ndefineProps<{ item: Foo }>();\n</script>\n\n<template>\n  <p>{{ Bar.label }} {{ item.label }}</p>\n</template>',
     ),
-    "linter/linter/src/rules/script/consistent_type_imports.rs",
+    "linter/core/src/rules/script/consistent_type_imports.rs",
     consistentTypeImportsNotes,
   ),
   "nuxt/nuxt-config-keys-order": pair(
     script("export default defineNuxtConfig({ ssr: true, modules: [] });", false),
     script("export default defineNuxtConfig({ modules: [], ssr: true });", false),
-    "linter/linter/src/rules/script/nuxt_config_keys_order/tests.rs",
+    "linter/core/src/rules/script/nuxt_config_keys_order/tests.rs",
     { filename: "nuxt.config.ts", standaloneScript: true },
   ),
   "nuxt/prefer-import-meta": pair(
     script('if (process.client) console.log("browser");'),
     script('if (import.meta.client) console.log("browser");'),
-    "linter/linter/src/rules/script/prefer_import_meta.rs",
+    "linter/core/src/rules/script/prefer_import_meta.rs",
   ),
   "nuxt/no-nuxt-config-test-key": pair(
     script("export default defineNuxtConfig({ test: true });", false),
     script("export default defineNuxtConfig({});", false),
-    "linter/linter/src/rules/script/no_nuxt_config_test_key.rs",
+    "linter/core/src/rules/script/no_nuxt_config_test_key.rs",
     { filename: "nuxt.config.ts", standaloneScript: true },
   ),
   "script/require-explicit-emits": pair(
     script('const emit = defineEmits([]);\nemit("save");'),
     script('const emit = defineEmits(["save"]);\nemit("save");'),
-    "linter/linter/src/rules/script/props_emits/require_explicit_emits.rs",
+    "linter/core/src/rules/script/props_emits/require_explicit_emits.rs",
   ),
   "script/prefer-define-emits-binding": pair(
     vue(
@@ -212,7 +212,7 @@ export const overrides: Record<string, RuleExample> = {
     vue(
       '<script setup lang="ts">\nconst emit = defineEmits<{ save: [id: number] }>();\n</script>\n<template><button @click="emit(\'save\', 1)">Save</button></template>',
     ),
-    "linter/linter/src/rules/script/props_emits/prefer_define_emits_binding.rs",
+    "linter/core/src/rules/script/props_emits/prefer_define_emits_binding.rs",
   ),
   "script/no-required-prop-with-default": pair(
     script(
@@ -220,12 +220,12 @@ export const overrides: Record<string, RuleExample> = {
       false,
     ),
     script('export default { props: { title: { type: String, default: "Untitled" } } };', false),
-    "linter/linter/src/rules/script/props_emits/no_required_prop_with_default.rs",
+    "linter/core/src/rules/script/props_emits/no_required_prop_with_default.rs",
   ),
   "vue/no-unused-script-vars": pair(
     vue("<script setup>\nconst unused = 1;\n</script>\n<template><p>Welcome</p></template>"),
     vue("<script setup>\nconst unused = 1;\n</script>\n<template><p>{{ unused }}</p></template>"),
-    "linter/linter/src/rules/opinionated/vue/script_unused/no_unused_script_vars.rs",
+    "linter/core/src/rules/opinionated/vue/script_unused/no_unused_script_vars.rs",
     { ruleOptions: { varsIgnorePattern: "^_", argsIgnorePattern: "^_" } },
   ),
   "vue/no-unused-setup-bindings": pair(
@@ -233,14 +233,14 @@ export const overrides: Record<string, RuleExample> = {
     vue(
       '<script setup>const message = "Hello";</script>\n<template><p>{{ message }}</p></template>',
     ),
-    "linter/linter/src/rules/facts/unused_setup_bindings.rs",
+    "linter/core/src/rules/facts/unused_setup_bindings.rs",
   ),
   "vue/prefer-const": pair(
     vue('<script setup>\nlet label = "Hello";\n</script>\n<template><p>{{ label }}</p></template>'),
     vue(
       '<script setup>\nconst label = "Hello";\n</script>\n<template><p>{{ label }}</p></template>',
     ),
-    "linter/linter/src/rules/opinionated/vue/script_unused/prefer_const.rs",
+    "linter/core/src/rules/opinionated/vue/script_unused/prefer_const.rs",
   ),
   ...runtimeOverrides,
 };

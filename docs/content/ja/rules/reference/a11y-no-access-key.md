@@ -54,4 +54,4 @@ export default defineConfig({}).withVue({
 
 - [アクセシビリティのルール](../accessibility.md)
 - [全ルール](../all.md)
-- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/a11y/no_access_key.rs)
+- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/a11y/no_access_key.rs)

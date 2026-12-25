@@ -56,4 +56,4 @@ Then run `vp run lint`.
 
 - [Accessibility rules](../accessibility.md)
 - [All rules](../all.md)
-- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/a11y/click_events_have_key_events.rs)
+- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/a11y/click_events_have_key_events.rs)

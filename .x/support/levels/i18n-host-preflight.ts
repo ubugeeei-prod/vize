@@ -191,7 +191,7 @@ export function preflight(read: Reader, exists: Exists): string {
       : compact(catalog).includes("self.translator.for_locale(self.locale)"),
     "unexpected explain provider binding",
   );
-  const wasm = read("ffi/ffi/src/wasm/lint.rs");
+  const wasm = read("ffi/core/src/wasm/lint.rs");
   for (const [before, after] of [
     ["L0Locale", "TranslationLocale"],
     ["l0_locale", "translation_locale"],
@@ -202,7 +202,7 @@ export function preflight(read: Reader, exists: Exists): string {
   for (const suffix of ["file)", '"i18n",'])
     expectMigration(
       reader,
-      `read("shared", "shared_lib", "src", ${suffix}`,
+      `read("shared", "lib", "src", ${suffix}`,
       `read("shared", "carton", "src", ${suffix}`,
       old,
       "catalog source reader",

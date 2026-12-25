@@ -14,7 +14,7 @@ grep -Fq 'test result: ok. 2 passed; 0 failed; 0 ignored;' "$capture/tests.log"
 test -s "$capture/whole-snapshot-source.json"
 test -s "$capture/compiler-kinds/provider.json"
 # The genuine ref and JSDoc cases import the locked Vue types from docs.
-node .x/support/github/vp-install.ts --filter vize-workspace --filter './docs...' --filter './ffi/node...' --filter './ui/ui...' --filter './tests...'
+node .x/support/github/vp-install.ts --filter vize-workspace --filter './docs...' --filter './ffi/node...' --filter './ui/core...' --filter './tests...'
 for checker in "$CORSA_PATH" "$GITHUB_WORKSPACE/tests/node_modules/historical-checker-linux-x64/lib/tsc"; do
   runtime="$(realpath "$checker")"
   version="$("$runtime" --version)"

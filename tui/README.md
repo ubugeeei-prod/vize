@@ -9,7 +9,7 @@ Fresco renders Vue components in a terminal.
 | Folder                          | What it is                                                 |
 | ------------------------------- | ---------------------------------------------------------- |
 | `fresco/`                       | `@vizejs/fresco`, the Vue renderer and components          |
-| [`tui/`](./tui/README.md)       | `vize_tui`, the layout and drawing engine in Rust          |
+| [`core/`](./core/README.md)     | `vize_tui`, the layout and drawing engine in Rust          |
 | `native/`                       | `@vizejs/fresco-native`, the Node.js binding of the engine |
 | [`create/`](./create/README.md) | `@vizejs/create-fresco`, the project starter               |
 

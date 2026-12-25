@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 
 const fromUi = createRequire(
-  process.env.VIZE_TEST_VUE_PACKAGE ?? new URL("../../ui/ui/package.json", import.meta.url),
+  process.env.VIZE_TEST_VUE_PACKAGE ?? new URL("../../ui/core/package.json", import.meta.url),
 );
 const fromVue = createRequire(fromUi.resolve("vue/package.json"));
 const core = fromVue("vue");

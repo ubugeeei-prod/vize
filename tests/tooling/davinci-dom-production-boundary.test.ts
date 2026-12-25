@@ -122,7 +122,7 @@ test("source-map-disabled DOM compile records the L2 profiling counter", () => {
 
 test("DOM L2 production switch classifies every compiler option", () => {
   const fields = publicStructFieldNames(
-    readRepoFile("compiler", "vdom", "src", "options.rs"),
+    readRepoFile("compiler", "template", "vdom", "src", "options.rs"),
     "DomCompilerOptions",
   );
 
@@ -174,7 +174,7 @@ test("DOM L2 emit options stay scoped to the supported switch surface", () => {
 
 test("DOM L2 production switch classifies every adapter codegen option", () => {
   const fields = publicStructFieldNames(
-    readRepoFile("compiler", "ast", "src", "options.rs"),
+    readRepoFile("compiler", "template", "ast", "src", "options.rs"),
     "CodegenOptions",
   );
 
@@ -195,9 +195,9 @@ test("DOM production selector has no live env lane override", () => {
   const removedSelectorFn = ["dom", "lane", "selection"].join("_");
   const removedSelectorType = ["Dom", "Lane", "Selection"].join("");
   const liveSources = [
-    ["compiler", "vdom", "src", "compile.rs"],
-    ["compiler", "vdom", "src", "compile", "sfc.rs"],
-    ["compiler", "vdom", "src", "compile", "stage_options.rs"],
+    ["compiler", "template", "vdom", "src", "compile.rs"],
+    ["compiler", "template", "vdom", "src", "compile", "sfc.rs"],
+    ["compiler", "template", "vdom", "src", "compile", "stage_options.rs"],
     ["next", "emitter", "src", "targets", "dom", "artifact.rs"],
     ["next", "l1_to_l2", "src", "lib.rs"],
   ] as const;
@@ -214,7 +214,7 @@ test("DOM production selector has no live env lane override", () => {
 });
 
 test("DOM SFC parser-backed sections do not force legacy codegen", () => {
-  const source = readRepoFile("compiler", "vdom", "src", "compile", "sfc.rs");
+  const source = readRepoFile("compiler", "template", "vdom", "src", "compile", "sfc.rs");
 
   assert.match(
     source,

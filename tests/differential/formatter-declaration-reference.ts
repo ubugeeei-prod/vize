@@ -10,7 +10,7 @@ import { retainedFormatterFunction } from "./formatter-history-source-artifact.t
 
 const ID = "capture/style-block-keeps-box-values-and-implicit-nested-selectors/style/1";
 const AUTHORITY = "tests/_fixtures/differential/formatter-history/current-references-7866.json";
-const AUTHORITY_SHA256 = "d369ead55ff07ed74dc29888959e6f868753070485b066e969f9a5222505bf9d";
+const AUTHORITY_SHA256 = "9f2ebcdb505aaf7467c43ec27134a4043bd0f532ead7cf6cf21b8e81bfc66fa7";
 
 export function declarationCurrentReference(
   root: string,
@@ -65,14 +65,14 @@ export function declarationCurrentReference(
 export function validateDeclarationSnapshotAuthority(root: string) {
   const authorityPath = "tests/_fixtures/differential/formatter-history/current-snapshot-7866.json";
   const bytes = fs.readFileSync(path.join(root, authorityPath));
-  assert.equal(sha256(bytes), "038abc06281bba9a5589c164831fe74b47470506b849cc67d5580b7b6acfe71c");
+  assert.equal(sha256(bytes), "c5771c2b20de3a6224c674f01b8b655c46271f4688eb873de34fa99db8dbec67");
   const authority = JSON.parse(bytes.toString());
   assert.equal(authority.schema, "vize.formatter-current-snapshot-refinement");
   assert.equal(authority.version, 1);
   assert.equal(authority.issue, 7866);
   assert.equal(authority.law, "L090");
   assert.equal(authority.function, "test_format_nested_css_at_rule");
-  assert.equal(authority.source.path, "formatter/formatter/src/style.rs");
+  assert.equal(authority.source.path, "formatter/core/src/style.rs");
   assert.equal(
     authority.source.originalSha256,
     "8e13635eab09e08a32282d372ef5379c22210cc4117fbccf05d164df76233a61",

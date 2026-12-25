@@ -211,7 +211,7 @@ through relative paths, and are tracked in `vize-lib.lock.json` like any other f
 
 The same examples feed a [Musea](./musea.md) gallery with one story per family and one variant per
 example. In a checkout, run `pnpm gallery:ui` in `examples/vite-musea`: it regenerates the stories
-(`ui/ui/scripts/generate-gallery.ts`) and starts the gallery.
+(`ui/core/scripts/generate-gallery.ts`) and starts the gallery.
 
 ## Versioning and safe updates
 

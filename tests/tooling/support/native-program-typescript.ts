@@ -5,7 +5,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 
-const fromUi = createRequire(path.join(process.cwd(), "ui/ui/package.json"));
+const fromUi = createRequire(path.join(process.cwd(), "ui/core/package.json"));
 const ts = process.env.VIZE_TYPESCRIPT_PACKAGE
   ? createRequire(process.env.VIZE_TYPESCRIPT_PACKAGE)("./lib/typescript.js")
   : fromUi("typescript");

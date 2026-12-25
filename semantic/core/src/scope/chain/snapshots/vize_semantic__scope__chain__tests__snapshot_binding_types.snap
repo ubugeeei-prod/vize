@@ -1,0 +1,13 @@
+---
+source: semantic/core/src/scope/chain/chain_tests.rs
+expression: output
+---
+=== Binding Types ===
+
+refBinding: SetupRef
+letBinding: SetupLet
+constBinding: SetupConst
+reactiveConstBinding: SetupReactiveConst
+maybeRefBinding: SetupMaybeRef
+literalConstBinding: LiteralConst
+propsBinding: Props

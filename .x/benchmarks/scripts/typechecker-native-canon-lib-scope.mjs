@@ -18,7 +18,7 @@ export const canonLibFilters = [
 const session = "typechecker/session";
 /** The crates whose tests either command could reach, by folder. */
 export const canonCrates = [
-  { folder: "typechecker/typechecker", name: "vize_typechecker", defaults: ["native"] },
+  { folder: "typechecker/core", name: "vize_typechecker", defaults: ["native"] },
   { folder: session, name: "vize_typechecker_session", defaults: undefined },
   { folder: "typechecker/client", name: "vize_typechecker_client", defaults: undefined },
 ];

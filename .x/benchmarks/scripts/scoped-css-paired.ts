@@ -46,7 +46,7 @@ function build(side: string, source: string, sourceSha: string) {
   copyFileSync(sourceFile, join(consumer, "main.rs"));
   writeFileSync(
     join(consumer, "Cargo.toml"),
-    `[package]\nname="vize_scoped_css_bench"\nversion="0.0.0"\nedition="2024"\n[workspace]\n[dependencies]\nvize_l0={path=${JSON.stringify(join(source, "shared/shared_lib"))}}\nvize_atelier_sfc={path=${JSON.stringify(join(source, "compiler/sfc"))}}\nmimalloc="=0.1.52"\n[features]\nallocation-probe=[]\n[[bin]]\nname="scoped-css"\npath="main.rs"\n[profile.release]\nopt-level=3\nlto="fat"\ncodegen-units=1\ndebug=1\npanic="unwind"\n`,
+    `[package]\nname="vize_scoped_css_bench"\nversion="0.0.0"\nedition="2024"\n[workspace]\n[dependencies]\nvize_l0={path=${JSON.stringify(join(source, "shared/lib"))}}\nvize_atelier_sfc={path=${JSON.stringify(join(source, "compiler/sfc"))}}\nmimalloc="=0.1.52"\n[features]\nallocation-probe=[]\n[[bin]]\nname="scoped-css"\npath="main.rs"\n[profile.release]\nopt-level=3\nlto="fat"\ncodegen-units=1\ndebug=1\npanic="unwind"\n`,
   );
   copyFileSync(
     side === "base" ? join(source, "Cargo.lock") : join(out, "base/Cargo.lock"),

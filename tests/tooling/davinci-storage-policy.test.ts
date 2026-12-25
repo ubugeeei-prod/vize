@@ -20,7 +20,7 @@ import {
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const libraryRoots = [
-  "shared/shared_lib/src",
+  "shared/lib/src",
   "next/l1/src",
   "next/l2/src",
   "next/l3/src",
@@ -46,7 +46,7 @@ function rustFiles(root: string): string[] {
 }
 
 function scopeFor(file: string): StorageScope {
-  if (file.startsWith("shared/shared_lib/")) return "infra";
+  if (file.startsWith("shared/lib/")) return "infra";
   if (file.startsWith("next/l1/")) return "l1";
   if (file.startsWith("next/l2/")) return "l2";
   if (file.startsWith("next/l3/")) return "l3";
@@ -115,7 +115,7 @@ test("stage storage has no opaque imports or unreviewed std paths", () => {
   for (const issue of foundationBridges.issues) {
     assert.match(
       issue,
-      /^shared\/shared_lib\/src\/(?:allocator(?:\/tests)?|config\/[^:]+|pool(?:\/tests)?|profiler\/core|string_builder\/text_buf|telegraph)\.rs: forbidden std storage (?:path|import): /u,
+      /^shared\/lib\/src\/(?:allocator(?:\/tests)?|config\/[^:]+|pool(?:\/tests)?|profiler\/core|string_builder\/text_buf|telegraph)\.rs: forbidden std storage (?:path|import): /u,
     );
   }
   const projectSources = Object.fromEntries(
@@ -150,7 +150,7 @@ test("production inventory excludes cfg(test) size evidence", () => {
     directPaths: 0,
     boundUses: 0,
   });
-  assert.deepEqual(byFile.get("shared/shared_lib/src/side_table.rs")?.storage.allocVec, {
+  assert.deepEqual(byFile.get("shared/lib/src/side_table.rs")?.storage.allocVec, {
     directPaths: 1,
     boundUses: 2,
   });

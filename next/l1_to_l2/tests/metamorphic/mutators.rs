@@ -85,7 +85,7 @@
 //! different run over Vue's whitespace alphabet, preserving
 //! newline-presence, preserves Vue semantics under the default
 //! `condense` strategy. **Argument:** Vue's condense rules
-//! (`compiler/parser/src/parser/whitespace.rs`, matching
+//! (`compiler/template/parser/src/parser/whitespace.rs`, matching
 //! `@vue/compiler-sfc`) erase exactly this difference: whitespace-only
 //! nodes between non-text siblings are removed when they contain a
 //! newline (`:115-118` — newline-presence must therefore be preserved,

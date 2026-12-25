@@ -12,7 +12,7 @@ The durable witnesses are:
 
 - [`emit_dirs.rs`](../../../../../next/l1_to_l2/tests/emit_dirs.rs)
   - pins the codegen-only directive helper order.
-- [`davinci_s2_helper_order.rs`](../../../../../compiler/vdom/tests/l2_helper_order.rs)
+- [`davinci_s2_helper_order.rs`](../../../../../compiler/template/vdom/tests/l2_helper_order.rs)
   - compares the shipped helper preamble surface.
 
 This installment does not tick P2-11. The production-lane switch remains open.

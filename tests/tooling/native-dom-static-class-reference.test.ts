@@ -15,7 +15,7 @@ const pack = JSON.parse(
     "utf8",
   ),
 );
-const ui = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
+const ui = createRequire(new URL("../../ui/core/package.json", import.meta.url));
 const vue = createRequire(ui.resolve("vue/package.json"));
 const compiler = vue("@vue/compiler-dom");
 function prepared(code: string) {

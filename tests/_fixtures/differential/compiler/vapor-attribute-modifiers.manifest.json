@@ -20,6 +20,6 @@
     }
   ],
   "runtime": "compiler/sfc/tests/vapor_attribute_modifiers.rs",
-  "native": "compiler/vapor/src/l3/tests/attribute_modifiers.rs",
+  "native": "compiler/template/vapor/src/l3/tests/attribute_modifiers.rs",
   "boundary": "Static DOM force modifiers and ordered object sources; computed/component modifiers remain explicit unsupported routes."
 }

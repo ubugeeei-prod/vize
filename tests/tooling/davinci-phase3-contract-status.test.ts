@@ -77,22 +77,22 @@ const phaseExitGateDefinitions = [
 const retirementSentinels = [
   {
     label: "Vapor legacy selector",
-    path: "compiler/vapor/src/l3.rs",
+    path: "compiler/template/vapor/src/l3.rs",
     pattern: /enum VaporL3BridgeStatus[\s\S]*?Legacy\(LegacyReason\)/u,
   },
   {
     label: "SSR legacy selector",
-    path: "compiler/ssr/src/l4.rs",
+    path: "compiler/template/ssr/src/l4.rs",
     pattern: /enum SsrL4Selection[\s\S]*?Legacy\(LegacyReason\)/u,
   },
   {
     label: "Vapor legacy-differential feature",
-    path: "compiler/vapor/Cargo.toml",
+    path: "compiler/template/vapor/Cargo.toml",
     pattern: /^legacy-differential\s*=/mu,
   },
   {
     label: "SSR legacy-differential feature",
-    path: "compiler/ssr/Cargo.toml",
+    path: "compiler/template/ssr/Cargo.toml",
     pattern: /^legacy-differential\s*=/mu,
   },
 ] as const;

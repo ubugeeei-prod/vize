@@ -7,7 +7,7 @@ cmp \
   @SOURCE@/typechecker/generator/src/virtual_ts/helpers/pattern_matching.d.ts \
   @ORIGINAL_PATTERN_MATCHING_D@
 cmp \
-  @SOURCE@/linter/linter/src/html_content_model/whatwg.tsv \
+  @SOURCE@/linter/core/src/html_content_model/whatwg.tsv \
   @ORIGINAL_WHATWG@
 cmp \
   @SOURCE@/shared/carton/src/config/loader/module-runtime.mjs \
@@ -16,5 +16,5 @@ cmp \
   @SOURCE@/shared/carton/src/config/loader/vite-runtime-validation.js \
   @ORIGINAL_VITE_RUNTIME_VALIDATION@
 test ! -e @SOURCE@/playground/package.json
-test ! -e @SOURCE@/typechecker/typechecker/tests/snapshots/patterned_typechecking__patterned_root_virtual_ts.snap
+test ! -e @SOURCE@/typechecker/core/tests/snapshots/patterned_typechecking__patterned_root_virtual_ts.snap
 touch "$out"

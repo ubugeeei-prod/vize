@@ -17,7 +17,7 @@ rise; a surviving mutant in later work is a missing or lax test, not noise.
   tests, not incidental coverage from downstream crates
 - Measured tree: davinci @ `baee106f3` (post-P0-8 merge). `vize_ast` is
   byte-identical between that tree and the phase-0 exit-gate head
-  (`git diff baee106f3..baf55ea7d -- compiler/ast` is empty), so its
+  (`git diff baee106f3..baf55ea7d -- compiler/template/ast` is empty), so its
   score transfers as-is. `vize_carton` gained P0-9's `Span` type and P0-11's
   profiler attribution after the measurement (+2,002/−208 lines across 15
   files, tests included), so its seed predates that code — the

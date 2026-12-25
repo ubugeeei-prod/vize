@@ -54,4 +54,4 @@ export default defineConfig({}).withVue({
 
 - [无障碍规则](../accessibility.md)
 - [全部规则](../all.md)
-- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/a11y/role_img_has_name.rs)
+- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/a11y/role_img_has_name.rs)

@@ -9,7 +9,7 @@ import type { Plugin } from "vite-plus";
 
 const prefix = "virtual:vize-svg-namespace-8624/";
 const root = new URL("../../../tests/_fixtures/differential/compiler/", import.meta.url);
-const fromUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../../ui/core/package.json", import.meta.url));
 // Keep native resolution relative to its original entry, never Vite's bundled config.
 const nativeEntry = new URL("../../../ffi/node/index.js", import.meta.url);
 const fromNative = createRequire(nativeEntry);

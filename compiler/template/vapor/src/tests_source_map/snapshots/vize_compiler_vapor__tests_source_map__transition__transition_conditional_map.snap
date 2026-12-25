@@ -1,0 +1,15 @@
+---
+source: compiler/template/vapor/src/tests_source_map/transition.rs
+expression: segments
+---
+[
+    "1:23 \"button> \" -> \"button v\"",
+    "2:23 \"main><!-\" -> \"main><Tr\"",
+    "2:36 \"i>tail</\" -> \"i>tail</\"",
+    "2:38 \"tail</i>\" -> \"tail</i>\"",
+    "4:0 \"export f\" -> \"<main><T\"",
+    "13:17 \"_createI\" -> \"<button \"",
+    "13:34 \"_ctx.sho\" -> \"show\\\" @c\" [show]",
+    "16:30 \"_ctx.sen\" -> \"send\\\">{{\" [send]",
+    "17:58 \"_ctx.lab\" -> \"label }}\" [label]",
+]

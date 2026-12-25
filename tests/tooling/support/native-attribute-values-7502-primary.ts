@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 
-const ui = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
+const ui = createRequire(new URL("../../../ui/core/package.json", import.meta.url));
 export async function primary7502(source: string) {
   const vue = createRequire(ui.resolve("vue/package.json"));
   const compiler = vue("@vue/compiler-sfc");

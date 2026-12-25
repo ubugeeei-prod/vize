@@ -1,0 +1,13 @@
+---
+source: formatter/core/tests/preserve_authored_content.rs
+expression: formatted
+---
+<!-- script note -->
+<script setup>
+const ready = true;
+</script>
+
+<!-- template note -->
+<template>
+  <div>ok</div>
+</template>

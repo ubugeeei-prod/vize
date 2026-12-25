@@ -18,7 +18,7 @@ import { stripRust } from "../../.x/support/compat/next/lib/rust-source.ts";
 const sources = Object.fromEntries(
   Object.entries(PLAIN_TYPE_SOURCES).map(([key, relative]) => [
     key,
-    fs.readFileSync(new URL(`../../linter/linter/src/${relative}`, import.meta.url), "utf8"),
+    fs.readFileSync(new URL(`../../linter/core/src/${relative}`, import.meta.url), "utf8"),
   ]),
 ) as PlainTypeSources;
 type SourceKey = keyof PlainTypeSources;

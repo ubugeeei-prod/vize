@@ -18,12 +18,12 @@ no non-master n8n source was executed or redistributed.
 At original source `b8ea16711117c502b14724e1eb1e4a7022a7f1d7`, an actual
 `Linter::lint_sfc` observer produced an extra casing diagnostic and fix for both
 scripted and scriptless unregistered tags. The committed
-[before packet](../../../linter/linter/tests/fixtures/issue-8142-template-casing/source-before.json)
+[before packet](../../../linter/core/tests/fixtures/issue-8142-template-casing/source-before.json)
 preserves complete source API findings, severities, byte ranges, help, labels,
 fixes, filenames and counts for 32 cases. It is a temporary source API test
 capture, not a packaged CLI, native host, or installed-public receipt.
 
-The [corpus provenance](../../../linter/linter/tests/fixtures/issue-8142-template-casing/README.md)
+The [corpus provenance](../../../linter/core/tests/fixtures/issue-8142-template-casing/README.md)
 records all five complete independent packets and their provider hashes.
 The regression asserts complete source envelopes and final fix bytes for those
 32 cases plus 18 explicit policy and definition boundary controls. The independent registration

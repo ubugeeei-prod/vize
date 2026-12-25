@@ -1,0 +1,4 @@
+file	spelling
+ui/core/src/components/chat/chat-composer.vue	@submit.prevent
+ui/core/src/families/form/error-summary/examples/error-summary-basic.vue	@submit.prevent
+ui/core/src/families/layout/masonry/masonry.vue	@scroll.passive

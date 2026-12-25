@@ -5,7 +5,7 @@ import { frozenCorpus, root, sha256 } from "./css-external-target-reference.ts";
 import { compoundTransition } from "./css-global-compound-transition.mjs";
 
 export { root, sha256 };
-export const fixture = path.join(root, "linter/linter/tests/fixtures/issue-7976-global");
+export const fixture = path.join(root, "linter/core/tests/fixtures/issue-7976-global");
 
 export function globalCorpus() {
   const historical = frozenCorpus();

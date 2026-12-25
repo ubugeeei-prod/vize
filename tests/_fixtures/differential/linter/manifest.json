@@ -15,7 +15,7 @@
       "id": "current-api",
       "api": "--current-api",
       "cases": {
-        "path": "linter/linter/tests/fixtures/lint-history/cases.json",
+        "path": "linter/core/tests/fixtures/lint-history/cases.json",
         "sha256": "c374a45c6fdb65db60245544af5dcc52c8fa909f42e0837f1a9c4808fd65d0f5"
       }
     },
@@ -23,7 +23,7 @@
       "id": "next-tick",
       "api": "--current-api",
       "cases": {
-        "path": "linter/linter/tests/fixtures/next-tick-history/cases.json",
+        "path": "linter/core/tests/fixtures/next-tick-history/cases.json",
         "sha256": "96b1745c527e4a65fc0347566d015d5063271e90d7fdc8d21fe160c54856c5c2"
       }
     },
@@ -31,7 +31,7 @@
       "id": "report",
       "api": "--report",
       "cases": {
-        "path": "linter/linter/tests/fixtures/report-history/cases.json",
+        "path": "linter/core/tests/fixtures/report-history/cases.json",
         "sha256": "c10833e985b26e524cc9a0d0e469c3e651850fbe9dd6293d8f2854e692ef5622"
       }
     },
@@ -47,14 +47,14 @@
       "id": "component-name",
       "api": "--current-api",
       "cases": {
-        "path": "linter/linter/tests/fixtures/component-name-history/cases.json",
+        "path": "linter/core/tests/fixtures/component-name-history/cases.json",
         "sha256": "fbfd90d83575d667de540ff6340be9f3d5a329ad40bbc5d4c971e709b19de9ac"
       }
     }
   ],
   "oracles": {
     "path": "tests/_fixtures/differential/linter/oracle-index.json",
-    "sha256": "8f0e2dd5ef5fb0f6fb8533ce09baff163a564db3c2f503604588bd4631a65301"
+    "sha256": "27c65eb9f4785e2a81d1d605e1e62f5d068141d1269b9747df231c70779d7fcd"
   },
   "cases": [
     {
@@ -22189,7 +22189,7 @@
           },
           {
             "path": "cases.json",
-            "sha256": "f378742da34f59cd96e0fc66acfd63ae1af96ce21a15b8dba6044bb5f8edbe13"
+            "sha256": "523ae8a3da60e07c332a12c5c51075ce58236fdc3df1cc557ac0156616f86890"
           }
         ]
       },
@@ -22608,7 +22608,7 @@
           {
             "path": "cases.json",
             "role": "provenance-and-counterfactuals",
-            "sha256": "e003d2f520372c07093d4c3b19127dc485a8b42b7cd5e8f8622c70d631af08f5"
+            "sha256": "3e22b96a4214be9d2795f99553a2cfff5e7201b237da0c72fa0d34a6118fc21d"
           }
         ]
       },
@@ -22943,7 +22943,7 @@
           },
           {
             "path": "cases.json",
-            "sha256": "c75308c77ed67d3ff01789e9d0b8205f81fb6301aab120955223cdf28842362e"
+            "sha256": "dd3b7adbcbd8dad7b1421127515ab1b70646cbc49302730f68d3a698de0691c8"
           }
         ]
       },
@@ -28632,7 +28632,7 @@
           },
           {
             "path": "source-provenance.json",
-            "sha256": "8710b327f24863aacaf97e2e4b83d329d01aaab281c8790bc6fc219926635b02",
+            "sha256": "e1ca7034092d6f86c68683089027a062dbc55241e9bb263f90edc7e714ce8948",
             "role": "source-custody"
           }
         ]
@@ -28675,7 +28675,7 @@
           {
             "path": "source-provenance.json",
             "role": "source-custody",
-            "sha256": "4ef9f9c04c7039b02e6616669e4f0a5ed28a655fa51648d858840405c0927a62"
+            "sha256": "2f53ffd751a74e0f13fcb728a36030ea1289c4ac6ab6b6faeadff9c49ac066ce"
           }
         ]
       },
@@ -30865,7 +30865,7 @@
           {
             "path": "cases.json",
             "role": "independent-reference-and-counterfactuals",
-            "sha256": "7054db1e5737f9be0cd1ab3758d4ce2bacd869fe1ca72126a002325eb90ae631"
+            "sha256": "cb901e25bf98db8eb3a3d8f3ed0e652c527c6453d8495562c62bf37a2bd0ccd7"
           }
         ]
       },

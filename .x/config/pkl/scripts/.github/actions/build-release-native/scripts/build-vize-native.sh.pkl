@@ -4,7 +4,7 @@ interpreter = "bash"
 
 commands {
   #"""
-  args=(ffi/node ../../ffi/ffi/Cargo.toml vize_ffi "$RELEASE_TARGET")
+  args=(ffi/node ../../ffi/core/Cargo.toml vize_ffi "$RELEASE_TARGET")
   if [[ "$RELEASE_CROSS_COMPILE" == true ]]; then args+=(--cross-compile); fi
   node .x/support/github/build-napi-package.ts "${args[@]}"
   if [[ "$RUNNER_OS" == Linux && "$RELEASE_TARGET" == *-gnu ]]; then

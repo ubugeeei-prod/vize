@@ -6,7 +6,7 @@ import { compileFunction } from "node:vm";
 
 const require = createRequire(import.meta.url);
 const native = require("../../ffi/node/index.js");
-const fromUi = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../ui/core/package.json", import.meta.url));
 const vue = fromUi("vue");
 const ts = fromUi("typescript");
 const fixture = new URL(

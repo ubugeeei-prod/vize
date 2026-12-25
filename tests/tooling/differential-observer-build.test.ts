@@ -16,7 +16,7 @@ const spec: ObserverSpec = {
   product: "linter",
   packageName: "vize_linter",
   exampleName: "lint_history_observer",
-  sourcePath: "linter/linter/examples/lint_history_observer.rs",
+  sourcePath: "linter/core/examples/lint_history_observer.rs",
   probes: [["--contract"]],
 };
 
@@ -28,7 +28,7 @@ function fixture(run: (root: string) => void) {
     for (const [name, text] of Object.entries({
       "Cargo.lock": "# synthetic lock\n",
       "Cargo.toml": "[workspace]\n",
-      "linter/linter/src/lib.rs": "// synthetic product\n",
+      "linter/core/src/lib.rs": "// synthetic product\n",
       [spec.sourcePath]: "// synthetic observer\n",
       "next/l1/src/lib.rs": "// synthetic upstream\n",
       "tests/davinci_test_support/src/lib.rs": "// synthetic test provider\n",
@@ -85,7 +85,7 @@ void test("Cargo evidence requires exact successful package/example/source and r
   fixture((root) => {
     const artifact = {
       reason: "compiler-artifact",
-      package_id: `path+${pathToFileURL(path.join(root, "linter/linter")).href}#vize_linter@0.1.0`,
+      package_id: `path+${pathToFileURL(path.join(root, "linter/core")).href}#vize_linter@0.1.0`,
       target: {
         name: spec.exampleName,
         kind: ["example"],
@@ -114,7 +114,7 @@ void test("Cargo evidence requires exact successful package/example/source and r
       { ...artifact, profile: { test: true } },
       {
         ...artifact,
-        target: { ...artifact.target, src_path: path.join(root, "linter/linter/src/lib.rs") },
+        target: { ...artifact.target, src_path: path.join(root, "linter/core/src/lib.rs") },
       },
     ])
       assert.throws(() => selectObserverArtifact(encode([wrong, success]), spec, root));
@@ -128,7 +128,7 @@ void test("actual Cargo version-only workspace package IDs remain accepted", () 
       product: "formatter",
       packageName: "vize_formatter",
       exampleName: "formatter_observe",
-      sourcePath: "formatter/formatter/examples/formatter_observe.rs",
+      sourcePath: "formatter/core/examples/formatter_observe.rs",
     };
     const source = path.join(root, glyph.sourcePath);
     fs.mkdirSync(path.dirname(source), { recursive: true });
@@ -137,7 +137,7 @@ void test("actual Cargo version-only workspace package IDs remain accepted", () 
     // checkout prefix/executable are normalized to this temporary repository.
     const captured = {
       reason: "compiler-artifact",
-      package_id: `path+${pathToFileURL(path.join(root, "formatter/formatter")).href}#0.429.2`,
+      package_id: `path+${pathToFileURL(path.join(root, "formatter/core")).href}#0.429.2`,
       target: {
         kind: ["example"],
         crate_types: ["bin"],
@@ -164,7 +164,7 @@ void test("actual Cargo version-only workspace package IDs remain accepted", () 
     assert.deepEqual(selectObserverArtifact(records, glyph, root), captured);
     const wrongPath = {
       ...captured,
-      package_id: `path+${pathToFileURL(path.join(root, "linter/linter")).href}#0.429.2`,
+      package_id: `path+${pathToFileURL(path.join(root, "linter/core")).href}#0.429.2`,
     };
     assert.throws(
       () =>
@@ -197,7 +197,7 @@ void test("observer build recipes retain locked profiles and nested examples wit
   assert.throws(() => observerBuildArgs({ ...spec, sourcePath: "../outside.rs" }, "ci", false));
   const nested = {
     ...spec,
-    sourcePath: "linter/linter/examples/lint_history_observer/main.rs",
+    sourcePath: "linter/core/examples/lint_history_observer/main.rs",
   };
   assert(observerBuildArgs(nested, "ci", false).includes("lint_history_observer"));
 });

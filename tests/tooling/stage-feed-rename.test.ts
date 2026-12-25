@@ -41,7 +41,7 @@ test("docs keep historical prose and frozen custody keeps its bytes", () => {
     rewrite("docs/next/plan/test-suites.md", doc),
     `The ${Old} feed (\`stage-ladder-feed.schema.json\`), \`--test stage_feed_payload\``,
   );
-  assert.equal(eligible("inspector/inspector/src/inspector/payload.rs"), true);
+  assert.equal(eligible("inspector/core/src/inspector/payload.rs"), true);
   assert.equal(eligible("tests/_fixtures/tooling/moonbit-pinned-transport/a.log"), false);
   assert.equal(eligible(".x/support/cross_file/async_component/public-before.json.txt"), false);
 });

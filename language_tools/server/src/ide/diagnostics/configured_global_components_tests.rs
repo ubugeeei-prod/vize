@@ -8,7 +8,7 @@ fn configured_globals_reach_the_shared_editor_linter() {
     std::fs::write(
         root.path().join("vite.config.mjs"),
         vize_shared_lib::cstr!("export default {{ vue: {} }};", include_str!(
-            "../../../../../linter/linter/tests/fixtures/global-component-registration/vize.config.json"
+            "../../../../../linter/core/tests/fixtures/global-component-registration/vize.config.json"
         )).as_bytes(),
     )
     .unwrap();

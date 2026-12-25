@@ -13,11 +13,11 @@ import { documentationSourceContractTests } from "./check-source-contracts.ts";
 import { jsrPackages } from "../../.x/support/release/jsr/packages.ts";
 import { publishedCrates } from "../../.x/support/release/publish_crates/main.ts";
 
-import { COMPOSABLE_CATALOG } from "../../ui/compose/core/src/catalog.ts";
+import { COMPOSABLE_CATALOG } from "../../compose/core/src/catalog.ts";
 import {
   UI_FAMILY_CATALOG_SCHEMA_VERSION,
   uiFamilyCatalog,
-} from "../../ui/ui/src/catalog/family-catalog.ts";
+} from "../../ui/core/src/catalog/family-catalog.ts";
 
 const root = resolve(import.meta.dirname, "../..");
 
@@ -55,14 +55,14 @@ function crateInstallation(crateName: string) {
 
 const evidence = {
   compose: [
-    "ui/compose/core/src/catalog.ts",
+    "compose/core/src/catalog.ts",
     "tests/tooling/docs-public-api.test.ts",
-    "ui/ui/scripts/generate-reference-docs.ts",
+    "ui/core/scripts/generate-reference-docs.ts",
   ],
   ui: [
-    "ui/ui/src/catalog/family-catalog.ts",
-    "ui/ui/scripts/generate-reference-docs.ts",
-    "ui/ui/scripts/check-renderers.ts",
+    "ui/core/src/catalog/family-catalog.ts",
+    "ui/core/scripts/generate-reference-docs.ts",
+    "ui/core/scripts/check-renderers.ts",
   ],
   fresco: [
     "docs/fresco/compatibility.md",
@@ -77,7 +77,7 @@ const evidence = {
   glyph: [
     "docs/content/guide/formatter.md",
     ".github/workflows/pr-rust-checks.yml",
-    "formatter/formatter/src/lib.rs",
+    "formatter/core/src/lib.rs",
   ],
   davinci: [
     "docs/next/README.md",
@@ -107,8 +107,8 @@ export function documentationContractMetadata() {
     schemaVersion: 1,
     endpoint: "/vize-docs-metadata.json",
     generatedFrom: [
-      "ui/compose/core/src/catalog.ts",
-      "ui/ui/src/catalog/family-catalog.ts",
+      "compose/core/src/catalog.ts",
+      "ui/core/src/catalog/family-catalog.ts",
       "package export maps",
       "source-owned documentation gates",
     ],

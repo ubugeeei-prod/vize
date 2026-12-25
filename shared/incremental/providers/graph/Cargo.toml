@@ -13,7 +13,7 @@ resolver = "3"
 [dependencies]
 salsa = { version = "=0.28.5", default-features = false, features = ["macros", "inventory"] }
 vize_incremental = { path = "../..", features = ["resident-providers"] }
-vize_shared_lib = { path = "../../../shared_lib" }
+vize_shared_lib = { path = "../../../lib" }
 vize_ir_l1_to_l2 = { path = "../../../../next/l1_to_l2" }
 vize_ir_l2 = { path = "../../../../next/l2" }
 vize_ir_l2_to_l3 = { path = "../../../../next/l2_to_l3", features = ["graph-queries"] }

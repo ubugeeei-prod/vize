@@ -1,0 +1,4 @@
+file	spelling
+semantic/core/src/croquis/snapshot_tests.rs	@save.once
+semantic/core/src/drawer/lint_template/tests.rs	@save.stop
+semantic/core/src/drawer/template/tests.rs	@save.once

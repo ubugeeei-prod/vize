@@ -43,7 +43,7 @@ test("root development dependencies stay limited to root execution entry points"
       "oxlint",
       "vue-eslint-parser",
     ],
-    "ui/ui/package.json": ["@babel/core"],
+    "ui/core/package.json": ["@babel/core"],
     "tests/package.json": [
       "@babel/core",
       "@babel/plugin-syntax-typescript",

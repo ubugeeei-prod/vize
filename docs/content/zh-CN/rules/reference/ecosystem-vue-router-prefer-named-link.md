@@ -54,4 +54,4 @@ export default defineConfig({}).withVue({
 
 - [生态系统与 Nuxt 规则](../ecosystem.md)
 - [全部规则](../all.md)
-- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/ecosystem/vue_router_prefer_named_link.rs)
+- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/ecosystem/vue_router_prefer_named_link.rs)

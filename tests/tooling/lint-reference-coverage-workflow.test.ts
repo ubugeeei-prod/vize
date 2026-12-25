@@ -43,13 +43,13 @@ const sources = [
   "docs/content/ja/rules/all.md",
   "docs/content/fr/rules/html.md",
   "docs/content/zh-CN/rules/reference/vue-valid-v-on.md",
-  "linter/linter/src/rule.rs",
-  "linter/linter/src/rule/happy_path.rs",
-  "linter/linter/src/rules/opinionated/html.rs",
-  "linter/linter/src/preset.rs",
-  "linter/linter/src/preset/snapshots/vize_linter__preset__tests__lint_preset_rule_membership.snap",
-  "linter/linter/src/linter/script_rules/registry.rs",
-  "linter/linter/src/linter/script_rules/registry/rules.rs",
+  "linter/core/src/rule.rs",
+  "linter/core/src/rule/happy_path.rs",
+  "linter/core/src/rules/opinionated/html.rs",
+  "linter/core/src/preset.rs",
+  "linter/core/src/preset/snapshots/vize_linter__preset__tests__lint_preset_rule_membership.snap",
+  "linter/core/src/linter/script_rules/registry.rs",
+  "linter/core/src/linter/script_rules/registry/rules.rs",
   "tests/_fixtures/lint-preset-default-warnings/source-retention-successors.json",
 ];
 function requireSourceTriggers(paths: string[]) {
@@ -147,7 +147,7 @@ test("native preset documentation earns its whole law without dropping earlier c
   for (const omitted of [
     name,
     "docs/scripts/generate-patina-rules-page.ts",
-    "linter/linter/src/preset/snapshots/vize_linter__preset__tests__lint_preset_rule_membership.snap",
+    "linter/core/src/preset/snapshots/vize_linter__preset__tests__lint_preset_rule_membership.snap",
   ])
     assert.throws(
       () =>

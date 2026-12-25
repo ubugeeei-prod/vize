@@ -41,17 +41,17 @@ test("every tracked Rust caller retires the L0 wire API and inherent export meth
       /\.export_report\s*\(|vize_shared_lib\s*::\s*profiler\s*::\s*(?:ProfileExport|PROFILE_EXPORT_SCHEMA_VERSION|\{[^}]*\bProfileExport)/u,
       file,
     );
-  assert.doesNotMatch(read("shared/shared_lib/src/profiler.rs"), /ProfileExport|mod export;/u);
+  assert.doesNotMatch(read("shared/lib/src/profiler.rs"), /ProfileExport|mod export;/u);
 });
 
 test("the retired Curator ladder profile host admits no export import", () => {
-  const file = "inspector/inspector/src/inspector/stages/profile.rs";
+  const file = "inspector/core/src/inspector/stages/profile.rs";
   for (const declaration of [
     `use vize_carton::profile_export::{
     ProfileExportBudget, ProfileExportOptions, export_report_from_snapshots,
 };`,
     "use vize_carton::profile_export::{ProfileExportBudget, ProfileExportOptions, export_report};",
   ])
-    for (const path of [file, "inspector/inspector/src/other.rs"])
+    for (const path of [file, "inspector/core/src/other.rs"])
       assert.match(withoutHostRuntimeReferences(declaration, path), forbidden);
 });

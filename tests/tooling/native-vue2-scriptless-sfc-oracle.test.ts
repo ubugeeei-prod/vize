@@ -30,7 +30,7 @@ type Case = {
 };
 const referenceBytes = readFileSync(
   new URL(
-    "../../formatter/formatter/tests/fixtures/native-vue2-scriptless-sfc-2.7.16.json",
+    "../../formatter/core/tests/fixtures/native-vue2-scriptless-sfc-2.7.16.json",
     import.meta.url,
   ),
 );

@@ -51,7 +51,7 @@ test("audited release contracts keep crate manifests but not Rust sources as inp
   assert.equal(contract?.input, "toolingReleaseSurfaces");
   const inputs = cacheInputs.toolingReleaseSurfaces;
   const matches = (path: string) => inputs.some((glob) => matchesGlob(path, glob));
-  assert.equal(matches("typechecker/typechecker/src/lib.rs"), false);
+  assert.equal(matches("typechecker/core/src/lib.rs"), false);
   assert.equal(matches("next/l2/src/lib.rs"), false);
   assert.equal(matches("docs/content/guide/index.md"), false);
   for (const path of ["cli/vize/Cargo.toml", "Cargo.lock", ".github/workflows/release.yml"])
@@ -61,7 +61,7 @@ test("audited release contracts keep crate manifests but not Rust sources as inp
 });
 
 test("nightly Full qualification (merge tier) still runs every release contract", () => {
-  const merge = planToolingTests(["typechecker/typechecker/src/lib.rs"], { tier: "merge" })
+  const merge = planToolingTests(["typechecker/core/src/lib.rs"], { tier: "merge" })
     .tests as string[];
   const all = planToolingTests([], { tier: "merge" }).tests as string[];
   assert.deepEqual(merge, all);

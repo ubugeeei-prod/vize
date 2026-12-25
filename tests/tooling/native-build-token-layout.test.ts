@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 
 test("the optimized production getter retains its contiguous invocation token", (t) => {
   const root = fileURLToPath(new URL("../../", import.meta.url));
-  const source = fs.readFileSync(path.join(root, "ffi/ffi/src/napi/build_token.rs"), "utf8");
+  const source = fs.readFileSync(path.join(root, "ffi/core/src/napi/build_token.rs"), "utf8");
   const start = source.indexOf("pub fn get_native_build_token()");
   assert.notEqual(start, -1);
   // Compile the actual function body; only the N-API wrapper is outside this

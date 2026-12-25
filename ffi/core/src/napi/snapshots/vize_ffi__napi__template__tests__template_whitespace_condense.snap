@@ -1,0 +1,10 @@
+---
+source: ffi/core/src/napi/template.rs
+expression: condense.code
+---
+export function render(_ctx, _cache) {
+  return (_openBlock(), _createElementBlock("p", null, [
+    _createTextVNode("foo bar "),
+    _createElementVNode("i")
+  ]))
+}

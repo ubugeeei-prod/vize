@@ -128,7 +128,7 @@ jobs {
           VIZE_RELEASE_VERSION = "${{ steps.source.outputs.version }}"
           VIZE_NATIVE_BUILD_RECEIPT = "${{ runner.temp }}/native/build-receipt.${{ matrix.target }}.json"
         }
-        run = "vp node .x/support/github/build-napi-package.ts ffi/node ../../ffi/ffi/Cargo.toml vize_ffi ${{ matrix.target }}"
+        run = "vp node .x/support/github/build-napi-package.ts ffi/node ../../ffi/core/Cargo.toml vize_ffi ${{ matrix.target }}"
       }
       new Dynamic {
         name = "Collect only this image"

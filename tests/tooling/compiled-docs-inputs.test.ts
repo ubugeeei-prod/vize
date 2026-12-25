@@ -41,11 +41,8 @@ void test("real compiled Markdown and budget witnesses select both Rust planners
       "next/l1_to_l2/src/pass/cfg/source.rs",
       "../../../../../../docs/next/plan/complexity-metrics.md",
     ],
-    ["shared/shared_lib/tests/key_manifests.rs", "../../../docs/next/plan/key-manifests.md"],
-    [
-      "shared/shared_lib/tests/fact_alpha/main.rs",
-      "../../../../docs/next/plan/fact-alpha-schemas.md",
-    ],
+    ["shared/lib/tests/key_manifests.rs", "../../../docs/next/plan/key-manifests.md"],
+    ["shared/lib/tests/fact_alpha/main.rs", "../../../../docs/next/plan/fact-alpha-schemas.md"],
     ["shared/incremental/src/summary.rs", "../../../docs/next/plan/budgets.toml"],
   ];
   for (const [source, literal] of witnesses) {

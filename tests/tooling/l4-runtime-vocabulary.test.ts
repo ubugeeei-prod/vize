@@ -10,7 +10,7 @@ const source = fs.readFileSync(
   new URL("../../next/emitter/src/runtime/vue.rs", import.meta.url),
   "utf8",
 );
-const fromUi = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../ui/core/package.json", import.meta.url));
 const fromVue = createRequire(fromUi.resolve("vue/package.json"));
 
 function names(table: string): string[] {

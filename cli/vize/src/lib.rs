@@ -28,7 +28,7 @@ pub use vize_cli_shared::lint_plan;
 
 /// Shared project-selection sessions for native and CLI SFC compilation.
 #[doc(hidden)]
-pub use vize_compiler_command::type_projects;
+pub use vize_compiler_cli::type_projects;
 
 /// Original style requests evaluated by the project's own upstream preprocessor.
 #[cfg(feature = "original-upstream-styles")]
@@ -42,7 +42,7 @@ pub mod cli;
 /// Format one source text with `vize fmt`'s configuration and file policies.
 #[cfg(feature = "glyph")]
 pub mod format_api {
-    pub use vize_formatter_command::source_api::{FormatConfig, FormatSettings, format_source};
+    pub use vize_formatter_cli::source_api::{FormatConfig, FormatSettings, format_source};
 }
 
 /// Failure-safe source replacement shared with the native bindings.

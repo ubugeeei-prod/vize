@@ -9,7 +9,7 @@ on {
       ".github/scripts/workflows/typescript-plugin/**"
       ".github/workflows/typescript-provider-vsix.yml"
       ".github/scripts/workflows/typescript-provider-vsix/**"
-      "ffi/ffi/src/napi/language_code.rs"
+      "ffi/core/src/napi/language_code.rs"
       "typechecker/adapters/typescript-plugin/**"
       "ffi/node/language-projection.js"
       "language_tools/editors/vscode/test/run-typescript-provider-host.mjs"

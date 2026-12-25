@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const scope = "linter/linter";
+const scope = "linter/core";
 const objectId = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 const diffOptions = [
   "--raw",

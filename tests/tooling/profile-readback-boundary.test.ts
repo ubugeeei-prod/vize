@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { exposeReadbacks } from "../../.x/support/levels/expose-profile-readbacks.ts";
 
 const source = fs.readFileSync(
-  new URL("../../shared/shared_lib/src/profiler/snapshot.rs", import.meta.url),
+  new URL("../../shared/lib/src/profiler/snapshot.rs", import.meta.url),
   "utf8",
 );
 

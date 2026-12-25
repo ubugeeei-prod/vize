@@ -1643,8 +1643,8 @@
     "completeOrderedChecks": 124,
     "profileProbes": 31,
     "source": {
-      "typechecker/typechecker/src/batch/executor/cli/partition/dependency_visibility.rs": "d54eb01b647ce2ef3d72be28e2d4cd48d1b76152ec07561a60cb1cd955cd2a7e",
-      "typechecker/typechecker/src/batch/executor/cli/partition/shared_leaves.rs": "cc99ac973ed0d99f0f40e559367c2bfd8de5ff6d02171f67fc6a6f3bb0270b0f"
+      "typechecker/core/src/batch/executor/cli/partition/dependency_visibility.rs": "d54eb01b647ce2ef3d72be28e2d4cd48d1b76152ec07561a60cb1cd955cd2a7e",
+      "typechecker/core/src/batch/executor/cli/partition/shared_leaves.rs": "cc99ac973ed0d99f0f40e559367c2bfd8de5ff6d02171f67fc6a6f3bb0270b0f"
     },
     "buildNote": "Local ci-opt f574 successor closed-domain source; exact hosted performance acceptance remains required. Root-owned fifth native-trivia layer adds five cases for final whole-Stack36 acceptance, which this isolated source does not claim.",
     "partitionBudgetTestCount": 13,
@@ -2524,7 +2524,7 @@
     "completeOrderedChecks": 84,
     "profileProbes": 21,
     "source": {
-      "typechecker/typechecker/src/batch/executor/cli/partition/dependency_visibility.rs": "47dba372833c1755d223dabe6c2892aeec6272b49905060b530a2fdea4258c67"
+      "typechecker/core/src/batch/executor/cli/partition/dependency_visibility.rs": "47dba372833c1755d223dabe6c2892aeec6272b49905060b530a2fdea4258c67"
     },
     "rows": [
       {
@@ -3256,7 +3256,7 @@
     "completeOrderedChecks": 88,
     "profileProbes": 22,
     "source": {
-      "typechecker/typechecker/src/batch/executor/cli/partition/dependency_visibility.rs": "077a1c3964557bfba7a7c887528dbe4e6dd3b7822a24dc95ac3deffd7caa7224"
+      "typechecker/core/src/batch/executor/cli/partition/dependency_visibility.rs": "077a1c3964557bfba7a7c887528dbe4e6dd3b7822a24dc95ac3deffd7caa7224"
     },
     "buildNote": "Local ci-opt build of e027 plus the committed entity-opacity repair; exact hosted source and performance acceptance remain required.",
     "rows": [

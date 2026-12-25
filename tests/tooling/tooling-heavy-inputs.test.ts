@@ -45,7 +45,7 @@ void test("unrelated guide docs omit audited heavy subprocesses while full merge
 void test("Rust corpus inputs include compiler, hydrated shards, matrix, harness and threshold specs", () => {
   for (const path of [
     "next/l1/src/parser.rs",
-    "semantic/semantic/tests/fact_spec/runner.rs",
+    "semantic/core/tests/fact_spec/runner.rs",
     "Cargo.toml",
     "Cargo.lock",
     ".cargo/config.toml",

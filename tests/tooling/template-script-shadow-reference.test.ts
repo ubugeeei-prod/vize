@@ -84,7 +84,7 @@ const digest = (bytes: Buffer | string) => createHash("sha256").update(bytes).di
 test("original n8n sources and zero-budget findings retain their exact immutable inputs", () => {
   assert.equal(
     digest(corpusBytes),
-    "1887d9da125a794011e1976ad25f41f2bef6d7b66e6013b90acf534ed3e5c382",
+    "a901da1fa8b5c8c21c2711b2fe0756f1f7fe8121ccc018c309499cad1fd18654",
   );
   assert.equal(corpus.schema, "vize.template-script-shadow-correctness");
   assert.equal(corpus.version, 1);

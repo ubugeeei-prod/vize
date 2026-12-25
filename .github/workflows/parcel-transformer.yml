@@ -13,32 +13,32 @@ on:
       - shared/carton/**
       - shared/corsa/**
       - shared/incremental/**
-      - shared/shared_lib/**
-      - shared/shared_lib_derive/**
+      - shared/lib/**
+      - shared/lib_derive/**
       - compiler/**
       - next/**
       - semantic/**
       - content_mapper/server/**
       - content_mapper/typechecker/**
       - typechecker/client/**
-      - typechecker/command/**
+      - typechecker/entry/cli/**
       - typechecker/config/**
       - typechecker/generator/**
       - typechecker/input/**
       - typechecker/projector/**
       - typechecker/resolver/**
       - typechecker/session/**
-      - typechecker/typechecker/**
-      - linter/command/**
-      - linter/linter/**
-      - formatter/command/**
-      - formatter/formatter/**
+      - typechecker/core/**
+      - linter/entry/cli/**
+      - linter/core/**
+      - formatter/entry/cli/**
+      - formatter/core/**
       - language_tools/server/**
-      - gallery/gallery/**
-      - tui/tui/**
-      - inspector/inspector/**
+      - gallery/core/**
+      - tui/core/**
+      - inspector/core/**
       - inspector/doctor/**
-      - ffi/ffi/**
+      - ffi/core/**
       - cli/shared/**
       - cli/vize/**
       - Cargo.toml

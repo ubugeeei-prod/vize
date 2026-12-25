@@ -7,7 +7,7 @@ import { loadFocusCases, rawBytes } from "./focus-history.ts";
 import { validateFocusCapture } from "./focus-history-report.ts";
 
 export const FOCUS_CURRENT_CAPTURE_PATH =
-  "linter/linter/tests/fixtures/focus-history/reviewed-current-capture.capture";
+  "linter/core/tests/fixtures/focus-history/reviewed-current-capture.capture";
 export const FOCUS_CURRENT_CAPTURE_SHA256 =
   "736810bac683e88f986dd1c10f6cd0920a161ec47d868b837ef9a0477003c9e4";
 export const FOCUS_CURRENT_QUALIFICATION = {

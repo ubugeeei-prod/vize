@@ -12,7 +12,7 @@ Everything below is a consequence of that missing middle.
 ### 1. Surface AST and codegen nodes share one type family
 
 `vize_ast`'s `NodeType` enum spans both worlds: variants 0–12 are the parse
-AST, 13–26 are JS/SSR codegen nodes (`compiler/ast/src/relief/codegen.rs`).
+AST, 13–26 are JS/SSR codegen nodes (`compiler/template/ast/src/relief/codegen.rs`).
 Transforms mutate the AST into a codegen tree in place — the `@vue/compiler-core`
 design, inherited faithfully. There is no point in the pipeline where "what the
 author wrote" and "what we will emit" exist as separate, inspectable artifacts.
@@ -20,8 +20,8 @@ author wrote" and "what we will emit" exist as separate, inspectable artifacts.
 ### 2. Vapor escaped the AST, and pays twice for it
 
 Vapor could not express its output on the shared tree, so it has its own IR
-(`compiler/vapor/src/ir.rs`) — the only genuine second-stage IR in the
-repo. But its entry point (`compiler/vapor/src/compile.rs`) first runs
+(`compiler/template/vapor/src/ir.rs`) — the only genuine second-stage IR in the
+repo. But its entry point (`compiler/template/vapor/src/compile.rs`) first runs
 the **entire VDOM-oriented transform lane and then discards the result**,
 re-lowering from the AST with its own `TransformContext` that carries no scope
 chain, no binding metadata, and a `Vec<String>` for diagnostics. Its directive
@@ -30,11 +30,11 @@ transforms (`v_if`, `v_for`, `v_on`, `v_bind`, `v_model`, slots, text) duplicate
 
 ### 3. Template expressions are strings
 
-`JsExpression` is a `PhantomData` stub (`compiler/ast/src/relief/expressions.rs`);
+`JsExpression` is a `PhantomData` stub (`compiler/template/ast/src/relief/expressions.rs`);
 the real content is `raw: String`. Every pass that needs JS structure re-parses
 the string with oxc into a **fresh throwaway `oxc_allocator::Allocator`** — over
 twenty call sites across `vize_semantic` and `vize_atelier_core` (e.g.
-`semantic/semantic/src/drawer/helpers/identifiers/ast.rs`,
+`semantic/core/src/drawer/helpers/identifiers/ast.rs`,
 `compiler/legacy/atelier_core/src/codegen/patch_flag.rs`) — and copies results back
 out as `CompactString`s because nothing can outlive the local arena. Identifier
 prefixing (`_ctx.`, `$setup.`) is string rewriting
@@ -47,9 +47,9 @@ and the JS arena (`oxc_allocator`) cannot share a lifetime.
 
 - `vize_parser` — the canonical parser.
 - `vize_formatter` — the formatter never touches Relief; it re-scans template bytes
-  itself (`formatter/formatter/src/template/formatter.rs`).
+  itself (`formatter/core/src/template/formatter.rs`).
 - `vize_gallery` — the art parser is another hand-rolled scanner
-  (`gallery/gallery/src/parse.rs`).
+  (`gallery/core/src/parse.rs`).
 
 The documented "no risk of parser disagreement" invariant currently holds only
 for compile/lint/type-check.
@@ -70,8 +70,8 @@ SFC-level maps are _recovered_ by matching emitted lines back to authored text
 line/column fields the parser does not reliably fill (the source-map builder
 re-derives them from byte offsets anyway). Owned strings in deep trees force
 manual `Drop` impls guarded by `ensure_sufficient_stack`
-(`compiler/ast/src/relief/{elements,control_flow}.rs`,
-`compiler/vapor/src/ir_drop.rs`). Transform traversal walks raw `*mut`
+(`compiler/template/ast/src/relief/{elements,control_flow}.rs`,
+`compiler/template/vapor/src/ir_drop.rs`). Transform traversal walks raw `*mut`
 pointers with hand-audited `unsafe` (`compiler/legacy/atelier_core/src/lane.rs`).
 
 ### 7. No incrementality substrate
@@ -118,7 +118,7 @@ These are proofs, not aspirations — each one already works in-tree.
 | Asset                       | Where                                                                       | What it proves                                                                                                                                                                                                                         |
 | --------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | JSX lowering                | `compiler/jsx`                                                              | A second surface syntax can lower into one shared representation and reuse every backend, the type checker, and the linter. Davinci generalizes exactly this pattern.                                                                  |
-| Markup facade IR            | `linter/linter/src/{markup,ir}.rs`                                          | A zero-copy, dialect-neutral _view_ over Vue templates and raw OXC JSX can drive shared rules. `ir.rs` already reserves Svelte/Astro variants. This is the precedent for HIR consumer views.                                           |
+| Markup facade IR            | `linter/core/src/{markup,ir}.rs`                                            | A zero-copy, dialect-neutral _view_ over Vue templates and raw OXC JSX can drive shared rules. `ir.rs` already reserves Svelte/Astro variants. This is the precedent for HIR consumer views.                                           |
 | Legacy dialect capabilities | `next/l1/src/framework/vue/quirks.rs`                                       | A dialect can be resolved **once per file** into a capability struct, hot paths read fields only, and an off-by-default cargo feature keeps the cost of the default path at zero. This is the template for every Davinci dialect gate. |
 | Real-project corpus         | `tests/_fixtures/_git` + `.x/support/compat/fixtures/tool-matrix-report.ts` | 134 pinned projects, ~35k `.vue` files, with compiler/linter/formatter/type-checker oracles already trusted (536 runs, 0 failures). This is the migration parity oracle.                                                               |
 | Profiler                    | `vize_carton::profiler`                                                     | Nested-span instrumentation (`profile!`) is already threaded through parse/transform/codegen; pass-level timing comes almost for free.                                                                                                 |

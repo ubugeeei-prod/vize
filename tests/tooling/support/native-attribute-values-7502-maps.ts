@@ -11,7 +11,7 @@ export function coordinate7502(text: string, offset: number) {
   return [lines.length - 1, lines.at(-1)!.length];
 }
 export function codec7502() {
-  const ui = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
+  const ui = createRequire(new URL("../../../ui/core/package.json", import.meta.url));
   const vue = createRequire(ui.resolve("vue/package.json"));
   assert.equal(vue("@vue/compiler-sfc/package.json").version, "3.5.35");
   const sfc = createRequire(vue.resolve("@vue/compiler-sfc/package.json"));

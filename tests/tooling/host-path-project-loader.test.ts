@@ -24,10 +24,10 @@ void test("the exact analysis-module successor reconstructs the original host la
 void test("the exact code-run-module successor reconstructs the original host law", () => {
   const read = (file: string) => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
   const actual = {
-    foundation: read("shared/shared_lib/src/lib.rs"),
+    foundation: read("shared/lib/src/lib.rs"),
     host: read("shared/carton/src/path.rs"),
     lowerPathExists: true,
-    lower: read("shared/shared_lib/src/path.rs"),
+    lower: read("shared/lib/src/path.rs"),
   };
   assert.deepEqual(actual, roleNameHostPathLayout);
   assert.equal(hostPathLayoutForOriginalLaw(actual), originalHostPathLayout);

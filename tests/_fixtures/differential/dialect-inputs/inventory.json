@@ -69,7 +69,7 @@
       "expectedParserMode": "legacy-v1",
       "sourceRule": "raw-html",
       "witness": {
-        "file": "compiler/parser/src/parser/legacy_tests.rs",
+        "file": "compiler/template/parser/src/parser/legacy_tests.rs",
         "selector": "fn triple_mustache_under_v1_lowers_to_raw_html_interpolation()"
       },
       "input": {
@@ -126,7 +126,7 @@
       "expectedParserMode": "quirks",
       "sourceRule": "adjacent-attributes",
       "witness": {
-        "file": "compiler/parser/tests/template_syntax_quirks.rs",
+        "file": "compiler/template/parser/tests/template_syntax_quirks.rs",
         "selector": "fn quirks_accepts_adjacent_attributes_recovered_by_vue_compiler()"
       },
       "input": {
@@ -145,7 +145,7 @@
       "expectedParserMode": "quirks",
       "sourceRule": "void-close",
       "witness": {
-        "file": "compiler/parser/tests/template_syntax_quirks.rs",
+        "file": "compiler/template/parser/tests/template_syntax_quirks.rs",
         "selector": "fn quirks_ignores_closing_tags_for_void_elements()"
       },
       "input": {

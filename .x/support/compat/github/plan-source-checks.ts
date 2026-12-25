@@ -123,7 +123,7 @@ export function planSourceChecks(
       result.rust = true;
       result.js = true;
       if (
-        /^(compiler\/(?!ast\/)|next\/|shared\/shared_lib(_derive)?\/|Cargo\.(toml|lock)$|rust-toolchain\.toml$)/.test(
+        /^(compiler\/(?!ast\/)|next\/|shared\/lib(_derive)?\/|Cargo\.(toml|lock)$|rust-toolchain\.toml$)/.test(
           path,
         )
       ) {
@@ -137,7 +137,7 @@ export function planSourceChecks(
     ) {
       result.js = true;
       if (
-        /^(builders\/vite\/|ffi\/node\/|cli\/npm\/vize\/|ui\/compose\/|playground\/|package\.json$|pnpm-)/.test(
+        /^(builders\/vite\/|ffi\/node\/|cli\/npm\/vize\/|compose\/|playground\/|package\.json$|pnpm-)/.test(
           path,
         )
       ) {

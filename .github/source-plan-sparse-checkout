@@ -52,6 +52,7 @@
 /gallery/adapters/vite-plugin/
 /inspector/devtools/
 /builders/
+/compose/
 /linter/adapters/eslint/
 /linter/adapters/nuxt-lint-config/
 /linter/adapters/oxlint/

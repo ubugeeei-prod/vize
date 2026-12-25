@@ -194,7 +194,7 @@ test("config keys stay exhaustive across Rust, Pkl, JSON Schema and generated Ty
     const rustKeys = section.rust
       .flatMap(({ file, structs }) =>
         rustStructKeys(
-          path.join("shared", "shared_lib", "src", "config", "model", file),
+          path.join("shared", "lib", "src", "config", "model", file),
           [...structs],
           section.rust.flatMap(({ structs }) => [...structs]),
         ),

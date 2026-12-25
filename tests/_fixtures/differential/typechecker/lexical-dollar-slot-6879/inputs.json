@@ -46,8 +46,8 @@
     }
   ],
   "nativeLaw": {
-    "moduleRegistration": "typechecker/typechecker/src/batch/type_checker/tests/recent_issues.rs",
-    "source": "typechecker/typechecker/src/batch/type_checker/tests/recent_issues/lexical_dollar_slots.rs",
+    "moduleRegistration": "typechecker/core/src/batch/type_checker/tests/recent_issues.rs",
+    "source": "typechecker/core/src/batch/type_checker/tests/recent_issues/lexical_dollar_slots.rs",
     "test": "batch::type_checker::tests::recent_issues::lexical_dollar_slots::lexical_dollar_slots_preserve_complete_native_diagnostics_and_repairs",
     "requirement": "VIZE_TEST_REQUIRE_TSGO=1; genuine installed Vue; complete nine observations",
     "historicalDifferentialCredit": false

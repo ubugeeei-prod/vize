@@ -6,7 +6,7 @@
 > `Display` mode elides. The trait lives in
 > `davinci/vize_davinci/src/folio.rs`; the hand-written page is the croquis
 > folio (`davinci/vize_davinci/src/folio/croquis.rs`), which absorbs the
-> croquis "VIR" dump (`semantic/semantic/src/croquis/vir.rs`), and since
+> croquis "VIR" dump (`semantic/core/src/croquis/vir.rs`), and since
 > P2-4 `#[derive(Folio)]` generates pages under the "Derived pages"
 > contract below.
 
@@ -131,7 +131,7 @@ grammar at parse time), `failed-stage=`, `failed-pass=`, `reason=`
 a sorted `key=value` map. A missing final newline on the artifact is added
 by the first print, and `ReproFolio::normalize` applies the same to
 hand-built values — the `CroquisFolio::normalize` precedent. Round-trip
-laws pinned by `inspector/inspector/tests/repro_dump.rs`.
+laws pinned by `inspector/core/tests/repro_dump.rs`.
 
 ## Croquis folio grammar
 
@@ -327,7 +327,7 @@ own).
 
 **Expr-ref liveness** is the one check with no code of its own: it reuses
 the P1-11 debug arena-generation stamp (`Allocator::stamp` /
-`assert_stamp_current`, `shared/shared_lib/src/allocator/generation.rs`)
+`assert_stamp_current`, `shared/lib/src/allocator/generation.rs`)
 and fails with that mechanism's own panic. One stamp covers the whole
 artifact today because `ExprSlot` is zero-sized; the P2-5b seam is
 `VerifyObserver::check_live`, where the walk validates each expression

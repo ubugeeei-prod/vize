@@ -12,7 +12,7 @@ const pack = JSON.parse(
   ),
 );
 const hash = (text: string) => createHash("sha256").update(text).digest("hex");
-const fromUi = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../ui/core/package.json", import.meta.url));
 const fromVue = createRequire(fromUi.resolve("vue/package.json"));
 const compiler = fromVue("@vue/compiler-dom");
 const runtime = fromVue("vue");

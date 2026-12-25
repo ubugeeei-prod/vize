@@ -9,7 +9,7 @@ import { comparePackets, readAssets } from "../content-mapper/constructor-projec
 const root = process.cwd();
 const output = path.join(process.env.RUNNER_TEMP ?? "", "unicode-prop-parity");
 const baseline = path.join(process.env.RUNNER_TEMP ?? "", "unicode-prop-base");
-const observer = "typechecker/typechecker/tests/constructor_emission_projection.rs";
+const observer = "typechecker/core/tests/constructor_emission_projection.rs";
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const gitHash = (bytes) =>
   createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");

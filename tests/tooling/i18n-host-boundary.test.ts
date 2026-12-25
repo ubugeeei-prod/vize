@@ -67,7 +67,7 @@ test("all Rust sources retire the L0 locale/global catalog while retaining its p
     .filter(Boolean);
   for (const file of files)
     assert.doesNotMatch(source(file), /\bvize_shared_lib\s*::\s*i18n\b/u, file);
-  const compiler = source("shared/shared_lib/src/compiler_error.rs");
+  const compiler = source("shared/lib/src/compiler_error.rs");
   assert.doesNotMatch(compiler, /\b(?:Locale|translator)\b/u);
   assert.match(compiler, /messages\.lookup\(&key\)/u);
   assert.match(
@@ -75,7 +75,7 @@ test("all Rust sources retire the L0 locale/global catalog while retaining its p
     /localized_message_with\(&catalog\.messages\(\)\)/u,
   );
   assert.match(
-    source("compiler/ast/src/errors/diagnostic.rs"),
+    source("compiler/template/ast/src/errors/diagnostic.rs"),
     /localized_message_with\(&translator\(\)\.for_locale\(locale\)\)/u,
   );
 });

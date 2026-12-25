@@ -14,7 +14,7 @@ const IDS = [
   "literal/pretty-prints-minified-object/0",
 ];
 const AUTHORITY = "tests/_fixtures/differential/formatter-history/current-references-7928.json";
-const AUTHORITY_SHA256 = "ce96d3c19046f8e15f5f74ec7fe52b60358e5879bd091ab6661fb2fa39b75419";
+const AUTHORITY_SHA256 = "9b903605f129bac1dc23770b04ee10a7e46333ac509ea93f04f5519c8d8eb47c";
 
 export function jsonLayoutCurrentReference(
   root: string,

@@ -30,11 +30,11 @@ test("every source carrier selects the natural corpus guard before merge", () =>
   try {
     for (const extension of templateCarrierExtensions) {
       // Neither new nor deleted source paths have to exist when planning.
-      const file = `linter/linter/src/new-or-deleted${extension}`;
+      const file = `linter/core/src/new-or-deleted${extension}`;
       assert.equal(isNaturalVOnSource(file), true);
       assert.deepEqual(planToolingTests([file], { cwd: f.cwd }).tests, [V_ON_GATE]);
     }
-    for (const file of ["README.md", "docs/new-guide.md", "ui/ui/new.vue"]) {
+    for (const file of ["README.md", "docs/new-guide.md", "ui/core/new.vue"]) {
       assert.deepEqual(planToolingTests([file], { cwd: f.cwd }).tests, [V_ON_GATE]);
     }
   } finally {
@@ -64,8 +64,8 @@ test("inventory changes select the guard without treating other data as carriers
 
 test("the actual Patina event sources select the existing guard in the PR plan", () => {
   for (const file of [
-    "linter/linter/src/native/template/context/event/tests.rs",
-    "linter/linter/src/rules/vue/no_deprecated_v_on_number_modifiers/native/tests.rs",
+    "linter/core/src/native/template/context/event/tests.rs",
+    "linter/core/src/rules/vue/no_deprecated_v_on_number_modifiers/native/tests.rs",
   ]) {
     const plan = planToolingTests([file]);
     assert.equal(plan.reason, "import closures and named repository paths");

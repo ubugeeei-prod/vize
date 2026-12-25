@@ -54,4 +54,4 @@ Then run `vp run lint`.
 
 - [Vue rules](../vue.md)
 - [All rules](../all.md)
-- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/vue/compatibility_template/template_rules/no_literals_in_template.rs)
+- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/vue/compatibility_template/template_rules/no_literals_in_template.rs)

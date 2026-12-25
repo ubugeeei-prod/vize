@@ -76,7 +76,7 @@ export const fixtureUrl = new URL(
   import.meta.url,
 );
 const fromTests = createRequire(new URL("../../../../tests/package.json", import.meta.url));
-const fromUi = createRequire(new URL("../../../../ui/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../../../ui/core/package.json", import.meta.url));
 const fromVue = createRequire(fromUi.resolve("vue/package.json"));
 const babel = fromTests("@babel/core") as BabelCore;
 const loadedPlugin: unknown = fromTests("@vue/babel-plugin-jsx");

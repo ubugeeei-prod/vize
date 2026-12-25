@@ -1,7 +1,7 @@
 # Rule-parity run artifact
 
 The current all-rule inventory and whole-repository counts are generated from
-`linter/linter/src` during full CI and release validation. They are published
+`linter/core/src` during full CI and release validation. They are published
 in the `davinci-generated-ledgers` Actions artifact as `rule-parity.md` for that
 run's checkout. Generated tables are not committed.
 

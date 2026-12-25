@@ -44,7 +44,7 @@ in
           ORIGINAL_PATTERN_MATCHING_D = "${
             root + /typechecker/generator/src/virtual_ts/helpers/pattern_matching.d.ts
           }";
-          ORIGINAL_WHATWG = "${root + /linter/linter/src/html_content_model/whatwg.tsv}";
+          ORIGINAL_WHATWG = "${root + /linter/core/src/html_content_model/whatwg.tsv}";
           ORIGINAL_MODULE_RUNTIME = "${root + /shared/carton/src/config/loader/module-runtime.mjs}";
           ORIGINAL_VITE_RUNTIME_VALIDATION = "${
             root + /shared/carton/src/config/loader/vite-runtime-validation.js

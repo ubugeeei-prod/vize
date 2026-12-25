@@ -539,7 +539,7 @@ export function buildV1SupportMatrix(root = process.cwd()) {
           "cli/vize/tests/lsp_unicode_diagnostics_cli.rs",
         ],
         crlf: [
-          "compiler/vapor/tests/patterned_template_recovery.rs",
+          "compiler/template/vapor/tests/patterned_template_recovery.rs",
           "cli/vize/tests/lsp_patterned_navigation_cli.rs",
         ],
         symlink: [

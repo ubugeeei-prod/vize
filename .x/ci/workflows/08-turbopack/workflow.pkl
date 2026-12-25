@@ -11,7 +11,7 @@ on {
       "builders/rspack/**"
       "ffi/node/**"
       "compiler/sfc/**"
-      "ffi/ffi/**"
+      "ffi/core/**"
       "tests/tooling/turbopack-workflow.test.ts"
       ".github/workflows/08-turbopack.yml"
       ".x/ci/workflows/08-turbopack/scripts/**"

@@ -1,5 +1,0 @@
----
-source: linter/linter/src/diagnostic.rs
-expression: result.as_str()
----
-[2m  <li :key="id">[22m

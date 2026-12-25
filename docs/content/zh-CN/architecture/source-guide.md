@@ -50,19 +50,19 @@ graph LR
 
 | 更改区域             | 从这里开始                             | 然后检查                                 |
 | -------------------- | -------------------------------------- | ---------------------------------------- |
-| 模板解析             | `compiler/parser/src/lib.rs`      | 解析器装置和预期的 AST 快照              |
-| AST 形状和编译器选项 | `compiler/ast/src/lib.rs`        | 下游编译器、lint 和格式化程序调用程序    |
-| 模板语义             | `semantic/semantic/src/lib.rs`       | 范围、绑定、反应性和虚拟 TypeScript 助手 |
+| 模板解析             | `compiler/template/parser/src/lib.rs`      | 解析器装置和预期的 AST 快照              |
+| AST 形状和编译器选项 | `compiler/template/ast/src/lib.rs`        | 下游编译器、lint 和格式化程序调用程序    |
+| 模板语义             | `semantic/core/src/lib.rs`       | 范围、绑定、反应性和虚拟 TypeScript 助手 |
 | 共享编译器行为       | `compiler/legacy/atelier_core/src/lib.rs`  | 后端特定工作室箱                         |
-| 客户端模板输出       | `compiler/vdom/src/lib.rs`   | 生成的代码快照和运行时夹具测试           |
-| 蒸汽输出             | `compiler/vapor/src/lib.rs` | 特定于蒸汽的规则和现实世界的夹具输出     |
-| 固态继电器输出       | `compiler/ssr/src/lib.rs`   | SSR 快照、逃逸和水合行为                 |
+| 客户端模板输出       | `compiler/template/vdom/src/lib.rs`   | 生成的代码快照和运行时夹具测试           |
+| 蒸汽输出             | `compiler/template/vapor/src/lib.rs` | 特定于蒸汽的规则和现实世界的夹具输出     |
+| 固态继电器输出       | `compiler/template/ssr/src/lib.rs`   | SSR 快照、逃逸和水合行为                 |
 | 证监会编排           | `compiler/sfc/src/lib.rs`   | 脚本、模板、样式、HMR 和源映射路径       |
-| 皮棉规则             | `linter/linter/src/lib.rs`        | 规则快照和本地化诊断                     |
-| 类型检查             | `typechecker/typechecker/src/lib.rs`         | 生成虚拟TS和`corsa-bind`诊断             |
+| 皮棉规则             | `linter/core/src/lib.rs`        | 规则快照和本地化诊断                     |
+| 类型检查             | `typechecker/core/src/lib.rs`         | 生成虚拟TS和`corsa-bind`诊断             |
 | LSP 行为             | `language_tools/server/src/lib.rs`       | 服务器处理程序、虚拟文档和编辑器冒烟测试 |
-| 格式化               | `formatter/formatter/src/lib.rs`         | 黄金格式快照                             |
-| 本机和 WASM 绑定     | `ffi/ffi/src/lib.rs`       | npm 包包装器和生成的类型声明             |
+| 格式化               | `formatter/core/src/lib.rs`         | 黄金格式快照                             |
+| 本机和 WASM 绑定     | `ffi/core/src/lib.rs`       | npm 包包装器和生成的类型声明             |
 | CLI 行为             | `cli/vize/src/main.rs`              | 命令模块、快照和构建/检查/lint 集成测试  |
 
 更喜欢首先遵循公共板条箱入口点。许多板条箱都有紧凑型 `lib.rs` 模块，
@@ -74,7 +74,7 @@ graph LR
 | ------------------------ | | -------------------------------------------------------------------------- | -------------------------------------------------------- |
 | `@vizejs/vite-plugin` | `builders/vite/src/index.ts` | `@vizejs/native` 至 `vize_ffi` |
 | `@vizejs/nuxt` | `builders/nuxt/src/index.ts` | Vite 插件选项和组件集成 |
-| `@vizejs/wasm` |围绕 `vize_ffi` WASM 导出生成的包 | `ffi/ffi/src/wasm` |
+| `@vizejs/wasm` |围绕 `vize_ffi` WASM 导出生成的包 | `ffi/core/src/wasm` |
 | `@vizejs/vite-plugin-musea` | `gallery/adapters/vite-plugin/src/index.ts` 及相关封装代码 | `vize_gallery` 通过绑定公开的 API |
 | `oxlint-plugin-vize` | `linter/adapters/oxlint/src/index.ts` | `vize_linter` 通过绑定进行诊断 |
 

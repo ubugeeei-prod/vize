@@ -1,0 +1,5 @@
+---
+source: formatter/core/src/template.rs
+expression: result.as_str()
+---
+<div v-if="show">A</div><div v-else>B</div>

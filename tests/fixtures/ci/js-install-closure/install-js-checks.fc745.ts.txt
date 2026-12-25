@@ -11,7 +11,7 @@ export function jsInstallFilters(group: string): string[] {
     : group === "fresco-conformance"
       ? ["./tui/native"]
       : group === "ui-conformance"
-        ? ["./ui/ui"]
+        ? ["./ui/core"]
         : group === "original-project"
           ? ["./npm/oxlint"]
           : [];

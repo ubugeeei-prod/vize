@@ -1,0 +1,6 @@
+---
+source: formatter/core/tests/sfc_empty_script_blocks.rs
+expression: output.as_bytes().to_vec()
+extension: txt
+snapshot_kind: binary
+---

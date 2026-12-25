@@ -34,12 +34,12 @@ still required before replacing that historical number.
 
 **Historical witness (the former registration gap, verified against the
 sources and the CLI):** the rule was implemented
-(`linter/linter/src/rules/vue/no_undefined_refs.rs`), exported, and
+(`linter/core/src/rules/vue/no_undefined_refs.rs`), exported, and
 listed in `SEMANTIC_TEMPLATE_RULES`
-(`linter/linter/src/linter/engine/rule_sets.rs`), but no former
-`RuleRegistry` preset constructor (`linter/linter/src/rule.rs`) and no
+(`linter/core/src/linter/engine/rule_sets.rs`), but no former
+`RuleRegistry` preset constructor (`linter/core/src/rule.rs`) and no
 opt-in registration path (`register_opt_in` in
-`linter/linter/src/rules/vue.rs`) instantiated it. Config-enabling
+`linter/core/src/rules/vue.rs`) instantiated it. Config-enabling
 `"vue/no-undefined-refs": "warn"` was therefore a no-op: `with_additional_rules`
 only added rule _names_ to the enabled set and could not summon an
 unregistered rule instance.
@@ -83,7 +83,7 @@ default-preset closure.
 ## FN-3 — exact/sound rules without a seeded defect class (P4-15a)
 
 **Measured 2026-09-22:** `--check-classes` reads every `Exact` and `Sound` row of
-`linter/linter/src/rule_contracts/table.rs`.
+`linter/core/src/rule_contracts/table.rs`.
 `scope-proof: exact=199 sound=0 classed-rules=20 classed-classes=40 unclassed=179 untriaged=0 stale=0`.
 The 20 classed rules are the HTML-nesting generator (`vue/permitted-contents`,
 recall on `--html-nesting`) and 19 snippet classes.
@@ -122,7 +122,7 @@ rules as unclassed and returns failure until their independent classes exist.
 | `vue/valid-model-definition`         | Vue 2 model-option tests reject unknown static keys; seed those keys without claiming to validate their values.                  |
 
 The complete public bad/good report packets are retained in
-`linter/linter/tests/fixtures/documented-catalogue-additions/reports.json`.
+`linter/core/tests/fixtures/documented-catalogue-additions/reports.json`.
 This is triage of a class-registration gap, not a zero-FN claim.
 
 <!-- p4-15a-unclassed -->

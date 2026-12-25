@@ -26,8 +26,8 @@ export const nativeLexicalSourcePaths = (manifest, helpers) => [
     "rust-toolchain.toml",
     "typechecker/generator/Cargo.toml",
     "typechecker/generator/src/lib.rs",
-    "typechecker/typechecker/Cargo.toml",
-    "typechecker/typechecker/src/lib.rs",
+    "typechecker/core/Cargo.toml",
+    "typechecker/core/src/lib.rs",
     ...supplementalHelpers,
   ]),
 ];

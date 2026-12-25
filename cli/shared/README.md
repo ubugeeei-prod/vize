@@ -8,5 +8,5 @@ What more than one `vize` command needs and no single area owns.
 - `profile_export` and `profile_support` write `--profile` results
 - `start_worker_pool` starts the workers of a parallel command
 
-A command lives with the area it serves (`compiler/command`, `linter/command`, `formatter/command`,
-`typechecker/command`); `cli/vize` parses arguments and dispatches.
+A command lives with the area it serves (`compiler/entry/cli`, `linter/entry/cli`, `formatter/entry/cli`,
+`typechecker/entry/cli`); `cli/vize` parses arguments and dispatches.

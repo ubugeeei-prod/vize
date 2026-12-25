@@ -20,7 +20,7 @@ test("only the callers that start project code may import the JavaScript runtime
       assert.match(withoutHostRuntimeReferences(source + "\n" + extra, file), forbidden, extra);
     }
   }
-  for (const file of ["shared/shared_lib/src/lib.rs", "cli/vize/src/commands/unreviewed.rs"]) {
+  for (const file of ["shared/lib/src/lib.rs", "cli/vize/src/commands/unreviewed.rs"]) {
     assert.match(withoutHostRuntimeReferences(hostImport, file), forbidden, file);
   }
 });

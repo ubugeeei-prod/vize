@@ -12,7 +12,7 @@ await test("universal ownership freezes every original and authors only two whol
   assert.equal(cases.filter((row) => row.expectedStarts.length > 0).length, 32);
   const original = JSON.parse(
     fs.readFileSync(
-      path.join(root, "linter/linter/tests/fixtures/issue-7976-compound/cases.json"),
+      path.join(root, "linter/core/tests/fixtures/issue-7976-compound/cases.json"),
       "utf8",
     ),
   ).cases;

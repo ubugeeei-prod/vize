@@ -152,8 +152,8 @@ void test("only the two actual generated outputs can differ; debug clean-source 
     const files = {
       "Cargo.lock": "lock",
       "pnpm-lock.yaml": "lock",
-      "ffi/ffi/src/lib.rs": "vitrine",
-      "formatter/formatter/src/lib.rs": "glyph",
+      "ffi/core/src/lib.rs": "vitrine",
+      "formatter/core/src/lib.rs": "glyph",
       "ffi/node/index.js": "js",
       "ffi/node/index.d.ts": "types",
     };
@@ -182,9 +182,9 @@ void test("only the two actual generated outputs can differ; debug clean-source 
     assert.equal(changed.head, original.head);
     assert.notEqual(changed.workingDiff, original.workingDiff);
     assert.throws(() => nativeHistorySource(native));
-    fs.writeFileSync(path.join(root, "ffi/ffi/src/lib.rs"), "mutated producer");
+    fs.writeFileSync(path.join(root, "ffi/core/src/lib.rs"), "mutated producer");
     assert.throws(() => ciSourceIdentity(native), /authored source changed/);
-    fs.writeFileSync(path.join(root, "ffi/ffi/src/lib.rs"), "vitrine");
+    fs.writeFileSync(path.join(root, "ffi/core/src/lib.rs"), "vitrine");
     fs.writeFileSync(path.join(native, "other.d.ts"), "not an exempt declaration");
     assert.throws(() => ciSourceIdentity(native));
   }));

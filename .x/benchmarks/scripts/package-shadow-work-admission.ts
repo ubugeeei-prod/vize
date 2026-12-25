@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-const modulePath = "typechecker/typechecker/src/batch/virtual_project/workspace_aliases.rs";
+const modulePath = "typechecker/core/src/batch/virtual_project/workspace_aliases.rs";
 const testsPath = modulePath.slice(0, -3) + "/dirty_propagation_tests";
 const inputPath =
   "tests/_fixtures/differential/typechecker/cold-package-shadow-routes-11265/input.json";
@@ -218,7 +218,7 @@ export function qualifyPackageShadowWork(options: Options): void {
     baseSha,
     head,
     "--",
-    "typechecker/typechecker/src",
+    "typechecker/core/src",
   )
     .trim()
     .split("\n");

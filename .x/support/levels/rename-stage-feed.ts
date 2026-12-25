@@ -12,17 +12,11 @@ const Old = ["Spol", "vero"].join("");
 const schema = "docs/next/plan/stage-ladder-feed.schema.json";
 
 export const moves: readonly (readonly [string, string])[] = [
-  [`inspector/inspector/tests/${old}_ladder.rs`, "inspector/inspector/tests/stage_ladder.rs"],
-  [
-    `inspector/inspector/tests/${old}_payload.rs`,
-    "inspector/inspector/tests/stage_feed_payload.rs",
-  ],
-  [
-    `inspector/inspector/tests/${old}_timing.rs`,
-    "inspector/inspector/tests/stage_ladder_timing.rs",
-  ],
-  [`ffi/ffi/src/wasm/tests_${old}.rs`, "ffi/ffi/src/wasm/tests_stage_feed.rs"],
-  [`ffi/ffi/src/wasm/tests_${old}_profile.rs`, "ffi/ffi/src/wasm/tests_stage_profile.rs"],
+  [`inspector/core/tests/${old}_ladder.rs`, "inspector/core/tests/stage_ladder.rs"],
+  [`inspector/core/tests/${old}_payload.rs`, "inspector/core/tests/stage_feed_payload.rs"],
+  [`inspector/core/tests/${old}_timing.rs`, "inspector/core/tests/stage_ladder_timing.rs"],
+  [`ffi/core/src/wasm/tests_${old}.rs`, "ffi/core/src/wasm/tests_stage_feed.rs"],
+  [`ffi/core/src/wasm/tests_${old}_profile.rs`, "ffi/core/src/wasm/tests_stage_profile.rs"],
   [`docs/next/plan/${old}-feed.schema.json`, schema],
 ];
 

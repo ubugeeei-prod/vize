@@ -435,7 +435,7 @@ jobs {
       ci.use("./.github/actions/setup-rust-script")
       ci.command("Require clean source inputs", "git diff --exit-code HEAD --")
       ci.command("Install the frozen source graph", "vp install --frozen-lockfile --prefer-offline")
-      ci.command("Build the musl image", #"node .x/support/github/build-napi-package.ts ffi/node ../../ffi/ffi/Cargo.toml vize_ffi "$RELEASE_TARGET" --cross-compile"#)
+      ci.command("Build the musl image", #"node .x/support/github/build-napi-package.ts ffi/node ../../ffi/core/Cargo.toml vize_ffi "$RELEASE_TARGET" --cross-compile"#)
       ci.command("Apply the native package entrypoint to the cross-build", "node ffi/node/scripts/sync-entrypoint.mjs")
       new Dynamic {
         name = "Pack the vize launcher that runs the musl image"

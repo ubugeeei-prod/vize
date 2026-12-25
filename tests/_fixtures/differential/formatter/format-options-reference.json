@@ -1,6 +1,6 @@
 {
   "sourceRevision": "9e203108c7b77b8a0bf6243d5db1f2c09c878eac",
-  "sourcePath": "formatter/formatter/src/options.rs",
+  "sourcePath": "formatter/core/src/options.rs",
   "formatOptions": {
     "printWidth": 100,
     "tabWidth": 2,

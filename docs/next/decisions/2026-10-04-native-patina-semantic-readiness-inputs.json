@@ -19,7 +19,7 @@
         "fixes": 0
       },
       "oracle": "crates/vize_patina/tests/snapshots/lint_history__ref-string-untyped.snap",
-      "oracleSha256": "cea42b7d80b8fb589890e31eef9ef6e2267c823e8c05544b72bd429ad17315b9",
+      "oracleSha256": "8bd2e6e7fcd90535b53ba0c7e1b651714b8410eeec8b4473be35df5bf35eccb0",
       "nativeExpected": "whole-current-negative"
     },
     {
@@ -36,7 +36,7 @@
         "fixes": 0
       },
       "oracle": "crates/vize_patina/tests/snapshots/lint_history__ref-string-typed.snap",
-      "oracleSha256": "85d44ad8a7076cc70296d040321dd4059a31a3054398cb1763cb91751d1e9571",
+      "oracleSha256": "f35325dad179651eaf2f442702d0bcb626c22609e9f6c5cf6e3ecd4811b88efa",
       "nativeExpected": "whole-current-negative"
     },
     {
@@ -53,7 +53,7 @@
         "fixes": 0
       },
       "oracle": "crates/vize_patina/tests/snapshots/lint_history__ref-call-control.snap",
-      "oracleSha256": "d13a828aeca3c816a7e87bd9d1128824ab736a98c142a98694af5e2f59281319",
+      "oracleSha256": "b0d043a42c126dd3e4699d86744459e088aafd5807ef7dc43a9181edec523072",
       "nativeExpected": "typed-refusal-unprovided-call-setup"
     }
   ]

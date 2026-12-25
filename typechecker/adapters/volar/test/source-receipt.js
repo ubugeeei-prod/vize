@@ -45,7 +45,7 @@ const receipt = {
   packages,
   sourceFiles: Object.fromEntries(
     [
-      "ffi/ffi/src/napi/language_code.rs",
+      "ffi/core/src/napi/language_code.rs",
       "ffi/node/language-projection.js",
       "typechecker/adapters/volar/src/language-plugin.js",
       "typechecker/adapters/volar/src/language-service.js",

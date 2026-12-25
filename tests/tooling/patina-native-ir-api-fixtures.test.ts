@@ -224,7 +224,7 @@ test("the real Rust cohort selects the entire package, including lib and integra
           id: "vize_linter",
           name: "vize_linter",
           dependencies: [],
-          manifest_path: `${root}/linter/linter/Cargo.toml`,
+          manifest_path: `${root}/linter/core/Cargo.toml`,
         },
       ],
     },

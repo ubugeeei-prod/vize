@@ -86,12 +86,12 @@
   ],
   "observers": [
     {
-      "path": "formatter/formatter/tests/css_engine_boundary.rs",
+      "path": "formatter/core/tests/css_engine_boundary.rs",
       "bytes": 6110,
       "sha256": "dd603ce989a5d086cf2bebbd17e3306810225c08123f241a239731ea13d19889"
     },
     {
-      "path": "linter/linter/tests/css_engine_boundary.rs",
+      "path": "linter/core/tests/css_engine_boundary.rs",
       "bytes": 5272,
       "sha256": "d926ef9fcc0c862f329771822a897fc438f8a595b9fca2b6ad325b75927cc2b6"
     }

@@ -44,7 +44,7 @@ davinci_test_support = { workspace = true, features = [
 ] }
 walkdir.workspace = true
 # Some cases drive this client with a project the checker or the editor session generated.
-vize_typechecker = { path = "../typechecker", features = ["test-support"] }
+vize_typechecker = { path = "../core", features = ["test-support"] }
 vize_typechecker_session = { path = "../session" }
 
 [lints]

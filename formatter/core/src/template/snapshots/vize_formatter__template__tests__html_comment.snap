@@ -1,0 +1,6 @@
+---
+source: formatter/core/src/template.rs
+expression: result.as_str()
+---
+<!-- This is a comment -->
+<div>Content</div>

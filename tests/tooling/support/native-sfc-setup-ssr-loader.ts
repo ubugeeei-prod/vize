@@ -4,7 +4,7 @@ import { pathToFileURL } from "node:url";
 import { checkVersions, compiler } from "./native-sfc-ssr-reference.ts";
 
 const fromUi = createRequire(
-  process.env.VIZE_TEST_VUE_PACKAGE ?? new URL("../../../ui/ui/package.json", import.meta.url),
+  process.env.VIZE_TEST_VUE_PACKAGE ?? new URL("../../../ui/core/package.json", import.meta.url),
 );
 const fromVue = createRequire(fromUi.resolve("vue/package.json"));
 const fromPlugin = process.env.VIZE_TEST_VUE_PLUGIN_PACKAGE

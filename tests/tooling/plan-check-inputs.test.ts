@@ -27,8 +27,8 @@ await test("product, compiled documentation and cache changes retain app checks"
     "builders/vite/src/index.ts",
     "cli/npm/vize/schemas/vize.config.schema.json",
     "playground/src/app.vue",
-    "ui/compose/core/src/virtual-list.ts",
-    "ui/ui/scripts/reference-docs/composable-examples.ts",
+    "compose/core/src/virtual-list.ts",
+    "ui/core/scripts/reference-docs/composable-examples.ts",
     "docs/theme/components/Guide.vue",
     "examples/html-conformance/src/index.html",
     "docs/next/plan/canonical-corpus/budgets.toml",
@@ -73,9 +73,9 @@ await test("both manifest test owners select Node compatibility without rebuildi
 
 await test("npm Vue examples select the current-source opinionated lint consumer", () => {
   for (const path of [
-    "ui/compose/core/examples/virtual-list.vue",
-    "ui/compose/future/examples/nested/NewExample.vue",
-    "ui/ui/core/src/NewComponent.vue",
+    "compose/core/examples/virtual-list.vue",
+    "compose/future/examples/nested/NewExample.vue",
+    "ui/core/core/src/NewComponent.vue",
   ]) {
     assert.deepEqual(
       planCheckInputs([path]),
@@ -93,9 +93,9 @@ await test("npm Vue examples select the current-source opinionated lint consumer
 
 await test("npm prose and unknown non-SFC extensions do not select extra native app builds", () => {
   for (const path of [
-    "ui/compose/core/examples/README.md",
-    "ui/compose/core/src/virtual-list.json",
-    "ui/ui/scripts/reference-docs/composable-examples.unknown",
+    "compose/core/examples/README.md",
+    "compose/core/src/virtual-list.json",
+    "ui/core/scripts/reference-docs/composable-examples.unknown",
   ]) {
     assert.equal(planCheckInputs([path]).apps, false, path);
   }
@@ -107,7 +107,7 @@ await test("the actual scanner's complete authored input set selects its app con
     new URL("../../.x/ci/commands/opinionated-source-lint.ts", import.meta.url),
   );
   const roots = [
-    "ui/compose/core/src",
+    "compose/core/src",
     "docs/theme/components",
     "playground/src",
     "examples/vite-musea/src",
@@ -157,7 +157,7 @@ await test("the actual scanner's complete authored input set selects its app con
     for (const path of ["docs/theme/components/data.json", "unowned/source.tsx"])
       assert.equal(planCheckInputs([path]).apps, false, path);
     // Preserve historical conservative Vue routing independently of fixture exclusions.
-    assert.equal(planCheckInputs(["ui/compose/core/fixtures/invalid.vue"]).apps, true);
+    assert.equal(planCheckInputs(["compose/core/fixtures/invalid.vue"]).apps, true);
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }
@@ -293,7 +293,7 @@ await test("the actual PR and merge-group planner selects a newly added npm Vue 
     git("add", ".");
     git("commit", "-qm", "initial source");
     const base = git("rev-parse", "HEAD");
-    const examples = join(cwd, "ui/compose/core/examples");
+    const examples = join(cwd, "compose/core/examples");
     mkdirSync(examples, { recursive: true });
     writeFileSync(join(examples, "virtual-list.vue"), "<template><div /></template>\n");
     git("add", ".");

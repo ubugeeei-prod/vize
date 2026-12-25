@@ -23,7 +23,7 @@ test("the Vue 2 dialect rule list is read from Patina", () => {
   for (const rule of ["vue/require-v-for-key", "vue/no-unused-vars", "vue/next-tick-style"])
     assert.ok(!rules.has(rule), rule);
   const source = fs.readFileSync(
-    path.join(root, "linter/linter/src/linter/compatibility.rs"),
+    path.join(root, "linter/core/src/linter/compatibility.rs"),
     "utf8",
   );
   const inserted = [...source.matchAll(/String::from\("([^"]+)"\)/gu)].map((match) => match[1]);

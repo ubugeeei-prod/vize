@@ -12,7 +12,7 @@ authored key.
 
 The durable witnesses are:
 
-- [`davinci_s2_template_wrapper_component_props.rs`](../../../../../compiler/vdom/tests/l2_template_wrapper_component_props.rs)
+- [`davinci_s2_template_wrapper_component_props.rs`](../../../../../compiler/template/vdom/tests/l2_template_wrapper_component_props.rs)
   - compares reduced template-wrapper component-prop cases byte-for-byte
     against the shipped DOM lane.
 - [`component.rs`](../../../../../next/l1_to_l2/src/emit/component.rs)

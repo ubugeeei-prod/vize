@@ -28,7 +28,7 @@ void test("the dependency-free workspace has one exact runtime fallback spelling
   expected[0].result.contents.value =
     "```typescript\nconst child: ShallowRef<ChildInstance | null, ChildInstance | null>\n```";
   assert.deepEqual(fallback, expected);
-  const source = read(new URL("typechecker/typechecker/src/batch/runtime_deps/stubs.rs", root));
+  const source = read(new URL("typechecker/core/src/batch/runtime_deps/stubs.rs", root));
   assert.ok(
     source.includes(
       "export declare function useTemplateRef<T = unknown>(key: string): ShallowRef<T | null>;",

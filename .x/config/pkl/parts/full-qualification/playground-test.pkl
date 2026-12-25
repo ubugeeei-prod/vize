@@ -55,7 +55,7 @@ steps = new Listing {
   }
   new Dynamic {
     name = "Install JS dependencies"
-    run = "node .x/support/github/vp-install.ts --filter './playground...' --filter './builders/vite...' --filter './cli/npm/vize...' --filter './ffi/node...' --filter './ui/ui...'"
+    run = "node .x/support/github/vp-install.ts --filter './playground...' --filter './builders/vite...' --filter './cli/npm/vize...' --filter './ffi/node...' --filter './ui/core...'"
   }
   new Dynamic {
     name = "Download shared JS build artifacts"

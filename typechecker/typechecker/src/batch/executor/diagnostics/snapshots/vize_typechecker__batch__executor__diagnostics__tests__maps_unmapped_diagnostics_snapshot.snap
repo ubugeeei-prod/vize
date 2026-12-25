@@ -1,5 +1,0 @@
----
-source: typechecker/typechecker/src/batch/executor/diagnostics/tests.rs
-expression: diagnostics
----
-[]

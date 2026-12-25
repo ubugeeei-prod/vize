@@ -1,5 +1,0 @@
----
-source: formatter/formatter/src/template.rs
-expression: result.as_str()
----
-<div v-bind:class="active" v-on:click="handler"></div>

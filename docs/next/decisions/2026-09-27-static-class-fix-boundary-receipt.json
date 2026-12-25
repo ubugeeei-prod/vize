@@ -189,14 +189,14 @@
       "sourceSha256": "f3959c89264d177463463243d39720fd2dea2039849980479d7d393065428266",
       "expectedFixedSha256": "f3959c89264d177463463243d39720fd2dea2039849980479d7d393065428266",
       "snapshot": "crates/vize_patina/tests/snapshots/static_class_fix__dynamic-expression.snap",
-      "snapshotSha256": "8f4e1d71f1c2eff5672e610b67a4dc7313f2cd62cd8efdb6abd8cc3370eaf686"
+      "snapshotSha256": "46d2920d0488edd8540b0e95c2d500460136c28103fc492f402f7f1671e56aff"
     },
     {
       "id": "empty-expression",
       "sourceSha256": "b1aaa9f5da26d1f4d97b49dc7bf4ccf09be1476e37466b391080ccef92973b61",
       "expectedFixedSha256": "b1aaa9f5da26d1f4d97b49dc7bf4ccf09be1476e37466b391080ccef92973b61",
       "snapshot": "crates/vize_patina/tests/snapshots/static_class_fix__empty-expression.snap",
-      "snapshotSha256": "faec1159d89814647f0b36a58e85d6ba1183d3108647dfc6b2d4d2811ad903e0"
+      "snapshotSha256": "0b6504de1a85dce03909f4200929531b3fbe6d8a1055343e020ee84b7b934dd3"
     }
   ],
   "historyCurrentSnapshot": {
@@ -205,10 +205,10 @@
     "sha256": "387ae510993056ce19f1aca3c285f6d88a93cfc2a5854e07decbba9344c09b32"
   },
   "historicalEvidence": {
-    "originalReceiptSha256": "51be336b16aae6ffa595798e97ae5e49420eea31d4a911a7c60c0bd8d40bed21",
+    "originalReceiptSha256": "fb6ff8599571d4ea792455293e268bfc9977e85f74ff9cd0b91472d945f87a9d",
     "originalCaseFileSha256": "af6e2923bbe07a2e15041ac81873030684e57e680791db3d5c133843e5fd0c94",
     "allOriginal13SnapshotHashesMatchReceipt": true,
-    "originalBadSnapshotSha256": "64e53aa17d6bafb99851de4cbeafb8eff5e987f35c0cdbed029bc699263a1253",
+    "originalBadSnapshotSha256": "8801e4a1624aae42d61040bda5ea1d5ff8648647c1332cc3400970fb1bb2ca24",
     "originalReceiptRawPath": "docs/davinci/decisions/2026-09-27-lint-history-current-api-receipt.json.txt"
   },
   "nativeHandled": 0,

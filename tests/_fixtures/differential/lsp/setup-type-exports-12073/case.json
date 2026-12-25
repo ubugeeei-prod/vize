@@ -4,7 +4,7 @@
   "provenance": {
     "fixCommit": "7985df8786753209f0423ae492cde3667b673376",
     "issue": 12073,
-    "witnessPath": "typechecker/typechecker/src/batch/type_checker/tests/recent_issues/setup_type_exports.rs",
+    "witnessPath": "typechecker/core/src/batch/type_checker/tests/recent_issues/setup_type_exports.rs",
     "witnessTest": "setup_type_only_exports_have_no_modifier_diagnostics",
     "inputOrigin": "Minimal authored script-setup type export reproduction from the setup type export acceptance contract.",
     "contractOrigin": "Vue permits exported type aliases and interfaces in script setup, so the exact typecheck publication must remain empty."

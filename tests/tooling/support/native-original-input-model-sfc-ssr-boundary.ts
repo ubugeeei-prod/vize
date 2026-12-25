@@ -64,7 +64,7 @@ export function assertContext(value: unknown): asserts value is ModelSsrContext 
   assert(typeof value.id === "string" && value.id.length > 0);
   object(value.props);
 }
-const fromUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../../ui/core/package.json", import.meta.url));
 export const fromSsrVue = createRequire(fromUi.resolve("vue/package.json"));
 export type SsrModelComponent = {
   setup: (this: unknown, props: unknown, context: unknown) => unknown;

@@ -45,7 +45,7 @@ interface Corpus {
   cases: BindCase[];
 }
 const bytes = fs.readFileSync(path.join(directory, "cases.json"));
-assert.equal(hash(bytes), "7054db1e5737f9be0cd1ab3758d4ce2bacd869fe1ca72126a002325eb90ae631");
+assert.equal(hash(bytes), "cb901e25bf98db8eb3a3d8f3ed0e652c527c6453d8495562c62bf37a2bd0ccd7");
 export const corpus = JSON.parse(bytes.toString()) as Corpus;
 assert.equal(corpus.schema, "vize.patina.v-bind-prop-longform-6097");
 assert.equal(corpus.version, 1);

@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 
 const sourceDependencies = [
-  ["vize_shared_lib", "shared/shared_lib/"],
+  ["vize_shared_lib", "shared/lib/"],
   ["vize_carton", "shared/carton/"],
-  ["vize_semantic", "semantic/semantic/"],
+  ["vize_semantic", "semantic/core/"],
   ["vize_incremental", "shared/incremental/"],
-  ["vize_linter", "linter/linter/"],
+  ["vize_linter", "linter/core/"],
 ] as const;
 
 export function changedSourceDependencies(production: string[]): string[] {

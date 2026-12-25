@@ -35,9 +35,9 @@ test("Vben owns the Tier-L batch incremental work budget", () => {
 
 test("the Tier-L oracle gates deterministic incremental work and emits evidence", () => {
   const source = [
-    "typechecker/typechecker/tests/tier_l_incremental/main.rs",
-    "typechecker/typechecker/tests/tier_l_incremental/budget.rs",
-    "typechecker/typechecker/tests/tier_l_incremental/artifact.rs",
+    "typechecker/core/tests/tier_l_incremental/main.rs",
+    "typechecker/core/tests/tier_l_incremental/budget.rs",
+    "typechecker/core/tests/tier_l_incremental/artifact.rs",
   ]
     .map((file) => fs.readFileSync(path.join(root, file), "utf8"))
     .join("\n");

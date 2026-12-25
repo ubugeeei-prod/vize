@@ -99,7 +99,7 @@ const View = (_props: {}, { emit, slots }: Ctx<
 };
 void View;
 `;
-  const sourcePath = path.join(root, "ui/ui/l4-jsx-shared-helper-law.ts");
+  const sourcePath = path.join(root, "ui/core/l4-jsx-shared-helper-law.ts");
   const options: ts.CompilerOptions = {
     noEmit: true,
     strict: true,

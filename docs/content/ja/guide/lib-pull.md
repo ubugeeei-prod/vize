@@ -205,7 +205,7 @@ vize lib pull switch --with-examples
 
 同じ使用例から、ファミリーごとに 1 つのストーリー、使用例ごとに 1 つのバリアントを持つ [Musea](./musea.md) ギャラリーが
 生成されます。チェックアウトでは `examples/vite-musea` で `pnpm gallery:ui` を実行すると、ストーリーを再生成
-(`ui/ui/scripts/generate-gallery.ts`) してギャラリーを起動します。
+(`ui/core/scripts/generate-gallery.ts`) してギャラリーを起動します。
 
 ## バージョン管理と安全な更新
 

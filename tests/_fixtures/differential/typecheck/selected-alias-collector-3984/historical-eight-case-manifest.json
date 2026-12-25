@@ -18,7 +18,7 @@
       "gitBlob": "ef212910d8cb4e806e313e0d069365e100f875ec"
     },
     {
-      "path": "typechecker/typechecker/src/batch/virtual_project/dependency_scan/resolution.rs",
+      "path": "typechecker/core/src/batch/virtual_project/dependency_scan/resolution.rs",
       "bytes": 7255,
       "sha256": "3d97f55712486403c0accc0db1121391ab70140177deb8630ce591e4df4781e8",
       "gitBlob": "8a52bdbcbbc28be6b9a704a4cceab0fefe8620d3"

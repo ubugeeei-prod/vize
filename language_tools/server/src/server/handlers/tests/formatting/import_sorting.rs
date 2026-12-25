@@ -9,7 +9,7 @@ const SOURCE: &str = include_str!(concat!(
 ));
 const SORTED: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../formatter/formatter/tests/fixtures/sort-imports/UserCard.sorted.vue"
+    "/../../formatter/core/tests/fixtures/sort-imports/UserCard.sorted.vue"
 ));
 const CONFIG: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),

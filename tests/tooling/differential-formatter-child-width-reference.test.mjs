@@ -17,7 +17,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const directory = "tests/_fixtures/differential/formatter-regressions/sole-child-width-7876";
 const apiPath = "tests/_fixtures/differential/formatter-history/vue-version-manifest.json";
 const cliPath = "tests/_fixtures/differential/formatter/manifest.json";
-const owner = "formatter/formatter/tests/vue2_filters.rs";
+const owner = "formatter/core/tests/vue2_filters.rs";
 const originalHash = "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95";
 
 void test("sole-child Vue references retain old whole bytes and reject altered invocation custody", (t) => {

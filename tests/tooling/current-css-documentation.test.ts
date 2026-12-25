@@ -53,7 +53,7 @@ function historicalCssBytes(value: unknown): string {
 
 await test("the authored compound-ID report keeps its current JSON and projects only legacy plain links", () => {
   const path = new URL(
-    "../../linter/linter/tests/fixtures/css-id-selector-ranges/repeated-compound-ids.cli.expected.json",
+    "../../linter/core/tests/fixtures/css-id-selector-ranges/repeated-compound-ids.cli.expected.json",
     import.meta.url,
   );
   const bytes = fs.readFileSync(path);
@@ -84,7 +84,7 @@ await test("current CSS expectations preserve frozen corpora except documented p
     "issue-7976-universal",
   ]) {
     const raw = fs.readFileSync(
-      new URL(`../../linter/linter/tests/fixtures/${name}/cases.json`, import.meta.url),
+      new URL(`../../linter/core/tests/fixtures/${name}/cases.json`, import.meta.url),
       "utf8",
     );
     const { cases } = JSON.parse(raw) as { cases: CssRow[] };
@@ -186,7 +186,7 @@ await test("Art CLI expectations use only the three independently authored docum
 await test("CSS ID and utility corpora retain frozen reports before current-only projection", () => {
   let count = 0;
   for (const name of ["css-id-selector-ranges", "css-utility-literal-tokens"]) {
-    const fixture = new URL(`../../linter/linter/tests/fixtures/${name}/`, import.meta.url);
+    const fixture = new URL(`../../linter/core/tests/fixtures/${name}/`, import.meta.url);
     const manifest = JSON.parse(fs.readFileSync(new URL("cases.json", fixture), "utf8"));
     for (const entry of manifest.cases) {
       const raw = fs.readFileSync(new URL(entry.cliExpected ?? entry.expected, fixture));
@@ -231,7 +231,7 @@ await test("CSS ID and utility corpora retain frozen reports before current-only
 });
 
 await test("content directive projection retains the complete authored CLI and LSP corpus", () => {
-  const root = new URL("../../linter/linter/tests/fixtures/issue-8018/", import.meta.url);
+  const root = new URL("../../linter/core/tests/fixtures/issue-8018/", import.meta.url);
   const source = JSON.parse(fs.readFileSync(new URL("source.json", root), "utf8"));
   const bytes = fs.readFileSync(new URL("references.json", root));
   const pin = source.authored.find((entry: { file: string }) => entry.file === "references.json");

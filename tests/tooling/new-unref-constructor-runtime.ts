@@ -29,7 +29,7 @@ const provider = process.argv[2];
 const require = createRequire(
   provider
     ? path.join(path.resolve(provider), "package.json")
-    : new URL("../../ui/ui/package.json", import.meta.url),
+    : new URL("../../ui/core/package.json", import.meta.url),
 );
 const compiler = require("@vue/compiler-sfc");
 const runtime = require("vue");

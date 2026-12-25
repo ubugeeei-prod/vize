@@ -329,7 +329,7 @@ export const steps: Readonly<Record<string, Step>> = {
   // L0 items named by concept: platform (HTML/SVG/MathML) tags, lowercase DOM
   // event props, and the original-route lint analysis ids.
   "l0-concepts": {
-    crate: "shared/shared_lib",
+    crate: "shared/lib",
     name: "vize_shared_lib",
     moves: [],
     items: [],

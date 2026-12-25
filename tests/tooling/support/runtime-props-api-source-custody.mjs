@@ -15,21 +15,21 @@ import {
 const directory = "tests/_fixtures/differential/lint/runtime-prop-defaults-8564/source-custody";
 const manifestHash = "6c36f18d30695c53aef1975cc2c1c3d1e852c38a81053bc47d047d882d2c6174";
 const carriers = [
-  "linter/linter/src/linter/script_rules.rs",
-  "linter/linter/src/linter/script_rules/sfc.rs",
+  "linter/core/src/linter/script_rules.rs",
+  "linter/core/src/linter/script_rules/sfc.rs",
 ];
 const sources = [
-  "linter/linter/src/rules/script/props_emits.rs",
-  "linter/linter/src/rules/script/props_emits/compiler_macro_bindings.rs",
-  "linter/linter/src/rules/script/props_emits/return_in_emits_validator/setup.rs",
-  "linter/linter/src/rules/script/props_emits/no_required_prop_with_default.rs",
-  "linter/linter/src/rules/script/props_emits/no_required_prop_with_default/runtime.rs",
-  "linter/linter/src/rules/script.rs",
+  "linter/core/src/rules/script/props_emits.rs",
+  "linter/core/src/rules/script/props_emits/compiler_macro_bindings.rs",
+  "linter/core/src/rules/script/props_emits/return_in_emits_validator/setup.rs",
+  "linter/core/src/rules/script/props_emits/no_required_prop_with_default.rs",
+  "linter/core/src/rules/script/props_emits/no_required_prop_with_default/runtime.rs",
+  "linter/core/src/rules/script.rs",
   ...carriers,
-  "linter/linter/src/rules/script/props_emits/no_required_prop_with_default/typed.rs",
-  "linter/linter/src/linter/engine/sfc.rs",
-  "linter/linter/src/linter/engine.rs",
-  "linter/linter/src/linter/script_rules/registry/rules.rs",
+  "linter/core/src/rules/script/props_emits/no_required_prop_with_default/typed.rs",
+  "linter/core/src/linter/engine/sfc.rs",
+  "linter/core/src/linter/engine.rs",
+  "linter/core/src/linter/script_rules/registry/rules.rs",
 ];
 const reader = (root) => (name) => fs.readFileSync(path.join(root, name));
 const matches = (bytes, identity) =>

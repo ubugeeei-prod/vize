@@ -33,7 +33,7 @@ export function fullTableSection(stats: RuleStats): string[] {
   const lines: string[] = [];
   lines.push("## Full table");
   lines.push("");
-  lines.push("Sorted by rule name. File paths are relative to `linter/linter/src/rules/`.");
+  lines.push("Sorted by rule name. File paths are relative to `linter/core/src/rules/`.");
   lines.push("");
   lines.push(
     formatTable(

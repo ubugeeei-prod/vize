@@ -21,7 +21,7 @@ export { retainedFormatterFunction } from "./formatter-history-source-artifact.t
 const ORIGINAL = "cc87bb5960ea9e49e82672205df919de58bb4b24";
 const OWNERS: Record<string, { originalSha256: string; functions: Record<string, string> }> = {
   // #7826 shares the existing lexer helpers; the original escape law is unchanged.
-  "formatter/formatter/src/style/comment_scan.rs": {
+  "formatter/core/src/style/comment_scan.rs": {
     originalSha256: "1b1dc3ae107887fb740a4139778a38852be910e4299f530269a337ddaf832cb6",
     functions: {
       css_escapes_do_not_affect_comment_depth:
@@ -29,7 +29,7 @@ const OWNERS: Record<string, { originalSha256: string; functions: Record<string,
     },
   },
   // #7704 line endings and #3295 private boundary registration retain all eight original laws.
-  "formatter/formatter/src/style.rs": {
+  "formatter/core/src/style.rs": {
     originalSha256: "8e13635eab09e08a32282d372ef5379c22210cc4117fbccf05d164df76233a61",
     functions: {
       test_style_numbers_match_standalone_css_leading_zeroes:
@@ -49,7 +49,7 @@ const OWNERS: Record<string, { originalSha256: string; functions: Record<string,
     },
   },
   // #7704 changes production line endings; complete original law bodies are retained.
-  "formatter/formatter/src/formatter/block_indent.rs": {
+  "formatter/core/src/formatter/block_indent.rs": {
     originalSha256: "3fb14d8c80972c6222de66e01196e7b0072039688a75722c3ea76bf0addec023",
     functions: {
       ordinary_lines_are_indented:
@@ -70,7 +70,7 @@ const OWNERS: Record<string, { originalSha256: string; functions: Record<string,
   },
   // #7697 changes CRLF production emission; all four original LF/raw laws
   // remain byte-identical to their complete cc87 source bodies.
-  "formatter/formatter/src/formatter/template_indent.rs": {
+  "formatter/core/src/formatter/template_indent.rs": {
     originalSha256: "4e610e8497708dc137ae90209526526875cc70154c376a4ee6e8098f7caccef6",
     functions: {
       ordinary_templates_bypass_the_raw_line_mask:
@@ -83,7 +83,7 @@ const OWNERS: Record<string, { originalSha256: string; functions: Record<string,
         "4996ca42deefa69e5fbc9dc5061e720a204ecfad2bd96a5714c57ba5c9d7c883",
     },
   },
-  "formatter/formatter/src/script/block_identity.rs": {
+  "formatter/core/src/script/block_identity.rs": {
     originalSha256: "e0cf30415eb6585ecd6688da72effc7b560868a0e31acf042507810d468c8eff",
     functions: {
       classifies_only_comment_free_empty_statements:
@@ -91,7 +91,7 @@ const OWNERS: Record<string, { originalSha256: string; functions: Record<string,
     },
   },
   // #7880/#8087 and #7876 expression extraction retain all ten complete original script laws.
-  "formatter/formatter/src/script.rs": {
+  "formatter/core/src/script.rs": {
     originalSha256: "a205174795bb6d993e84b0cc29dfc5d10c36602dfb6216f1db2278a982b2e0ab",
     functions: {
       test_format_tsx_component_script:
@@ -113,7 +113,7 @@ const OWNERS: Record<string, { originalSha256: string; functions: Record<string,
     },
   },
   // #7876 shares a read-only matched-close query; the original placement law is unchanged.
-  "formatter/formatter/src/template/formatter/suppression.rs": {
+  "formatter/core/src/template/formatter/suppression.rs": {
     originalSha256: "94b99ca1dcf0833d5706b73f95e41c9cdf280160e1dccdb751340ad86607b675",
     functions: {
       ranges_track_pragma_placement:
@@ -124,10 +124,7 @@ const OWNERS: Record<string, { originalSha256: string; functions: Record<string,
 
 export function validateCurrentFormatterWitness(root: string, entry: any, name: string) {
   if (validateExpressionWidthWitness(root, entry, name)) return;
-  if (
-    entry.path === "formatter/formatter/src/style.rs" &&
-    name === "test_format_nested_css_at_rule"
-  ) {
+  if (entry.path === "formatter/core/src/style.rs" && name === "test_format_nested_css_at_rule") {
     validateDeclarationSnapshotAuthority(root);
   }
   if (validatePreservedFormatterWitness(root, entry, name)) return;

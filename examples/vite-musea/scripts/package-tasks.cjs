@@ -151,7 +151,7 @@ const tasks = {
     {
       "program": "node",
       "arguments": [
-        "../../ui/ui/scripts/generate-gallery.ts"
+        "../../ui/core/scripts/generate-gallery.ts"
       ]
     },
     {
@@ -167,7 +167,7 @@ const tasks = {
     {
       "program": "node",
       "arguments": [
-        "../../ui/ui/scripts/generate-gallery.ts"
+        "../../ui/core/scripts/generate-gallery.ts"
       ]
     },
     {

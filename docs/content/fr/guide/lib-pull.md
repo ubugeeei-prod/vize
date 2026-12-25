@@ -169,7 +169,7 @@ par des chemins relatifs et sont suivis dans `vize-lib.lock.json` comme les autr
 
 Les mêmes exemples alimentent une galerie [Musea](./musea.md) avec une story par famille et une variante par
 exemple. Dans le dépôt, lancez `pnpm gallery:ui` dans `examples/vite-musea` : la commande régénère les stories
-(`ui/ui/scripts/generate-gallery.ts`) et démarre la galerie.
+(`ui/core/scripts/generate-gallery.ts`) et démarre la galerie.
 
 ## Versionnement et mises à jour sûres
 

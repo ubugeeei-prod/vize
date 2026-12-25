@@ -12,7 +12,7 @@ import { resolvePuppeteerExecutablePath } from "../../browser-path.js";
 import { captureComposablePreviews } from "./capture-composables.ts";
 import { previewComposableExamples } from "./build-config.ts";
 import { exerciseEmbeddedClipboard } from "./interactions-observed-browser.ts";
-import { japaneseComposableGoals } from "../../../ui/ui/scripts/reference-docs/composable-examples.ts";
+import { japaneseComposableGoals } from "../../../ui/core/scripts/reference-docs/composable-examples.ts";
 import { verifyScreenshotResponse } from "./screenshot-file.ts";
 
 const docsRoot = path.resolve(import.meta.dirname, "../..");

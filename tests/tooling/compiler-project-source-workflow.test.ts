@@ -78,7 +78,7 @@ test("the strict driver selects source-native UI conformance through the package
   const selected = planAffectedJs(
     [
       { name: "@vizejs/native", path: "ffi/node", dependencies: [] },
-      { name: "@vizejs/ui", path: "ui/ui", dependencies: ["@vizejs/native"] },
+      { name: "@vizejs/ui", path: "ui/core", dependencies: ["@vizejs/native"] },
       { name: "@vizejs/fresco-native", path: "tui/native", dependencies: [] },
     ],
     [driver],

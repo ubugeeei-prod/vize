@@ -6,7 +6,7 @@ const file = (path: string) => readFileSync(new URL(`../../${path}`, import.meta
 const fixture = JSON.parse(file("tests/tooling/fixtures/docs-japanese-wasm.json"));
 
 test("WASM locale guidance matches lint and compiler option boundaries", () => {
-  const inventory = file("ffi/ffi/src/wasm/options.rs");
+  const inventory = file("ffi/core/src/wasm/options.rs");
   assert.doesNotMatch(inventory, /=>\s*\("locale"/);
   const declaration = file("ffi/wasm/index.d.ts").match(
     /export interface CompilerOptions \{([\s\S]*?)\n\}/,
@@ -18,7 +18,7 @@ test("WASM locale guidance matches lint and compiler option boundaries", () => {
     file("ffi/wasm/index.js"),
     /compileSfc\(source, options = \{\}\)[\s\S]*?return wasmCompileSfc\(source, options\)/,
   );
-  assert.match(file("ffi/ffi/src/wasm/lint.rs"), /JsValue::from_str\("locale"\)/);
+  assert.match(file("ffi/core/src/wasm/lint.rs"), /JsValue::from_str\("locale"\)/);
   for (const prefix of ["", "ja/"]) {
     const guide = file(`docs/content/${prefix}guide/wasm.md`);
     assert.match(guide, /`lintSfc`[^\n]*`locale`|`locale`[^\n]*`lintSfc`/);

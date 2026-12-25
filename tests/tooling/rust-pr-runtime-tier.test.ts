@@ -102,8 +102,8 @@ test("only the present audited real-TSGO cases leave the PR default filter", () 
     assert.ok(body.includes(`fn ${functionName}()`), `${name} must exist`);
   }
   assert.ok(source.includes("real-Corsa isolation coverage cannot be skipped"));
-  const canon = readRepoFile("typechecker/typechecker/tests/fix_history_diagnostics.rs");
-  const runner = readRepoFile("typechecker/typechecker/tests/support/fix_history_runner.rs");
+  const canon = readRepoFile("typechecker/core/tests/fix_history_diagnostics.rs");
+  const runner = readRepoFile("typechecker/core/tests/support/fix_history_runner.rs");
   assert.ok(canon.includes("pub(crate) mod fix_history_runner;"));
   assert.ok(
     canon.includes(
@@ -111,9 +111,7 @@ test("only the present audited real-TSGO cases leave the PR default filter", () 
     ),
   );
   assert.equal(canon.includes("fn check_pack("), false);
-  assert.ok(
-    readRepoFile("typechecker/typechecker/Cargo.toml").includes('name = "vize_typechecker"'),
-  );
+  assert.ok(readRepoFile("typechecker/core/Cargo.toml").includes('name = "vize_typechecker"'));
   assert.equal(new Set(canonDeferred.map(({ name }) => name)).size, canonDeferred.length);
   for (const { name, pack } of canonDeferred) {
     assert.ok(canon.includes(`fn ${name}()`), `${name} must exist in this test binary`);

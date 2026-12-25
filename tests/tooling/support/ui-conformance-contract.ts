@@ -16,7 +16,7 @@ export function requiredUiConformance(job: Job, phases: unknown = uiConformanceP
   });
   assert.deepEqual(phases, [
     { name: "native-build", command: ["vp", "run", "--filter", "./ffi/node", "build:ci"] },
-    { name: "ui-check", command: ["vp", "run", "--filter", "./ui/ui", "check"] },
+    { name: "ui-check", command: ["vp", "run", "--filter", "./ui/core", "check"] },
   ]);
-  return ["vp run --filter './ffi/node' build:ci", "vp run --filter './ui/ui' check"];
+  return ["vp run --filter './ffi/node' build:ci", "vp run --filter './ui/core' check"];
 }

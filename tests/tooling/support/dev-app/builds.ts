@@ -9,7 +9,7 @@ function ensureBuildCommonVite(): void {
   run("pnpm", ["-C", "ffi/node", "build"]);
   run("wasm-pack", [
     "build",
-    "ffi/ffi",
+    "ffi/core",
     "--target",
     "nodejs",
     "--out-dir",

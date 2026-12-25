@@ -119,7 +119,7 @@ test("the scope skips fixtures, generated paths and other languages", () => {
       "docs/content/ja/x.ts",
       "ffi/node/index.d.ts",
       ".x/config/pkl/x.pkl",
-      "ui/ui/src/a.vue",
+      "ui/core/src/a.vue",
     ].map(inScope),
     [true, false, false, false, false, false, false, true],
   );

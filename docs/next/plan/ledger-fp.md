@@ -60,9 +60,9 @@ untyped); the defect is location integrity — under the witness discipline a
 diagnostic pointing at unrelated source is triaged here, because users see
 squiggles on innocent code. Root: `call.start`/`call.end` from croquis
 macro analysis are script-block offsets
-(`linter/linter/src/rules/type_aware/require_typed_emits.rs`), while
+(`linter/core/src/rules/type_aware/require_typed_emits.rs`), while
 the output layer converts them against the full-SFC line index
-(`linter/linter/src/output/shared.rs`).
+(`linter/core/src/output/shared.rs`).
 
 **Disposition:** `fixed` (P4-6c, 2026-09-22). The root cause was one
 frame confusion shared by both rules: croquis' lint analysis measures macro
@@ -81,7 +81,7 @@ the fix): **baseline-shift pairs 17 → 0** (16 layoutit-grid + 1 splitpanes,
 all `type/require-typed-emits`, including both witnesses above — `AreaBox.vue`
 now reports 41:1–41:22 and `AreaButtons.vue` 63:1–63:22, exactly the
 `defineEmits(['edit'])` calls).
-Permanent tests: `linter/linter/tests/script_frame_spans.rs`
+Permanent tests: `linter/core/tests/script_frame_spans.rs`
 (template-first, script-first, `<script>` + `<script setup>`, multibyte +
 CRLF, rendered line/column). TS-9 lint snapshots changed exactly the eight
 FP-1 spans they carried (elk ×4, npmx.dev ×1, reka-ui ×2, ant-design-vue ×1),
@@ -90,7 +90,7 @@ each re-derived from the pinned fixture source.
 ## FP-2 — `vue/permitted-contents` flagged conforming label and select content
 
 Surfaced by the P4-11a upgrade, which re-derived the rule from the pinned
-WHATWG snapshot (`linter/linter/src/html_content_model/whatwg.tsv`).
+WHATWG snapshot (`linter/core/src/html_content_model/whatwg.tsv`).
 The hand-written rule treated `label`, `select` and `textarea` as containers
 that forbid interactive descendants, and restricted `select`/`optgroup`
 children to `option`.

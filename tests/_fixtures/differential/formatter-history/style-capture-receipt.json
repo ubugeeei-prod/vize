@@ -5,7 +5,7 @@
   "sourceRevisionAtBuild": "0445aded572c3cd9b429c130e87e87327fae1514",
   "formatterSourceReference": "4ec0547a8667f3a94a8e2a9a8344c70c7ae80980",
   "testSource": {
-    "path": "formatter/formatter/tests/fix_history_style.rs",
+    "path": "formatter/core/tests/fix_history_style.rs",
     "sha256": "dbb4edcb2277cfe7ce39a16e68066486336990f9eec088edf23806de5f26004a"
   },
   "cargoLockSha256": "be4568371f14f946452111a604efb3d2b6c1ebd10632b1f227f44ae69dca6df9",

@@ -42,7 +42,7 @@ import { rustMetadataString } from "../../docs/scripts/rules/rust-metadata.ts";
 const root = resolve(import.meta.dirname, "../..");
 const read = (path: string) => readFileSync(resolve(root, path), "utf8");
 
-function implementations(directory = "linter/linter/src/rules") {
+function implementations(directory = "linter/core/src/rules") {
   const found = new Set<string>();
   for (const entry of readdirSync(resolve(root, directory), { withFileTypes: true })) {
     const path = `${directory}/${entry.name}`;
@@ -348,7 +348,7 @@ await test("every supported All Rules index receives native desktop and mobile r
 await test("every documented native rule uses the Rust-checked preset membership", () => {
   const snapshot: Record<string, string[]> = JSON.parse(
     read(
-      "linter/linter/src/preset/snapshots/vize_linter__preset__tests__lint_preset_rule_membership.snap",
+      "linter/core/src/preset/snapshots/vize_linter__preset__tests__lint_preset_rule_membership.snap",
     ).split(/\r?\n---\r?\n/, 2)[1],
   );
   const names = [...implementations()];

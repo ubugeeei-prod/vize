@@ -10,7 +10,7 @@ import {
 } from "../../.x/support/compat/fixtures/lint-divergence-baseline.mjs";
 
 const root = path.resolve(import.meta.dirname, "../..");
-const directory = path.join(root, "linter/linter/tests/fixtures/this-in-template-reference");
+const directory = path.join(root, "linter/core/tests/fixtures/this-in-template-reference");
 const corpus = JSON.parse(fs.readFileSync(path.join(directory, "cases.json")));
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const requireFromBench = createRequire(path.join(root, ".x/benchmarks/scripts/package.json"));

@@ -1,0 +1,86 @@
+[package]
+name = "vize_shared_lib"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "L0 - the Davinci foundation level: ids, side tables, keys, dumps, diagnostics, passes and facts"
+metadata.vize.stability = "experimental"
+readme = "README.md"
+
+[dependencies]
+vize_shared_lib_derive.workspace = true
+# Arena allocator: one pool per compile, backing both the template containers
+# and the retained-AST parses (Davinci P1-10 collapsed the P1-1 two-pool handle).
+oxc_allocator = { workspace = true }
+# Identifier classification for the expression guard's `\uXXXX` escape decoding.
+oxc_syntax = { workspace = true }
+compact_str = { workspace = true }
+
+# Utilities
+bitflags = { workspace = true }
+phf = { workspace = true }
+rustc-hash = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true, features = ["raw_value"] }
+once_cell = { workspace = true }
+smallvec = { workspace = true }
+memchr = { workspace = true }
+str_indices = { workspace = true, optional = true }
+simdutf8 = { workspace = true }
+stacker = { workspace = true }
+xxhash-rust = { workspace = true }
+
+[features]
+# Borrowed semantic JavaScript text, including exact unpaired UTF-16 units.
+# Opt-in only; existing compiler and linter products keep their default code.
+js-string-values = []
+# Locate the nearest LSP line boundaries in borrowed source segments.
+lsp-line-break-search = []
+# Project diagnostics and their complete evidence into the current source frame.
+diagnostic-span-projection = []
+# Sequential pass-group traversal for explicit compiler and tool pipelines.
+streamed-pass-groups = []
+# Reuse global UTF-16 positions across diagnostic requests.
+diagnostic-positions = []
+# Compose UTF-16 positions across validated source slices.
+positioned-edits = ["dep:str_indices"]
+default = []
+# Source operation instrumentation; absent from ordinary builds.
+micro-profiling = []
+
+[dev-dependencies]
+vize_carton = { path = "../carton" }
+criterion.workspace = true
+# Foundation laws use higher-level and legacy producers only as dev oracles.
+# Version-less path declarations are stripped when this foundation is packaged.
+davinci_harness.workspace = true
+vize_compiler_sfc = { path = "../../compiler/sfc" }
+vize_semantic = { path = "../../semantic/core" }
+vize_ir_l1 = { path = "../../next/l1" }
+vize_ir_l1_to_l2 = { path = "../../next/l1_to_l2" }
+vize_ir_l2 = { path = "../../next/l2" }
+davinci_test_support.workspace = true
+insta.workspace = true
+tempfile.workspace = true
+
+[[bench]]
+name = "pass_runtime"
+harness = false
+
+[[bench]]
+name = "fact_runtime"
+harness = false
+
+[[test]]
+name = "remark_zero_cost"
+# Exclude libtest's reporting thread from process-wide allocation counters.
+harness = false
+
+[[test]]
+name = "source_operations_profile"
+harness = false
+
+[lints]
+workspace = true

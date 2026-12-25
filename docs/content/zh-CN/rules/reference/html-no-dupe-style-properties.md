@@ -56,4 +56,4 @@ export default defineConfig({}).withVue({
 
 - [HTML 规则](../html.md)
 - [全部规则](../all.md)
-- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/opinionated/html/no_dupe_style_properties.rs)
+- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/opinionated/html/no_dupe_style_properties.rs)

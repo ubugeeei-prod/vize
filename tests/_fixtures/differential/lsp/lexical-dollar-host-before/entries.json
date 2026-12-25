@@ -5,42 +5,42 @@
   "scope": "authenticated complete original before bodies and exact original Git entries/absence; local supplemental source custody only",
   "entries": [
     {
-      "path": "typechecker/typechecker/src/batch/executor/cli.rs",
+      "path": "typechecker/core/src/batch/executor/cli.rs",
       "sha256": "09bc63f28d49efd75ed50cc4d7eec6bd9d592cbe76abd14d6d6283f8d819dc0a",
       "body": "00-cli.rs.txt",
       "byteLength": 6989,
       "gitEntryHex": "31303036343420626c6f622039396439636635623739316462346639383661666235626134353134346561313133626662656161096372617465732f76697a655f63616e6f6e2f7372632f62617463682f6578656375746f722f636c692e727300"
     },
     {
-      "path": "typechecker/typechecker/src/batch/executor/cli/lexical_dollar_receipt.rs",
+      "path": "typechecker/core/src/batch/executor/cli/lexical_dollar_receipt.rs",
       "sha256": null,
       "body": null,
       "byteLength": null,
       "gitEntryHex": ""
     },
     {
-      "path": "typechecker/typechecker/src/batch/executor/session.rs",
+      "path": "typechecker/core/src/batch/executor/session.rs",
       "sha256": "b87c5ed166c31f75493a698cb2ef3eba1f40cb6f48ba09e1f75340ae03c6a9fc",
       "body": "02-session.rs.txt",
       "byteLength": 12397,
       "gitEntryHex": "31303036343420626c6f622066386434656362393838393234326531346261333733633432633738393535663761626565616335096372617465732f76697a655f63616e6f6e2f7372632f62617463682f6578656375746f722f73657373696f6e2e727300"
     },
     {
-      "path": "typechecker/typechecker/src/batch/executor/session/lexical_dollar_receipt.rs",
+      "path": "typechecker/core/src/batch/executor/session/lexical_dollar_receipt.rs",
       "sha256": null,
       "body": null,
       "byteLength": null,
       "gitEntryHex": ""
     },
     {
-      "path": "typechecker/typechecker/src/batch/type_checker/tests/recent_issues.rs",
+      "path": "typechecker/core/src/batch/type_checker/tests/recent_issues.rs",
       "sha256": "6a1f30f6917251cd07ce70cc2f82115f36071b968c75839d631b8f58f1732958",
       "body": "04-recent_issues.rs.txt",
       "byteLength": 8915,
       "gitEntryHex": "31303036343420626c6f622031396165373264643634616530633466643961343436643463393765366632633463666236313639096372617465732f76697a655f63616e6f6e2f7372632f62617463682f747970655f636865636b65722f74657374732f726563656e745f6973737565732e727300"
     },
     {
-      "path": "typechecker/typechecker/src/batch/type_checker/tests/recent_issues/lexical_dollar_slots.rs",
+      "path": "typechecker/core/src/batch/type_checker/tests/recent_issues/lexical_dollar_slots.rs",
       "sha256": null,
       "body": null,
       "byteLength": null,

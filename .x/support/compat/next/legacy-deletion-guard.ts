@@ -16,37 +16,37 @@ interface LegacyRouteWitness {
 const legacyRouteWitnesses: readonly LegacyRouteWitness[] = [
   {
     route: "CLI build compatibility compiler",
-    path: "compiler/command/src/runner/compile.rs",
+    path: "compiler/entry/cli/src/runner/compile.rs",
     marker: "compile_sfc_with_custom_elements_template_syntax_codegen_and_experimental_options(",
   },
   {
     route: "CLI build stats compatibility compiler",
-    path: "compiler/command/src/runner/compile_stats.rs",
+    path: "compiler/entry/cli/src/runner/compile_stats.rs",
     marker: "compile_sfc_with_custom_elements_template_syntax_codegen_and_experimental_options(",
   },
   {
     route: "DOM compatibility emitter",
-    path: "compiler/vdom/src/compile/inner.rs",
+    path: "compiler/template/vdom/src/compile/inner.rs",
     marker: "generate_with_sections_and_experimental_options_slot_scope_and_environment(",
   },
   {
     route: "DOM SFC compatibility selection",
-    path: "compiler/vdom/src/compile/sfc.rs",
+    path: "compiler/template/vdom/src/compile/sfc.rs",
     marker: "DomCompilePipelineOptions::after_refusal_with_experimental_options(",
   },
   {
     route: "SSR compatibility emitter",
-    path: "compiler/ssr/src/compile.rs",
+    path: "compiler/template/ssr/src/compile.rs",
     marker: "codegen_ctx.generate(&root)",
   },
   {
     route: "Vapor compatibility transform",
-    path: "compiler/vapor/src/compile/inner.rs",
+    path: "compiler/template/vapor/src/compile/inner.rs",
     marker: "transform_with_custom_elements_and_template_syntax_quirks_and_hoisted_scope_id(",
   },
   {
     route: "Vapor compatibility emitter",
-    path: "compiler/vapor/src/compile/inner.rs",
+    path: "compiler/template/vapor/src/compile/inner.rs",
     marker: "vapor_lower::transform_to_ir_with_spans(",
   },
 ];

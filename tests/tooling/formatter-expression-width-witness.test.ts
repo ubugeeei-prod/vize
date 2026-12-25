@@ -8,7 +8,7 @@ import { validateExpressionWidthWitness } from "../differential/formatter-expres
 import { validateCurrentFormatterWitness } from "../differential/formatter-history-current-witness.ts";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
-const owner = "formatter/formatter/src/template/attributes/tests.rs";
+const owner = "formatter/core/src/template/attributes/tests.rs";
 const asset =
   "tests/_fixtures/differential/formatter-regressions/expression-print-width-7876/attributes-tests.cc87.original.txt";
 const entry = {
@@ -75,7 +75,7 @@ void test("changed original assets, current law bytes and outside symlinks canno
 
 void test("expression extraction retains all ten complete original script witnesses", () => {
   const script = {
-    path: "formatter/formatter/src/script.rs",
+    path: "formatter/core/src/script.rs",
     sha256: "a205174795bb6d993e84b0cc29dfc5d10c36602dfb6216f1db2278a982b2e0ab",
     revisions: ["cc87bb5960ea9e49e82672205df919de58bb4b24"],
   };

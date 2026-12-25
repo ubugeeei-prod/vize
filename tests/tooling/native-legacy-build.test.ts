@@ -47,7 +47,7 @@ test("vize native package builds with legacy Vue support", () => {
   assert.match(ciBuildCommand.join(" "), /--features napi,legacy(?:\s|$)/);
   assert.match(readRepoFile("ffi/node/scripts/build-local.mts"), /"--features",\s+"napi,legacy"/);
   assert.match(
-    readRepoFile("ffi/ffi/Cargo.toml"),
+    readRepoFile("ffi/core/Cargo.toml"),
     /^legacy = \["vize\/legacy", "vize_typechecker\/legacy"\]$/m,
   );
 });

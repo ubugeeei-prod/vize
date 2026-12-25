@@ -27,7 +27,7 @@ Migration and extension contracts:
 | ---------------- | --------------------------------------------------------------------------------------------------------- |
 | Fresco Vue layer | `tui/fresco/src` (`index.ts`, `app.ts`, `renderer.ts`, `accessibility.ts`, `components/`, `composables/`) |
 | Native bindings  | `tui/native/index.d.ts` (checked-in declarations; node kind mirrors its Rust annotation)                  |
-| Rust renderer    | `tui/tui/src` (`component/`, `input/`, `layout/`, `render/`, `terminal/`, `text/`, `napi/`)               |
+| Rust renderer    | `tui/core/src` (`component/`, `input/`, `layout/`, `render/`, `terminal/`, `text/`, `napi/`)              |
 | Ink              | `vadimdemedes/ink` README + v6 type declarations, retrieved 2026-07-19                                    |
 | OpenTUI          | opentui.com core-concepts/renderables documentation, retrieved 2026-07-19                                 |
 | Vue TermUI       | `posva/vue-termui` `main` branch exports (OpenTUI-based rewrite), retrieved 2026-07-19                    |

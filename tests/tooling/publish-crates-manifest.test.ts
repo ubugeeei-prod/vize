@@ -86,7 +86,7 @@ test("crate manifests resolve vendor forks and packages by their name", () => {
   try {
     process.chdir(root);
     for (const [directory, name] of [
-      ["shared/shared_lib", "vize_shared_lib"],
+      ["shared/lib", "vize_shared_lib"],
       ["next/checker", "vize_typechecker"],
     ]) {
       fs.mkdirSync(directory, { recursive: true });
@@ -97,7 +97,7 @@ test("crate manifests resolve vendor forks and packages by their name", () => {
       crateManifestPath("vize_lightningcss"),
       ".x/upstream/forks/lightningcss/Cargo.toml",
     );
-    assert.equal(crateManifestPath("vize_shared_lib"), "shared/shared_lib/Cargo.toml");
+    assert.equal(crateManifestPath("vize_shared_lib"), "shared/lib/Cargo.toml");
     assert.equal(crateManifestPath("vize_typechecker"), "next/checker/Cargo.toml");
     assert.throws(() => crateManifestPath("toString"), /no Rust package is named toString/);
   } finally {

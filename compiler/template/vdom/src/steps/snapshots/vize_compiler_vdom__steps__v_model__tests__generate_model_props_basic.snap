@@ -1,0 +1,14 @@
+---
+source: compiler/template/vdom/src/steps/v_model.rs
+expression: props
+---
+[
+    (
+        "value",
+        "modelValue",
+    ),
+    (
+        "onInput",
+        "$event => ((modelValue) = $event.target.value)",
+    ),
+]

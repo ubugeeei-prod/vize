@@ -33,7 +33,7 @@ struct Cli {
 enum Commands {
     /// Compile Vue SFC files (default command)
     #[command(visible_alias = "atelier")]
-    Build(vize_compiler_command::BuildArgs),
+    Build(vize_compiler_cli::BuildArgs),
 
     /// Validate a level dump or export native stage pages as JSON
     Dump(crate::commands::dump::DumpArgs),
@@ -41,17 +41,17 @@ enum Commands {
     /// Format Vue, JSX, and TSX files
     #[cfg(feature = "glyph")]
     #[command(visible_alias = "glyph")]
-    Fmt(vize_formatter_command::FmtArgs),
+    Fmt(vize_formatter_cli::FmtArgs),
 
     /// Lint Vue, HTML, JSX, and TSX files
     #[command(visible_alias = "patina")]
-    Lint(vize_linter_command::LintArgs),
+    Lint(vize_linter_cli::LintArgs),
 
     /// Explain a diagnostic code
     Explain(crate::commands::explain::ExplainArgs),
 
     /// Type check Vue, JSX, and TSX files
-    Check(vize_typechecker_command::CheckArgs),
+    Check(vize_typechecker_cli::CheckArgs),
 
     /// Create playground compiler inspector payloads and agent reports
     Inspector(crate::commands::inspector::InspectorArgs),
@@ -227,14 +227,14 @@ fn run(cli: Cli, linked: Linked) {
     }
     match cli.command {
         Some(Commands::Build(args)) => {
-            vize_compiler_command::run(args, crate::commands::build_declarations::emit);
+            vize_compiler_cli::run(args, crate::commands::build_declarations::emit);
         }
         Some(Commands::Dump(args)) => tool(ToolCommand::Dump(args)),
         #[cfg(feature = "glyph")]
-        Some(Commands::Fmt(args)) => vize_formatter_command::run(args),
-        Some(Commands::Lint(args)) => vize_linter_command::run(args),
+        Some(Commands::Fmt(args)) => vize_formatter_cli::run(args),
+        Some(Commands::Lint(args)) => vize_linter_cli::run(args),
         Some(Commands::Explain(args)) => crate::commands::explain::run(args),
-        Some(Commands::Check(args)) => vize_typechecker_command::run(args),
+        Some(Commands::Check(args)) => vize_typechecker_cli::run(args),
         Some(Commands::Inspector(args)) => tool(ToolCommand::Inspector(args)),
         Some(Commands::Curator(args)) => tool(ToolCommand::Curator(args)),
         Some(Commands::Doctor(args)) => tool(ToolCommand::Doctor(args)),
@@ -258,8 +258,8 @@ fn run(cli: Cli, linked: Linked) {
         #[cfg(feature = "glyph")]
         Some(Commands::Ready(args)) => crate::commands::ready::run(args),
         None => {
-            vize_compiler_command::run(
-                vize_compiler_command::BuildArgs::default(),
+            vize_compiler_cli::run(
+                vize_compiler_cli::BuildArgs::default(),
                 crate::commands::build_declarations::emit,
             );
         }

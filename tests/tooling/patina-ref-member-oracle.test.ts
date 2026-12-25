@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
 
 const root = path.resolve(import.meta.dirname, "../..");
-const directory = path.join(root, "linter/linter/tests/fixtures/ref-member-access");
+const directory = path.join(root, "linter/core/tests/fixtures/ref-member-access");
 const manifest = JSON.parse(fs.readFileSync(path.join(directory, "source.json"), "utf8"));
 const fixturePath = path.join(directory, "oracle.json");
 const fixture = JSON.parse(fs.readFileSync(fixturePath, "utf8"));

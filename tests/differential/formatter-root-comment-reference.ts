@@ -9,7 +9,7 @@ const IDS = [
   "capture/comments-follow-their-block-when-sfc-blocks-are-sorted/sfc/0",
 ];
 const AUTHORITY = "tests/_fixtures/differential/formatter-history/current-references-7877.json";
-const AUTHORITY_SHA256 = "391f97781628b898b794620fb0eb1654da72fc047d587eeb2651df44a51ac3cc";
+const AUTHORITY_SHA256 = "b16d0c66cd031167ddd0c2e96efb7740a8ddc361724ba3fc5026d1cf60dd02be";
 
 export function rootCommentCurrentReference(
   root: string,

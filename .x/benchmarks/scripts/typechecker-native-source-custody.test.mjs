@@ -22,7 +22,7 @@ const WORKFLOW = ".github/workflows/04-typechecker-native-phases.yml";
 const PREFIX = ".x/benchmarks/scripts/";
 const ORIGINAL = [
   WORKFLOW,
-  "typechecker/typechecker/examples/native_phase_projection.rs",
+  "typechecker/core/examples/native_phase_projection.rs",
   "docs/next/decisions/2026-09-27-level-restructure.md",
   "docs/next/decisions/2026-10-04-typechecker-native-phases.md",
   ...[
@@ -43,7 +43,7 @@ const BRIDGES = [
   "pnpm-lock.yaml",
   ...["corpus", "leaf-corpus", "protocol"].map((name) => PREFIX + `type-snapshot-cli-${name}.mjs`),
 ];
-const PRODUCTION = "typechecker/typechecker/src/lib.rs";
+const PRODUCTION = "typechecker/core/src/lib.rs";
 
 function git(root, ...args) {
   const result = spawnSync("git", args, { cwd: root, encoding: "utf8", timeout: 30_000 });

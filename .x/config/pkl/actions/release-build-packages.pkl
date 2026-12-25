@@ -19,12 +19,12 @@ runs {
     new Dynamic {
       name = "Install package build dependencies"
       shell = "bash"
-      run = "node .x/support/github/vp-install.ts --filter 'vize-workspace' --filter './cli/npm/vize...' --filter './tui/create...' --filter './builders/vite...' --filter './linter/adapters/oxlint...' --filter './builders/unplugin...' --filter './tui/fresco...' --filter './gallery/mcp...' --filter './gallery/adapters/vite-plugin...' --filter './builders/rspack...' --filter './gallery/adapters/nuxt...' --filter './linter/adapters/nuxt-lint-config...' --filter './builders/nuxt...' --filter './ui/compose/core...' --filter './ui/compose/router...' --filter './ui/compose/data...' --filter './ui/ui...' --filter './builders/babel...' --filter './ui/lib/*' --filter './tools...'"
+      run = "node .x/support/github/vp-install.ts --filter 'vize-workspace' --filter './cli/npm/vize...' --filter './tui/create...' --filter './builders/vite...' --filter './linter/adapters/oxlint...' --filter './builders/unplugin...' --filter './tui/fresco...' --filter './gallery/mcp...' --filter './gallery/adapters/vite-plugin...' --filter './builders/rspack...' --filter './gallery/adapters/nuxt...' --filter './linter/adapters/nuxt-lint-config...' --filter './builders/nuxt...' --filter './compose/core...' --filter './compose/router...' --filter './compose/data...' --filter './ui/core...' --filter './builders/babel...' --filter './ui/lib/*' --filter './tools...'"
     }
     new Dynamic {
       name = "Build release npm packages"
       shell = "bash"
-      run = "node .x/support/github/run-many.ts vp run --filter './cli/npm/vize' build -- vp run --filter './tui/create' build -- vp run --filter './builders/vite' build -- vp run --filter './linter/adapters/oxlint' build -- vp run --filter './builders/unplugin' build -- vp run --filter './tui/fresco' build -- vp run --filter './gallery/mcp' build -- vp run --filter './gallery/adapters/vite-plugin' build -- vp run --filter './gallery/adapters/vite-plugin' build:gallery -- vp run --filter './builders/rspack' build -- vp run --filter './gallery/adapters/nuxt' build -- vp run --filter './linter/adapters/nuxt-lint-config' build -- vp run --filter './builders/nuxt' build -- vp run --filter './ui/compose/core' build -- vp run --filter './ui/compose/router' build -- vp run --filter './ui/compose/data' build -- vp run --filter './ui/ui' build -- vp run --filter './builders/babel' build -- node .x/commands/lib/build.ts --all"
+      run = "node .x/support/github/run-many.ts vp run --filter './cli/npm/vize' build -- vp run --filter './tui/create' build -- vp run --filter './builders/vite' build -- vp run --filter './linter/adapters/oxlint' build -- vp run --filter './builders/unplugin' build -- vp run --filter './tui/fresco' build -- vp run --filter './gallery/mcp' build -- vp run --filter './gallery/adapters/vite-plugin' build -- vp run --filter './gallery/adapters/vite-plugin' build:gallery -- vp run --filter './builders/rspack' build -- vp run --filter './gallery/adapters/nuxt' build -- vp run --filter './linter/adapters/nuxt-lint-config' build -- vp run --filter './builders/nuxt' build -- vp run --filter './compose/core' build -- vp run --filter './compose/router' build -- vp run --filter './compose/data' build -- vp run --filter './ui/core' build -- vp run --filter './builders/babel' build -- node .x/commands/lib/build.ts --all"
     }
     // Paths share the repository root, so downloading there restores every package in place.
     new Dynamic {
@@ -45,10 +45,10 @@ runs {
         gallery/adapters/nuxt
         linter/adapters/nuxt-lint-config
         builders/nuxt
-        ui/compose/core
-        ui/compose/router
-        ui/compose/data
-        ui/ui
+        compose/core
+        compose/router
+        compose/data
+        ui/core
         linter/plugin-sdk
         builders/babel
         shared/i18n/locale-ja

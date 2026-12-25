@@ -180,15 +180,15 @@ vize_shared_lib::corsa_api_mode
 `;
   temporary((root) => {
     movedFiles(root);
-    write(root, "shared/shared_lib/src/lib.rs", "");
-    write(root, "shared/shared_lib/Cargo.toml", "[dependencies]\n");
+    write(root, "shared/lib/src/lib.rs", "");
+    write(root, "shared/lib/Cargo.toml", "[dependencies]\n");
     write(root, "shared/carton/src/lib.rs", "");
     write(root, "shared/carton/Cargo.toml", "[features]\n");
     for (const consumer of [
       "cli/vize",
-      "typechecker/typechecker",
+      "typechecker/core",
       "language_tools/server",
-      "linter/linter",
+      "linter/core",
     ]) {
       write(root, `${consumer}/Cargo.toml`, "[dependencies]\n");
       write(root, `${consumer}/src/lib.rs`, source);

@@ -1,8 +1,0 @@
-{
-  "observerSource": "626b4f2b25437ec9d4b2cff46181586babec0105",
-  "observerPath": "typechecker/typechecker/tests/davinci_projection_differential/main.rs",
-  "observerBytes": 11226,
-  "observerSha256": "aa40878ebee9545a1f825f0ce731c21bcf63b19b5fb825883fa4c4931810fcaa",
-  "baselineSource": "481c94bd55a7276339adc277edd93e30313f6ea9",
-  "expectedComparisons": 64
-}

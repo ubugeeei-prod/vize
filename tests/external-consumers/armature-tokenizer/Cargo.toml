@@ -7,7 +7,7 @@ publish = false
 [workspace]
 
 [dependencies]
-vize_parser = { path = "../../../compiler/parser" }
+vize_parser = { path = "../../../compiler/template/parser" }
 
 [features]
 # Enabled by the baseline manifest, which builds this source against 0.429.1.

@@ -40,7 +40,7 @@ The current numbered layers are L0–L4; see [layer names and compatibility](./l
    [phase plan](./plan/README.md) for the current task index. Open a phase file
    before its task contracts: the phase index shows completed work, start gates,
    and links to the implementation records.
-2. Follow the foundation in [`vize_davinci`](../../shared/shared_lib/src/lib.rs),
+2. Follow the foundation in [`vize_davinci`](../../shared/lib/src/lib.rs),
    then the lossless surface tree in [`vize_ir_l1`](../../next/l1/src/lib.rs),
    the semantic IR in [`vize_ir_l2`](../../next/l2/src/lib.rs), and the
    conversion in [`vize_ir_l1_to_l2`](../../next/l1_to_l2/src/lib.rs).

@@ -22,7 +22,7 @@ const caseRow = {
 };
 const manifest = (product: string, cases: object[]) =>
   Buffer.from(JSON.stringify({ schema: "vize.differential.manifest", version: 1, product, cases }));
-const source = ["formatter/formatter/src/formatter.rs"];
+const source = ["formatter/core/src/formatter.rs"];
 
 function report({
   title = "fix(format): preserve input",
@@ -51,13 +51,13 @@ void test("known legacy product source paths are mapped without counting tests o
   assert.deepEqual(
     legacyProducts([
       "compiler/sfc/src/style.rs",
-      "compiler/parser/src/parser.rs",
-      "formatter/formatter/src/formatter.rs",
-      "linter/linter/src/rules.rs",
-      "typechecker/typechecker/src/check.rs",
+      "compiler/template/parser/src/parser.rs",
+      "formatter/core/src/formatter.rs",
+      "linter/core/src/rules.rs",
+      "typechecker/core/src/check.rs",
       "language_tools/server/src/server.rs",
       "next/l1/src/lib.rs",
-      "formatter/formatter/tests/fix.rs",
+      "formatter/core/tests/fix.rs",
     ]),
     ["compiler", "formatter", "linter", "lsp", "typechecker"],
   );
@@ -151,7 +151,7 @@ void test("typechecker manifests retain their registered input array shape", () 
   const analyze = (bytes: Buffer) =>
     analyzeLegacyFix({
       title: "fix(canon): preserve project policy",
-      paths: ["typechecker/typechecker/src/batch.rs"],
+      paths: ["typechecker/core/src/batch.rs"],
       readFile: (side, file) => {
         if (file === "tests/_fixtures/differential/typechecker/manifest.json") {
           return manifest("typechecker", side === "base" ? [] : [row]);
@@ -176,7 +176,7 @@ void test("compiler dialect fixes pin both the registered template and SSR modul
   const analyze = (changed?: string) =>
     analyzeLegacyFix({
       title: "fix(atelier-ssr): declare pipe filters",
-      paths: ["compiler/ssr/src/codegen.rs"],
+      paths: ["compiler/template/ssr/src/codegen.rs"],
       readFile: (side, path) => {
         if (side === "base") return null;
         if (path === manifestPath) return added;

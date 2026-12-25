@@ -25,7 +25,7 @@ const result = spawnSync(
   [
     path.join(repositoryRoot, ".x/support/github/build-napi-package.ts"),
     nativeDirectory,
-    path.join(repositoryRoot, "ffi/ffi/Cargo.toml"),
+    path.join(repositoryRoot, "ffi/core/Cargo.toml"),
     "vize_ffi",
     target,
   ],

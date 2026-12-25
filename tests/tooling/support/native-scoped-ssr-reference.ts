@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 
 const fromUi = createRequire(
-  process.env.VIZE_TEST_VUE_PACKAGE ?? new URL("../../../ui/ui/package.json", import.meta.url),
+  process.env.VIZE_TEST_VUE_PACKAGE ?? new URL("../../../ui/core/package.json", import.meta.url),
 );
 export const fromVue = createRequire(fromUi.resolve("vue/package.json"));
 export const compiler = fromVue("@vue/compiler-sfc");

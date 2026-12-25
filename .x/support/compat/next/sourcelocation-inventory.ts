@@ -1,7 +1,7 @@
 // SourceLocation consumer inventory (Davinci P0-9).
 //
 // Counts every textual read of the relief `SourceLocation` members that the
-// Davinci `Span` type (shared/shared_lib/src/span.rs) deleted —
+// Davinci `Span` type (shared/lib/src/span.rs) deleted —
 // `source`, `start.line`, `start.column`, `end.line`, `end.column` — across
 // every Rust package, grouped by crate and member, and emits the
 // migration record as docs/next/plan/sourcelocation-inventory.md. The
@@ -75,7 +75,7 @@ function generate(scan: WorkspaceScan): string {
 
   // The deleted carriers must stay deleted (P1-4).
   assertAnchorAbsent(
-    "compiler/ast/src/relief/core.rs",
+    "compiler/template/ast/src/relief/core.rs",
     /pub struct Position/,
     "the eager `Position { offset, line, column }` type",
   );
@@ -103,36 +103,39 @@ function generate(scan: WorkspaceScan): string {
     /^\s*let content = &simple\.content;$/,
   );
   const g1Croquis = citeAnchor(
-    "semantic/semantic/src/drawer/template/components.rs",
+    "semantic/core/src/drawer/template/components.rs",
     /span\.slice\(&self\.template_source\)/,
   );
   const g1Patina = citeAnchor(
-    "linter/linter/src/rules/script/template_scan.rs",
+    "linter/core/src/rules/script/template_scan.rs",
     /DecodedSource::interpolation\(self\.root\.source, &interpolation\.content\)/,
   );
-  const g1Vapor = citeAnchor("compiler/vapor/src/steps/v_on.rs", /span\.slice\(source\)/);
+  const g1Vapor = citeAnchor("compiler/template/vapor/src/steps/v_on.rs", /span\.slice\(source\)/);
 
   // Group 2 citations: line/column consumers, anchored on their migrated
   // offset-derived forms.
   const g2Comment = citeAnchor(
-    "compiler/parser/src/parser/element/comment.rs",
+    "compiler/template/parser/src/parser/element/comment.rs",
     /parse_vize_directive\(content, 1, loc\.span\.start\)/,
   );
   const g2RenderedPosition = citeAnchor(
-    "compiler/ast/src/errors/render.rs",
+    "compiler/template/ast/src/errors/render.rs",
     /struct RenderedPosition/,
   );
-  const g2LineIndex = citeAnchor("shared/shared_lib/src/line_index.rs", /pub struct LineIndex/);
-  const g2ReliefTest = citeAnchor("compiler/ast/src/relief/tests.rs", /fn source_location_stub/);
+  const g2LineIndex = citeAnchor("shared/lib/src/line_index.rs", /pub struct LineIndex/);
+  const g2ReliefTest = citeAnchor(
+    "compiler/template/ast/src/relief/tests.rs",
+    /fn source_location_stub/,
+  );
 
   // Group 3 citations: what remains of the deleted carriers.
   const g3Mapper = citeAnchor("compiler/jsx/src/span.rs", /pub struct SpanMapper/);
   const g3Stub = citeAnchor(
-    "compiler/ast/src/relief/core.rs",
+    "compiler/template/ast/src/relief/core.rs",
     /static STUB_LOCATION: SourceLocation/,
   );
   const g3Simple = citeAnchor(
-    "compiler/ast/src/relief/expressions.rs",
+    "compiler/template/ast/src/relief/expressions.rs",
     /pub struct SimpleExpressionNode/,
   );
 
@@ -144,7 +147,7 @@ function generate(scan: WorkspaceScan): string {
 # \`SourceLocation\` consumer inventory
 
 Every textual read of the relief \`SourceLocation\` members that
-\`vize_carton::Span\` (\`shared/shared_lib/src/span.rs\`) deleted —
+\`vize_carton::Span\` (\`shared/lib/src/span.rs\`) deleted —
 \`source\`, \`start.line\`, \`start.column\`, \`end.line\`, \`end.column\` —
 across every Rust package's \`src\`, plus the migration group each consumer moved to as
 relief nodes switched to two-u32 byte spans instead of owned
@@ -241,7 +244,7 @@ Where each read went:
 Structures whose entire job was carrying or converting the eager
 representation:
 
-- \`compiler/ast/src/relief/core.rs\` — the \`Position\` type itself
+- \`compiler/template/ast/src/relief/core.rs\` — the \`Position\` type itself
   is gone; \`SourceLocation\` is the 8-byte \`{ span: Span }\` (regeneration
   asserts \`pub struct Position\` stays gone from the module)
 - \`${g3Mapper}\` — \`SpanMapper\` no longer expands oxc byte spans into

@@ -1,0 +1,5 @@
+---
+source: formatter/core/src/template.rs
+expression: result.as_str()
+---
+<button :[name]="value" @[event]="handler">{{ label }}</button>

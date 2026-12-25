@@ -45,13 +45,13 @@ Products declare direct stage dependencies in their Cargo manifests. The table
 below records those declarations, including optional dependencies. They describe
 the product boundary and do not prove complete native adoption.
 
-| Product         | Direct declared stages and conversions | Owning manifests                     |
-| --------------- | -------------------------------------- | ------------------------------------ |
-| Compiler        | L0–L4, L1→L2, L2→L3                    | `crates/vize_atelier_*/Cargo.toml`   |
-| Native linter   | L0–L4, L1→L2                           | `linter/linter/Cargo.toml`           |
-| Typechecker     | L0, L1, L2, L4, L1→L2                  | `typechecker/typechecker/Cargo.toml` |
-| Language server | L0, L1, L2, L1→L2                      | `language_tools/server/Cargo.toml`   |
-| Formatter       | L0, L1                                 | `formatter/formatter/Cargo.toml`     |
+| Product         | Direct declared stages and conversions | Owning manifests                   |
+| --------------- | -------------------------------------- | ---------------------------------- |
+| Compiler        | L0–L4, L1→L2, L2→L3                    | `crates/vize_atelier_*/Cargo.toml` |
+| Native linter   | L0–L4, L1→L2                           | `linter/core/Cargo.toml`           |
+| Typechecker     | L0, L1, L2, L4, L1→L2                  | `typechecker/core/Cargo.toml`      |
+| Language server | L0, L1, L2, L1→L2                      | `language_tools/server/Cargo.toml` |
+| Formatter       | L0, L1                                 | `formatter/core/Cargo.toml`        |
 
 The [consumer inventory](./consumer-migration-surfaces.md) scans every level and
 both conversions, separating production/manifest mentions from test oracles and

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { createRequire, registerHooks } from "node:module";
 import { pathToFileURL } from "node:url";
 
-const fromUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../../ui/core/package.json", import.meta.url));
 const require = createRequire(fromUi.resolve("vue/package.json"));
 assert.equal(require("vue/package.json").version, "3.5.35");
 assert.equal(require("@vue/server-renderer/package.json").version, "3.5.35");

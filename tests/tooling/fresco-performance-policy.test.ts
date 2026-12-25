@@ -35,8 +35,8 @@ test("Fresco performance policy cites the live measurement surfaces", () => {
   ]);
   assert.equal(frescoPackage.scripts?.build, "vp pack");
   assert.deepEqual(frescoPackage.files, ["dist", "scripts/package-tasks.cjs"]);
-  assert.ok(fs.existsSync(path.join(repoRoot, "tui/tui/benches/render.rs")));
-  assert.ok(fs.existsSync(path.join(repoRoot, "tui/tui/benches/capabilities.rs")));
+  assert.ok(fs.existsSync(path.join(repoRoot, "tui/core/benches/render.rs")));
+  assert.ok(fs.existsSync(path.join(repoRoot, "tui/core/benches/capabilities.rs")));
 });
 
 test("Fresco compatibility matrix links the performance policy", () => {

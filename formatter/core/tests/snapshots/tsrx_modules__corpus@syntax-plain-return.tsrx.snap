@@ -1,0 +1,10 @@
+---
+source: formatter/core/tests/tsrx_modules.rs
+expression: formatted.as_str()
+---
+export function A() {
+  return <div class="x" />;
+}
+export default function () @{
+  <p />
+}

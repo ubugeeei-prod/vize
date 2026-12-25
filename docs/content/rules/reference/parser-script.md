@@ -58,4 +58,4 @@ report findings that the linter could not see before.
 - [Native lint execution settings](../../guide/lint-execution.md)
 - [`parser/sfc`](./parser-sfc.md)
 - [`parser/template`](./parser-template.md)
-- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/linter/engine/parse_diagnostics/script.rs)
+- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/linter/engine/parse_diagnostics/script.rs)

@@ -13,7 +13,7 @@ import { soleChildWidthApiReference } from "./formatter-sole-child-width-referen
 
 const ID = "capture/style-block-keeps-box-values-and-implicit-nested-selectors/sfc/0";
 const AUTHORITY = "tests/_fixtures/differential/formatter-history/current-references-7826.json";
-const AUTHORITY_SHA256 = "90afb1966db5f81c287b60516366649112aa67282cfaadc740a04f4c933596cf";
+const AUTHORITY_SHA256 = "392c6ada95065bfe785d8640fc190bbfa4eda39832779405a01d9f6d1c77269b";
 
 export function currentFormatterReference(
   root: string,

@@ -284,9 +284,9 @@ test("Unicode source custody retains the existing Rust and Cargo input authoriti
     ".x/support/compat/content-mapper/component-export-transition.ts",
     ".x/support/compat/content-mapper/canonical-helper-transition.ts",
     ".x/support/compat/content-mapper/producer-unmapped-ignores.ts",
-    "typechecker/typechecker/src/lib.rs",
+    "typechecker/core/src/lib.rs",
     "Cargo.toml",
-    "typechecker/typechecker/Cargo.toml",
+    "typechecker/core/Cargo.toml",
     "Cargo.lock",
     ".cargo/config.toml",
   ])

@@ -11,8 +11,8 @@
     },
     "options": {
       "path": "compiler/sfc/tests/fixtures/fix-history/dual-script-inline-type-only-imports.options.json",
-      "gitBlob": "1abc8b44b232603ed42367bd7010aa69e80104a3",
-      "sha256": "183101d534e836f0f90b4f31948c95195a952e04666aa72f90f16c36e1c947f0"
+      "gitBlob": "999695a16da8d83c429dfb1b5dd01232a88d4649",
+      "sha256": "4028a1e16324fa1ecf57a6348d80d371b70f1a1cbcb747985c5c2fe26a0aef5d"
     },
     "completeResult": {
       "path": "compiler/sfc/tests/fixtures/fix-history/dual-script-inline-type-only-imports.expected.json",

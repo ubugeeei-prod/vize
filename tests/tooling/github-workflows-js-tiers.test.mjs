@@ -262,7 +262,7 @@ void test("PR and merge queue preserve package tests, native declaration, type a
             ["run", "--filter", "./tui/native", "check:generated"],
             ["run", "--filter", "./tui/native", "check:types"],
             ["run", "--filter", "./ffi/node", "build:ci"],
-            ["run", "--filter", "./ui/ui", "check"],
+            ["run", "--filter", "./ui/core", "check"],
           ]
         : [];
       assert.deepEqual(
@@ -454,7 +454,7 @@ void test("Fresco checks generate declarations and invoke static TypeScript with
       "--profile",
       "ci",
       "--manifest-path",
-      "../../tui/tui/Cargo.toml",
+      "../../tui/core/Cargo.toml",
       "-p",
       "vize_tui",
       "--features",

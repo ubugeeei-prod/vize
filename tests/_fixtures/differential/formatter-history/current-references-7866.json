@@ -13,7 +13,7 @@
       "provenance": "independently authored full output; original input and historical captured output remain immutable",
       "justification": "CSS property-name colon whitespace, optional final declaration semicolons and retention of the compact input's absent top-level rule gap only: all five values, original implicit nested selector, media semantics and complete source ownership retained; real CSS parse/print semantic law plus full API fixed points required",
       "witness": {
-        "path": "formatter/formatter/src/style.rs",
+        "path": "formatter/core/src/style.rs",
         "sourceSha256": "8e13635eab09e08a32282d372ef5379c22210cc4117fbccf05d164df76233a61",
         "function": "style_block_keeps_box_values_and_implicit_nested_selectors",
         "inputExpressionRangeUtf16": [

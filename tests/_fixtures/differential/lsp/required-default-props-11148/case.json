@@ -3,7 +3,7 @@
   "id": "lsp/regression/required-default-props-11148",
   "provenance": {
     "fixCommit": "95f237bd5c67e757babe488add444bfe2f247f0d",
-    "witnessPath": "typechecker/typechecker/src/batch/type_checker/tests/recent_issues/required_default_props.rs",
+    "witnessPath": "typechecker/core/src/batch/type_checker/tests/recent_issues/required_default_props.rs",
     "inputOrigin": "Authored LSP reproduction of the third-party required-plus-default prop report from PR #11148, including its spread runtime object and a wrapped required Boolean control.",
     "contractOrigin": "A typecheck-only empty initial diagnostic packet proves that the parent may pass string-or-undefined or omit the defaulted string prop while the required wrapped Boolean remains present; the CSS color request is an independent completion barrier."
   },

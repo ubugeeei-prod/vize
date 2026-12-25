@@ -23,7 +23,7 @@ type InputManifest = { cases: InputCase[] };
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const directory = "tests/_fixtures/differential/formatter-history";
 const snapshot =
-  "formatter/formatter/tests/snapshots/history_template_dynamic_attribute_barriers.snap.txt";
+  "formatter/core/tests/snapshots/history_template_dynamic_attribute_barriers.snap.txt";
 const original = "8ac484028f3a4bb232181ba779333777aa2cadcf6d533c327d8186bb3cc99966";
 const current = "d6868cfb14bfff2055bc7f7a46cbce7e6e37ed3de30953ca67ae396f59a36a10";
 
@@ -33,7 +33,7 @@ void test("original historical input and Git golden remain exact beside the exte
   assert.equal(snapshots.current.length, 203);
   assert.equal(
     sha256(fs.readFileSync(path.join(root, directory, "prepared-manifest.json"))),
-    "6040f2482ecb5fb212f90deb1ad49a4d60392faa5b1c065593f8f0fe2c16a6a9",
+    "580ed02946a3e1a9ade2f7b968a0894f7a1ddf28ae93cc7e73c11fc89669665d",
   );
   const prepared = loadFormatterApiManifest(
     path.join(root, directory, "prepared-manifest.json"),

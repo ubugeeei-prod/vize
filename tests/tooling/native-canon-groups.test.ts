@@ -259,9 +259,9 @@ test("an actual group guard accepts all supported calls and refuses unknown or e
 test("every Canon trigger selects all four groups and other native lanes retain one job", () => {
   for (const [paths, rust] of [
     [[], undefined],
-    [["typechecker/typechecker/src/project.rs"], undefined],
+    [["typechecker/core/src/project.rs"], undefined],
     [[".github/actions/test-native-canon/action.yml"], undefined],
-    [["shared/shared_lib/src/lib.rs"], { packages: ["vize_typechecker"] }],
+    [["shared/lib/src/lib.rs"], { packages: ["vize_typechecker"] }],
   ] as const) {
     const plan = planNativeRuntime(paths, rust);
     assert.equal(plan.run, true);

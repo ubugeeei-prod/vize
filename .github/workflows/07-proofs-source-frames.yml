@@ -5,9 +5,9 @@ on:
   pull_request:
     paths:
       - ".github/workflows/07-proofs-source-frames.yml"
-      - "shared/shared_lib/src/source_frame.rs"
-      - "shared/shared_lib/src/source_frame/tests/proofs.rs"
-      - "shared/shared_lib/src/span.rs"
+      - "shared/lib/src/source_frame.rs"
+      - "shared/lib/src/source_frame/tests/proofs.rs"
+      - "shared/lib/src/span.rs"
       - "tests/formal/source-frames/coverage.jq"
   workflow_dispatch:
 
@@ -30,6 +30,6 @@ jobs:
       - uses: model-checking/kani-github-action@f838096619a707b0f6b2118cf435eaccfa33e51f
         with:
           kani-version: "0.68.0"
-          args: --manifest-path shared/shared_lib/Cargo.toml --tests --lib --harness original_source_ --output-format=terse -Z unstable-options --export-json source-frames.json
+          args: --manifest-path shared/lib/Cargo.toml --tests --lib --harness original_source_ --output-format=terse -Z unstable-options --export-json source-frames.json
       - name: Require witnesses in both source-frame proofs
         run: jq --exit-status --from-file tests/formal/source-frames/coverage.jq source-frames.json

@@ -88,10 +88,10 @@ v1 より前のクレート名からは、[v1 より前の名前](#v1-より前�
 
 | パッケージ・コマンド        | 主な Rust クレート                                                                                             |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `vize build`                | `vize_compiler_command`, `vize_compiler_sfc`, `vize_compiler_vdom`, `vize_compiler_vapor`, `vize_compiler_ssr` |
-| `vize fmt`                  | `vize_formatter_command`, `vize_formatter`                                                                     |
-| `vize lint`                 | `vize_linter_command`, `vize_linter`                                                                           |
-| `vize check`                | `vize_typechecker_command`, `vize_typechecker`                                                                 |
+| `vize build`                | `vize_compiler_cli`, `vize_compiler_sfc`, `vize_compiler_vdom`, `vize_compiler_vapor`, `vize_compiler_ssr` |
+| `vize fmt`                  | `vize_formatter_cli`, `vize_formatter`                                                                     |
+| `vize lint`                 | `vize_linter_cli`, `vize_linter`                                                                           |
+| `vize check`                | `vize_typechecker_cli`, `vize_typechecker`                                                                 |
 | `vize inspector`            | `vize`, `vize_inspector`                                                                                       |
 | `vize lsp`                  | `vize`, `vize_language_server`                                                                                 |
 | `vize-content-mapper`       | `vize_content_mapper_server`, `vize_content_mapper_typechecker`                                                |

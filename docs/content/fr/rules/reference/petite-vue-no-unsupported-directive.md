@@ -61,4 +61,4 @@ Lancez ensuite `vp run lint`.
 
 - [Règles petite-vue](../petite-vue.md)
 - [Toutes les règles](../all.md)
-- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/petite_vue/no_unsupported_directive.rs)
+- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/petite_vue/no_unsupported_directive.rs)

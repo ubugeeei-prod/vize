@@ -1,0 +1,7 @@
+file	spelling
+typechecker/core/src/batch/type_checker/tests.rs	@click.stop
+typechecker/core/src/batch/type_checker/tests/generic_component_listener_payload.rs	@keydown.escape
+typechecker/core/src/batch/type_checker/tests/recent_issues/vfor_const_listener_narrowing.rs	@click.stop
+typechecker/core/src/batch/type_checker/tests/recent_issues/vfor_const_listener_narrowing.rs	@click.stop
+typechecker/core/src/projection/expr/tests.rs	@blur.stop
+typechecker/core/tests/voicevox_adoption_patterns/main.rs	@click.stop

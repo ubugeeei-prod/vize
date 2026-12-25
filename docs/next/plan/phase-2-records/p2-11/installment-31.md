@@ -25,7 +25,7 @@ The durable witnesses are:
 - [`emit_slot_template_carriers.rs`](../../../../../next/l1_to_l2/tests/emit_slot_template_carriers.rs)
   - exact direct S2 emitter output for interpolation, multi-child, native-child
     and createSlots carrier cases.
-- [`davinci_s2_slots.rs`](../../../../../compiler/vdom/tests/l2_slots.rs)
+- [`davinci_s2_slots.rs`](../../../../../compiler/template/vdom/tests/l2_slots.rs)
   - S2-vs-shipped byte fixtures for nested, stray, slot-outlet fallback and
     dynamic-name-hole cases.
 - [`croquis-consumption.md`](../../croquis-consumption.md)

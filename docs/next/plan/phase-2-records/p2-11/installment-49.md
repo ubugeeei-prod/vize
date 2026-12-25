@@ -10,7 +10,7 @@ of being rejected when the slot carrier also has a key.
 
 The durable witnesses are:
 
-- [`davinci_s2_slots.rs`](../../../../../compiler/vdom/tests/l2_slots.rs)
+- [`davinci_s2_slots.rs`](../../../../../compiler/template/vdom/tests/l2_slots.rs)
   - compares keyed forwarding against the shipped DOM output.
 - [`emit_create_slots.rs`](../../../../../next/l1_to_l2/tests/emit_create_slots.rs)
   - pins the direct `createSlots` output.

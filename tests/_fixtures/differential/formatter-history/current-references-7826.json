@@ -16,7 +16,7 @@
           9531,
           10057
         ],
-        "path": "formatter/formatter/src/style.rs",
+        "path": "formatter/core/src/style.rs",
         "sourceSha256": "8e13635eab09e08a32282d372ef5379c22210cc4117fbccf05d164df76233a61"
       },
       "inputSha256": "c6532257a2cfa6bf988ced53ccc1cbc208a04a775b3efd81102ac52c4bd964ef",

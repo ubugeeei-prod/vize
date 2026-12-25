@@ -12,7 +12,7 @@
     },
     {
       "path": "invalid-template-expression-diagnostic.options.json",
-      "sha256": "9f303b3f253dd72b931984a1547ac53bddde86611dbded6bbdb0bf673abd5ff9",
+      "sha256": "6154bd7a3d972edc2e3a0cbae61442c0f65630a661dddd78bb0552e3a17b8f7a",
       "sourcePath": "tests/_fixtures/differential/compiler/invalid-template-expression-diagnostic/fixture-options.json"
     },
     {

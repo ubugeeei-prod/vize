@@ -1,0 +1,16 @@
+file	spelling
+formatter/core/src/template/attribute_segment_tests.rs	@keypress.enter
+formatter/core/tests/fix_history_directive_layout.rs	@click.stop
+formatter/core/tests/native_template_bindings.rs	v-on:click.stop
+formatter/core/tests/native_template_bindings.rs	v-on:click.stop
+formatter/core/tests/native_template_bindings.rs	v-on:click.stop
+formatter/core/tests/native_template_bindings.rs	@更新.once
+formatter/core/tests/native_template_bindings.rs	@更新.once
+formatter/core/tests/native_template_bindings.rs	@click.stop
+formatter/core/tests/style_spec/S20/input.vue	v-on:click.prevent.stop
+formatter/core/tests/style_spec/S20/output.vue	@click.prevent.stop
+formatter/core/tests/style_spec/S23/input.vue	v-on:keyup.custom
+formatter/core/tests/style_spec/S23/output.vue	@keyup.custom
+formatter/core/tests/template_directive_attributes.rs	@click.stop
+formatter/core/tests/template_suppression_line.rs	v-on:keyup.custom
+formatter/core/tests/template_suppression_line.rs	@keyup.custom

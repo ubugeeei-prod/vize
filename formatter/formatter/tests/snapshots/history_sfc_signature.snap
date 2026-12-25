@@ -1,6 +1,0 @@
----
-source: formatter/formatter/tests/fix_history_script.rs
-expression: output.as_bytes().to_vec()
-extension: txt
-snapshot_kind: binary
----

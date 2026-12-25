@@ -7,6 +7,6 @@ test("Glyph formatter imports L0 storage through the stage alias", () => {
   assertL0AliasConsumer({
     packageName: "vize_formatter",
     label: "Glyph formatter",
-    directory: path.join(repoRoot, "formatter", "formatter"),
+    directory: path.join(repoRoot, "formatter", "core"),
   });
 });

@@ -15,8 +15,8 @@ export const repoRoot = path.resolve(
   "..",
 );
 export const CROQUIS_CRATE_NAME = "vize_semantic";
-export const CROQUIS_RS = path.join(repoRoot, "semantic/semantic/src/croquis.rs");
-export const LIB_RS = path.join(repoRoot, "semantic/semantic/src/lib.rs");
+export const CROQUIS_RS = path.join(repoRoot, "semantic/core/src/croquis.rs");
+export const LIB_RS = path.join(repoRoot, "semantic/core/src/lib.rs");
 export const ARTIFACT_REL = "docs/next/plan/croquis-consumption.md";
 export const ARTIFACT = path.join(repoRoot, ARTIFACT_REL);
 // One shard per consuming crate; the generator owns this directory outright.

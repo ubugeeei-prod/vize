@@ -119,12 +119,12 @@
       "remaining": "Autofixes inside the derived template remain withheld. vue-eslint-parser cannot expose inside-Pug nodes, so upstream parity is measured against the exact rendered HTML twin while script findings remain directly comparable.",
       "witnesses": [
         {
-          "path": "linter/linter/tests/pug_template_lint.rs",
+          "path": "linter/core/tests/pug_template_lint.rs",
           "anchor": "fn every_matrix_fixture_lints_like_its_pug_rendered_html()",
           "dialects": ["pug", "jade"]
         },
         {
-          "path": "linter/linter/tests/pug_template_lint.rs",
+          "path": "linter/core/tests/pug_template_lint.rs",
           "anchor": "fn jade_alias_reports_the_same_authored_diagnostics_as_pug()",
           "dialects": ["jade"]
         },
@@ -139,7 +139,7 @@
           "dialects": ["pug"]
         },
         {
-          "path": "linter/linter/tests/pug_template_lint.rs",
+          "path": "linter/core/tests/pug_template_lint.rs",
           "anchor": "fn dho_real_project_matches_the_pinned_eslint_plugin_vue_twin()",
           "dialects": ["pug", "jade"]
         }
@@ -153,12 +153,12 @@
       "remaining": "There is no language-aware Pug printer; formatting intentionally does not rewrite Pug syntax.",
       "witnesses": [
         {
-          "path": "formatter/formatter/tests/sfc_opaque_template_language.rs",
+          "path": "formatter/core/tests/sfc_opaque_template_language.rs",
           "anchor": "fn pug_keeps_relative_program_indentation_and_verbatim_content()",
           "dialects": ["pug"]
         },
         {
-          "path": "formatter/formatter/tests/sfc_opaque_template_language.rs",
+          "path": "formatter/core/tests/sfc_opaque_template_language.rs",
           "anchor": "fn jade_alias_preserves_pug_content()",
           "dialects": ["jade"]
         }

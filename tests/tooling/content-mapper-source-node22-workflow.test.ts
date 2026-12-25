@@ -61,7 +61,7 @@ test("source reporter inputs select the existing native UI dependency closure", 
 
 test("the frozen UI installer keeps its native and UI dependencies and adds the source CLI", () => {
   const filters = jsInstallFilters("ui-conformance");
-  for (const pkg of ["ffi/node", "ui/ui", "cli/npm/vize"])
+  for (const pkg of ["ffi/node", "ui/core", "cli/npm/vize"])
     assert.ok(filters.includes(`{./${pkg}}...`), pkg);
   assert.equal(filters.length, new Set(filters).size);
   assert.ok(!jsInstallFilters("fresco-conformance").includes("{./cli/npm/vize}..."));

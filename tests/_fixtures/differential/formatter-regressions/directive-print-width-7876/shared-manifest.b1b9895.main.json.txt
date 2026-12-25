@@ -26,8 +26,8 @@
             "sha": "b963c08c70f501fd15905f69bfdc3ded6ccbfd3a",
             "role": "fix",
             "paths": [
-              "formatter/formatter/src/formatter.rs",
-              "formatter/formatter/tests/sfc_v_pre_idempotence.rs"
+              "formatter/core/src/formatter.rs",
+              "formatter/core/tests/sfc_v_pre_idempotence.rs"
             ]
           }
         ],
@@ -35,14 +35,14 @@
           {
             "kind": "repository-authored",
             "revision": "9e203108c7b77b8a0bf6243d5db1f2c09c878eac",
-            "path": "formatter/formatter/tests/sfc_v_pre_idempotence.rs",
+            "path": "formatter/core/tests/sfc_v_pre_idempotence.rs",
             "symbol": "v_pre_on_a_split_opening_tag_keeps_its_indentation"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "formatter/formatter/tests/sfc_v_pre_idempotence.rs",
+          "path": "formatter/core/tests/sfc_v_pre_idempotence.rs",
           "symbol": "v_pre_on_a_split_opening_tag_keeps_its_indentation",
           "line": 38,
           "executor": "rust-test",
@@ -80,7 +80,7 @@
               "role": "existing-test-reference",
               "provenance": {
                 "revision": "9e203108c7b77b8a0bf6243d5db1f2c09c878eac",
-                "path": "formatter/formatter/tests/sfc_v_pre_idempotence.rs",
+                "path": "formatter/core/tests/sfc_v_pre_idempotence.rs",
                 "symbol": "v_pre_on_a_split_opening_tag_keeps_its_indentation",
                 "assertion": "assert_stable(source, expected); helper assert_eq!(first.code.as_str(), expected, \"pass 1 output\");"
               },
@@ -133,9 +133,9 @@
             "sha": "2f0217ef47c3d3c3330d7b4049e5feb2e25791b8",
             "role": "fix",
             "paths": [
-              "formatter/formatter/src/style.rs",
-              "formatter/formatter/src/style/comment_scan.rs",
-              "formatter/formatter/tests/sfc_plain_style_comments.rs"
+              "formatter/core/src/style.rs",
+              "formatter/core/src/style/comment_scan.rs",
+              "formatter/core/tests/sfc_plain_style_comments.rs"
             ]
           }
         ],
@@ -143,14 +143,14 @@
           {
             "kind": "repository-authored",
             "revision": "9e203108c7b77b8a0bf6243d5db1f2c09c878eac",
-            "path": "formatter/formatter/tests/sfc_plain_style_comments.rs",
+            "path": "formatter/core/tests/sfc_plain_style_comments.rs",
             "symbol": "plain_style_preserves_nested_comments"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "formatter/formatter/tests/sfc_plain_style_comments.rs",
+          "path": "formatter/core/tests/sfc_plain_style_comments.rs",
           "symbol": "plain_style_preserves_nested_comments",
           "line": 4,
           "executor": "rust-test",
@@ -188,7 +188,7 @@
               "role": "existing-test-reference",
               "provenance": {
                 "revision": "9e203108c7b77b8a0bf6243d5db1f2c09c878eac",
-                "path": "formatter/formatter/tests/sfc_plain_style_comments.rs",
+                "path": "formatter/core/tests/sfc_plain_style_comments.rs",
                 "symbol": "plain_style_preserves_nested_comments",
                 "assertion": "assert_eq!(first.code, source);"
               },
@@ -249,8 +249,8 @@
             "sha": "07ac185bac5ce8b6a99191be10c24a1dac854a78",
             "role": "pre-fix-base",
             "paths": [
-              "formatter/formatter/src/template/formatter.rs",
-              "formatter/formatter/src/template/directives.rs"
+              "formatter/core/src/template/formatter.rs",
+              "formatter/core/src/template/directives.rs"
             ]
           }
         ],
@@ -258,14 +258,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 6845,
-            "path": "formatter/formatter/tests/vue2_filters.rs",
+            "path": "formatter/core/tests/vue2_filters.rs",
             "symbol": "configured_sfc_filter_corpus_preserves_every_byte_and_reaches_a_fixed_point"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "formatter/formatter/tests/vue2_filters.rs",
+          "path": "formatter/core/tests/vue2_filters.rs",
           "symbol": "configured_sfc_filter_corpus_preserves_every_byte_and_reaches_a_fixed_point",
           "executor": "rust-test",
           "asserts": ["full-output-bytes", "idempotence", "FormatResult.changed"],
@@ -303,7 +303,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 6845,
-                "path": "formatter/formatter/tests/vue2_filters.rs",
+                "path": "formatter/core/tests/vue2_filters.rs",
                 "symbol": "configured_sfc_filter_corpus_preserves_every_byte_and_reaches_a_fixed_point",
                 "assertion": "assert_eq!(first.code.as_bytes(), expected); exact second and third bytes plus changed=false"
               },
@@ -366,8 +366,8 @@
             "sha": "07ac185bac5ce8b6a99191be10c24a1dac854a78",
             "role": "pre-fix-base",
             "paths": [
-              "formatter/formatter/src/template/formatter.rs",
-              "formatter/formatter/src/template/directives.rs"
+              "formatter/core/src/template/formatter.rs",
+              "formatter/core/src/template/directives.rs"
             ]
           }
         ],
@@ -375,14 +375,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 6845,
-            "path": "formatter/formatter/tests/vue2_filters.rs",
+            "path": "formatter/core/tests/vue2_filters.rs",
             "symbol": "configured_sfc_filter_corpus_preserves_every_byte_and_reaches_a_fixed_point"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "formatter/formatter/tests/vue2_filters.rs",
+          "path": "formatter/core/tests/vue2_filters.rs",
           "symbol": "configured_sfc_filter_corpus_preserves_every_byte_and_reaches_a_fixed_point",
           "executor": "rust-test",
           "asserts": ["full-output-bytes", "idempotence", "FormatResult.changed"],
@@ -420,7 +420,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 6845,
-                "path": "formatter/formatter/tests/vue2_filters.rs",
+                "path": "formatter/core/tests/vue2_filters.rs",
                 "symbol": "configured_sfc_filter_corpus_preserves_every_byte_and_reaches_a_fixed_point",
                 "assertion": "assert_eq!(first.code.as_bytes(), expected); exact second and third bytes plus changed=false"
               },
@@ -483,8 +483,8 @@
             "sha": "07ac185bac5ce8b6a99191be10c24a1dac854a78",
             "role": "pre-fix-base",
             "paths": [
-              "formatter/formatter/src/template/formatter.rs",
-              "formatter/formatter/src/template/directives.rs"
+              "formatter/core/src/template/formatter.rs",
+              "formatter/core/src/template/directives.rs"
             ]
           }
         ],
@@ -492,14 +492,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 6845,
-            "path": "formatter/formatter/tests/vue2_filters.rs",
+            "path": "formatter/core/tests/vue2_filters.rs",
             "symbol": "configured_sfc_filter_corpus_preserves_every_byte_and_reaches_a_fixed_point"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "formatter/formatter/tests/vue2_filters.rs",
+          "path": "formatter/core/tests/vue2_filters.rs",
           "symbol": "configured_sfc_filter_corpus_preserves_every_byte_and_reaches_a_fixed_point",
           "executor": "rust-test",
           "asserts": ["full-output-bytes", "idempotence", "FormatResult.changed"],
@@ -537,7 +537,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 6845,
-                "path": "formatter/formatter/tests/vue2_filters.rs",
+                "path": "formatter/core/tests/vue2_filters.rs",
                 "symbol": "configured_sfc_filter_corpus_preserves_every_byte_and_reaches_a_fixed_point",
                 "assertion": "assert_eq!(first.code.as_bytes(), expected); exact second and third bytes plus changed=false"
               },
@@ -605,7 +605,7 @@
             "sha": "da66dc241cb7e6ad25fc52fbb4a1b2c1effec9e5",
             "role": "pre-fix-base",
             "paths": [
-              "formatter/formatter/src/formatter/template_indent.rs"
+              "formatter/core/src/formatter/template_indent.rs"
             ]
           }
         ],
@@ -613,14 +613,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 7697,
-            "path": "formatter/formatter/tests/sfc_crlf_template.rs",
+            "path": "formatter/core/tests/sfc_crlf_template.rs",
             "symbol": "crlf_template_corpus_has_exact_bytes_and_fixed_point"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "formatter/formatter/tests/sfc_crlf_template.rs",
+          "path": "formatter/core/tests/sfc_crlf_template.rs",
           "symbol": "crlf_template_corpus_has_exact_bytes_and_fixed_point",
           "executor": "rust-test",
           "asserts": [
@@ -666,7 +666,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 7697,
-                "path": "formatter/formatter/tests/sfc_crlf_template.rs",
+                "path": "formatter/core/tests/sfc_crlf_template.rs",
                 "symbol": "crlf_template_corpus_has_exact_bytes_and_fixed_point",
                 "assertion": "complete CRLF source equals the authored reference over three passes with changed=false"
               },
@@ -737,7 +737,7 @@
             "sha": "0fb70c5868db50221aa8c39f192e82c05559ce7a",
             "role": "pre-fix-base",
             "paths": [
-              "formatter/formatter/src/options.rs"
+              "formatter/core/src/options.rs"
             ]
           }
         ],
@@ -745,14 +745,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 7704,
-            "path": "formatter/formatter/tests/auto_line_endings.rs",
+            "path": "formatter/core/tests/auto_line_endings.rs",
             "symbol": "sfc_resolves_whole_document_before_each_embedded_language"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "formatter/formatter/tests/auto_line_endings.rs",
+          "path": "formatter/core/tests/auto_line_endings.rs",
           "symbol": "sfc_resolves_whole_document_before_each_embedded_language",
           "executor": "rust-test",
           "asserts": [
@@ -798,7 +798,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 7704,
-                "path": "formatter/formatter/tests/auto_line_endings.rs",
+                "path": "formatter/core/tests/auto_line_endings.rs",
                 "symbol": "sfc_resolves_whole_document_before_each_embedded_language",
                 "assertion": "independently authored full output resolves original first newline and stays stable"
               },
@@ -869,7 +869,7 @@
             "sha": "0fb70c5868db50221aa8c39f192e82c05559ce7a",
             "role": "pre-fix-base",
             "paths": [
-              "formatter/formatter/src/options.rs"
+              "formatter/core/src/options.rs"
             ]
           }
         ],
@@ -877,14 +877,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 7704,
-            "path": "formatter/formatter/tests/auto_line_endings.rs",
+            "path": "formatter/core/tests/auto_line_endings.rs",
             "symbol": "sfc_resolves_whole_document_before_each_embedded_language"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "formatter/formatter/tests/auto_line_endings.rs",
+          "path": "formatter/core/tests/auto_line_endings.rs",
           "symbol": "sfc_resolves_whole_document_before_each_embedded_language",
           "executor": "rust-test",
           "asserts": [
@@ -930,7 +930,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 7704,
-                "path": "formatter/formatter/tests/auto_line_endings.rs",
+                "path": "formatter/core/tests/auto_line_endings.rs",
                 "symbol": "sfc_resolves_whole_document_before_each_embedded_language",
                 "assertion": "independently authored full output resolves original first newline and stays stable"
               },
@@ -1002,7 +1002,7 @@
             "sha": "c34b3d7a9881c10d8ceedff25f7f850df5a6698d",
             "role": "pre-fix-base",
             "paths": [
-              "formatter/formatter/src/formatter/template_indent.rs"
+              "formatter/core/src/formatter/template_indent.rs"
             ]
           }
         ],
@@ -1010,14 +1010,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 7745,
-            "path": "formatter/formatter/tests/raw_template_line_endings.rs",
+            "path": "formatter/core/tests/raw_template_line_endings.rs",
             "symbol": "mixed_raw_line_ending_corpus_preserves_every_byte_and_reaches_a_fixed_point"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "formatter/formatter/tests/raw_template_line_endings.rs",
+          "path": "formatter/core/tests/raw_template_line_endings.rs",
           "symbol": "mixed_raw_line_ending_corpus_preserves_every_byte_and_reaches_a_fixed_point",
           "executor": "rust-test",
           "asserts": [
@@ -1067,7 +1067,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 7745,
-                "path": "formatter/formatter/tests/raw_template_line_endings.rs",
+                "path": "formatter/core/tests/raw_template_line_endings.rs",
                 "symbol": "mixed_raw_line_ending_corpus_preserves_every_byte_and_reaches_a_fixed_point",
                 "assertion": "complete independent SFC reference retains authored LF raw body within explicit CRLF layout; exact second/third bytes plus changed=false"
               },
@@ -1138,7 +1138,7 @@
             "sha": "6987c523ecd2bee6e8489e2973e4b7499ce25018",
             "role": "pre-fix-base",
             "paths": [
-              "formatter/formatter/src/options.rs"
+              "formatter/core/src/options.rs"
             ]
           }
         ],
@@ -1146,14 +1146,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 7753,
-            "path": "formatter/formatter/tests/property_quotes.rs",
+            "path": "formatter/core/tests/property_quotes.rs",
             "symbol": "configured_property_quotes_preserve_complete_corpus_output_and_fixed_points"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "formatter/formatter/tests/property_quotes.rs",
+          "path": "formatter/core/tests/property_quotes.rs",
           "symbol": "configured_property_quotes_preserve_complete_corpus_output_and_fixed_points",
           "executor": "rust-test",
           "asserts": [
@@ -1202,7 +1202,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 7753,
-                "path": "formatter/formatter/tests/property_quotes.rs",
+                "path": "formatter/core/tests/property_quotes.rs",
                 "symbol": "configured_property_quotes_preserve_complete_corpus_output_and_fixed_points",
                 "assertion": "independently authored complete SFC output retains optional authored property quotes; exact second/third bytes and changed=false"
               },
@@ -1273,7 +1273,7 @@
             "sha": "da8638a8acb087fd0ffb6ccd3de4b1034a833d9a",
             "role": "pre-fix-base",
             "paths": [
-              "formatter/formatter/src/options.rs"
+              "formatter/core/src/options.rs"
             ]
           }
         ],
@@ -1281,14 +1281,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 7763,
-            "path": "formatter/formatter/tests/jsx_quotes.rs",
+            "path": "formatter/core/tests/jsx_quotes.rs",
             "symbol": "configured_jsx_quotes_preserve_complete_sfc_corpus_and_fixed_points"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "formatter/formatter/tests/jsx_quotes.rs",
+          "path": "formatter/core/tests/jsx_quotes.rs",
           "symbol": "configured_jsx_quotes_preserve_complete_sfc_corpus_and_fixed_points",
           "executor": "rust-test",
           "asserts": [
@@ -1336,7 +1336,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 7763,
-                "path": "formatter/formatter/tests/jsx_quotes.rs",
+                "path": "formatter/core/tests/jsx_quotes.rs",
                 "symbol": "configured_jsx_quotes_preserve_complete_sfc_corpus_and_fixed_points",
                 "assertion": "independently authored complete SFC keeps JS-string policy and HTML attributes while preferring single JSX quotes only when escaping permits; exact second/third bytes and changed=false"
               },
@@ -1407,7 +1407,7 @@
             "sha": "caee1656927e1232f4aaabff2328246decb8bc58",
             "role": "pre-fix-base",
             "paths": [
-              "formatter/formatter/src/options.rs"
+              "formatter/core/src/options.rs"
             ]
           }
         ],
@@ -1415,14 +1415,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 7793,
-            "path": "formatter/formatter/tests/indent_width.rs",
+            "path": "formatter/core/tests/indent_width.rs",
             "symbol": "configured_three_space_corpus_keeps_original_input_and_complete_reference"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "formatter/formatter/tests/indent_width.rs",
+          "path": "formatter/core/tests/indent_width.rs",
           "symbol": "configured_three_space_corpus_keeps_original_input_and_complete_reference",
           "executor": "rust-test",
           "asserts": [
@@ -1469,7 +1469,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 7793,
-                "path": "formatter/formatter/tests/indent_width.rs",
+                "path": "formatter/core/tests/indent_width.rs",
                 "symbol": "configured_three_space_corpus_keeps_original_input_and_complete_reference",
                 "assertion": "independently authored complete 39-byte SFC retains three configured spaces; full second/third bytes and changed=false"
               },
@@ -1528,21 +1528,21 @@
           {
             "sha": "627898616bb35517cc19b6531beba5ffaae8caf0",
             "role": "pre-fix-base",
-            "paths": ["formatter/formatter/src/template/directives.rs"]
+            "paths": ["formatter/core/src/template/directives.rs"]
           }
         ],
         "sources": [
           {
             "kind": "issue-authored-regression",
             "issue": 7924,
-            "path": "formatter/formatter/tests/leading_line_comment_directive.rs",
+            "path": "formatter/core/tests/leading_line_comment_directive.rs",
             "symbol": "whole_original_leading_comment_reaches_one_fixed_point"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "formatter/formatter/tests/leading_line_comment_directive.rs",
+          "path": "formatter/core/tests/leading_line_comment_directive.rs",
           "symbol": "whole_original_leading_comment_reaches_one_fixed_point",
           "executor": "rust-test",
           "asserts": [
@@ -1598,7 +1598,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 7924,
-                "path": "formatter/formatter/tests/leading_line_comment_directive.rs",
+                "path": "formatter/core/tests/leading_line_comment_directive.rs",
                 "symbol": "whole_original_leading_comment_reaches_one_fixed_point",
                 "assertion": "independently authored complete 72-byte SFC uses existing attribute depth; all three passes retain full bytes and second/third changed=false"
               },
@@ -1659,7 +1659,7 @@
             "sha": "eed471b4424b922b878bc35cac765dc7274e5736",
             "role": "pre-fix-base",
             "paths": [
-              "formatter/formatter/src/script/format.rs"
+              "formatter/core/src/script/format.rs"
             ]
           }
         ],
@@ -1667,14 +1667,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 7929,
-            "path": "formatter/formatter/tests/trailing_line_comment_parens.rs",
+            "path": "formatter/core/tests/trailing_line_comment_parens.rs",
             "symbol": "script_block_keeps_original_comment_grouping_and_changed_flag"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "formatter/formatter/tests/trailing_line_comment_parens.rs",
+          "path": "formatter/core/tests/trailing_line_comment_parens.rs",
           "symbol": "script_block_keeps_original_comment_grouping_and_changed_flag",
           "executor": "rust-test",
           "asserts": [
@@ -1736,7 +1736,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 7929,
-                "path": "formatter/formatter/tests/trailing_line_comment_parens.rs",
+                "path": "formatter/core/tests/trailing_line_comment_parens.rs",
                 "symbol": "script_block_keeps_original_comment_grouping_and_changed_flag",
                 "assertion": "The expected SFC retains every original b.ts byte, including comment grouping and final LF; all three outputs are identical and changed=false."
               },
@@ -1808,14 +1808,14 @@
           {
             "kind": "issue-authored-regression",
             "issue": 7868,
-            "path": "formatter/formatter/tests/typed_arrow_last_argument.rs",
+            "path": "formatter/core/tests/typed_arrow_last_argument.rs",
             "symbol": "complete_script_and_setup_carriers_keep_whole_outputs_and_changed_flags"
           }
         ]
       },
       "witnesses": [
         {
-          "path": "formatter/formatter/tests/typed_arrow_last_argument.rs",
+          "path": "formatter/core/tests/typed_arrow_last_argument.rs",
           "symbol": "complete_script_and_setup_carriers_keep_whole_outputs_and_changed_flags",
           "executor": "rust-test",
           "asserts": [
@@ -1877,7 +1877,7 @@
               "role": "issue-authored-regression-reference",
               "provenance": {
                 "issue": 7868,
-                "path": "formatter/formatter/tests/typed_arrow_last_argument.rs",
+                "path": "formatter/core/tests/typed_arrow_last_argument.rs",
                 "symbol": "complete_script_and_setup_carriers_keep_whole_outputs_and_changed_flags",
                 "assertion": "Whole expected SFC retains every original token and expands only the typed object arrow body while hugging it to the call. Independently verified with Prettier 3.9.6 at width 100. Three public outputs agree; changed=true initially and false thereafter."
               },
@@ -1920,7 +1920,7 @@
   },
   "configurationReference": {
     "path": "format-options-reference.json",
-    "sha256": "760a60700b6f3c8f7f1265c37c8653ee3b316a99daf2219c17c80e2a4a66bccb",
+    "sha256": "28903c3baebe4b9a28bd710df3582d0ec8945ffffb75badf4f2cbea694099e43",
     "role": "existing-test-defaults-reference; actual CLI mapping pending"
   },
   "baselineCapture": {

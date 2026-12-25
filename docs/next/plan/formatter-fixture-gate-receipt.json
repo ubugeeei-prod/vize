@@ -16,7 +16,7 @@
   },
   "originalScope": {
     "revision": "9aaa1fe458a09e0d0c6604dc8835ccf7c737d943",
-    "path": "formatter/formatter",
+    "path": "formatter/core",
     "commits": 87,
     "fixes": 56,
     "classification": {

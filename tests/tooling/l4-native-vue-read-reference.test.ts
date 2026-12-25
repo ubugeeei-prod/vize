@@ -12,7 +12,7 @@ const fixtures = metadata.fixtureFiles.map((file: string) =>
 );
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 const fromUi = createRequire(
-  process.env.VIZE_TEST_VUE_PACKAGE ?? new URL("../../ui/ui/package.json", import.meta.url),
+  process.env.VIZE_TEST_VUE_PACKAGE ?? new URL("../../ui/core/package.json", import.meta.url),
 );
 const fromVue = createRequire(fromUi.resolve("vue/package.json"));
 const sfc = fromVue("@vue/compiler-sfc");

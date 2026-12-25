@@ -50,7 +50,7 @@ const originals = [
 const provenanceBytes = readFileSync(join(directory, "source-provenance.json"));
 assert.equal(
   hash(provenanceBytes),
-  "8710b327f24863aacaf97e2e4b83d329d01aaab281c8790bc6fc219926635b02",
+  "e1ca7034092d6f86c68683089027a062dbc55241e9bb263f90edc7e714ce8948",
 );
 const provenance = asRecord(parseJson(provenanceBytes.toString()));
 
@@ -96,7 +96,7 @@ test("the pinned Vue rule retains complete direct-condition originals and bounda
     inlineConfig:
       "disabled for this isolated-rule host; original non-target directives remain literal input",
     currentRuleSha256: hash(
-      readFileSync(join(root, "linter/linter/src/rules/script/require_slots_as_functions.rs")),
+      readFileSync(join(root, "linter/core/src/rules/script/require_slots_as_functions.rs")),
     ),
     scope:
       "Historical matrix ESLint10.4.1 is distinct from current explicit-rule ESLint10.14.0. Other logical/arithmetic/comparison/unary/value-use differences remain outside this two-parent correction.",

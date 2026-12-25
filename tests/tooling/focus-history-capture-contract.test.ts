@@ -79,7 +79,7 @@ void test("eight exact original sources/options/tests retain fix and parent obje
     );
   }
   const constructors = fs
-    .readFileSync(path.join(root, "linter/linter/src/linter/config/constructors.rs"), "utf8")
+    .readFileSync(path.join(root, "linter/core/src/linter/config/constructors.rs"), "utf8")
     .split("pub fn with_registry(registry: RuleRegistry)")[1];
   assert(
     constructors.includes("locale: Locale::default()") &&
@@ -162,17 +162,17 @@ void test("the first real source-built capture is retained only in full T1; pure
   const protocol = "tests/tooling/focus-history-capture-protocol.test.ts";
   for (const input of [
     FOCUS_CASES_PATH,
-    "linter/linter/examples/focus_history_observer/main.rs",
-    "linter/linter/examples/focus_history_observer/case.rs",
-    "linter/linter/examples/focus_history_observer/observe.rs",
+    "linter/core/examples/focus_history_observer/main.rs",
+    "linter/core/examples/focus_history_observer/case.rs",
+    "linter/core/examples/focus_history_observer/observe.rs",
     "tests/differential/focus-history.ts",
     "tests/differential/focus-history-capture.ts",
     "tests/differential/focus-history-report.ts",
     "tests/differential/focus-history-current-oracle.ts",
-    "linter/linter/tests/fixtures/focus-history/reviewed-current-capture.capture",
-    "linter/linter/src/linter/config/constructors.rs",
-    "linter/linter/src/rules/a11y/no_autofocus.rs",
-    "linter/linter/src/rules/a11y/no_access_key.rs",
+    "linter/core/tests/fixtures/focus-history/reviewed-current-capture.capture",
+    "linter/core/src/linter/config/constructors.rs",
+    "linter/core/src/rules/a11y/no_autofocus.rs",
+    "linter/core/src/rules/a11y/no_access_key.rs",
   ]) {
     const pr = planToolingTests([input], { cwd: root }).tests;
     const full = planToolingTests([input], { tier: "merge", cwd: root }).tests;

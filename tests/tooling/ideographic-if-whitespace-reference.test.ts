@@ -56,7 +56,7 @@ test("locked Vue preserves authored ideographic conditional whitespace and rejec
     cases.map((row) => row.id),
     ["leading", "middle", "trailing", "ascii", "quoted-literal", "invalid"],
   );
-  const fromUi = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
+  const fromUi = createRequire(new URL("../../ui/core/package.json", import.meta.url));
   const fromVue = createRequire(fromUi.resolve("vue/package.json"));
   const fromCompiler = createRequire(fromVue.resolve("@vue/compiler-sfc/package.json"));
   const packages = [

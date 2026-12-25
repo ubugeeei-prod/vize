@@ -72,7 +72,7 @@ test("Canon LSP client imports L0 storage through the stage alias", () => {
   const canonS0 = asRecord(canonDependencies.vize_shared_lib);
 
   assert.equal(workspaceS0.package, undefined);
-  assert.equal(workspaceS0.path, "shared/shared_lib");
+  assert.equal(workspaceS0.path, "shared/lib");
   assert.equal(canonS0.workspace, true);
   assert.equal(asRecord(canonDependencies.vize_carton).workspace, true);
   assert.doesNotMatch(
@@ -89,7 +89,7 @@ test("Canon LSP client imports L0 storage through the stage alias", () => {
     (dependency) => dependency.name === "vize_shared_lib" && dependency.rename === null,
   );
   assert.ok(s0Dependency);
-  assert.equal(s0Dependency.path, path.join(repoRoot, "shared", "shared_lib"));
+  assert.equal(s0Dependency.path, path.join(repoRoot, "shared", "lib"));
   assert.equal(s0Dependency.req, `=${cartonPackage.version}`);
   assert.equal(s0Dependency.kind, null);
   assert.equal(s0Dependency.optional, false);

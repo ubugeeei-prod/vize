@@ -41,7 +41,7 @@ pub fn compare_with(name: &str, source: &str, counters: &mut Counters, dialect: 
     // Legacy lane: the shipped parse + transform.
     //
     // `is_pre_tag` takes the shipped DOM configuration
-    // (`compiler/vdom/src/compile/stage_options.rs`) so both
+    // (`compiler/template/vdom/src/compile/stage_options.rs`) so both
     // lanes exempt `<pre>` from whitespace condensing the same way — the
     // default `|_| false` would condense inside `<pre>`, which no shipped
     // compile does. It feeds only the condense strategy, so every

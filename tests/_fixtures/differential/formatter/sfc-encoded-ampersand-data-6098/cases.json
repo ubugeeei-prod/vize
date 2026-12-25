@@ -4,7 +4,7 @@
   "origin": {
     "baselineSource": "ec8474e0ea9ed05062542c57c857f36b9467ac15",
     "oldAmpLaw": {
-      "path": "formatter/formatter/tests/fix_history_template_older.rs",
+      "path": "formatter/core/tests/fix_history_template_older.rs",
       "symbol": "directive_entity_decode_branches_have_complete_public_output",
       "commit": "86ca0ba60"
     },

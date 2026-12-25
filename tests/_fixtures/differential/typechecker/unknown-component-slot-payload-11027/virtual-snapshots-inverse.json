@@ -3,7 +3,7 @@
   "base": "57a64c88a04e45f2ed6a498674336397d4f53db3",
   "snapshots": [
     {
-      "path": "typechecker/typechecker/src/snapshots/vize_typechecker__tests__virtual_ts_tests__virtual_ts_scoped_slots.snap",
+      "path": "typechecker/core/src/snapshots/vize_typechecker__tests__virtual_ts_tests__virtual_ts_scoped_slots.snap",
       "oldBlob": "7f25e8b4474e00e391de17d1d9ab66ae900aed90",
       "newBlob": "19274f8c4683eb977d4ad32b101f780428fd420e",
       "oldSha256": "b59fff4c16641a5b23810ded8cd7c64ff45dabbdde288ff53d05fc75bb1ca93f",
@@ -28,7 +28,7 @@
       "exactOldInverse": true
     },
     {
-      "path": "typechecker/typechecker/snapshots/vize_typechecker__virtual_ts__tests__virtual_ts_scoped_slot_expressions.snap",
+      "path": "typechecker/core/snapshots/vize_typechecker__virtual_ts__tests__virtual_ts_scoped_slot_expressions.snap",
       "oldBlob": "b0ced73adfea8604273a713d66308ce701dbc8ff",
       "newBlob": "4830c9a21362402ab5e0b69568b36bb44f655df9",
       "oldSha256": "540813c8889a1a96c084504db9b35882010df131bed6e8f806f223e6d3838d66",
@@ -53,7 +53,7 @@
       "exactOldInverse": true
     },
     {
-      "path": "typechecker/typechecker/snapshots/vize_typechecker__virtual_ts__tests__virtual_ts_reserved_prop_and_hyphenated_slot_names.snap",
+      "path": "typechecker/core/snapshots/vize_typechecker__virtual_ts__tests__virtual_ts_reserved_prop_and_hyphenated_slot_names.snap",
       "oldBlob": "b2ee22fb65f7d75b4e1e4864766b942abba97d9b",
       "newBlob": "b471572b7a68f6580ca6cf49dbcea50d941e6ce9",
       "oldSha256": "bfb116644cfc384529dc7fcb5d0566c0aee50269fe3123af756f44c62e3062d5",

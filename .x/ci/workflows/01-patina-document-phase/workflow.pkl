@@ -4,7 +4,7 @@ name = "Patina mixed document phase"
 on {
   pull_request {
     types = List("opened", "synchronize", "reopened")
-    paths = List(".github/workflows/01-patina-document-phase.yml", ".x/ci/workflows/01-patina-document-phase/**", "linter/linter/**")
+    paths = List(".github/workflows/01-patina-document-phase.yml", ".x/ci/workflows/01-patina-document-phase/**", "linter/core/**")
   }
   workflow_dispatch {}
 }

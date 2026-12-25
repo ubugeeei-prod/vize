@@ -1,4 +1,4 @@
-export const coreRoot = "shared/shared_lib/src/";
+export const coreRoot = "shared/lib/src/";
 export const hostRoot = "shared/carton/src/";
 const modules = [
   "i18n_compiler",
@@ -63,7 +63,7 @@ export const calls: [string, string, string][] = [
   ...["self.code", "code"].flatMap((receiver) =>
     (receiver === "code" ? ["locale", "Locale::En"] : ["locale"]).flatMap((locale) =>
       ["message", "help"].map((kind): [string, string, string] => [
-        "compiler/ast/src/errors/diagnostic.rs",
+        "compiler/template/ast/src/errors/diagnostic.rs",
         `${receiver}.localized_${kind}(${locale})`,
         `${receiver}.localized_${kind}_with(&translator().for_locale(${locale}))`,
       ]),
@@ -74,17 +74,17 @@ const directConsumers = [
   "cli/vize/src/commands/explain/tests.rs",
   "cli/vize/src/commands/explain/catalog.rs",
   "cli/vize/src/commands/explain/page.rs",
-  "linter/command/src/rich.rs",
-  "linter/command/src/cross_file/component.rs",
+  "linter/entry/cli/src/rich.rs",
+  "linter/entry/cli/src/cross_file/component.rs",
   "cli/vize/tests/diagnostic_render.rs",
   "cli/vize/tests/diagnostic_render/cases/markup.rs",
   "cli/vize/tests/diagnostic_render/cases.rs",
-  "compiler/ast/src/errors/diagnostic.rs",
-  "linter/linter/src/lib.rs",
-  "linter/linter/src/linter/engine/sfc/facade/tests/content_model.rs",
-  "linter/linter/src/rules/vue/no_use_v_else_with_v_for/tests.rs",
-  "typechecker/typechecker/src/lib.rs",
-  "ffi/ffi/src/wasm/lint.rs",
+  "compiler/template/ast/src/errors/diagnostic.rs",
+  "linter/core/src/lib.rs",
+  "linter/core/src/linter/engine/sfc/facade/tests/content_model.rs",
+  "linter/core/src/rules/vue/no_use_v_else_with_v_for/tests.rs",
+  "typechecker/core/src/lib.rs",
+  "ffi/core/src/wasm/lint.rs",
 ];
 export const changes: [string, string, string][] = directConsumers.map((path) => [
   path,
@@ -97,19 +97,23 @@ changes.push(
     "`vize_shared_lib::i18n::Translator`",
     "the host translator",
   ],
-  ["linter/linter/src/context.rs", "    i18n::{Locale, t, t_fmt},\n", ""],
+  ["linter/core/src/context.rs", "    i18n::{Locale, t, t_fmt},\n", ""],
   [
-    "linter/linter/src/context.rs",
+    "linter/core/src/context.rs",
     "use vize_semantic::Croquis;",
     "use vize_carton::i18n::{Locale, t, t_fmt};\nuse vize_semantic::Croquis;",
   ],
   [
-    "linter/linter/src/linter/config.rs",
+    "linter/core/src/linter/config.rs",
     "use vize_shared_lib::{FxHashMap, FxHashSet, String, i18n::Locale};",
     "use vize_carton::i18n::Locale;\nuse vize_shared_lib::{FxHashMap, FxHashSet, String};",
   ],
-  ["compiler/ast/Cargo.toml", "[dependencies]\n", "[dependencies]\nvize_carton.workspace = true\n"],
-  ["ffi/ffi/Cargo.toml", "[dependencies]\n", "[dependencies]\nvize_carton.workspace = true\n"],
+  [
+    "compiler/template/ast/Cargo.toml",
+    "[dependencies]\n",
+    "[dependencies]\nvize_carton.workspace = true\n",
+  ],
+  ["ffi/core/Cargo.toml", "[dependencies]\n", "[dependencies]\nvize_carton.workspace = true\n"],
   [
     "shared/carton/Cargo.toml",
     "[dependencies]\n",

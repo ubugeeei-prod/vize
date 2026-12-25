@@ -20,7 +20,7 @@ import {
 } from "./support/vue1-text-document-judge.ts";
 
 const fixtureUrl = new URL(
-  "../../formatter/formatter/tests/fixtures/native-vue1-text-doc-1.0.28.json",
+  "../../formatter/core/tests/fixtures/native-vue1-text-doc-1.0.28.json",
   import.meta.url,
 );
 const fixtureBytes = readFileSync(fixtureUrl);

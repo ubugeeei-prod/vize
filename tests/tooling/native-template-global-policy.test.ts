@@ -45,7 +45,7 @@ await test(
       "public baseline cannot load a source override",
     );
     mkdirSync(proof, { recursive: true });
-    const fromUi = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
+    const fromUi = createRequire(new URL("../../ui/core/package.json", import.meta.url));
     const { Window } = await import(fromUi.resolve("happy-dom"));
     const window = new Window();
     for (const name of [

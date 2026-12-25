@@ -12,8 +12,8 @@ import { toolingShardMatrix } from "../../.x/support/compat/github/tooling-test-
 
 test("genuine value producers, consumers, writers and capture dependencies qualify", () => {
   for (const file of [
-    "shared/shared_lib/src/span.rs",
-    "shared/shared_lib_derive/src/lib.rs",
+    "shared/lib/src/span.rs",
+    "shared/lib_derive/src/lib.rs",
     "next/l1/src/markup/htmlish/view/operand/value/frame.rs",
     "next/l1/src/markup/htmlish/view/operand.rs",
     "next/l1/src/markup/htmlish/view/selected.rs",
@@ -64,7 +64,7 @@ test("genuine value producers, consumers, writers and capture dependencies quali
     "tests/tooling/support/native-attribute-values-7502-history-protocol.ts",
     "tests/tooling/support/native-attribute-values-7502-scriptless-history.ts",
     "tests/tooling/support/native-attribute-values-7502-vapor-history.ts",
-    "ui/ui/package.json",
+    "ui/core/package.json",
     "linter/plugin-sdk/sandbox.js",
     "pnpm-lock.yaml",
     "pnpm-workspace.yaml",
@@ -116,8 +116,8 @@ test("prose, other fixtures and extension near misses do not admit native captur
     "tests/differential/harness.mjs",
     ".github/actions/test-native-attribute-values-75020/action.yml",
     ".x/support/compat/github/native-attribute-values-7502-capture.mjs.bak",
-    "ui/ui/src/index.ts",
-    "typechecker/typechecker/src/native.rs",
+    "ui/core/src/index.ts",
+    "typechecker/core/src/native.rs",
   ])
     assert.equal(nativeAttributeValues7502CaptureRequired([file]), false, file);
 });

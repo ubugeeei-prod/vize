@@ -65,7 +65,7 @@ This proposal unifies shipped pieces instead of introducing a parallel stack:
 - `linter/plugin-sdk` already defines deterministic lint rules, fact providers,
   bounded native transforms, formatter/output hooks, visitor descriptors,
   fingerprints, and sandbox contracts.
-- `ffi/ffi/src/napi/plugin_sdk*` already batches selected native
+- `ffi/core/src/napi/plugin_sdk*` already batches selected native
   facts and attributes cache/callback costs.
 - the SFC parser, native/Wasm bindings, formatter, linter, type checker, and LSP
   already preserve custom-block ranges; `route`, `i18n`, and `art` have useful

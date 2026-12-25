@@ -1570,7 +1570,7 @@
       },
       "case": {
         "path": "canon-cache-gc-12135/case.json",
-        "sha256": "a5542418b6a835d85eba45aefc86900059b8fe411e0a8d5dd16794a15c7a13a6"
+        "sha256": "855f0e437e950ed7196dd0d1ede9c9c3c3a3a89affea604c30d7029ed8f8c3bb"
       },
       "requestCount": 2,
       "initializationOptions": {
@@ -6242,7 +6242,7 @@
       },
       "case": {
         "path": "required-default-props-11148/case.json",
-        "sha256": "6d287f51c313f2eb914166ea4dd963771eeb4d52adbb95b239ac02759ef16375"
+        "sha256": "828dd2d6561336a7f48ac12b569234e73e0efce37be4c3aec6bc7bcd9aed4575"
       },
       "requestCount": 1,
       "initializationOptions": {
@@ -6550,7 +6550,7 @@
       },
       "case": {
         "path": "setup-type-exports-12073/case.json",
-        "sha256": "31ddb948b19e023b61bfa6eb37d6a2e3e913ed46f8eb3b40f6508ed96bb97209"
+        "sha256": "c1b4815e82c3610ce0df6f3c9b0775f92e240e64e3f40ee952a2138e037f3686"
       },
       "requestCount": 1,
       "initializationOptions": {
@@ -7188,7 +7188,7 @@
       },
       "case": {
         "path": "type-aware-slot-outlet-9834/case.json",
-        "sha256": "597523c1438ebcdaacecf9c53e1669162fa71f227e1780eb156d2624d4226966"
+        "sha256": "78ce21a7a7e0224b56a9f5bf0c3bee9176a791f86710a2b38309dc07a98fdd13"
       },
       "requestCount": 1,
       "initializationOptions": {

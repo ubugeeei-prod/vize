@@ -11,7 +11,7 @@ import Forwarder, { scopedForwarder } from "../../fixtures/sfc/ssr-slot-scope/fo
 
 const oracle =
   process.env.VIZE_SLOT_SCOPE_ORACLE ??
-  fileURLToPath(new URL("../../../ui/ui/package.json", import.meta.url));
+  fileURLToPath(new URL("../../../ui/core/package.json", import.meta.url));
 const require = createRequire(oracle);
 const vue = require("vue");
 const compiler = require("vue/compiler-sfc");

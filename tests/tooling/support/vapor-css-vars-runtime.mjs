@@ -54,7 +54,7 @@ for (const name of [
   "MutationObserver",
 ])
   globalThis[name] = name === "window" ? window : window[name];
-const fromUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../../ui/core/package.json", import.meta.url));
 const fromVapor = createRequire(fromUi.resolve("vue-vapor-runtime/package.json"));
 const compiler = fromVapor("vue/compiler-sfc");
 assert.equal(compiler.version, pinned.provenance.versions.vueRuntime);

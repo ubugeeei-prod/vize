@@ -6,7 +6,7 @@
 
 # Croquis consumption matrix
 
-Which workspace crates consume the public analysis products of `semantic/semantic`. Mechanizes the 2026-08-13 hand audit in [semantic-engine.md](../semantic-engine.md#the-problem-measured) (Davinci P0-7).
+Which workspace crates consume the public analysis products of `semantic/core`. Mechanizes the 2026-08-13 hand audit in [semantic-engine.md](../semantic-engine.md#the-problem-measured) (Davinci P0-7).
 
 ## Layout
 
@@ -18,8 +18,8 @@ Cross-crate aggregates — per-product totals, the products with no external con
 
 **Product enumeration** — parsed from source, not hardcoded:
 
-- `pub` fields of the `Croquis` struct in `semantic/semantic/src/croquis.rs` (rows named `Croquis.<field>`), plus the tracker/product types those fields reference, resolved through croquis.rs's own `use crate::…` declarations.
-- Types re-exported by croquis.rs (`pub use bindings::…`, `snapshot::…`, …) and the crate-root `pub use` groups in `semantic/semantic/src/lib.rs` whose source is a local module (this is what brings in the `effect_graph`, `scope`, `symbol`, `analyzer`, `drawer`, and `reactivity_overlay` families).
+- `pub` fields of the `Croquis` struct in `semantic/core/src/croquis.rs` (rows named `Croquis.<field>`), plus the tracker/product types those fields reference, resolved through croquis.rs's own `use crate::…` declarations.
+- Types re-exported by croquis.rs (`pub use bindings::…`, `snapshot::…`, …) and the crate-root `pub use` groups in `semantic/core/src/lib.rs` whose source is a local module (this is what brings in the `effect_graph`, `scope`, `symbol`, `analyzer`, `drawer`, and `reactivity_overlay` families).
 - Crate-root passthrough re-exports of foreign items are **excluded** from the product set: `vize_ast::BindingType`, `vize_carton::is_builtin_directive`, `vize_carton::is_builtin_tag`, `vize_carton::is_html_tag`, `vize_carton::is_math_ml_tag`, `vize_carton::is_native_tag`, `vize_carton::is_reserved_prop`, `vize_carton::is_svg_tag`, `vize_carton::is_void_tag`.
 
 **Consumer resolution** — symbol-aware, over the `src` folder of every Rust package:

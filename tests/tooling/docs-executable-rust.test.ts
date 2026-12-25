@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 for (const [crate, folder] of [
-  ["vize_formatter", "formatter/formatter"],
-  ["vize_linter", "linter/linter"],
+  ["vize_formatter", "formatter/core"],
+  ["vize_linter", "linter/core"],
 ]) {
   void test(`${crate} public usage examples remain executable doctests`, () => {
     const source = readFileSync(new URL(`../../${folder}/src/lib.rs`, import.meta.url), "utf8");

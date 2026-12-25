@@ -353,7 +353,7 @@ the [no-regression rule](./charter.md).
   TODO flags.
 
 - **O-10 (open): SSR stops at L4 when L4 emitted.**
-  `compile_ssr_on_lane_with_runtime` (`compiler/ssr/src/compile.rs`)
+  `compile_ssr_on_lane_with_runtime` (`compiler/template/ssr/src/compile.rs`)
   parses with the legacy parser, lets `select_ssr_lane` parse again in L1,
   lower and emit, and then always runs the legacy transform, even after
   `SsrL4Selection::Emitted`. The SFC caller drops the transformed tree and

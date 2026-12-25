@@ -132,7 +132,7 @@ env {
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true
   // One Linux/Node 24 fresh-install row builds the complete graph so the packed
   // Nuxt consumer and its LSP run before release, not only in the release job.
-  RELEASE_JS_PACKAGES = "cli/npm/vize tui/create builders/vite linter/adapters/oxlint builders/unplugin tui/fresco gallery/mcp gallery/adapters/vite-plugin builders/rspack gallery/adapters/nuxt linter/adapters/nuxt-lint-config builders/nuxt ui/compose/core ui/compose/router ui/compose/data ui/ui linter/plugin-sdk builders/babel"
+  RELEASE_JS_PACKAGES = "cli/npm/vize tui/create builders/vite linter/adapters/oxlint builders/unplugin tui/fresco gallery/mcp gallery/adapters/vite-plugin builders/rspack gallery/adapters/nuxt linter/adapters/nuxt-lint-config builders/nuxt compose/core compose/router compose/data ui/core linter/plugin-sdk builders/babel"
 }
 
 jobs {

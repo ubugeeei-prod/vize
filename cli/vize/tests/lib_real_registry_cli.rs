@@ -106,11 +106,10 @@ fn relative_specifiers(source: &str) -> Vec<String> {
 #[test]
 fn pulls_real_items_that_compile_and_resolve_on_their_own() {
     let temp = tempfile::tempdir().unwrap();
-    let Some(ui) = build_registry("ui/ui", &temp.path().join("ui-registry")) else {
+    let Some(ui) = build_registry("ui/core", &temp.path().join("ui-registry")) else {
         return;
     };
-    let Some(composable) =
-        build_registry("ui/compose/core", &temp.path().join("composable-registry"))
+    let Some(composable) = build_registry("compose/core", &temp.path().join("composable-registry"))
     else {
         return;
     };

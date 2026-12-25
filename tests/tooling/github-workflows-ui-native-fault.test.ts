@@ -86,17 +86,17 @@ void test("UI conformance uses one closed observer route and retains only bounde
 void test("required UI source guards reject reordered, omitted, altered and additional phases", () => {
   for (const phases of [
     [
-      { name: "ui-check", command: ["vp", "run", "--filter", "./ui/ui", "check"] },
+      { name: "ui-check", command: ["vp", "run", "--filter", "./ui/core", "check"] },
       { name: "native-build", command: ["vp", "run", "--filter", "./ffi/node", "build:ci"] },
     ],
-    [{ name: "ui-check", command: ["vp", "run", "--filter", "./ui/ui", "check"] }],
+    [{ name: "ui-check", command: ["vp", "run", "--filter", "./ui/core", "check"] }],
     [
       { name: "native-build", command: ["vp", "run", "--filter", "./ffi/node", "build"] },
-      { name: "ui-check", command: ["vp", "run", "--filter", "./ui/ui", "check"] },
+      { name: "ui-check", command: ["vp", "run", "--filter", "./ui/core", "check"] },
     ],
     [
       { name: "native-build", command: ["vp", "run", "--filter", "./ffi/node", "build:ci"] },
-      { name: "ui-check", command: ["vp", "run", "--filter", "./ui/ui", "check"] },
+      { name: "ui-check", command: ["vp", "run", "--filter", "./ui/core", "check"] },
       { name: "extra", command: ["true"] },
     ],
   ])
@@ -116,7 +116,7 @@ const mutations: Array<(steps: Step[]) => void> = [
     steps.splice(steps.indexOf(exactStep(steps, "Check UI package conformance")) + 1, 0, upload);
   },
   (steps) => {
-    exactStep(steps, "Check UI package conformance").run = "vp run --filter './ui/ui' check";
+    exactStep(steps, "Check UI package conformance").run = "vp run --filter './ui/core' check";
   },
   (steps) => {
     exactStep(steps, "Check UI package conformance").env = { RUST_MIN_STACK: "16777216" };

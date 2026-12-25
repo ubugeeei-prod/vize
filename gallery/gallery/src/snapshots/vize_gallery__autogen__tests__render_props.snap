@@ -1,7 +1,0 @@
----
-source: gallery/gallery/src/autogen.rs
-expression: rendered.as_str()
----
-      :count="42"
-      disabled
-      label="Hello"

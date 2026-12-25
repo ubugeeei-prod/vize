@@ -2,7 +2,7 @@
 
 > [!NOTE]
 > Pre-deletion differential for P1-8 "Delete the fast/slow scanner split":
-> the byte scanner (`semantic/semantic/src/drawer/helpers/identifiers/fast.rs`)
+> the byte scanner (`semantic/core/src/drawer/helpers/identifiers/fast.rs`)
 > dual-run against the AST walk that would replace it — one oxc
 > `parse_expression` of the exact bytes the scanner consumed, walked by the
 > same `walk_expr` the slow path runs, which is the post-deletion behavior

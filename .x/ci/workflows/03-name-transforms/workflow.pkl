@@ -3,7 +3,7 @@ import "../../lib/Actions.pkl" as ci
 name = "Benchmark - Rust name transforms"
 on {
   pull_request {
-    paths = List("shared/shared_lib/src/general.rs", "shared/shared_lib/src/general/name_case_tests.rs", ".x/benchmarks/src/name_transforms.rs", ".x/benchmarks/scripts/name-transforms-paired.ts", ".x/ci/workflows/03-name-transforms/**", ".github/workflows/03-name-transforms.yml")
+    paths = List("shared/lib/src/general.rs", "shared/lib/src/general/name_case_tests.rs", ".x/benchmarks/src/name_transforms.rs", ".x/benchmarks/scripts/name-transforms-paired.ts", ".x/ci/workflows/03-name-transforms/**", ".github/workflows/03-name-transforms.yml")
   }
   workflow_dispatch {
     inputs {

@@ -297,7 +297,7 @@ pub struct SurfaceTree<'a> {
 /// strings; oxc containers). All of these hold pointers, so the figures
 /// are 64-bit footprints and the asserts are guarded the way
 /// `vize_ast`'s are ("the wasm32 build is 32-bit",
-/// `compiler/ast/src/relief/elements.rs:31-36`).
+/// `compiler/template/ast/src/relief/elements.rs:31-36`).
 #[cfg(target_pointer_width = "64")]
 const _: () = {
     assert!(size_of::<Token<'_>>() == 40);

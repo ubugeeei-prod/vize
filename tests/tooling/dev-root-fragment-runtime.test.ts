@@ -21,13 +21,13 @@ interface Capture {
 }
 const fixtures: Fixture[] = JSON.parse(
   readFileSync(
-    new URL("../../compiler/vdom/tests/fixtures/dev_root_fragment.json", import.meta.url),
+    new URL("../../compiler/template/vdom/tests/fixtures/dev_root_fragment.json", import.meta.url),
     "utf8",
   ),
 );
 assert.equal(fixtures.length, 18);
 assert.equal(new Set(fixtures.map((fixture) => fixture.name)).size, 18);
-const ui = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
+const ui = createRequire(new URL("../../ui/core/package.json", import.meta.url));
 const compiler = createRequire(ui.resolve("vue/package.json"))("@vue/compiler-sfc");
 assert.equal(compiler.version, "3.5.35");
 const mode = process.env.NODE_ENV === "production" ? "production" : "development";
@@ -144,10 +144,10 @@ test(
 test("source changes and runtime witnesses require the executable native carrier", () => {
   for (const path of [
     "next/emitter/src/targets/dom/artifact/fragment.rs",
-    "compiler/parser/src/parser/whitespace.rs",
-    "compiler/parser/src/parser/whitespace/tests.rs",
-    "compiler/vdom/tests/dev_root_fragment.rs",
-    "compiler/vdom/tests/fixtures/dev_root_fragment.json",
+    "compiler/template/parser/src/parser/whitespace.rs",
+    "compiler/template/parser/src/parser/whitespace/tests.rs",
+    "compiler/template/vdom/tests/dev_root_fragment.rs",
+    "compiler/template/vdom/tests/fixtures/dev_root_fragment.json",
     "tests/tooling/dev-root-fragment-runtime.test.ts",
   ])
     assert(planNativeRuntime([path]).matrix.lane.includes("selected-template"), path);

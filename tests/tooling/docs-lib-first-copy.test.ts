@@ -5,10 +5,13 @@ import { posix, resolve } from "node:path";
 import { test } from "node:test";
 import { collectReviewedTranslations } from "../../docs/scripts/i18n/reviewed.ts";
 import { renderedMoreGuideRoutes } from "../../docs/scripts/more-guides-coverage.ts";
-import { uiLibRegistryOptions } from "../../ui/ui/scripts/build-source-registry.ts";
-import { buildLibRegistry, sha256Hex } from "../../ui/ui/scripts/source-registry-bundle/bundle.ts";
-import { collectExamples } from "../../ui/ui/scripts/source-registry-bundle/examples.ts";
-import { createPackageLibRegistryInput } from "../../ui/ui/scripts/source-registry-bundle/write.ts";
+import { uiLibRegistryOptions } from "../../ui/core/scripts/build-source-registry.ts";
+import {
+  buildLibRegistry,
+  sha256Hex,
+} from "../../ui/core/scripts/source-registry-bundle/bundle.ts";
+import { collectExamples } from "../../ui/core/scripts/source-registry-bundle/examples.ts";
+import { createPackageLibRegistryInput } from "../../ui/core/scripts/source-registry-bundle/write.ts";
 
 const root = resolve(import.meta.dirname, "../..");
 const read = (path: string) => readFileSync(resolve(root, path), "utf8");

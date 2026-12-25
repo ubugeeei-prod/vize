@@ -1,5 +1,5 @@
 //! The condense half of `lower::text`: the whitespace plan — the
-//! armature algorithm (`compiler/parser/src/parser/whitespace.rs`)
+//! armature algorithm (`compiler/template/parser/src/parser/whitespace.rs`)
 //! expressed as per-index actions over the L1 child list, comments and
 //! every other non-text child standing exactly where the legacy tree
 //! holds them. The merge half (and the module-level decision record)

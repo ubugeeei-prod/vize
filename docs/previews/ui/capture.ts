@@ -4,8 +4,8 @@ import path from "node:path";
 import { saveScreenshot } from "./screenshot-file.ts";
 import type { Browser } from "playwright";
 
-import { featuredExamples } from "../../../ui/ui/scripts/reference-docs/examples.ts";
-import { themePresets } from "../../../ui/ui/src/families/foundations/theme/theme-constants.ts";
+import { featuredExamples } from "../../../ui/core/scripts/reference-docs/examples.ts";
+import { themePresets } from "../../../ui/core/src/families/foundations/theme/theme-constants.ts";
 import { previewExamples } from "./build-config.ts";
 
 /** Browser evidence is generated from the same SFC source shown in the docs. */

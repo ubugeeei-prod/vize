@@ -50,19 +50,19 @@ n’ajouter que le comportement qu’elle possède.
 
 | Changement de zone                  | Commencez ici                             | Alors vérifie                                                                |
 | ----------------------------------- | ----------------------------------------- | ---------------------------------------------------------------------------- |
-| Analyse syntaxique de modèles       | `compiler/parser/src/lib.rs`              | Fixatures de parseurs et instantanés AST attendus                            |
-| Forme AST et options du compilateur | `compiler/ast/src/lib.rs`                 | compilateur en aval, appels LINT et formateur                                |
-| Sémantique des modèles              | `semantic/semantic/src/lib.rs`            | Helpers de portée, liaison, réactivité et TypeScript virtuels                |
+| Analyse syntaxique de modèles       | `compiler/template/parser/src/lib.rs`              | Fixatures de parseurs et instantanés AST attendus                            |
+| Forme AST et options du compilateur | `compiler/template/ast/src/lib.rs`                 | compilateur en aval, appels LINT et formateur                                |
+| Sémantique des modèles              | `semantic/core/src/lib.rs`            | Helpers de portée, liaison, réactivité et TypeScript virtuels                |
 | Comportement partagé du compilateur | `compiler/legacy/atelier_core/src/lib.rs` | Caisses d’atelier spécifiques au backend                                     |
-| Sortie du modèle client             | `compiler/vdom/src/lib.rs`                | Instantanés de code générés et tests d’accessoires à l’exécution             |
-| Sortie de vapeur                    | `compiler/vapor/src/lib.rs`               | Règles spécifiques à la vapeur et sortie réelle des matchs                   |
-| Sortie SSR                          | `compiler/ssr/src/lib.rs`                 | Instantanés SSR, évasion et comportement d’hydratation                       |
+| Sortie du modèle client             | `compiler/template/vdom/src/lib.rs`                | Instantanés de code générés et tests d’accessoires à l’exécution             |
+| Sortie de vapeur                    | `compiler/template/vapor/src/lib.rs`               | Règles spécifiques à la vapeur et sortie réelle des matchs                   |
+| Sortie SSR                          | `compiler/template/ssr/src/lib.rs`                 | Instantanés SSR, évasion et comportement d’hydratation                       |
 | Orchestration SFC                   | `compiler/sfc/src/lib.rs`                 | script, modèle, style, HMR et chemins de la source-map                       |
-| Règles de peluches                  | `linter/linter/src/lib.rs`                | Instantanés de règles et diagnostics localisés                               |
-| Vérification de type                | `typechecker/typechecker/src/lib.rs`      | TS et diagnostics `corsa-bind` virtuels générés                              |
+| Règles de peluches                  | `linter/core/src/lib.rs`                | Instantanés de règles et diagnostics localisés                               |
+| Vérification de type                | `typechecker/core/src/lib.rs`      | TS et diagnostics `corsa-bind` virtuels générés                              |
 | Comportement des LSP                | `language_tools/server/src/lib.rs`        | Gestionnaires de serveurs, documents virtuels et tests de fumée de l’éditeur |
-| Mise en forme                       | `formatter/formatter/src/lib.rs`          | Instantanés dorés de mise en forme                                           |
-| Fixations natives et WASM           | `ffi/ffi/src/lib.rs`                      | Enveloppes de paquets NPM et déclarations de types générées                  |
+| Mise en forme                       | `formatter/core/src/lib.rs`          | Instantanés dorés de mise en forme                                           |
+| Fixations natives et WASM           | `ffi/core/src/lib.rs`                      | Enveloppes de paquets NPM et déclarations de types générées                  |
 | Comportement de la CLI              | `cli/vize/src/main.rs`                    | modules de commande, snapshots, et tests d’intégration build/check/lint      |
 
 Privilégiez d’abord le point d’entrée public de la caisse. De nombreuses caisses disposent de modules `lib.rs` compacts qui
@@ -74,7 +74,7 @@ réexporter les modules internes qu’un contributeur est censé toucher.
 | --------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------- |
 | `@vizejs/vite-plugin`       | `builders/vite/src/index.ts`                                           | `@vizejs/native` à travers `vize_ffi`                 |
 | `@vizejs/nuxt`              | `builders/nuxt/src/index.ts`                                           | Options de plugins Vite et intégration des composants |
-| `@vizejs/wasm`              | généré des paquets autour `vize_ffi` exportations WASM                 | `ffi/ffi/src/wasm`                                    |
+| `@vizejs/wasm`              | généré des paquets autour `vize_ffi` exportations WASM                 | `ffi/core/src/wasm`                                    |
 | `@vizejs/vite-plugin-musea` | `gallery/adapters/vite-plugin/src/index.ts` et code de package associé | `vize_gallery` API exposées via des liaisons          |
 | `oxlint-plugin-vize`        | `linter/adapters/oxlint/src/index.ts`                                  | `vize_linter` diagnostic par liaisons                 |
 

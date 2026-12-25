@@ -1,7 +1,0 @@
----
-source: formatter/formatter/src/lib.rs
-expression: result1.code.as_str()
----
-<script>
-const a = 1;
-</script>

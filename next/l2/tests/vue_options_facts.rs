@@ -27,8 +27,8 @@ use vize_shared_lib::{String, cstr};
 /// fixtures under `_git` show the same shape. They are hydrated only on some
 /// lanes, so a path counts only when it is present.
 const CROQUIS_DEFECTS: &[&str] = &[
-    "linter/linter/tests/fixtures/deprecated-diagnostic-spans/originals/src/views/dashboard/admin/components/TodoList/index.vue",
-    "linter/linter/tests/fixtures/deprecated-diagnostic-spans/originals/src/views/table/complex-table.vue",
+    "linter/core/tests/fixtures/deprecated-diagnostic-spans/originals/src/views/dashboard/admin/components/TodoList/index.vue",
+    "linter/core/tests/fixtures/deprecated-diagnostic-spans/originals/src/views/table/complex-table.vue",
     "tests/_fixtures/_git/bootstrap-vue/docs/components/importdoc.vue",
     "tests/_fixtures/_git/buefy/packages/buefy/src/components/colorpicker/ColorpickerHSLRepresentationTriangle.vue",
     "tests/_fixtures/_git/buefy/packages/docs/src/pages/components/image/examples/ExSimple.vue",

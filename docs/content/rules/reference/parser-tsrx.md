@@ -53,5 +53,5 @@ Changing a lint preset does not change either result.
 
 - [Linting with the CLI](../../guide/cli.md#lint)
 - [Native lint execution settings](../../guide/lint-execution.md)
-- [Diagnostic conversion source](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/linter/engine/tsrx.rs)
+- [Diagnostic conversion source](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/linter/engine/tsrx.rs)
 - [TSRX lowering source](https://github.com/ubugeeei-prod/vize/blob/main/next/l2/src/lang/tsrx.rs)

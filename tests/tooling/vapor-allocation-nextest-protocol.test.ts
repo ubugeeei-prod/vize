@@ -11,7 +11,10 @@ const CASE = "native_lane_stays_within_its_allocation_ceilings";
 test("Vapor allocation harness separates nextest discovery, selection and callback failure", () => {
   const source = readFileSync(
     fileURLToPath(
-      new URL("../../compiler/vapor/tests/davinci_vapor_native_budget.rs", import.meta.url),
+      new URL(
+        "../../compiler/template/vapor/tests/davinci_vapor_native_budget.rs",
+        import.meta.url,
+      ),
     ),
     "utf8",
   );
@@ -97,7 +100,7 @@ test("Vapor allocation harness separates nextest discovery, selection and callba
 
 test("Vapor budget remains one mandatory, output-retained nextest case", () => {
   const manifest = readFileSync(
-    fileURLToPath(new URL("../../compiler/vapor/Cargo.toml", import.meta.url)),
+    fileURLToPath(new URL("../../compiler/template/vapor/Cargo.toml", import.meta.url)),
     "utf8",
   );
   const config = readFileSync(

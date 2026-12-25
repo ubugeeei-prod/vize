@@ -18,7 +18,7 @@ export const scopedOverrides: Record<string, RuleExample> = {
     vue(
       '<template>\n<div v-if="ok">B</div>\n<div v-else>A</div>\n\n<div v-if="!ok">A</div>\n\n<div v-if="a === b">A</div>\n<div v-else>B</div>\n</template>',
     ),
-    "linter/linter/src/rules/opinionated/vue/no_negated_v_if_condition.rs",
+    "linter/core/src/rules/opinionated/vue/no_negated_v_if_condition.rs",
   ),
   "vue/component-definition-name-casing": pair(
     vue(
@@ -27,7 +27,7 @@ export const scopedOverrides: Record<string, RuleExample> = {
     vue(
       '<script setup lang="ts">\ndefineOptions({ name: "MyComponent" });\n</script>\n<template><p>Content</p></template>',
     ),
-    "linter/linter/src/rules/vue/component_definition_name_casing.rs",
+    "linter/core/src/rules/vue/component_definition_name_casing.rs",
     {
       ruleOptions: "PascalCase",
       note: "Checks the static name of a component definition: the name option, defineOptions({ name }) and the first argument of app.component(). The file name is vue/component-file-name-casing.",
@@ -38,7 +38,7 @@ export const scopedOverrides: Record<string, RuleExample> = {
   "vue/component-file-name-casing": pair(
     vue("<template><p>Content</p></template>"),
     vue("<template><p>Content</p></template>"),
-    "linter/linter/src/rules/vue/component_file_name_casing.rs",
+    "linter/core/src/rules/vue/component_file_name_casing.rs",
     {
       badFilename: "myComponent.vue",
       goodFilename: "MyComponent.vue",
@@ -50,7 +50,7 @@ export const scopedOverrides: Record<string, RuleExample> = {
   "vue/multi-word-component-names": pair(
     vue("<template><p>Item</p></template>"),
     vue("<template><p>Item</p></template>"),
-    "linter/linter/src/rules/opinionated/vue/multi_word_component_names.rs",
+    "linter/core/src/rules/opinionated/vue/multi_word_component_names.rs",
     {
       badFilename: "Thing.vue",
       goodFilename: "Item.vue",
@@ -67,7 +67,7 @@ export const scopedOverrides: Record<string, RuleExample> = {
     script(
       'import { ref, computed } from "vue";\nconst count = ref(0);\nconst doubled = computed(() => count.value * 2);',
     ),
-    "linter/linter/tests/derived_watchers_7901.rs",
+    "linter/core/tests/derived_watchers_7901.rs",
     {
       note: "The watcher must only derive the destination. Editable copies and callbacks with other side effects are allowed.",
       noteJa:
@@ -79,7 +79,7 @@ export const scopedOverrides: Record<string, RuleExample> = {
     script(
       "const count: number | undefined = undefined;\nif (count !== undefined && count > 0) console.log(count);",
     ),
-    "linter/linter/src/linter/native_type_aware/strict_boolean/tests.rs",
+    "linter/core/src/linter/native_type_aware/strict_boolean/tests.rs",
     {
       typeAware: true,
       note: "Enable typeAware and this rule explicitly. The default disallows nullable numbers, while non-null numbers are allowed.",
@@ -94,13 +94,13 @@ export const scopedOverrides: Record<string, RuleExample> = {
     script(
       'import { reactive, toRef } from "vue";\nconst state = reactive({ count: 0 });\nconst count = toRef(state, "count");',
     ),
-    "linter/linter/src/linter/native_type_aware/reactivity_loss.rs",
+    "linter/core/src/linter/native_type_aware/reactivity_loss.rs",
     { typeAware: true },
   ),
   "type/no-floating-promises": pair(
     script("async function save(): Promise<void> {}\nsave();"),
     script("async function save(): Promise<void> {}\nvoid save();"),
-    "linter/linter/src/linter/native_type_aware/tests.rs",
+    "linter/core/src/linter/native_type_aware/tests.rs",
     { typeAware: true },
   ),
   "type/no-unsafe-template-binding": pair(
@@ -110,25 +110,25 @@ export const scopedOverrides: Record<string, RuleExample> = {
     vue(
       '<script setup lang="ts">\nconst value: string = "Hello";\n</script>\n<template><p>{{ value }}</p></template>',
     ),
-    "linter/linter/src/linter/native_type_aware/unsafe_template_tests.rs",
+    "linter/core/src/linter/native_type_aware/unsafe_template_tests.rs",
     { typeAware: true },
   ),
   "type/require-typed-props": pair(
     script('defineProps(["title"]);'),
     script("defineProps<{ title: string }>();"),
-    "linter/linter/src/linter/native_type_aware/tests.rs",
+    "linter/core/src/linter/native_type_aware/tests.rs",
     { typeAware: true },
   ),
   "type/require-typed-emits": pair(
     script('defineEmits(["save"]);'),
     script("defineEmits<{ save: [] }>();"),
-    "linter/linter/src/linter/native_type_aware/tests.rs",
+    "linter/core/src/linter/native_type_aware/tests.rs",
     { typeAware: true },
   ),
   "script/no-restricted-members": pair(
     script('const token = window.localStorage.getItem("token");'),
     script('const token = authStorage.read("token");'),
-    "linter/linter/src/linter/restricted_rules.rs",
+    "linter/core/src/linter/restricted_rules.rs",
     {
       ruleOptions: { members: [{ object: "window", property: "localStorage" }] },
       note: "This example configures window.localStorage. The rule has no default deny list; enabling it alone does not report a member.",
@@ -143,7 +143,7 @@ export const scopedOverrides: Record<string, RuleExample> = {
     vue(
       '<art title="Button" component="Button">\n<variant name="Primary"><Button /></variant>\n</art>\n<style scoped>\n.button {\n  color: var(--color-primary);\n}\n</style>',
     ),
-    "linter/linter/src/linter/musea_config.rs",
+    "linter/core/src/linter/musea_config.rs",
     {
       filename: "Button.art.vue",
       ruleOptions: { tokens: [{ path: "color.primary", value: "#3b82f6", tier: "semantic" }] },
@@ -157,7 +157,7 @@ export const scopedOverrides: Record<string, RuleExample> = {
       `<script setup lang="ts">\ndefineProps<{ rows: Row[] }>();\n</script>\n<template>\n  <section>\n    <h1>{{ user ? user.name : 'Guest' }}</h1>\n    <DataTable :rows="rows">\n      <template #cell="{ row, column }">\n        <span v-if="column.key === 'status'" :class="row.active ? 'on' : 'off'">{{ row.status ?? 'unknown' }}</span>\n        <a v-else-if="column.key === 'link' && row.url" :href="row.url">{{ row.label }}</a>\n        <template v-else>\n          <em v-for="tag in row.tags" :key="tag">\n            <b v-if="tag.pinned || tag.starred">{{ tag.hot ? '!' : '' }}</b>\n          </em>\n        </template>\n      </template>\n    </DataTable>\n    <p v-if="!rows.length && !loading">No data</p>\n  </section>\n</template>`,
     ),
     vue('<template>\n  <RowList v-if="ready" :rows="rows" />\n</template>'),
-    "linter/linter/src/rules/facts/max_template_complexity/tests.rs",
+    "linter/core/src/rules/facts/max_template_complexity/tests.rs",
     {
       note: "Bad has cyclomatic complexity 13 and cognitive complexity 25 (limits: 11 and 16). Each component is measured separately; only inline HTML templates are supported.",
       noteJa:

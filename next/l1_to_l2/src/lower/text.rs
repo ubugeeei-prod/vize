@@ -6,7 +6,7 @@
 //!
 //! The legacy lane runs both halves *outside* its transform directory:
 //! whitespace condensing at **parse time**
-//! (`compiler/parser/src/parser/whitespace.rs`, driven by the
+//! (`compiler/template/parser/src/parser/whitespace.rs`, driven by the
 //! shipped `is_pre_tag`) and text/interpolation merging at **codegen
 //! time** (`compiler/legacy/atelier_core/src/codegen/children.rs`, the
 //! consecutive-run grouping); the old step file
@@ -58,7 +58,7 @@
 //! removed; condensed to one space otherwise; interior runs of
 //! the Vue alphabet `[ \t\n\f\r]` in mixed text collapsed to one space.
 //! Exemptions follow the shipped DOM configuration: `<pre>` subtrees
-//! (`is_pre_tag`, `compiler/vdom/src/compile/stage_options.rs`).
+//! (`is_pre_tag`, `compiler/template/vdom/src/compile/stage_options.rs`).
 //!
 //! # Merging, and the first `Compound` producer
 //!

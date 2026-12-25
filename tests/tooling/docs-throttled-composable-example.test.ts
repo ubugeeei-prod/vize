@@ -4,12 +4,12 @@ import { test } from "node:test";
 import path from "node:path";
 
 import { repoRoot } from "./_helpers/tool-commands.ts";
-import { COMPOSABLE_CATALOG } from "../../ui/compose/core/src/catalog.ts";
+import { COMPOSABLE_CATALOG } from "../../compose/core/src/catalog.ts";
 import {
   composableExamples,
   composableExampleSource,
-} from "../../ui/ui/scripts/reference-docs/composable-examples.ts";
-import { renderReferenceDocs } from "../../ui/ui/scripts/generate-reference-docs.ts";
+} from "../../ui/core/scripts/reference-docs/composable-examples.ts";
+import { renderReferenceDocs } from "../../ui/core/scripts/generate-reference-docs.ts";
 import { previewComposableExamples } from "../../docs/previews/ui/build-config.ts";
 import { exerciseThrottledExample } from "../../docs/previews/ui/interactions-throttled.ts";
 
@@ -85,7 +85,7 @@ void test("the throttled preview appends one public example and retains original
 });
 
 void test("the throttled reference and preview retain the complete same public-import SFC", () => {
-  const source = composableExampleSource(path.join(repoRoot, "ui/compose/core"), "use-throttled");
+  const source = composableExampleSource(path.join(repoRoot, "compose/core"), "use-throttled");
   const preview = previewComposableExamples.find(({ name }) => name === "use-throttled");
   assert.equal(preview?.source, source);
   assert.equal(preview?.sourceSha256, createHash("sha256").update(source).digest("hex"));

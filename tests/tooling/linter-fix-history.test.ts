@@ -15,7 +15,7 @@ import {
 const tool = fileURLToPath(
   new URL("../../.x/support/compat/fixtures/linter-fix-history.ts", import.meta.url),
 );
-const scope = "linter/linter";
+const scope = "linter/core";
 
 function fixture(t: TestContext) {
   const directory = mkdtempSync(resolve(tmpdir(), "vize-linter-history-"));

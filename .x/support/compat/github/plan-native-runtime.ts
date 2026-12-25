@@ -73,7 +73,7 @@ export function planNativeRuntime(
       nativeSsrCaptureRequired(paths) ||
         nativeScopedCaptureRequired(paths) ||
         paths.some((path) =>
-          /^(?:compiler\/sfc\/src\/native\/(?:scoped|class_list)|compiler\/ssr\/|tests\/tooling\/(?:native-sfc-scoped|ssr-fragment-css-vars))/.test(
+          /^(?:compiler\/sfc\/src\/native\/(?:scoped|class_list)|compiler\/template\/ssr\/|tests\/tooling\/(?:native-sfc-scoped|ssr-fragment-css-vars))/.test(
             path,
           ),
         ),
@@ -85,12 +85,12 @@ export function planNativeRuntime(
       "selected-template",
       dom ||
         paths.some((path) =>
-          /^(?:compiler\/parser\/src\/parser\/whitespace(?:\.rs|_tests\.rs|\/)|compiler\/vdom\/tests\/(?:dev_root_fragment\.rs|fixtures\/dev_root_fragment\.json)$|tests\/tooling\/dev-root-fragment-runtime\.test\.ts$)/.test(
+          /^(?:compiler\/template\/parser\/src\/parser\/whitespace(?:\.rs|_tests\.rs|\/)|compiler\/template\/vdom\/tests\/(?:dev_root_fragment\.rs|fixtures\/dev_root_fragment\.json)$|tests\/tooling\/dev-root-fragment-runtime\.test\.ts$)/.test(
             path,
           ),
         ) ||
         paths.some((path) =>
-          /^(?:(?:next\/[^/]+|shared\/shared_lib)\/src\/|\.x\/support\/compat\/next\/selected-template|\.github\/actions\/test-native-selected-template)/.test(
+          /^(?:(?:next\/[^/]+|shared\/lib)\/src\/|\.x\/support\/compat\/next\/selected-template|\.github\/actions\/test-native-selected-template)/.test(
             path,
           ),
         ),

@@ -27,7 +27,7 @@
         "behaviorRepairIssue": 7697
       },
       "witness": {
-        "path": "formatter/formatter/tests/vue2_filters.rs",
+        "path": "formatter/core/tests/vue2_filters.rs",
         "function": "configured_sfc_filter_corpus_preserves_every_byte_and_reaches_a_fixed_point",
         "sourceSha256": "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95",
         "inputExpressionRangeUtf16": [
@@ -57,7 +57,7 @@
       "originalInputWitnesses": [
         {
           "commit": "c681035734fa84c223ee77395ea26bdd07297fb2",
-          "path": "formatter/formatter/tests/vue2_filters.rs",
+          "path": "formatter/core/tests/vue2_filters.rs",
           "function": "configured_sfc_filter_corpus_preserves_every_byte_and_reaches_a_fixed_point",
           "sourceSha256": "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95",
           "inputExpressionRangeUtf16": [
@@ -115,7 +115,7 @@
         "sha256": "ff753c2f36cd70f12c52b92a7e890aa7f6cc0026ea33466c83dc054e004888d8"
       },
       "witness": {
-        "path": "formatter/formatter/tests/vue2_filters.rs",
+        "path": "formatter/core/tests/vue2_filters.rs",
         "function": "configured_sfc_filter_corpus_preserves_every_byte_and_reaches_a_fixed_point",
         "sourceSha256": "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95",
         "inputExpressionRangeUtf16": [
@@ -145,7 +145,7 @@
       "originalInputWitnesses": [
         {
           "commit": "c681035734fa84c223ee77395ea26bdd07297fb2",
-          "path": "formatter/formatter/tests/vue2_filters.rs",
+          "path": "formatter/core/tests/vue2_filters.rs",
           "function": "configured_sfc_filter_corpus_preserves_every_byte_and_reaches_a_fixed_point",
           "sourceSha256": "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95",
           "inputExpressionRangeUtf16": [
@@ -202,7 +202,7 @@
         "sha256": "6c1a6ea191f7df70cf062e1d611ec183c6585b5b61e622cdae96e81fde0a57ed"
       },
       "witness": {
-        "path": "formatter/formatter/tests/vue2_filters.rs",
+        "path": "formatter/core/tests/vue2_filters.rs",
         "function": "configured_sfc_filter_corpus_preserves_every_byte_and_reaches_a_fixed_point",
         "sourceSha256": "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95",
         "inputExpressionRangeUtf16": [
@@ -232,7 +232,7 @@
       "originalInputWitnesses": [
         {
           "commit": "c681035734fa84c223ee77395ea26bdd07297fb2",
-          "path": "formatter/formatter/tests/vue2_filters.rs",
+          "path": "formatter/core/tests/vue2_filters.rs",
           "function": "configured_sfc_filter_corpus_preserves_every_byte_and_reaches_a_fixed_point",
           "sourceSha256": "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95",
           "inputExpressionRangeUtf16": [
@@ -289,7 +289,7 @@
         "sha256": "e8442b4b8298199d88fc9bd427c76a1fc7ae8395f7dc472e64caa0841d4ae4f9"
       },
       "witness": {
-        "path": "formatter/formatter/tests/vue2_filters.rs",
+        "path": "formatter/core/tests/vue2_filters.rs",
         "function": "explicit_filter_version_preserves_hyphenated_names_and_default_is_vue3",
         "sourceSha256": "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95",
         "inputExpressionRangeUtf16": [
@@ -317,7 +317,7 @@
       "originalInputWitnesses": [
         {
           "commit": "c681035734fa84c223ee77395ea26bdd07297fb2",
-          "path": "formatter/formatter/tests/vue2_filters.rs",
+          "path": "formatter/core/tests/vue2_filters.rs",
           "function": "explicit_filter_version_preserves_hyphenated_names_and_default_is_vue3",
           "sourceSha256": "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95",
           "inputExpressionRangeUtf16": [
@@ -355,7 +355,7 @@
         "sha256": "e8442b4b8298199d88fc9bd427c76a1fc7ae8395f7dc472e64caa0841d4ae4f9"
       },
       "witness": {
-        "path": "formatter/formatter/tests/vue2_filters.rs",
+        "path": "formatter/core/tests/vue2_filters.rs",
         "function": "explicit_filter_version_preserves_hyphenated_names_and_default_is_vue3",
         "sourceSha256": "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95",
         "inputExpressionRangeUtf16": [
@@ -383,7 +383,7 @@
       "originalInputWitnesses": [
         {
           "commit": "c681035734fa84c223ee77395ea26bdd07297fb2",
-          "path": "formatter/formatter/tests/vue2_filters.rs",
+          "path": "formatter/core/tests/vue2_filters.rs",
           "function": "explicit_filter_version_preserves_hyphenated_names_and_default_is_vue3",
           "sourceSha256": "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95",
           "inputExpressionRangeUtf16": [
@@ -420,7 +420,7 @@
         "sha256": "a448b5aba0917d54967056ff5bda9779a3e541d1ec36b2e05f256188d9aed604"
       },
       "witness": {
-        "path": "formatter/formatter/tests/vue2_filters.rs",
+        "path": "formatter/core/tests/vue2_filters.rs",
         "function": "explicit_filter_version_preserves_hyphenated_names_and_default_is_vue3",
         "sourceSha256": "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95",
         "inputExpressionRangeUtf16": [
@@ -448,7 +448,7 @@
       "originalInputWitnesses": [
         {
           "commit": "c681035734fa84c223ee77395ea26bdd07297fb2",
-          "path": "formatter/formatter/tests/vue2_filters.rs",
+          "path": "formatter/core/tests/vue2_filters.rs",
           "function": "explicit_filter_version_preserves_hyphenated_names_and_default_is_vue3",
           "sourceSha256": "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95",
           "inputExpressionRangeUtf16": [
@@ -486,7 +486,7 @@
         "sha256": "a448b5aba0917d54967056ff5bda9779a3e541d1ec36b2e05f256188d9aed604"
       },
       "witness": {
-        "path": "formatter/formatter/tests/vue2_filters.rs",
+        "path": "formatter/core/tests/vue2_filters.rs",
         "function": "explicit_filter_version_preserves_hyphenated_names_and_default_is_vue3",
         "sourceSha256": "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95",
         "inputExpressionRangeUtf16": [
@@ -514,7 +514,7 @@
       "originalInputWitnesses": [
         {
           "commit": "c681035734fa84c223ee77395ea26bdd07297fb2",
-          "path": "formatter/formatter/tests/vue2_filters.rs",
+          "path": "formatter/core/tests/vue2_filters.rs",
           "function": "explicit_filter_version_preserves_hyphenated_names_and_default_is_vue3",
           "sourceSha256": "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95",
           "inputExpressionRangeUtf16": [
@@ -552,7 +552,7 @@
         "sha256": "26bf5dfb7c7e2537c54ddf4872737073d5a74c0da64d32b9bcf2a959acac5efe"
       },
       "witness": {
-        "path": "formatter/formatter/tests/vue2_filters.rs",
+        "path": "formatter/core/tests/vue2_filters.rs",
         "function": "pipes_in_javascript_payloads_and_events_keep_their_javascript_meaning",
         "sourceSha256": "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95",
         "inputExpressionRangeUtf16": [
@@ -580,7 +580,7 @@
       "originalInputWitnesses": [
         {
           "commit": "c681035734fa84c223ee77395ea26bdd07297fb2",
-          "path": "formatter/formatter/tests/vue2_filters.rs",
+          "path": "formatter/core/tests/vue2_filters.rs",
           "function": "pipes_in_javascript_payloads_and_events_keep_their_javascript_meaning",
           "sourceSha256": "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95",
           "inputExpressionRangeUtf16": [
@@ -620,7 +620,7 @@
         "sha256": "57af5be4f97425ff2b268bc40e56291c91c192cd4c34359e91d1cf6c29569738"
       },
       "witness": {
-        "path": "formatter/formatter/tests/vue2_filters.rs",
+        "path": "formatter/core/tests/vue2_filters.rs",
         "function": "pipes_in_javascript_payloads_and_events_keep_their_javascript_meaning",
         "sourceSha256": "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95",
         "inputExpressionRangeUtf16": [
@@ -648,7 +648,7 @@
       "originalInputWitnesses": [
         {
           "commit": "c681035734fa84c223ee77395ea26bdd07297fb2",
-          "path": "formatter/formatter/tests/vue2_filters.rs",
+          "path": "formatter/core/tests/vue2_filters.rs",
           "function": "pipes_in_javascript_payloads_and_events_keep_their_javascript_meaning",
           "sourceSha256": "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95",
           "inputExpressionRangeUtf16": [
@@ -688,7 +688,7 @@
         "sha256": "f6290d25247c084e547a92f7e3e4e89a62c68754c141104003689e08d43d5ff9"
       },
       "witness": {
-        "path": "formatter/formatter/tests/vue2_filters.rs",
+        "path": "formatter/core/tests/vue2_filters.rs",
         "function": "pipes_in_javascript_payloads_and_events_keep_their_javascript_meaning",
         "sourceSha256": "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95",
         "inputExpressionRangeUtf16": [
@@ -716,7 +716,7 @@
       "originalInputWitnesses": [
         {
           "commit": "c681035734fa84c223ee77395ea26bdd07297fb2",
-          "path": "formatter/formatter/tests/vue2_filters.rs",
+          "path": "formatter/core/tests/vue2_filters.rs",
           "function": "pipes_in_javascript_payloads_and_events_keep_their_javascript_meaning",
           "sourceSha256": "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95",
           "inputExpressionRangeUtf16": [
@@ -756,7 +756,7 @@
         "sha256": "c7810c4c6b47d94c3a9d17ff30ef2d95370e642213c8eaf58f5e2e9196c09d48"
       },
       "witness": {
-        "path": "formatter/formatter/tests/vue2_filters.rs",
+        "path": "formatter/core/tests/vue2_filters.rs",
         "function": "pipes_in_javascript_payloads_and_events_keep_their_javascript_meaning",
         "sourceSha256": "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95",
         "inputExpressionRangeUtf16": [
@@ -784,7 +784,7 @@
       "originalInputWitnesses": [
         {
           "commit": "c681035734fa84c223ee77395ea26bdd07297fb2",
-          "path": "formatter/formatter/tests/vue2_filters.rs",
+          "path": "formatter/core/tests/vue2_filters.rs",
           "function": "pipes_in_javascript_payloads_and_events_keep_their_javascript_meaning",
           "sourceSha256": "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95",
           "inputExpressionRangeUtf16": [
@@ -824,7 +824,7 @@
         "sha256": "c7e94d008a580cd2443d77b6151e2512d7b9c620f3940f4a462d5beae252e131"
       },
       "witness": {
-        "path": "formatter/formatter/tests/vue2_filters.rs",
+        "path": "formatter/core/tests/vue2_filters.rs",
         "function": "pipes_in_javascript_payloads_and_events_keep_their_javascript_meaning",
         "sourceSha256": "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95",
         "inputExpressionRangeUtf16": [
@@ -852,7 +852,7 @@
       "originalInputWitnesses": [
         {
           "commit": "c681035734fa84c223ee77395ea26bdd07297fb2",
-          "path": "formatter/formatter/tests/vue2_filters.rs",
+          "path": "formatter/core/tests/vue2_filters.rs",
           "function": "pipes_in_javascript_payloads_and_events_keep_their_javascript_meaning",
           "sourceSha256": "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95",
           "inputExpressionRangeUtf16": [
@@ -892,7 +892,7 @@
         "sha256": "5d434c4c117924839b5845f21c47a1ac8d005c1c852ded061c5e0cc4171e21c0"
       },
       "witness": {
-        "path": "formatter/formatter/tests/vue2_filters.rs",
+        "path": "formatter/core/tests/vue2_filters.rs",
         "function": "pipes_in_javascript_payloads_and_events_keep_their_javascript_meaning",
         "sourceSha256": "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95",
         "inputExpressionRangeUtf16": [
@@ -920,7 +920,7 @@
       "originalInputWitnesses": [
         {
           "commit": "c681035734fa84c223ee77395ea26bdd07297fb2",
-          "path": "formatter/formatter/tests/vue2_filters.rs",
+          "path": "formatter/core/tests/vue2_filters.rs",
           "function": "pipes_in_javascript_payloads_and_events_keep_their_javascript_meaning",
           "sourceSha256": "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95",
           "inputExpressionRangeUtf16": [
@@ -960,7 +960,7 @@
         "sha256": "efecb57ccc14bac88b940b51c15b1c4e8bd36dff1c21b6db227c05c56d94366e"
       },
       "witness": {
-        "path": "formatter/formatter/tests/vue2_filters.rs",
+        "path": "formatter/core/tests/vue2_filters.rs",
         "function": "pipes_in_javascript_payloads_and_events_keep_their_javascript_meaning",
         "sourceSha256": "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95",
         "inputExpressionRangeUtf16": [
@@ -988,7 +988,7 @@
       "originalInputWitnesses": [
         {
           "commit": "c681035734fa84c223ee77395ea26bdd07297fb2",
-          "path": "formatter/formatter/tests/vue2_filters.rs",
+          "path": "formatter/core/tests/vue2_filters.rs",
           "function": "pipes_in_javascript_payloads_and_events_keep_their_javascript_meaning",
           "sourceSha256": "12e3264f660e8d19aee1c949e0789a8137eb6c0f31ec6ef8ee1e30fa2815cb95",
           "inputExpressionRangeUtf16": [

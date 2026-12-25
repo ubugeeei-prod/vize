@@ -43,7 +43,7 @@
 //! expression is unsound by definition**, so the only valid handlings
 //! are pass-through and diagnostic. A pass that wants to do better must
 //! first move the input out of this class - by widening the retained
-//! contract (`compiler/parser/src/parser/expression.rs`), which the
+//! contract (`compiler/template/parser/src/parser/expression.rs`), which the
 //! laws make a monotone, always-safe change.
 
 use vize_shared_lib::Span;

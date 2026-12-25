@@ -32,9 +32,9 @@
     "access": "public"
   },
   "scripts": {
-    "build": "napi build --platform --release --manifest-path ../tui/Cargo.toml -p vize_tui --features napi --output-dir .",
-    "build:ci": "napi build --platform --profile ci --manifest-path ../tui/Cargo.toml -p vize_tui --features napi --output-dir .",
-    "build:debug": "napi build --platform --manifest-path ../tui/Cargo.toml -p vize_tui --features napi --output-dir .",
+    "build": "napi build --platform --release --manifest-path ../core/Cargo.toml -p vize_tui --features napi --output-dir .",
+    "build:ci": "napi build --platform --profile ci --manifest-path ../core/Cargo.toml -p vize_tui --features napi --output-dir .",
+    "build:debug": "napi build --platform --manifest-path ../core/Cargo.toml -p vize_tui --features napi --output-dir .",
     "check:generated": "node ./scripts/verify-generated-contract.ts --profile ci",
     "check:types": "node ./scripts/verify-consumer-types.ts"
   },

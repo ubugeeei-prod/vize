@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import { officialCompilerVapor, vueVaporVersion } from "./vue-vapor-release.mjs";
 
 assert.equal(vueVaporVersion, "3.6.0-rc.9");
-const ui = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
+const ui = createRequire(new URL("../../../ui/core/package.json", import.meta.url));
 const vue = createRequire(ui.resolve("vue-vapor-runtime/package.json"));
 const { SourceMapGenerator } = createRequire(vue.resolve("@vue/compiler-sfc"))("source-map-js");
 const samples = [

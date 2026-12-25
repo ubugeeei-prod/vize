@@ -7,9 +7,9 @@ import { sha256 } from "./manifest.mjs";
 
 const AUTHORITY =
   "tests/_fixtures/differential/formatter-history/dynamic-attribute-snapshot-authority.json";
-const AUTHORITY_SHA256 = "cf47a313afd761a94040e484ef47b609a504c7922ef54d665cf9b69058ee572b";
+const AUTHORITY_SHA256 = "f8f68bf7052a555f02ac80f3447e6f996b9ac4a1ca5dbb850f9a940abbeab6c9";
 const SNAPSHOT =
-  "formatter/formatter/tests/snapshots/history_template_dynamic_attribute_barriers.snap.txt";
+  "formatter/core/tests/snapshots/history_template_dynamic_attribute_barriers.snap.txt";
 const ORIGINAL = "8ac484028f3a4bb232181ba779333777aa2cadcf6d533c327d8186bb3cc99966";
 
 function readPinned(root: string, artifact: { path: string; sha256: string }) {

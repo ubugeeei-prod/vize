@@ -46,10 +46,7 @@ void test("input-label native contract pins all six whole originals and rejects 
     assert.throws(() => expectedInputLabelReason(malformed, "--native-current-api"));
   }
   const originals = JSON.parse(
-    fs.readFileSync(
-      path.join(root, "linter/linter/tests/fixtures/lint-history/cases.json"),
-      "utf8",
-    ),
+    fs.readFileSync(path.join(root, "linter/core/tests/fixtures/lint-history/cases.json"), "utf8"),
   ).filter((wire: { rule: string }) => wire.rule === "a11y/form-control-has-label");
   assert.deepEqual(ORIGINAL_INPUT_LABEL_WIRES, originals);
   for (const original of ORIGINAL_INPUT_LABEL_WIRES) {
@@ -72,10 +69,7 @@ void test("input-label native contract pins all six whole originals and rejects 
 
 void test("inline-style native contract pins both whole originals and its exact context refusal", () => {
   const originals = JSON.parse(
-    fs.readFileSync(
-      path.join(root, "linter/linter/tests/fixtures/lint-history/cases.json"),
-      "utf8",
-    ),
+    fs.readFileSync(path.join(root, "linter/core/tests/fixtures/lint-history/cases.json"), "utf8"),
   ).filter(
     (wire: { rule: string; entry: string }) =>
       wire.rule === "vue/no-inline-style" && wire.entry === "template",

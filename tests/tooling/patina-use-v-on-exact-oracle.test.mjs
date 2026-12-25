@@ -11,7 +11,7 @@ import {
 } from "../../.x/support/compat/fixtures/lint-divergence-baseline.mjs";
 
 const root = path.resolve(import.meta.dirname, "../..");
-const directory = path.join(root, "linter/linter/tests/fixtures/use-v-on-exact");
+const directory = path.join(root, "linter/core/tests/fixtures/use-v-on-exact");
 const fixturePath = path.join(directory, "cases.json");
 const fixture = JSON.parse(fs.readFileSync(fixturePath, "utf8"));
 const requireProvider = createRequire(path.join(root, ".x/benchmarks/scripts/package.json"));

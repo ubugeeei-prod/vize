@@ -13,7 +13,7 @@ const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 try {
   assert.equal(typeof input.production, "boolean");
   assert.equal(typeof input.inline, "boolean");
-  const fromUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
+  const fromUi = createRequire(new URL("../../../ui/core/package.json", import.meta.url));
   const fromVue = createRequire(fromUi.resolve("vue-vapor-runtime/package.json"));
   const compiler = fromVue("vue/compiler-sfc");
   assert.equal(compiler.version, "3.6.0-rc.9");

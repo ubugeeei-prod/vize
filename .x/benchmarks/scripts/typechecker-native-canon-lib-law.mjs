@@ -27,8 +27,8 @@ for (const declarations of Object.values(rootManifest.patch ?? {})) {
     }
   }
 }
-export const canonManifest = "typechecker/typechecker/Cargo.toml";
-export const integration = "typechecker/typechecker/tests/ambient_declarations.rs";
+export const canonManifest = "typechecker/core/Cargo.toml";
+export const integration = "typechecker/core/tests/ambient_declarations.rs";
 export const library = "typechecker/session/src/corsa_bridge/outside_import_editor_tests.rs";
 export const workflow = readWorkflowShell("04-typechecker-native-phases");
 export function source(changes = {}) {

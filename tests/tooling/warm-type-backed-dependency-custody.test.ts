@@ -8,8 +8,8 @@ import {
 
 test("qualified config and lint changes rebuild their actual dependencies on both sides", () => {
   const dependencies = changedSourceDependencies([
-    "shared/shared_lib/src/config/model/linter_rule_options.rs",
-    "linter/linter/src/linter/restricted_rules.rs",
+    "shared/lib/src/config/model/linter_rule_options.rs",
+    "linter/core/src/linter/restricted_rules.rs",
     "language_tools/server/src/ide/diagnostics/linter_options.rs",
   ]);
   assert.deepEqual(dependencies, ["vize_shared_lib", "vize_linter"]);
@@ -44,7 +44,7 @@ test("qualified config and lint changes rebuild their actual dependencies on bot
 
 test("the path host move rebuilds both exact foundation owners", () => {
   const dependencies = changedSourceDependencies([
-    "shared/shared_lib/src/lib.rs",
+    "shared/lib/src/lib.rs",
     "shared/carton/src/path.rs",
   ]);
   assert.deepEqual(dependencies, ["vize_shared_lib", "vize_carton"]);
@@ -70,7 +70,7 @@ test("the path host move rebuilds both exact foundation owners", () => {
 
 test("changed Croquis macros cannot reuse the baseline analysis crate", () => {
   const dependencies = changedSourceDependencies([
-    "semantic/semantic/src/macros/defaults.rs",
+    "semantic/core/src/macros/defaults.rs",
     "typechecker/generator/src/virtual_ts/props/mappings.rs",
   ]);
   assert.deepEqual(dependencies, ["vize_semantic"]);

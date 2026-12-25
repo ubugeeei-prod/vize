@@ -57,7 +57,7 @@ const dynamicPrefixes = new Set([
 const producerHashes = {
   "examples/vite-musea/scripts/package-tasks.cjs": [
     "238c4edc5a633bece09a0f0cad5858e574cb2b2874a3eb2594b785e17e1c26ef",
-    "e82310b7b3a1a9209430fbce1569def8c052796751f7d4c649495c933df4e10e",
+    "dd952153baddf9b7d66309655f40865348b4fa37ea57b0ebe65bc8ae784c05fb",
   ],
   ".github/actions/stage-workflow-scripts/action.yml": [
     "3964722bfe0474b2a026449850af68bae0eab7f6a7f94b2ae597dac941fdf58c",

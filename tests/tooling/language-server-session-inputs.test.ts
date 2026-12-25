@@ -9,7 +9,7 @@ const sessions = "tests/tooling/differential-lsp-history.test.ts";
 
 test("a product source change selects the pinned editor sessions", () => {
   for (const path of [
-    "linter/linter/src/linter/engine/parse_diagnostics/compatibility.rs",
+    "linter/core/src/linter/engine/parse_diagnostics/compatibility.rs",
     "next/l2/src/expr/js.rs",
   ])
     assert.ok(planToolingTests([path]).tests.includes(sessions), path);
@@ -17,7 +17,7 @@ test("a product source change selects the pinned editor sessions", () => {
 
 test("Rust integration tests and prose leave the pinned editor sessions out", () => {
   const { tests } = planToolingTests([
-    "linter/linter/tests/native_deprecated_element/categories.rs",
+    "linter/core/tests/native_deprecated_element/categories.rs",
     "docs/content/guide/lint.md",
   ]);
   assert.equal(tests.includes(sessions), false);

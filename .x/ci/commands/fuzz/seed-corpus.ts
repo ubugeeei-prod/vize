@@ -13,8 +13,8 @@ const vueGlobs = [
 ] as const;
 
 const folioGlobs = [
-  "semantic/semantic/tests/fixtures/**/*.folio",
-  "shared/shared_lib/tests/fixtures/**/*.folio",
+  "semantic/core/tests/fixtures/**/*.folio",
+  "shared/lib/tests/fixtures/**/*.folio",
   "next/l2/tests/fixtures/**/*.folio",
 ] as const;
 

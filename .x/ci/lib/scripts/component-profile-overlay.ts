@@ -11,7 +11,7 @@ const probes = [
     "canon.component_binding_observer.with_bindings",
   ],
   [
-    "semantic/semantic/src/facts/access.rs",
+    "semantic/core/src/facts/access.rs",
     "pub fn used_component_name_list(",
     "canon.component_binding_observer.used_component_name_list",
   ],

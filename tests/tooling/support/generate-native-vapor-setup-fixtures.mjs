@@ -4,7 +4,7 @@ import { writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { compileVaporSetupSfcReference } from "./native-vapor-setup-oracle.mjs";
 
-const ui = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
+const ui = createRequire(new URL("../../../ui/core/package.json", import.meta.url));
 const vue = createRequire(ui.resolve("vue-vapor-runtime/package.json"));
 const { SourceMapGenerator } = createRequire(vue.resolve("@vue/compiler-sfc"))("source-map-js");
 const filename = "NativeVaporSetup.vue";

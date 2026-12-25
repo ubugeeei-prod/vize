@@ -68,5 +68,5 @@ selection and compatibility in [Type and script rules](../type-and-script.md).
 - [Shared Vue configuration](../../guide/vue-configuration.md)
 - [Type and script rules](../type-and-script.md)
 - [Type checking](../../guide/type-checking.md)
-- [Diagnostic source](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/linter/native_type_aware.rs)
-- [Project configuration validation source](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/linter/corsa_session/paths/store.rs)
+- [Diagnostic source](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/linter/native_type_aware.rs)
+- [Project configuration validation source](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/linter/corsa_session/paths/store.rs)

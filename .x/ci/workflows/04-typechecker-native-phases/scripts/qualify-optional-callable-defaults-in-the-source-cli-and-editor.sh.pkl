@@ -15,7 +15,7 @@ commands {
   export VIZE_TEST_TSGO_PATH="$(node "$VIZE_CI_FILES/qualify-optional-callable-defaults-in-the-source-cli-and-editor.ts")"
   export CORSA_PATH="$VIZE_TEST_TSGO_PATH"
   node "$VIZE_CI_FILES/qualify-optional-callable-defaults-in-the-source-cli-and-editor-2.ts"
-  cp typechecker/typechecker/src/batch/type_checker/tests/recent_issues/imported_runtime_props.rs "$VIZE_DEFAULT_PROP_CAPTURE/imported-runtime-props.fixture.rs"
+  cp typechecker/core/src/batch/type_checker/tests/recent_issues/imported_runtime_props.rs "$VIZE_DEFAULT_PROP_CAPTURE/imported-runtime-props.fixture.rs"
   set +e
   cargo test --locked --profile ci-opt -p vize_typechecker --lib \
     batch::type_checker::tests::recent_issues::imported_runtime_props \

@@ -11,9 +11,9 @@ const runtimeDirectory =
 const presetDirectory =
   "tests/_fixtures/differential/lint/setup-export-default-8090/source-custody";
 export const deepPropsFamilyPaths = [
-  "linter/linter/src/rules/script/props_emits.rs",
-  "linter/linter/src/rules/script.rs",
-  "linter/linter/src/linter/script_rules.rs",
+  "linter/core/src/rules/script/props_emits.rs",
+  "linter/core/src/rules/script.rs",
+  "linter/core/src/linter/script_rules.rs",
 ];
 const reader = (root) => (name) => fs.readFileSync(path.join(root, name));
 const matches = (bytes, identity) =>
@@ -78,7 +78,7 @@ export function authenticateDeepPropsSourceFamily(root, read = reader(root)) {
     assert(matches(historical, previous.before));
     assert(matches(incoming, previous.after));
     if (previous.changed) {
-      assert.equal(previous.path, "linter/linter/src/linter/script_rules/registry/rules.rs");
+      assert.equal(previous.path, "linter/core/src/linter/script_rules/registry/rules.rs");
       assert.equal(historical.toString().split(preset.change.before).length, 2);
       assert.equal(
         preset.change.after,

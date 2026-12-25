@@ -20,7 +20,7 @@ void test("Vue 3 directive help selects only exact current-source history succes
   const producer = fs.mkdtempSync(path.join(os.tmpdir(), "vize-directive-help-owner-"));
   const catalog = "shared/carton/src/i18n/en.json";
   const catalogPath = path.join(producer, catalog);
-  const fixtureRoot = "linter/linter/tests";
+  const fixtureRoot = "linter/core/tests";
   fs.mkdirSync(path.dirname(catalogPath), { recursive: true });
   try {
     for (const name of [
@@ -66,7 +66,7 @@ void test("current report documentation references retain legacy source and exac
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-report-docs-owner-"));
   const producer = path.join(directory, "producer");
   const referenceRoot = path.join(directory, "references");
-  const source = "linter/linter/src/output/shared.rs";
+  const source = "linter/core/src/output/shared.rs";
   const root = "tests/_fixtures/differential/linter/diagnostic-documentation-11818";
   const names = ["original-line-columns", "unicode-crlf-columns", "source-map-order-and-missing"];
   fs.mkdirSync(path.dirname(path.join(producer, source)), { recursive: true });
@@ -78,7 +78,7 @@ void test("current report documentation references retain legacy source and exac
       const legacy = fs.readFileSync(
         path.join(
           repoRoot,
-          `linter/linter/tests/snapshots/integration__report_history__${name}.snap`,
+          `linter/core/tests/snapshots/integration__report_history__${name}.snap`,
         ),
       );
       const before = legacy.subarray(legacy.indexOf(Buffer.from("\n---\n"), 4) + 5);
@@ -154,10 +154,7 @@ void test("source inspection distinguishes TSRX from TSX and Vue", () => {
 });
 
 void test("component filename history retains the eight original input and option witnesses", () => {
-  const file = path.join(
-    repoRoot,
-    "linter/linter/tests/fixtures/component-name-history/cases.json",
-  );
+  const file = path.join(repoRoot, "linter/core/tests/fixtures/component-name-history/cases.json");
   const bytes = fs.readFileSync(file);
   assert.equal(sha256(bytes), "fbfd90d83575d667de540ff6340be9f3d5a329ad40bbc5d4c971e709b19de9ac");
   const cases = JSON.parse(bytes.toString());

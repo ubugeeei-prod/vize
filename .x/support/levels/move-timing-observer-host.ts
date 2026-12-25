@@ -6,11 +6,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const timingMoves = [
-  ["shared/shared_lib/src/pass/observer/timing.rs", "shared/carton/src/timing_observer.rs"],
-  [
-    "shared/shared_lib/tests/pass_observer_timing.rs",
-    "shared/carton/tests/pass_observer_timing.rs",
-  ],
+  ["shared/lib/src/pass/observer/timing.rs", "shared/carton/src/timing_observer.rs"],
+  ["shared/lib/tests/pass_observer_timing.rs", "shared/carton/tests/pass_observer_timing.rs"],
 ] as const;
 export const originalObserverSHA =
   "cca4d5f3a77ea4a849823492b3f1123733876e3993d3aeb4ad731fea33c59f15";
@@ -18,7 +15,7 @@ export const originalLawSHA = "887262892647fd725260d1fa2b205aa914608049f26939539
 export const hostImport = "use vize_carton::timing_observer::TimingObserver;";
 export const hostCallers = [
   "cli/shared/src/davinci_ice.rs",
-  "inspector/inspector/src/inspector/stages/profile.rs",
+  "inspector/core/src/inspector/stages/profile.rs",
 ] as const;
 const oldObserverImports =
   "mod walk;\n\npub use walk::WalkTiming;\n\nuse vize_shared_lib::profiler::global_profiler;\n\nuse super::{FailEvent, PassEvent, PassObserver, Pipeline};";
@@ -70,7 +67,7 @@ export function timingIntegrationPlan(read: (file: string) => string) {
       originalLawSHA,
     );
   }
-  const observerExports = "shared/shared_lib/src/pass/observer.rs";
+  const observerExports = "shared/lib/src/pass/observer.rs";
   const exports = read(observerExports);
   if (pending) {
     once(exports, "pub use timing::{TimingObserver, WalkTiming};");
@@ -87,26 +84,24 @@ export function timingIntegrationPlan(read: (file: string) => string) {
         !exports.includes("TimingObserver, WalkTiming"),
     );
   for (const file of [
-    "shared/shared_lib/src/pass.rs",
+    "shared/lib/src/pass.rs",
     hostCallers[0],
-    "shared/shared_lib/tests/dump_collector.rs",
-    "shared/shared_lib/tests/remark_zero_cost.rs",
+    "shared/lib/tests/dump_collector.rs",
+    "shared/lib/tests/remark_zero_cost.rs",
   ]) {
     const text = read(file);
     if (pending) {
       once(text, "TimingObserver,");
       assert.ok(!text.includes(hostImport));
       const after = text.replace(/TimingObserver,[ \t]*/u, "");
-      assert.ok(file === "shared/shared_lib/src/pass.rs" || /^use /mu.test(after));
+      assert.ok(file === "shared/lib/src/pass.rs" || /^use /mu.test(after));
       plan.set(
         file,
-        file === "shared/shared_lib/src/pass.rs"
-          ? after
-          : after.replace(/^use /mu, hostImport + "\nuse "),
+        file === "shared/lib/src/pass.rs" ? after : after.replace(/^use /mu, hostImport + "\nuse "),
       );
     } else {
       assert.ok(!text.includes("TimingObserver,"));
-      if (file !== "shared/shared_lib/src/pass.rs") once(text, hostImport);
+      if (file !== "shared/lib/src/pass.rs") once(text, hostImport);
     }
   }
   for (const [file, before] of [

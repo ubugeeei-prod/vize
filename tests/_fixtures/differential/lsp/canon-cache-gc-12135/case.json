@@ -3,7 +3,7 @@
   "id": "lsp/regression/canon-cache-gc-12135",
   "provenance": {
     "fixCommit": "6f6deb28dd49e4f606c3cebc03ed23b48b5d4273",
-    "witnessPath": "typechecker/typechecker/src/batch/virtual_project/cache_gc.rs",
+    "witnessPath": "typechecker/core/src/batch/virtual_project/cache_gc.rs",
     "witnessTest": "maintenance_escapes_a_saturated_recent_window",
     "inputOrigin": "Exact isolated Canon cache batch input shared with the #12135 typechecker registration",
     "contractOrigin": "Pinned authored declaration hover proves the LSP path retains the isolated cache input; cache lifetime qualification belongs to the focused Rust tests"

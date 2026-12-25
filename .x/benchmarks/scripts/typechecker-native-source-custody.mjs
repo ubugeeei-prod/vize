@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 const WORKFLOW = ".github/workflows/04-typechecker-native-phases.yml";
 const ORIGINAL_INFRASTRUCTURE = [
   WORKFLOW,
-  "typechecker/typechecker/examples/native_phase_projection.rs",
+  "typechecker/core/examples/native_phase_projection.rs",
   "docs/next/decisions/2026-09-27-level-restructure.md",
   "docs/next/decisions/2026-10-04-typechecker-native-phases.md",
   ...[
@@ -119,7 +119,7 @@ export const SOURCE_DEPENDENCY_LINKS = Object.freeze([
   "tests/node_modules",
   "playground/node_modules",
   "cli/npm/vize/node_modules",
-  "linter/linter/tests/fixtures/unsafe-template-binding/reports-8752-8755/node_modules",
+  "linter/core/tests/fixtures/unsafe-template-binding/reports-8752-8755/node_modules",
 ]);
 function dependencyLink(sourceRoot, driverRoot, relativePath) {
   const path = join(sourceRoot, relativePath);
@@ -301,16 +301,12 @@ export function captureSourceCustody({ driverRoot, sourceRoot = driverRoot, env 
     build: {
       root: sourceRoot,
       projectionExample: {
-        path: "typechecker/typechecker/examples/native_phase_projection.rs",
+        path: "typechecker/core/examples/native_phase_projection.rs",
         sourceSha256: sha256(
-          readFileSync(
-            join(sourceRoot, "typechecker/typechecker/examples/native_phase_projection.rs"),
-          ),
+          readFileSync(join(sourceRoot, "typechecker/core/examples/native_phase_projection.rs")),
         ),
         driverSha256: sha256(
-          readFileSync(
-            join(driverRoot, "typechecker/typechecker/examples/native_phase_projection.rs"),
-          ),
+          readFileSync(join(driverRoot, "typechecker/core/examples/native_phase_projection.rs")),
         ),
       },
       cargoProfile: "ci-opt",

@@ -4,7 +4,7 @@
   "qualification": "Only the frozen four source regression contracts through the unmodified public npm CLI/native packages; no full51, template, receiver/span, source-built or release-wide acceptance.",
   "authority": {
     "commit": "8f2e12d8519205bf2b5eae2db0e5e323a45a57d0",
-    "path": "linter/linter/src/linter/tests/vue_script_suppressions.rs",
+    "path": "linter/core/src/linter/tests/vue_script_suppressions.rs",
     "blob": "2bb6b1114efb86d34f9c3d03df0eaf8b4c387b7b",
     "sha256": "c56cd5a2315253c66572609a340927ee182fe3b1b3ca5520b79dd51d63152013",
     "tests": [

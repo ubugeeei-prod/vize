@@ -11,7 +11,7 @@ const cargoMetadata = {
     {
       id: "vize_ast",
       name: "vize_ast",
-      manifest_path: "/repo/compiler/ast/Cargo.toml",
+      manifest_path: "/repo/compiler/template/ast/Cargo.toml",
       dependencies: [],
     },
   ],

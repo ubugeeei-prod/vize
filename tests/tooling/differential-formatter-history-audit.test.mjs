@@ -51,7 +51,7 @@ void test("full formatter denominator rejects missing original fixes, source arm
     rootAuthority,
     ...rootSnapshots,
     ...preservedFunctions.map(
-      (name) => `formatter/formatter/tests/snapshots/preserve_authored_content__${name}.snap`,
+      (name) => `formatter/core/tests/snapshots/preserve_authored_content__${name}.snap`,
     ),
   ]) {
     const target = path.join(scratch, relative);
@@ -119,7 +119,7 @@ void test("full formatter denominator rejects missing original fixes, source arm
     () => validateCurrentFormatterWitness(scratch, owner, "unregistered_retained_function"),
     /retained Rust law is missing/,
   );
-  const unknown = { ...owner, path: "formatter/formatter/src/unregistered-owner.rs" };
+  const unknown = { ...owner, path: "formatter/core/src/unregistered-owner.rs" };
   fs.writeFileSync(path.join(scratch, unknown.path), current);
   // Later edits to a live owner are ordinary work while its original law remains.
   assert.doesNotThrow(() =>

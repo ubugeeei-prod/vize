@@ -8183,13 +8183,13 @@
     },
     {
       "path": "vapor-svg-title-8624.manifest.json",
-      "sha256": "4c6c7edc80b8117518d387f9c01acd10c19df78d41e3c0b1a3784df88f289f17",
+      "sha256": "8a8b22ccbe5589c383e33cf7fdc22ade65d2a588c0fec27ed475f4e37b5e0bad",
       "adapter": "compiler-rust-whole-source-parser-v1",
       "workflow": ".github/workflows/check.yml"
     },
     {
       "path": "vapor-svg-title-scope-8624.manifest.json",
-      "sha256": "838f590e2d61bb7362cfb8f827eff0b7e371c7e9a77f0f1118de242f1932d928",
+      "sha256": "6112ca2d1c58da79e5e69475f313e4c5155202b5ce3c6733f2f92ada544b27a5",
       "adapter": "compiler-rust-whole-source-parser-v1",
       "workflow": ".github/workflows/check.yml"
     }

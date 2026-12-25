@@ -116,15 +116,15 @@ test("actual historical selectors run every full qualification and fail closed f
       );
   }
   for (const path of [
-    "formatter/formatter/src/native_doc.rs",
-    "formatter/formatter/src/native_doc/vue1_text.rs",
-    "formatter/formatter/src/native_doc/expression/origin.rs",
-    "formatter/formatter/src/native_doc/printer.rs",
-    "formatter/formatter/tests/native_vue1_text_document/custody.rs",
-    "formatter/formatter/tests/fixtures/native-vue1-text-doc-1.0.28.json",
+    "formatter/core/src/native_doc.rs",
+    "formatter/core/src/native_doc/vue1_text.rs",
+    "formatter/core/src/native_doc/expression/origin.rs",
+    "formatter/core/src/native_doc/printer.rs",
+    "formatter/core/tests/native_vue1_text_document/custody.rs",
+    "formatter/core/tests/fixtures/native-vue1-text-doc-1.0.28.json",
     "next/l1/src/framework/vue/version/v1/surface/body.rs",
     "next/l1/src/embed/syntax/borrowed.rs",
-    "shared/shared_lib/src/source_frame.rs",
+    "shared/lib/src/source_frame.rs",
     ".x/upstream/forks/oxc_parser/src/lib.rs",
     "tests/tooling/native-vue1-text-document-oracle.test.ts",
     "tests/tooling/native-vue1-text-document-capture-workflow.test.ts",
@@ -139,9 +139,9 @@ test("actual historical selectors run every full qualification and fail closed f
       { status: 0, output: "selected=true\n" },
       path,
     );
-  for (const paths of [[], ["docs/unrelated.md"], ["typechecker/typechecker/src/lib.rs"]])
+  for (const paths of [[], ["docs/unrelated.md"], ["typechecker/core/src/lib.rs"]])
     assert.deepEqual(selection("pull_request", paths), { status: 0, output: "selected=false\n" });
-  assert.deepEqual(selection("pull_request", ["formatter/formatter/src/native_doc.rs"], 42), {
+  assert.deepEqual(selection("pull_request", ["formatter/core/src/native_doc.rs"], 42), {
     status: 42,
     output: null,
   });

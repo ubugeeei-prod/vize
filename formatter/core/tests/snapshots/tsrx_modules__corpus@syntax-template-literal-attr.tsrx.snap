@@ -1,0 +1,7 @@
+---
+source: formatter/core/tests/tsrx_modules.rs
+expression: formatted.as_str()
+---
+export function A({ b }: { b: string }) @{
+  <p class={`a ${b}`} title={/a}b/.test(b) ? "y" : "n"}>{b as string}</p>
+}

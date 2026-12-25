@@ -20,7 +20,7 @@ export function preambleSection(): string[] {
   lines.push(
     "Per-rule registration surface, SFC/JSX path membership, croquis usage, and" +
       " a first-cut portability classification for every lint rule under" +
-      " `linter/linter/src/rules/**` — the classification substrate for" +
+      " `linter/core/src/rules/**` — the classification substrate for" +
       " charter #7's fairness metric (one rule corpus serving SFC and JSX at" +
       " parity) and the fact-adoption target in charter #35 (Davinci P0-8).",
   );

@@ -6,7 +6,7 @@
     "**/*.cts",
     "../vite.config.ts",
     "../examples/oxlint-vize/check-configs.ts",
-    "../ui/compose/core/scripts/check-size.ts",
+    "../compose/core/scripts/check-size.ts",
     "../compiler/jsx/tests/babel_compat/oracle.ts",
     "../gallery/adapters/vite-plugin/client.d.ts"
   ],

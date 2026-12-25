@@ -6,7 +6,7 @@ import { matchBraceBlock } from "../../.x/support/compat/next/lib/rule-parity-ru
 import { stripRust } from "../../.x/support/compat/next/lib/rust-source.ts";
 
 const engine = fs.readFileSync(
-  new URL("../../linter/linter/src/linter/engine.rs", import.meta.url),
+  new URL("../../linter/core/src/linter/engine.rs", import.meta.url),
   "utf8",
 );
 

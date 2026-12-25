@@ -89,13 +89,13 @@ void test("non-Apple targets run napi through vp with a fresh build token", (t) 
   writeRecordingCommand(bin, "vp", log, { exitCodes: [0, 42] });
   const plain = run([
     "ffi/node",
-    "../../ffi/ffi/Cargo.toml",
+    "../../ffi/core/Cargo.toml",
     "vize_ffi",
     "x86_64-unknown-linux-gnu",
   ]);
   const cross = run([
     "ffi/node",
-    "../../tui/tui/Cargo.toml",
+    "../../tui/core/Cargo.toml",
     "vize_tui",
     "aarch64-unknown-linux-gnu",
     "--cross-compile",
@@ -125,7 +125,7 @@ void test("non-Apple targets run napi through vp with a fresh build token", (t) 
     [
       {
         argv: napi(
-          "../../ffi/ffi/Cargo.toml",
+          "../../ffi/core/Cargo.toml",
           "vize_ffi",
           "napi,legacy",
           "x86_64-unknown-linux-gnu",
@@ -135,7 +135,7 @@ void test("non-Apple targets run napi through vp with a fresh build token", (t) 
       {
         argv: [
           ...napi(
-            "../../tui/tui/Cargo.toml",
+            "../../tui/core/Cargo.toml",
             "vize_tui",
             "napi",
             // cargo-zigbuild links GNU targets against the documented glibc floor.

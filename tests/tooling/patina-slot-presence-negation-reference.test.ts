@@ -36,7 +36,7 @@ assert.equal(hash(original), "38580d4997ffb6104558c50bbcb01dd751295aad1a12a33dd9
 const provenanceBytes = readFileSync(join(directory, "source-provenance.json"));
 assert.equal(
   hash(provenanceBytes),
-  "4ef9f9c04c7039b02e6616669e4f0a5ed28a655fa51648d858840405c0927a62",
+  "2f53ffd751a74e0f13fcb728a36030ea1289c4ac6ab6b6faeadff9c49ac066ce",
 );
 const provenance = asRecord(parseJson(provenanceBytes.toString()));
 
@@ -82,7 +82,7 @@ test("the pinned Vue rule retains complete original slot-presence and boundary o
     inlineConfig:
       "disabled for this isolated-rule host; original non-target directives remain literal input",
     currentRuleSha256: hash(
-      readFileSync(join(root, "linter/linter/src/rules/script/require_slots_as_functions.rs")),
+      readFileSync(join(root, "linter/core/src/rules/script/require_slots_as_functions.rs")),
     ),
     scope:
       "Historical matrix ESLint10.4.1 is distinct from current explicit-rule ESLint10.14.0. Other unary/direct-return differences remain outside this correction.",

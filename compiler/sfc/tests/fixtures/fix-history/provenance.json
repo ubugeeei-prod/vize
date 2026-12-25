@@ -12,7 +12,7 @@
     },
     {
       "path": "separate-template-authored-render-binding.options.json",
-      "sha256": "90db616c7aee7e106740809c21085b41a813692f23453358908a28e295df8905",
+      "sha256": "5126b39ea5ef0780f6d1f982fc17adb3eaf53213554c1970dbc4816990db3517",
       "sourcePath": "tests/_fixtures/differential/compiler/separate-template-authored-render-binding/fixture-options.json"
     },
     {
@@ -32,7 +32,7 @@
     },
     {
       "path": "dual-script-inline-type-only-imports.options.json",
-      "sha256": "183101d534e836f0f90b4f31948c95195a952e04666aa72f90f16c36e1c947f0",
+      "sha256": "4028a1e16324fa1ecf57a6348d80d371b70f1a1cbcb747985c5c2fe26a0aef5d",
       "sourcePath": "tests/_fixtures/differential/compiler/dual-script-inline-type-only-imports/fixture-options.json"
     },
     {

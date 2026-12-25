@@ -67,7 +67,7 @@ under `snapshot-witnesses/nested-css-at-rule.pre-7866.snap` before changing the
 live file. Original asset SHA256 is
 `aba736ea0f41a939bb08cc84885c82f46b0d80376b6cae388de83107691869d4`;
 current complete snapshot SHA256 is
-`4d6b2134a7ce18178763dac7f36aafa8fe4f1516b1e6d9b2e14aff8a944766c6`.
+`87ba06e118088cfa9843cfa220f6ee01ee669f3eb29ea688196ec30fd825a799`.
 The additive `current-snapshot-7866.json` authority hashes both whole assets and
 pins L090, its original style owner and the exact unchanged law body. Validation
 allows only that one colon space/final semicolon, retains metadata and all rule/

@@ -5,10 +5,10 @@ import { test } from "node:test";
 import {
   auditSourceDirectory,
   auditSourceGraph,
-} from "../../ui/compose/core/src/test-support/api-documentation.ts";
-import { uiFamilyCatalog } from "../../ui/ui/src/catalog/family-catalog.ts";
+} from "../../compose/core/src/test-support/api-documentation.ts";
+import { uiFamilyCatalog } from "../../ui/core/src/catalog/family-catalog.ts";
 
-const uiRoot = new URL("../../ui/ui/", import.meta.url);
+const uiRoot = new URL("../../ui/core/", import.meta.url);
 const repositoryRoot = new URL("../../", import.meta.url);
 const frescoRoot = new URL("../../tui/fresco/", import.meta.url);
 const frescoManifest = JSON.parse(readFileSync(new URL("package.json", frescoRoot), "utf8")) as {
@@ -22,19 +22,19 @@ const frescoEntrypoints = Object.keys(frescoManifest.exports).map(
 const packages = [
   {
     name: "@vizejs/composable",
-    source: new URL("../../ui/compose/core/src/", import.meta.url),
+    source: new URL("../../compose/core/src/", import.meta.url),
   },
   {
     name: "@vizejs/data",
-    source: new URL("../../ui/compose/data/src/", import.meta.url),
+    source: new URL("../../compose/data/src/", import.meta.url),
   },
   {
     name: "@vizejs/router",
-    source: new URL("../../ui/compose/router/src/", import.meta.url),
+    source: new URL("../../compose/router/src/", import.meta.url),
   },
   {
     name: "@vizejs/state",
-    source: new URL("../../ui/compose/state/src/", import.meta.url),
+    source: new URL("../../compose/state/src/", import.meta.url),
   },
   {
     name: "@vizejs/fresco",

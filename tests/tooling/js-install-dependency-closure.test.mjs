@@ -25,7 +25,7 @@ void test("the pinned package manager selects private transitive dependencies fo
   ).packageManager;
   const special = new Map([
     ["fresco-conformance", ["./tui/native"]],
-    ["ui-conformance", ["./ui/ui", "./cli/npm/vize"]],
+    ["ui-conformance", ["./ui/core", "./cli/npm/vize"]],
     ["original-project", ["./linter/adapters/oxlint"]],
   ]);
   const groups = new Map([
@@ -61,7 +61,7 @@ void test("the pinned package manager selects private transitive dependencies fo
     write(".", { name: "fixture-root", private: true, packageManager: manager });
     writeFileSync(
       join(fixture, "pnpm-workspace.yaml"),
-      "packages:\n  - 'cli/npm/*'\n  - 'ffi/*'\n  - 'formatter/*'\n  - 'gallery/*'\n  - 'inspector/*'\n  - 'builders/*'\n  - 'builders/unplugin/example'\n  - 'builders/vite/example'\n  - 'linter/*'\n  - 'tui/*'\n  - 'typechecker/*'\n  - 'ui/*'\n  - 'ui/compose/*'\n  - 'ui/lib/*'\n  - 'packages/*'\n  - '.x'\n",
+      "packages:\n  - 'cli/npm/*'\n  - 'ffi/*'\n  - 'formatter/*'\n  - 'gallery/*'\n  - 'inspector/*'\n  - 'builders/*'\n  - 'builders/unplugin/example'\n  - 'builders/vite/example'\n  - 'linter/*'\n  - 'tui/*'\n  - 'typechecker/*'\n  - 'ui/*'\n  - 'compose/*'\n  - 'ui/lib/*'\n  - 'packages/*'\n  - '.x'\n",
     );
     for (const [path, name] of names) {
       write(path, { name, devDependencies: { "fixture-shared": "workspace:*" } });

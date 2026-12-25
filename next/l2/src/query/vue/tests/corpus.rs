@@ -246,7 +246,7 @@ fn existing_vue_corpus_agrees_with_the_independent_script_observers() {
         "linter",
         "formatter",
         "language_tools/server",
-        "gallery/gallery",
+        "gallery/core",
         "gallery/adapters/nuxt",
         "gallery/adapters/vite-plugin",
         "tui",

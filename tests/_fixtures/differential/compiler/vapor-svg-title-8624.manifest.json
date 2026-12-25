@@ -23,7 +23,7 @@
       "runtime": {
         "rustTargets": [
           "next/l1/tests/native_svg_title.rs",
-          "compiler/parser/src/parser/svg_title_tests.rs"
+          "compiler/template/parser/src/parser/svg_title_tests.rs"
         ],
         "phase": "parser-source-controls",
         "caseCount": 12,

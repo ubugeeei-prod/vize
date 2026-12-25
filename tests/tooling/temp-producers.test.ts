@@ -73,8 +73,8 @@ test("only product sources are in scope", () => {
   assert.deepEqual(
     [
       "cli/shared/src/node_module.rs",
-      "typechecker/command/src/runner/tests.rs",
-      "typechecker/command/src/runner/shell_tests.rs",
+      "typechecker/entry/cli/src/runner/tests.rs",
+      "typechecker/entry/cli/src/runner/shell_tests.rs",
       "cli/vize/tests/cli.rs",
       "cli/vize/build.rs",
       "cli/npm/vize/src/cli.ts",

@@ -16,7 +16,7 @@ const capturePath = process.env.VIZE_NATIVE_VAPOR_CAPTURE
   : null;
 assert(!required || capturePath, "actual supplemental class capture required");
 const captures = capturePath ? JSON.parse(readFileSync(capturePath, "utf8")) : null;
-const ui = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
+const ui = createRequire(new URL("../../ui/core/package.json", import.meta.url));
 const vue = createRequire(ui.resolve("vue-vapor-runtime/package.json"));
 const { SourceMapConsumer } = createRequire(vue.resolve("@vue/compiler-sfc"))("source-map-js");
 function position(text, offset) {

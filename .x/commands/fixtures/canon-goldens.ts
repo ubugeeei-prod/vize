@@ -53,7 +53,7 @@ const helperImports =
 /** Modules that authenticate a source record by its digest. */
 const recordOwners = [
   ".x/support/compat/content-mapper",
-  "typechecker/typechecker/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update",
+  "typechecker/core/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update",
 ];
 
 /** Producers whose golden is one whole captured text, named by its owner. */

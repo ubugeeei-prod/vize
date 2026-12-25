@@ -157,7 +157,7 @@ vize lib pull switch --with-examples
 `vize-lib.lock.json` 中，因此 `status`、`diff` 和 `update` 都会覆盖它们；一旦请求过，`update` 会继续拉取。
 
 同样的示例会生成一个 [Musea](./musea.md) 画廊：每个系列一个故事，每个示例一个变体。在仓库中于
-`examples/vite-musea` 运行 `pnpm gallery:ui`，即可重新生成故事 (`ui/ui/scripts/generate-gallery.ts`) 并启动画廊。
+`examples/vite-musea` 运行 `pnpm gallery:ui`，即可重新生成故事 (`ui/core/scripts/generate-gallery.ts`) 并启动画廊。
 
 ## 版本管理与安全更新
 

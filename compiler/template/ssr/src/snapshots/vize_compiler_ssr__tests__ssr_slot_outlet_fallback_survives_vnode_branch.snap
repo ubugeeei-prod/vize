@@ -1,0 +1,24 @@
+---
+source: compiler/template/ssr/src/component_tests.rs
+expression: result.code.as_str()
+---
+function ssrRender(_ctx, _push, _parent, _attrs) {
+  _push(_ssrRenderComponent(_resolveComponent("Outer"), _attrs, {
+    default: _withCtx((_, _push, _parent, _scopeId) => {
+      if (_push) {
+        _push(`<button${_scopeId}>`)
+        _ssrRenderSlot(_ctx.$slots, "default", { ui: _ctx.ui }, () => {
+          if (_ctx.label) {
+            _push(`<span${_scopeId}>${_ssrInterpolate(_ctx.label)}</span>`)
+          } else {
+            _push(`<!---->`)
+          }
+        }, _push, _parent, _scopeId)
+        _push(`</button>`)
+      } else {
+        return [_createElementVNode("button", null, [_renderSlot(_ctx.$slots, "default", { ui: _ctx.ui }, () => [(_ctx.label) ? _createElementVNode("span", null, _toDisplayString(_ctx.label), 1 /* TEXT */) : _createCommentVNode("", true)])])]
+      }
+    }),
+    _: 3 /* FORWARDED */
+  }, _parent))
+}

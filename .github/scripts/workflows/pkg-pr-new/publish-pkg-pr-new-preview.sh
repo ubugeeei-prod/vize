@@ -16,7 +16,7 @@ if vp exec pkg-pr-new publish --pnpm --packageManager=pnpm --comment=update \
   './gallery/adapters/nuxt' \
   './linter/adapters/nuxt-lint-config' \
   './builders/nuxt' \
-  './ui/ui' \
+  './ui/core' \
   './shared/i18n/locale-ja' \
   './shared/i18n/locale-zh' 2>&1 | tee "$OUTPUT_FILE"; then
   exit 0

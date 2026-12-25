@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const glyphRoot = path.join(repoRoot, "formatter", "formatter");
+const glyphRoot = path.join(repoRoot, "formatter", "core");
 const scannedExtensions = new Set([".md", ".rs", ".toml"]);
 
 function* walkFiles(dir: string): Generator<string> {

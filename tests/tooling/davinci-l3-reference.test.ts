@@ -85,7 +85,13 @@ test("TS-28 stateful reference and mounted backends share full observations and 
       ["Saved"],
     ],
   );
-  const mounted = readRepoFile("compiler", "vapor", "tests", "davinci_mounted_behavior.rs");
+  const mounted = readRepoFile(
+    "compiler",
+    "template",
+    "vapor",
+    "tests",
+    "davinci_mounted_behavior.rs",
+  );
   assert.match(mounted, /rust-lowered-static-dynamic\.scenario\.json/u);
   assert.match(mounted, /rust-lowered-static-dynamic\.behavior\.json/u);
   assert.match(mounted, /assert_eq!\(\s*trace, expected,/u);
@@ -139,7 +145,13 @@ test("TS-28 control and slot stateful observations share one authored template",
 });
 
 test("TS-28 compiled backend trace gate executes both emitted backends", async () => {
-  const gate = readRepoFile("compiler", "vapor", "tests", "davinci_l3_compiled_trace.rs");
+  const gate = readRepoFile(
+    "compiler",
+    "template",
+    "vapor",
+    "tests",
+    "davinci_l3_compiled_trace.rs",
+  );
   assert.match(gate, /compiled_backend_runtime_traces_match_l3_reference_ladder/u);
   assert.match(gate, /runtime_backend_trace/u);
   assert.match(gate, /compile_template_with_options/u);

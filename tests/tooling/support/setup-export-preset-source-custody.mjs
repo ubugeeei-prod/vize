@@ -8,9 +8,9 @@ import {
   deepPropsFamilyPaths,
 } from "./props-deep-source-custody.mjs";
 
-export const setupExportRegistry = "linter/linter/src/linter/script_rules/registry/rules.rs";
+export const setupExportRegistry = "linter/core/src/linter/script_rules/registry/rules.rs";
 export const setupExportMembership =
-  "linter/linter/src/preset/snapshots/vize_linter__preset__tests__lint_preset_rule_membership.snap";
+  "linter/core/src/preset/snapshots/vize_linter__preset__tests__lint_preset_rule_membership.snap";
 const directory = "tests/_fixtures/differential/lint/setup-export-default-8090/source-custody";
 const manifestHash = "31a8687c56da33ff4ea46765dbe2069e132fd680ae07b8a556ff237c52b14cf7";
 const reader = (root) => (name) => fs.readFileSync(path.join(root, name));

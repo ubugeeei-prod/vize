@@ -59,7 +59,7 @@ env {
   // Release binaries report the plain version; every other build says <version>-dev.
   VIZE_RELEASE_BUILD = "1"
   // JS packages built by ./.github/actions/release-build-packages.
-  RELEASE_JS_PACKAGES = "cli/npm/vize tui/create builders/vite linter/adapters/oxlint builders/unplugin tui/fresco gallery/mcp gallery/adapters/vite-plugin builders/rspack gallery/adapters/nuxt linter/adapters/nuxt-lint-config builders/nuxt ui/compose/core ui/compose/router ui/compose/data ui/ui linter/plugin-sdk builders/babel"
+  RELEASE_JS_PACKAGES = "cli/npm/vize tui/create builders/vite linter/adapters/oxlint builders/unplugin tui/fresco gallery/mcp gallery/adapters/vite-plugin builders/rspack gallery/adapters/nuxt linter/adapters/nuxt-lint-config builders/nuxt compose/core compose/router compose/data ui/core linter/plugin-sdk builders/babel"
   // Opt-in locale catalogs (static JSON packages built by ./.github/actions/release-build-packages).
   // Kept apart from RELEASE_JS_PACKAGES, whose inventory the native-smoke custody binds.
   RELEASE_LOCALE_PACKAGES = "shared/i18n/locale-ja shared/i18n/locale-zh"

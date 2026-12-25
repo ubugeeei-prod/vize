@@ -287,7 +287,7 @@ fn rejected_declarations_are_reported() {
 /// `Pick<CascaderCommonProps, …>` the same way. An exception counts only
 /// when the file belongs to the compared corpus, regardless of hydration.
 const CROQUIS_DIFFERENCES: &[&str] = &[
-    "ui/ui/src/families/navigation/pagination/pagination.vue",
+    "ui/core/src/families/navigation/pagination/pagination.vue",
     "tests/_fixtures/_git/element-plus/packages/components/cascader-panel/src/menu.vue",
 ];
 

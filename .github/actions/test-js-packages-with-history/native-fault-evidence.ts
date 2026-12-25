@@ -34,7 +34,7 @@ export const observers = {
 };
 export const uiConformancePhases = [
   { name: "native-build", command: ["vp", "run", "--filter", "./ffi/node", "build:ci"] },
-  { name: "ui-check", command: ["vp", "run", "--filter", "./ui/ui", "check"] },
+  { name: "ui-check", command: ["vp", "run", "--filter", "./ui/core", "check"] },
 ];
 type Invocation = { command: string[] } | { uiConformance: true };
 

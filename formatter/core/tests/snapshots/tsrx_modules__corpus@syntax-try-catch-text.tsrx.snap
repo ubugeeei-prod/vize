@@ -1,0 +1,15 @@
+---
+source: formatter/core/tests/tsrx_modules.rs
+expression: formatted.as_str()
+---
+export function Example({ cleanup }: { cleanup: string }) @{
+  <div>
+    @try {
+      <i />
+    } @catch(err) {
+      <b />
+    }
+    @finally
+    {cleanup}
+  </div>
+}

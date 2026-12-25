@@ -35,7 +35,7 @@ interface SelectorRun extends CliCapture {
 }
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const fixture = path.join(root, "linter/linter/tests/fixtures/css-id-selector-ranges");
+const fixture = path.join(root, "linter/core/tests/fixtures/css-id-selector-ranges");
 const sha256 = (bytes: string | Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 
 await test("source-built CLI locates every original and authored CSS ID selector", () => {

@@ -20,7 +20,7 @@ use std::{
 
 const SUCCESSFUL_PROGRAM: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../typechecker/tests/programs/exit-success.sh"
+    "/../core/tests/programs/exit-success.sh"
 ));
 
 struct RetainedWriter(Child);

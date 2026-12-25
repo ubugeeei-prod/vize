@@ -1,0 +1,7 @@
+---
+source: ffi/core/src/plugin_transform/tests.rs
+expression: output.result.code
+---
+export function render(_ctx, _cache) {
+  return (_openBlock(), _createElementBlock("button", { title: "new & \"é\" <text>" }, "OK"))
+}

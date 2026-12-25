@@ -1,0 +1,11 @@
+---
+source: compiler/template/ssr/tests/ssr_snapshot.rs
+expression: "get_compiled_string(r#\"<slot>fallback content</slot>\"#)"
+---
+function ssrRender(_ctx, _push, _parent, _attrs) {
+  _push(`<div${_ssrRenderAttrs(_attrs)}>`)
+  _ssrRenderSlot(_ctx.$slots, "default", {}, () => {
+    _push(`fallback content`)
+  }, _push, _parent)
+  _push(`</div>`)
+}

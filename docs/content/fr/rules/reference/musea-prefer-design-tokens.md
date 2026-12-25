@@ -82,4 +82,4 @@ Lancez ensuite `vp run lint`.
 - [Règles Musea](../musea.md)
 - [Options des règles](/rules/options.md)
 - [Toutes les règles](../all.md)
-- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/musea/prefer_design_tokens.rs)
+- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/musea/prefer_design_tokens.rs)

@@ -140,7 +140,7 @@ test("Davinci stage crates are publishable with registry-resolvable dependencies
 
 test("Davinci fuzz harness imports stage packages through aliases", () => {
   const manifest = readRepoFile("tests", "fuzz", "Cargo.toml");
-  assert.match(manifest, /^vize_shared_lib = \{ path = "\.\.\/\.\.\/shared\/shared_lib" \}$/m);
+  assert.match(manifest, /^vize_shared_lib = \{ path = "\.\.\/\.\.\/shared\/lib" \}$/m);
   assert.match(manifest, /^vize_ir_l1_to_l2 = \{ path = "\.\.\/\.\.\/next\/l1_to_l2" \}$/m);
   assert.match(manifest, /^vize_ir_l2 = \{ path = "\.\.\/\.\.\/next\/l2" \}$/m);
   assert.match(manifest, /^vize_ir_l2_to_l3 = \{ path = "\.\.\/\.\.\/next\/l2_to_l3" \}$/m);
@@ -226,7 +226,7 @@ test("Davinci DOM production imports lowering through the physical L1-to-L2 pack
   );
 
   for (const file of s2DomWitnessFiles()) {
-    const source = readRepoFile("compiler", "vdom", "tests", file);
+    const source = readRepoFile("compiler", "template", "vdom", "tests", file);
     assert.doesNotMatch(source, /\bvize_ricalco::/u, `${file} must use vize_ir_l1_to_l2`);
   }
 });
@@ -272,9 +272,9 @@ test("Davinci Vapor compile path imports the verified L3 bridge", () => {
     assert.equal(dep.req, `=${workspacePackage(metadata, dependencyName).version}`);
   }
 
-  const compile = readRepoFile("compiler", "vapor", "src", "compile.rs");
-  const compileInner = readRepoFile("compiler", "vapor", "src", "compile", "inner.rs");
-  const bridge = readRepoFile("compiler", "vapor", "src", "l3.rs");
+  const compile = readRepoFile("compiler", "template", "vapor", "src", "compile.rs");
+  const compileInner = readRepoFile("compiler", "template", "vapor", "src", "compile", "inner.rs");
+  const bridge = readRepoFile("compiler", "template", "vapor", "src", "l3.rs");
   assert.match(compile, /mod inner;/u);
   assert.match(compileInner, /l3::lower_source_for_vapor_captured\(/u);
   assert.match(bridge, /vize_ir_l1::markup::parse_with_options/u);
@@ -287,17 +287,17 @@ test("Davinci Vapor compile path imports the verified L3 bridge", () => {
 const s0AliasConsumers = [
   ["vize", "vize package", ["cli", "vize"]],
   ["vize_test_runner", "Test runner", ["tests", "vize_test_runner"]],
-  ["vize_parser", "Armature parser", ["compiler", "parser"]],
-  ["vize_linter", "Patina linter", ["linter", "linter"]],
-  ["vize_gallery", "Musea component gallery", ["gallery", "gallery"]],
-  ["vize_tui", "Fresco TUI", ["tui", "tui"]],
-  ["vize_inspector", "Curator reporting utilities", ["inspector", "inspector"]],
-  ["vize_ffi", "Vitrine bindings", ["ffi", "ffi"]],
+  ["vize_parser", "Armature parser", ["compiler", "template", "parser"]],
+  ["vize_linter", "Patina linter", ["linter", "core"]],
+  ["vize_gallery", "Musea component gallery", ["gallery", "core"]],
+  ["vize_tui", "Fresco TUI", ["tui", "core"]],
+  ["vize_inspector", "Curator reporting utilities", ["inspector", "core"]],
+  ["vize_ffi", "Vitrine bindings", ["ffi", "core"]],
   ["vize_language_server", "Maestro LSP", ["language_tools", "server"]],
-  ["vize_compiler_ssr", "Atelier SSR compiler", ["compiler", "ssr"]],
-  ["vize_compiler_vdom", "Atelier DOM compiler", ["compiler", "vdom"]],
+  ["vize_compiler_ssr", "Atelier SSR compiler", ["compiler", "template", "ssr"]],
+  ["vize_compiler_vdom", "Atelier DOM compiler", ["compiler", "template", "vdom"]],
   ["vize_compiler_jsx", "Atelier JSX compiler", ["compiler", "jsx"]],
-  ["vize_ast", "Relief AST", ["compiler", "ast"]],
+  ["vize_ast", "Relief AST", ["compiler", "template", "ast"]],
 ] as const;
 
 for (const [packageName, label, parts] of s0AliasConsumers) {

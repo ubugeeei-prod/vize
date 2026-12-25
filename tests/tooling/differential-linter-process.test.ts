@@ -58,7 +58,7 @@ void test("observer collection retains the authored working directory", () => {
     return { stdout: Buffer.from("whole output\n"), stderr: empty, status: 0, signal: null };
   };
   collectLinterAttempts("/original/observer", ["--current-api"], input, invoke, {
-    cwd: "/repo/linter/linter",
+    cwd: "/repo/linter/core",
   });
   assert.equal(calls.length, 2);
   for (const call of calls)
@@ -66,7 +66,7 @@ void test("observer collection retains the authored working directory", () => {
       input,
       timeout: 30_000,
       maxBuffer: 8 * 1024 * 1024,
-      cwd: "/repo/linter/linter",
+      cwd: "/repo/linter/core",
     });
 });
 

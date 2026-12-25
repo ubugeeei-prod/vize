@@ -13,7 +13,7 @@ const pack = JSON.parse(
     "utf8",
   ),
 );
-const fromUi = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../ui/core/package.json", import.meta.url));
 const fromVue = createRequire(fromUi.resolve("vue/package.json"));
 const { Window } = await import(pathToFileURL(fromUi.resolve("happy-dom")).href);
 const window = new Window();

@@ -7,7 +7,7 @@
   "originalTest": "batch_type_checker_reports_user_ts6133_with_no_unused_locals",
   "originalSource": {
     "revision": "cd7156d28386e072953476fdbc354a963758dc89",
-    "path": "typechecker/typechecker/src/batch/type_checker/tests.rs",
+    "path": "typechecker/core/src/batch/type_checker/tests.rs",
     "blob": "e27699ac056a508ba16f0fc74ace1ffc55aaffce",
     "sha256": "9acb8aca7f10252d356c54a0083e31ef624564a3b818e7c468ffa8579d21c1c8"
   },

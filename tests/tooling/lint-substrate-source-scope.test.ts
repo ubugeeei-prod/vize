@@ -33,9 +33,9 @@ const productReader = /lint[-_]substrate|substrate[-_]ledger/u;
 function metadata(): CargoMetadata {
   const dependencies: Record<string, CargoMetadata["packages"][number]["dependencies"]> = {
     vize_ast: [],
-    vize_linter: [{ path: `${root}compiler/ast`, kind: null }],
-    vize_ffi: [{ path: `${root}linter/linter`, kind: null }],
-    vize_language_server: [{ path: `${root}linter/linter`, kind: "build" }],
+    vize_linter: [{ path: `${root}compiler/template/ast`, kind: null }],
+    vize_ffi: [{ path: `${root}linter/core`, kind: null }],
+    vize_language_server: [{ path: `${root}linter/core`, kind: "build" }],
     vize: [{ path: `${root}language_tools/server`, kind: "dev" }],
     vize_inspector: [],
   };
@@ -126,7 +126,7 @@ void test("actual Rust and npm product sources retain no ledger read consumer", 
 });
 
 void test("mixed Patina source preserves every actual Rust, JS, native and feature selection", () => {
-  const path = "linter/linter/src/rules/security/no_unsafe_url.rs";
+  const path = "linter/core/src/rules/security/no_unsafe_url.rs";
   const before = request([path]);
   const mixed = request([path, ledger]);
   assert.deepEqual(before.rust.packages, [

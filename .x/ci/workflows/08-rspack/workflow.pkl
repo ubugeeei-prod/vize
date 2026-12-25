@@ -12,8 +12,8 @@ on {
       "builders/shared/**"
       "ffi/node/**"
       "compiler/sfc/**"
-      "ffi/ffi/src/napi/sfc/**"
-      "semantic/semantic/src/sfc/**"
+      "ffi/core/src/napi/sfc/**"
+      "semantic/core/src/sfc/**"
       ".x/ci/workflows/08-rspack/jobs/**"
     }
   }

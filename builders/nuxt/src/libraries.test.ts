@@ -14,11 +14,11 @@ const loaders: VizeLibraryLoaders = {
   // Computed specifiers keep the sibling packages out of this package's type program.
   ui: async () =>
     (await import(
-      new URL("../../../ui/ui/src/resolver/resolver.ts", import.meta.url).href
+      new URL("../../../ui/core/src/resolver/resolver.ts", import.meta.url).href
     )) as UiResolverModule,
   composables: async () =>
     (await import(
-      new URL("../../../ui/compose/core/src/resolver.ts", import.meta.url).href
+      new URL("../../../compose/core/src/resolver.ts", import.meta.url).href
     )) as ComposableResolverModule,
 };
 

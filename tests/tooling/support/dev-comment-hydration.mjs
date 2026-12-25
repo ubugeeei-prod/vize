@@ -18,7 +18,7 @@ for (const key of [
   "Comment",
 ])
   globalThis[key] = key === "window" ? window : window[key];
-const fromUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../../ui/core/package.json", import.meta.url));
 const vue = fromUi("vue");
 const server = fromUi("vue/server-renderer");
 assert.match(vue.version, /^3\.5\./, "use the declared stable Vue runtime");

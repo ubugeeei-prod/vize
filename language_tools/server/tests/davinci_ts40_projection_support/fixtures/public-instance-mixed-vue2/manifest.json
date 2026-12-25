@@ -15,12 +15,12 @@
   "prBase": "481c94bd55a7276339adc277edd93e30313f6ea9",
   "beforeProducerEquivalence": [
     {
-      "path": "typechecker/typechecker",
+      "path": "typechecker/core",
       "beforeGitObject": "dacad5e397113f26cae22898d421086d7d7d6ed9",
       "prBaseGitObject": "dacad5e397113f26cae22898d421086d7d7d6ed9"
     },
     {
-      "path": "semantic/semantic",
+      "path": "semantic/core",
       "beforeGitObject": "eeccda2fc9a4b90a85ad1fa679ceebc292f4ab78",
       "prBaseGitObject": "eeccda2fc9a4b90a85ad1fa679ceebc292f4ab78"
     },

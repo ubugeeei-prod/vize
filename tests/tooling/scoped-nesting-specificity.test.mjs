@@ -10,7 +10,7 @@ const pack = JSON.parse(
     new URL("../../compiler/sfc/tests/fixtures/scoped_nesting_specificity.json", import.meta.url),
   ),
 );
-const fromUi = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../ui/core/package.json", import.meta.url));
 const fromTests = createRequire(new URL("../package.json", import.meta.url));
 const compiler = fromUi("@vue/compiler-sfc");
 const { chromium } = fromTests("@playwright/test");

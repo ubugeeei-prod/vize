@@ -393,7 +393,7 @@ jobs:
       - name: Install the frozen source graph
         run: vp install --frozen-lockfile --prefer-offline
       - name: Build the musl image
-        run: node .x/support/github/build-napi-package.ts ffi/node ../../ffi/ffi/Cargo.toml vize_ffi "$RELEASE_TARGET" --cross-compile
+        run: node .x/support/github/build-napi-package.ts ffi/node ../../ffi/core/Cargo.toml vize_ffi "$RELEASE_TARGET" --cross-compile
       - name: Apply the native package entrypoint to the cross-build
         run: node ffi/node/scripts/sync-entrypoint.mjs
       - name: Pack the vize launcher that runs the musl image

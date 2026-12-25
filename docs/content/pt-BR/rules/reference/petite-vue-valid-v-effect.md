@@ -61,4 +61,4 @@ Depois, execute `vp run lint`.
 
 - [Regras de petite-vue](../petite-vue.md)
 - [Todas as regras](../all.md)
-- [Código-fonte](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/petite_vue/valid_v_effect.rs)
+- [Código-fonte](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/petite_vue/valid_v_effect.rs)

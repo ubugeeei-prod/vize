@@ -11,11 +11,11 @@ removing a false unsupported edge from DOM namespace and expression witnesses.
 
 The durable witnesses are:
 
-- [`expression_retention.rs`](../../../../../compiler/parser/tests/expression_retention.rs)
+- [`expression_retention.rs`](../../../../../compiler/template/parser/tests/expression_retention.rs)
   - pins the parser-side retention behavior.
 - [`expression_guard.rs`](../../../../../shared/carton/tests/expression_guard.rs)
   - keeps the guard decision aligned with retained expressions.
-- [`davinci_s2_dom_namespace.rs`](../../../../../compiler/vdom/tests/l2_dom_namespace.rs)
+- [`davinci_s2_dom_namespace.rs`](../../../../../compiler/template/vdom/tests/l2_dom_namespace.rs)
   - proves the DOM-facing witness no longer trips on this expression edge.
 
 This installment does not tick P2-11. It closes a shared expression admission

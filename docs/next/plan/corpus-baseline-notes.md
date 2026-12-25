@@ -89,7 +89,7 @@ rule — do not fix the tools in this task; a later change can make these
 streams deterministic and fold them into the hash with a schema-version
 bump.
 
-**Compiler `stderr`** (`compiler/command/src/` at the P0-5
+**Compiler `stderr`** (`compiler/entry/cli/src/` at the P0-5
 baseline commit) varies four ways:
 
 1. **Absolute temporary output paths** — every compiled file logs
@@ -113,7 +113,7 @@ baseline commit) varies four ways:
 None of this is compile _output_ — the artifacts, diagnostics, and exit
 code are all hashed via `compilerArtifacts`.
 
-**Formatter `stderr`** (`formatter/command/src/lib.rs`): the
+**Formatter `stderr`** (`formatter/entry/cli/src/lib.rs`): the
 `Would reformat: <path>` lines are printed directly from rayon worker
 threads (`eprintln!` at line 415 inside the `files.par_iter()` loop at
 line 144), so the same set of paths arrives in a different order on

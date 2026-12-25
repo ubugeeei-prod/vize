@@ -35,26 +35,26 @@ const metadata = {
     {
       id: "vize_parser",
       name: "vize_parser",
-      manifest_path: "/repo/compiler/parser/Cargo.toml",
+      manifest_path: "/repo/compiler/template/parser/Cargo.toml",
       dependencies: [],
     },
     {
       id: "vize_ffi",
       name: "vize_ffi",
-      manifest_path: "/repo/ffi/ffi/Cargo.toml",
-      dependencies: [{ path: "/repo/compiler/parser" }],
+      manifest_path: "/repo/ffi/core/Cargo.toml",
+      dependencies: [{ path: "/repo/compiler/template/parser" }],
     },
     {
       id: "vize_inspector",
       name: "vize_inspector",
-      manifest_path: "/repo/inspector/inspector/Cargo.toml",
+      manifest_path: "/repo/inspector/core/Cargo.toml",
       dependencies: [],
     },
     {
       id: "vize_compiler_ssr",
       name: "vize_compiler_ssr",
-      manifest_path: "/repo/compiler/ssr/Cargo.toml",
-      dependencies: [{ path: "/repo/compiler/parser", kind: "dev" }],
+      manifest_path: "/repo/compiler/template/ssr/Cargo.toml",
+      dependencies: [{ path: "/repo/compiler/template/parser", kind: "dev" }],
     },
   ],
 };
@@ -62,7 +62,7 @@ const workspace = [
   { name: "@vizejs/native", path: "ffi/node", dependencies: [] },
   { name: "@vizejs/fresco-native", path: "tui/native", dependencies: [] },
   { name: "@vizejs/cli", path: "cli/npm/vize", dependencies: ["@vizejs/native"] },
-  { name: "@vizejs/ui", path: "ui/ui", dependencies: ["@vizejs/native"] },
+  { name: "@vizejs/ui", path: "ui/core", dependencies: ["@vizejs/native"] },
   { name: "@vizejs/oxlint", path: "linter/adapters/oxlint", dependencies: ["@vizejs/native"] },
   { name: "@vizejs/fresco", path: "tui/fresco", dependencies: ["@vizejs/fresco-native"] },
 ];
@@ -71,7 +71,7 @@ test("the pure source selector retains the actual reverse dependency closure in 
   for (const event of ["pull_request", "merge_group"]) {
     const plan = planAffectedRust(
       metadata,
-      ["compiler/parser/src/lib.rs", "cli/npm/vize/src/index.ts"],
+      ["compiler/template/parser/src/lib.rs", "cli/npm/vize/src/index.ts"],
       event,
     );
     assert.deepEqual(plan.packages, ["vize_compiler_ssr", "vize_ffi", "vize_parser"]);
@@ -126,7 +126,7 @@ test("shared, deleted and unknown inputs still select every Rust package", () =>
   for (const input of ["cli/npm/vize/pkl/Vize.pkl", "examples/html-conformance/src/App.vue"]) {
     assert.equal(planSourceChecks([input], "merge_group").rust, true, input);
     assert.equal(
-      planAffectedRust(metadata, ["inspector/inspector/src/lib.rs", input]).scope,
+      planAffectedRust(metadata, ["inspector/core/src/lib.rs", input]).scope,
       "workspace",
       input,
     );
@@ -134,14 +134,14 @@ test("shared, deleted and unknown inputs still select every Rust package", () =>
 });
 
 test("Rust source affects JS only through a source-built native package", () => {
-  const leaf = planAffectedRust(metadata, ["inspector/inspector/src/lib.rs"]);
-  assert.deepEqual(planAffectedJs(workspace, ["inspector/inspector/src/lib.rs"], leaf).groups, []);
+  const leaf = planAffectedRust(metadata, ["inspector/core/src/lib.rs"]);
+  assert.deepEqual(planAffectedJs(workspace, ["inspector/core/src/lib.rs"], leaf).groups, []);
   assert.deepEqual(
     planAffectedJs(workspace, [".x/upstream/forks/oxc_parser/src/lib.rs"], leaf).groups,
     [],
   );
-  const compiler = planAffectedRust(metadata, ["compiler/parser/src/lib.rs"]);
-  const selected = planAffectedJs(workspace, ["compiler/parser/src/lib.rs"], compiler);
+  const compiler = planAffectedRust(metadata, ["compiler/template/parser/src/lib.rs"]);
+  const selected = planAffectedJs(workspace, ["compiler/template/parser/src/lib.rs"], compiler);
   assert.deepEqual(selected.groups, ["builders", "ui", "oxlint"]);
   assert.equal(selected.conformance.fresco, false);
   assert.equal(selected.conformance.ui, true);
@@ -194,7 +194,7 @@ test("affected native captures keep source-built runtime proofs independent of t
   assert.ok(planNativeRuntime(["next/emitter/src/targets/vapor.rs"]).matrix.lane.includes("vapor"));
   assert.equal(planNativeRuntime(["Cargo.lock"]).matrix.lane.length, 8);
   assert.equal(
-    planNativeRuntime(["shared/shared_lib_derive/src/lib.rs"], {
+    planNativeRuntime(["shared/lib_derive/src/lib.rs"], {
       packages: ["vize_compiler_emitter"],
     }).matrix.lane.length,
     8,
@@ -213,12 +213,12 @@ test("native typechecker and actual LSP checks follow their source and oracle in
   ])
     assert.ok(planNativeRuntime([path]).matrix.lane.includes("canon"), path);
   assert.ok(
-    planNativeRuntime(["semantic/semantic/src/lib.rs"], {
+    planNativeRuntime(["semantic/core/src/lib.rs"], {
       packages: ["vize_typechecker"],
     }).matrix.lane.includes("canon"),
   );
   assert.ok(
-    planNativeRuntime(["typechecker/typechecker/src/lib.rs"], {
+    planNativeRuntime(["typechecker/core/src/lib.rs"], {
       packages: ["vize_language_server", "vize"],
     }).matrix.lane.includes("lsp"),
   );
@@ -278,7 +278,7 @@ test("plan outputs bound their reasons so every needs output fits one environmen
 
 test("one source plan joins actual Rust and JS closures without temporary JSON files", () => {
   const plan = planPrChecks({
-    paths: ["compiler/parser/src/lib.rs"],
+    paths: ["compiler/template/parser/src/lib.rs"],
     eventName: "pull_request",
     labels: [],
     workspace,

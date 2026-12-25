@@ -10,7 +10,7 @@ import { validateObserverReceipt } from "./formatter-api-build.mjs";
 import { formatterHistoryCliExpected } from "./formatter-history-cli.ts";
 import { sha256 } from "./manifest.mjs";
 
-export const groupingCorpus = "formatter/formatter/tests/fixtures/style_rule_blank_lines_7826.json";
+export const groupingCorpus = "formatter/core/tests/fixtures/style_rule_blank_lines_7826.json";
 
 type Case = {
   id: string;

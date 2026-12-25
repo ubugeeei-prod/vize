@@ -16,7 +16,7 @@ sentence to the English guide, without changing any configuration recipe.
 
 The implementation authorities are
 [`entry_rules.rs`](../../../cli/vize/src/commands/lint/entry_rules.rs)
-and [`musea_config.rs`](../../../linter/linter/src/linter/musea_config.rs).
+and [`musea_config.rs`](../../../linter/core/src/linter/musea_config.rs).
 The examples retain their current Vite Plus configuration and do not
 introduce a new API, default rule, preset or installed support claim.
 

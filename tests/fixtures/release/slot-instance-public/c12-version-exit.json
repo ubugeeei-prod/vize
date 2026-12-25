@@ -29,7 +29,7 @@
       "sha256": "29a5b4f7eb6d4be3682f2bd6e5157b75d712b0e8f23c081d60d3ec26f855dfdb"
     },
     {
-      "path": "ffi/ffi/src/napi/cli.rs",
+      "path": "ffi/core/src/napi/cli.rs",
       "bytes": 438,
       "sha256": "4428a34892d9e1939f09b2c3a60ce247d838d113c32e285a99a7623fb58bcffc"
     },

@@ -4,8 +4,8 @@ name: Benchmark - Rust name transforms
 on:
   pull_request:
     paths:
-      - shared/shared_lib/src/general.rs
-      - shared/shared_lib/src/general/name_case_tests.rs
+      - shared/lib/src/general.rs
+      - shared/lib/src/general/name_case_tests.rs
       - .x/benchmarks/src/name_transforms.rs
       - .x/benchmarks/scripts/name-transforms-paired.ts
       - .x/ci/workflows/03-name-transforms/**

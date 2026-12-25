@@ -163,7 +163,7 @@ export function planAffectedJs(
     matrix: { group: groups.length ? groups : ["none"] },
     conformance: {
       fresco: packages.includes("tui/native"),
-      ui: packages.includes("ui/ui"),
+      ui: packages.includes("ui/core"),
     },
     native: full || affected.has("@vizejs/native"),
     reasons: [...reasons].sort(),

@@ -1,5 +1,0 @@
----
-source: formatter/formatter/src/script.rs
-expression: result.as_str()
----
-const x = 1;
