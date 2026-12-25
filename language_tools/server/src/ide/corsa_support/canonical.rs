@@ -113,7 +113,9 @@ pub(crate) fn canonical_request_path(uri: &Url) -> String {
 }
 
 fn is_canonical_vue_virtual_uri(uri: &Url) -> bool {
-    uri.path().ends_with(".vue.ts") || uri.path().ends_with(".vue.tsx")
+    [".vue.ts", ".vue.tsx", ".vue.js", ".vue.jsx"]
+        .iter()
+        .any(|suffix| uri.path().ends_with(suffix))
 }
 
 pub(crate) fn map_canonical_corsa_locations(

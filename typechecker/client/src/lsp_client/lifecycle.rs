@@ -279,7 +279,7 @@ impl CorsaProjectClient {
 
     /// Remove every virtual TypeScript overlay derived from deleted Vue SFCs.
     ///
-    /// A Vue dependency may project to `.vue.ts`, `.vue.tsx`, or both (the
+    /// A Vue dependency may project to JavaScript or TypeScript (the
     /// latter uses a `.vue.ts` compatibility shim). Keeping either overlay
     /// alive after the source disappears makes module resolution and
     /// diagnostics falsely treat the deleted component as present.
@@ -331,10 +331,17 @@ fn vue_virtual_document_uris(source_paths: &[PathBuf]) -> Vec<String> {
                 .map(|name| (path, name))
         })
         .flat_map(|(path, name)| {
-            ["ts", "tsx"].map(move |extension| {
-                let virtual_path = path.with_file_name(cstr!("{name}.{extension}"));
-                path_to_file_uri(&virtual_path)
-            })
+            ["ts", "tsx", "js", "jsx"]
+                .into_iter()
+                .filter_map(move |extension| {
+                    let virtual_path = path.with_file_name(cstr!("{name}.{extension}"));
+                    // A real JavaScript sibling prevents JS projection in the first place.
+                    // Never discard that sibling's authored overlay when the SFC is removed.
+                    if matches!(extension, "js" | "jsx") && virtual_path.is_file() {
+                        return None;
+                    }
+                    Some(path_to_file_uri(&virtual_path))
+                })
         })
         .collect::<Vec<_>>();
     uris.sort();

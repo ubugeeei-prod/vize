@@ -165,7 +165,6 @@ pub(super) fn build_vue_registered_file(
         && (context.source_policy.explicitly_denies_javascript()
             || descriptor_is_unchecked_javascript(&descriptor));
     let javascript_module = context.source_policy.allows_javascript()
-        && context.editor_document_options.is_none()
         && is_jsdoc_javascript(context.canonical_path.unwrap_or(path), &descriptor)
         && !has_authored_javascript_twin(path, context.canonical_path);
     let generated = profile!(
@@ -196,7 +195,8 @@ pub(super) fn build_vue_registered_file(
                     .is_some_and(|options| options.preserve_event_navigation),
                 // A JavaScript module spells these as JSDoc, which costs more to
                 // parse, and only an editor asks for them.
-                omit_navigation_references: javascript_module,
+                omit_navigation_references: javascript_module
+                    && context.editor_document_options.is_none(),
                 legacy_vue2: context.legacy_vue2,
                 dialect: context.dialect,
                 template_syntax: context.template_syntax,

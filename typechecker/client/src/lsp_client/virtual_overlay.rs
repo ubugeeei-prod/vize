@@ -20,7 +20,8 @@ pub(super) fn target_exists(external_path: &Path) -> bool {
                 break;
             };
             if (is_virtual_typescript_suffix(virtual_suffix)
-                || extension == ".jsx" && virtual_suffix == ".js")
+                || extension == ".jsx" && virtual_suffix == ".js"
+                || extension == ".vue" && matches!(virtual_suffix, ".js" | ".jsx"))
                 && external_path.with_file_name(authored).is_file()
             {
                 return true;
@@ -109,6 +110,8 @@ mod tests {
 
         for virtual_name in [
             "App.vue.ts",
+            "App.vue.js",
+            "App.vue.jsx",
             "App.vue.template.ts",
             "App.vue.script.ts",
             "App.vue.setup.ts",

@@ -219,14 +219,14 @@ pub(super) fn build_with_import_facts(
     let virtual_file = project
         .find_by_original(source_path)
         .ok_or_else(unregistered)?;
-    let source_type = if virtual_file
+    let source_type = match virtual_file
         .virtual_path
         .extension()
-        .is_some_and(|extension| extension == "tsx")
+        .and_then(|extension| extension.to_str())
     {
-        oxc_span::SourceType::tsx()
-    } else {
-        oxc_span::SourceType::ts()
+        Some("tsx") => oxc_span::SourceType::tsx(),
+        Some("js" | "jsx") => oxc_span::SourceType::jsx(),
+        _ => oxc_span::SourceType::ts(),
     };
     let host_specifiers = facts.collect_occurrences(&virtual_file.content, source_type);
     {

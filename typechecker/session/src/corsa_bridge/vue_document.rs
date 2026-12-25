@@ -61,7 +61,7 @@ impl CorsaBridge {
         .await
     }
 
-    /// Generate, sync, and return the canonical `.vue.{ts,tsx}` document used
+    /// Generate, sync, and return the canonical `.vue.{ts,tsx,js,jsx}` document used
     /// for editor diagnostics, hover, definition, references, and rename.
     pub async fn open_vue_virtual_document(
         &self,

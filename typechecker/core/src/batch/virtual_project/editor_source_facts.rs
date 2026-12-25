@@ -98,13 +98,13 @@ impl VirtualProject {
 }
 
 pub(super) fn walked_source_type(virtual_path: &Path) -> SourceType {
-    if virtual_path
+    match virtual_path
         .extension()
-        .is_some_and(|extension| extension == "tsx")
+        .and_then(|extension| extension.to_str())
     {
-        SourceType::tsx()
-    } else {
-        SourceType::ts()
+        Some("tsx") => SourceType::tsx(),
+        Some("js" | "jsx") => SourceType::jsx(),
+        _ => SourceType::ts(),
     }
 }
 
