@@ -264,8 +264,7 @@ This project draws inspiration from [Volar.js](https://github.com/volarjs/volar.
   real-project compatibility checks.
 
 - **[Mates Inc.](https://eng.mates.education/)**<br />
-  Giving ubugeeei, its employee, the income and stability to live on, and adopting Vize in the build
-  for the company's engineering website.
+  Giving ubugeeei, its employee, the income and stability to live on, and adopting Vize.
 
 - **Anthropic**, through [Claude for Open Source](https://claude.com/contact-sales/claude-for-oss)<br />
   Supporting Vize's ongoing open-source development.
