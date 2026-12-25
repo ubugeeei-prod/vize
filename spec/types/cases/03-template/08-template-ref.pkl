@@ -1,0 +1,72 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Elements` {
+    `101 useTemplateRef` =
+      """
+      <script setup lang="ts">
+      import { useTemplateRef } from "vue"
+
+      const input = useTemplateRef("input")
+      //    ^?
+      </script>
+
+      <template>
+        <input ref="input" />
+      </template>
+      """
+
+    `102 a ref with the name` =
+      """
+      <script setup lang="ts">
+      import { ref } from "vue"
+
+      const canvas = ref<HTMLCanvasElement>()
+      //    ^?
+      </script>
+
+      <template>
+        <canvas ref="canvas" />
+      </template>
+      """
+
+    `103 in a loop` =
+      """
+      <script setup lang="ts">
+      import { useTemplateRef } from "vue"
+
+      const items = useTemplateRef("items")
+      //    ^?
+      </script>
+
+      <template>
+        <li v-for="n in 3" ref="items">{{ n }}</li>
+      </template>
+      """
+
+    `104 $refs` =
+      """
+      <template>
+        <input ref="field" />
+        <p>{{ $refs.field }}</p>
+        <!--        ^? -->
+      </template>
+      """
+  }
+
+  `9 Errors` {
+    `901 name that is not in the template` =
+      """
+      <script setup lang="ts">
+      import { useTemplateRef } from "vue"
+
+      const field = useTemplateRef("filed")
+      field.value.focus()
+      </script>
+
+      <template>
+        <input ref="field" />
+      </template>
+      """
+  }
+}

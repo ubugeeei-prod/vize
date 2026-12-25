@@ -1,0 +1,188 @@
+[
+  {
+    "id": "expression-101",
+    "group": "Unwrapping",
+    "name": "a top-level ref is unwrapped",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\n\nconst count = ref(0)\n</script>\n\n<template>\n  <p>{{ count }}</p>\n  <!--  ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "count",
+        "type": "number",
+        "start": 103,
+        "end": 108
+      }
+    ]
+  },
+  {
+    "id": "expression-102",
+    "group": "Unwrapping",
+    "name": "a ref in a plain object is not",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\n\nconst state = { count: ref(0) }\n</script>\n\n<template>\n  <p>{{ state.count }}</p>\n  <!--        ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "count",
+        "type": "Ref<number, number>",
+        "start": 120,
+        "end": 125
+      }
+    ]
+  },
+  {
+    "id": "expression-103",
+    "group": "Unwrapping",
+    "name": "a computed is unwrapped",
+    "input": "<script setup lang=\"ts\">\nimport { computed } from \"vue\"\n\nconst name = computed(() => \"a\")\n</script>\n\n<template>\n  <p>{{ name }}</p>\n  <!--  ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "name",
+        "type": "string",
+        "start": 120,
+        "end": 124
+      }
+    ]
+  },
+  {
+    "id": "expression-104",
+    "group": "Unwrapping",
+    "name": "a shallowRef is unwrapped",
+    "input": "<script setup lang=\"ts\">\nimport { shallowRef } from \"vue\"\n\nconst user = shallowRef<{ name: string }>()\n</script>\n\n<template>\n  <p>{{ user?.name }}</p>\n  <!--  ^?    ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "user",
+        "type": "{ name: string; } | undefined",
+        "start": 133,
+        "end": 137
+      },
+      {
+        "name": "name",
+        "type": "string | undefined",
+        "start": 139,
+        "end": 143
+      }
+    ]
+  },
+  {
+    "id": "expression-201",
+    "group": "What a template can see",
+    "name": "props by name",
+    "input": "<script setup lang=\"ts\">\ndefineProps<{ size?: number }>()\n</script>\n\n<template>\n  <p>{{ size }}</p>\n  <!--  ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "size",
+        "type": "number | undefined",
+        "start": 88,
+        "end": 92
+      }
+    ]
+  },
+  {
+    "id": "expression-202",
+    "group": "What a template can see",
+    "name": "$props",
+    "input": "<script setup lang=\"ts\">\ndefineProps<{ size?: number }>()\n</script>\n\n<template>\n  <p>{{ $props.size }}</p>\n  <!--         ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "size",
+        "type": "number | undefined",
+        "start": 95,
+        "end": 99
+      }
+    ]
+  },
+  {
+    "id": "expression-203",
+    "group": "What a template can see",
+    "name": "$attrs",
+    "input": "<template>\n  <p>{{ $attrs.id }}</p>\n  <!--         ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "id",
+        "type": "unknown",
+        "start": 26,
+        "end": 28
+      }
+    ]
+  },
+  {
+    "id": "expression-204",
+    "group": "What a template can see",
+    "name": "$emit",
+    "input": "<script setup lang=\"ts\">\ndefineEmits<{ open: [id: number] }>()\n</script>\n\n<template>\n  <button @click=\"$emit('open', 1)\">Open</button>\n  <!--            ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "$emit",
+        "type": "(evt: \"open\", id: number) => void",
+        "start": 103,
+        "end": 108
+      }
+    ]
+  },
+  {
+    "id": "expression-205",
+    "group": "What a template can see",
+    "name": "a type assertion",
+    "input": "<script setup lang=\"ts\">\nconst value: unknown = \"a\"\n</script>\n\n<template>\n  <p :title=\"(value as string)\">{{ (value as string).length }}</p>\n  <!--                                               ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "length",
+        "type": "number",
+        "start": 127,
+        "end": 133
+      }
+    ]
+  },
+  {
+    "id": "expression-901",
+    "group": "Errors",
+    "name": "name that does not exist",
+    "input": "<template>\n  <p>{{ missing }}</p>\n</template>",
+    "errors": [
+      {
+        "code": "TS2339",
+        "message": "Property 'missing' does not exist on type 'ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, {}, {}, \"\", {}, any>'.",
+        "start": 19,
+        "end": 26
+      }
+    ],
+    "types": []
+  },
+  {
+    "id": "expression-902",
+    "group": "Errors",
+    "name": "property that does not exist",
+    "input": "<script setup lang=\"ts\">\nconst user = { name: \"Evan\" }\n</script>\n\n<template>\n  <p>{{ user.nmae }}</p>\n</template>",
+    "errors": [
+      {
+        "code": "TS2339",
+        "message": "Property 'nmae' does not exist on type '{ name: string; }'.",
+        "start": 90,
+        "end": 94
+      }
+    ],
+    "types": []
+  },
+  {
+    "id": "expression-903",
+    "group": "Errors",
+    "name": "value that can be undefined",
+    "input": "<script setup lang=\"ts\">\ndefineProps<{ user?: { name: string } }>()\n</script>\n\n<template>\n  <p>{{ user.name }}</p>\n</template>",
+    "errors": [
+      {
+        "code": "TS18048",
+        "message": "'__VLS_ctx.user' is possibly 'undefined'.",
+        "start": 98,
+        "end": 102
+      }
+    ],
+    "types": []
+  }
+]

@@ -1,0 +1,63 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 emit` {
+    `101 names only` =
+      """
+      <script setup lang="ts">
+      const emit = defineEmits(["open", "close"])
+      //    ^?
+      </script>
+      """
+
+    `102 validators` =
+      """
+      <script setup lang="ts">
+      const emit = defineEmits({ open: (id: number) => id > 0 })
+      //    ^?
+      </script>
+      """
+
+    `103 call signatures` =
+      """
+      <script setup lang="ts">
+      const emit = defineEmits<{ (event: "open", id: number): void; (event: "close"): void }>()
+      //    ^?
+      </script>
+      """
+
+    `104 tuples` =
+      """
+      <script setup lang="ts">
+      const emit = defineEmits<{ open: [id: number]; close: [] }>()
+      //    ^?
+      </script>
+      """
+  }
+
+  `9 Errors` {
+    `901 event that is not declared` =
+      """
+      <script setup lang="ts">
+      const emit = defineEmits<{ open: []; save: [] }>()
+      emit("close")
+      </script>
+      """
+
+    `902 argument of another type` =
+      """
+      <script setup lang="ts">
+      const emit = defineEmits<{ open: [id: number] }>()
+      emit("open", "one")
+      </script>
+      """
+
+    `903 missing argument` =
+      """
+      <script setup lang="ts">
+      const emit = defineEmits<{ open: [id: number] }>()
+      emit("open")
+      </script>
+      """
+  }
+}

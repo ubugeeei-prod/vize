@@ -1,0 +1,110 @@
+[
+  {
+    "id": "generic-101",
+    "group": "Type parameters",
+    "name": "inferred from a prop",
+    "input": "<script setup lang=\"ts\">\nimport List from \"./List.vue\"\n\nconst users = [{ name: \"Evan\" }]\n</script>\n\n<template>\n  <List :items=\"users\" @select=\"(item) => item.name\" />\n  <!--                           ^? -->\n</template>",
+    "files": {
+      "List.vue": "<script setup lang=\"ts\" generic=\"T\">\ndefineProps<{ items: T[] }>()\ndefineEmits<{ select: [item: T] }>()\n</script>"
+    },
+    "errors": [],
+    "types": [
+      {
+        "name": "item",
+        "type": "{ name: string; }",
+        "start": 144,
+        "end": 148
+      }
+    ]
+  },
+  {
+    "id": "generic-102",
+    "group": "Type parameters",
+    "name": "with a constraint",
+    "input": "<script setup lang=\"ts\">\nimport Field from \"./Field.vue\"\n</script>\n\n<template>\n  <Field name=\"size\" :value=\"1\" @change=\"(value) => value\" />\n  <!--                                    ^? -->\n</template>",
+    "files": {
+      "Field.vue": "<script setup lang=\"ts\" generic=\"T extends string | number\">\ndefineProps<{ name: string; value: T }>()\ndefineEmits<{ change: [value: T] }>()\n</script>"
+    },
+    "errors": [],
+    "types": [
+      {
+        "name": "value",
+        "type": "1",
+        "start": 121,
+        "end": 126
+      }
+    ]
+  },
+  {
+    "id": "generic-103",
+    "group": "Type parameters",
+    "name": "in the props of a slot",
+    "input": "<script setup lang=\"ts\">\nimport List from \"./List.vue\"\n</script>\n\n<template>\n  <List :items=\"[1, 2]\" v-slot=\"{ item }\">{{ item }}</List>\n  <!--                            ^? -->\n</template>",
+    "files": {
+      "List.vue": "<script setup lang=\"ts\" generic=\"T\">\ndefineProps<{ items: T[] }>()\ndefineSlots<{ default(props: { item: T }): any }>()\n</script>"
+    },
+    "errors": [],
+    "types": [
+      {
+        "name": "item",
+        "type": "number",
+        "start": 111,
+        "end": 115
+      }
+    ]
+  },
+  {
+    "id": "generic-104",
+    "group": "Type parameters",
+    "name": "one parameter depends on another",
+    "input": "<script setup lang=\"ts\">\nimport Pick from \"./Pick.vue\"\n\nconst user = { name: \"Evan\", age: 20 }\n</script>\n\n<template>\n  <Pick :from=\"user\" field=\"age\" @pick=\"(value) => value\" />\n  <!--                                   ^? -->\n</template>",
+    "files": {
+      "Pick.vue": "<script setup lang=\"ts\" generic=\"T extends object, K extends keyof T\">\ndefineProps<{ from: T; field: K }>()\ndefineEmits<{ pick: [value: T[K]] }>()\n</script>"
+    },
+    "errors": [],
+    "types": [
+      {
+        "name": "value",
+        "type": "number",
+        "start": 158,
+        "end": 163
+      }
+    ]
+  },
+  {
+    "id": "generic-901",
+    "group": "Errors",
+    "name": "argument outside the constraint",
+    "input": "<script setup lang=\"ts\">\nimport Field from \"./Field.vue\"\n</script>\n\n<template>\n  <Field :value=\"true\" />\n</template>",
+    "files": {
+      "Field.vue": "<script setup lang=\"ts\" generic=\"T extends string | number\">\ndefineProps<{ value: T }>()\n</script>"
+    },
+    "errors": [
+      {
+        "code": "TS2322",
+        "message": "Type 'boolean' is not assignable to type 'string | number'.",
+        "start": 89,
+        "end": 94
+      }
+    ],
+    "types": []
+  },
+  {
+    "id": "generic-902",
+    "group": "Errors",
+    "name": "key that does not exist",
+    "input": "<script setup lang=\"ts\">\nimport Pick from \"./Pick.vue\"\n\nconst user = { name: \"Evan\" }\n</script>\n\n<template>\n  <Pick :from=\"user\" field=\"age\" />\n</template>",
+    "files": {
+      "Pick.vue": "<script setup lang=\"ts\" generic=\"T extends object, K extends keyof T\">\ndefineProps<{ from: T; field: K }>()\n</script>"
+    },
+    "errors": [
+      {
+        "code": "TS2322",
+        "message": "Type '\"age\"' is not assignable to type '\"name\"'.",
+        "start": 129,
+        "end": 134
+      }
+    ],
+    "types": []
+  }
+]

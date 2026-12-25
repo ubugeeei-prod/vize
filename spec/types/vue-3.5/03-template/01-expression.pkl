@@ -1,0 +1,156 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/03-template/01-expression.pkl")
+
+results {
+  // a top-level ref is unwrapped
+  `expression-101` {
+    types {
+      new {
+        name = "count"
+        type = "number"
+        start = 103
+        end = 108
+      }
+    }
+  }
+
+  // a ref in a plain object is not
+  `expression-102` {
+    types {
+      new {
+        name = "count"
+        type = "Ref<number, number>"
+        start = 120
+        end = 125
+      }
+    }
+  }
+
+  // a computed is unwrapped
+  `expression-103` {
+    types {
+      new {
+        name = "name"
+        type = "string"
+        start = 120
+        end = 124
+      }
+    }
+  }
+
+  // a shallowRef is unwrapped
+  `expression-104` {
+    types {
+      new {
+        name = "user"
+        type = "{ name: string; } | undefined"
+        start = 133
+        end = 137
+      }
+      new {
+        name = "name"
+        type = "string | undefined"
+        start = 139
+        end = 143
+      }
+    }
+  }
+
+  // props by name
+  `expression-201` {
+    types {
+      new {
+        name = "size"
+        type = "number | undefined"
+        start = 88
+        end = 92
+      }
+    }
+  }
+
+  // $props
+  `expression-202` {
+    types {
+      new {
+        name = "size"
+        type = "number | undefined"
+        start = 95
+        end = 99
+      }
+    }
+  }
+
+  // $attrs
+  `expression-203` {
+    types {
+      new {
+        name = "id"
+        type = "unknown"
+        start = 26
+        end = 28
+      }
+    }
+  }
+
+  // $emit
+  `expression-204` {
+    types {
+      new {
+        name = "$emit"
+        type = #"(evt: "open", id: number) => void"#
+        start = 103
+        end = 108
+      }
+    }
+  }
+
+  // a type assertion
+  `expression-205` {
+    types {
+      new {
+        name = "length"
+        type = "number"
+        start = 127
+        end = 133
+      }
+    }
+  }
+
+  // name that does not exist
+  `expression-901` {
+    errors {
+      new {
+        code = "TS2339"
+        message = #"Property 'missing' does not exist on type 'ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, {}, {}, "", {}, any>'."#
+        start = 19
+        end = 26
+      }
+    }
+  }
+
+  // property that does not exist
+  `expression-902` {
+    errors {
+      new {
+        code = "TS2339"
+        message = "Property 'nmae' does not exist on type '{ name: string; }'."
+        start = 90
+        end = 94
+      }
+    }
+  }
+
+  // value that can be undefined
+  `expression-903` {
+    errors {
+      new {
+        code = "TS18048"
+        message = "'__VLS_ctx.user' is possibly 'undefined'."
+        start = 98
+        end = 102
+      }
+    }
+  }
+}

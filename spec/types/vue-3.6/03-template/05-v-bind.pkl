@@ -1,0 +1,2 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../vue-3.5/03-template/05-v-bind.pkl"

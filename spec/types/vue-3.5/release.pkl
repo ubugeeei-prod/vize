@@ -1,0 +1,7 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+/// The exact releases the results of Vue 3.5 come from.
+vue = "3.5.43"
+
+`vue-tsc` = "3.3.14"
+
+typescript = "6.0.3"

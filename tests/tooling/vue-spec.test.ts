@@ -39,7 +39,7 @@ const results = new Map(
 );
 const all = [...results].flatMap(([output, cases]) => cases.map((item) => ({ output, item })));
 
-test("the compiler spec is what the official compilers return today", () => {
+test("the Vue spec is what the official tools return today", () => {
   assert.equal(generateVueSpec(["--check"]), 0);
 });
 

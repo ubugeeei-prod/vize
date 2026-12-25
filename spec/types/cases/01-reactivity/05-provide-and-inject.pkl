@@ -1,0 +1,80 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 inject` {
+    `101 inject with a typed key` =
+      """
+      <script setup lang="ts">
+      import { inject, type InjectionKey } from "vue"
+
+      const key: InjectionKey<number> = Symbol()
+      const width = inject(key)
+      //    ^?
+      </script>
+      """
+
+    `102 inject with a default` =
+      """
+      <script setup lang="ts">
+      import { inject, type InjectionKey } from "vue"
+
+      const key: InjectionKey<number> = Symbol()
+      const width = inject(key, 0)
+      //    ^?
+      </script>
+      """
+
+    `103 inject with a factory` =
+      """
+      <script setup lang="ts">
+      import { inject, type InjectionKey } from "vue"
+
+      const key: InjectionKey<{ width: number }> = Symbol()
+      const size = inject(key, () => ({ width: 0 }), true)
+      //    ^?
+      </script>
+      """
+
+    `104 inject with a string key` =
+      """
+      <script setup lang="ts">
+      import { inject } from "vue"
+
+      const width = inject("width")
+      //    ^?
+      </script>
+      """
+
+    `105 inject with a string key and a type` =
+      """
+      <script setup lang="ts">
+      import { inject } from "vue"
+
+      const width = inject<number>("width")
+      //    ^?
+      </script>
+      """
+  }
+
+  `9 Errors` {
+    `901 provide another type` =
+      """
+      <script setup lang="ts">
+      import { type InjectionKey, provide } from "vue"
+
+      const key: InjectionKey<number> = Symbol()
+      provide(key, "wide")
+      </script>
+      """
+
+    `902 default of another type` =
+      """
+      <script setup lang="ts">
+      import { inject, type InjectionKey } from "vue"
+
+      const key: InjectionKey<number> = Symbol()
+      const width: number = inject(key, "wide")
+      </script>
+      """
+  }
+}

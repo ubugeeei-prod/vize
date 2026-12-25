@@ -1,0 +1,125 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Sources` {
+    `101 a ref` =
+      """
+      <script setup lang="ts">
+      import { ref, watch } from "vue"
+
+      const count = ref(0)
+      watch(count, (value, before) => {})
+      //            ^?     ^?
+      </script>
+      """
+
+    `102 a getter` =
+      """
+      <script setup lang="ts">
+      import { reactive, watch } from "vue"
+
+      const state = reactive({ name: "a" })
+      watch(() => state.name, (value, before) => {})
+      //                       ^?     ^?
+      </script>
+      """
+
+    `103 several sources` =
+      """
+      <script setup lang="ts">
+      import { ref, watch } from "vue"
+
+      const count = ref(0)
+      const name = ref("a")
+      watch([count, () => name.value], ([a, b], [c, d]) => {})
+      //                                 ^? ^?   ^? ^?
+      </script>
+      """
+
+    `104 a reactive object` =
+      """
+      <script setup lang="ts">
+      import { reactive, watch } from "vue"
+
+      const state = reactive({ count: 0 })
+      watch(state, (value) => {})
+      //            ^?
+      </script>
+      """
+  }
+
+  `2 Options and callbacks` {
+    `201 the first old value of an immediate watcher` =
+      """
+      <script setup lang="ts">
+      import { ref, watch } from "vue"
+
+      const count = ref(0)
+      watch(count, (value, before) => {}, { immediate: true })
+      //            ^?     ^?
+      </script>
+      """
+
+    `202 the old values of immediate watchers of several sources` =
+      """
+      <script setup lang="ts">
+      import { ref, watch } from "vue"
+
+      watch([ref(0), ref("a")], (value, [a, b]) => {}, { immediate: true })
+      //                                 ^? ^?
+      </script>
+      """
+
+    `203 cleanup` =
+      """
+      <script setup lang="ts">
+      import { ref, watch } from "vue"
+
+      watch(ref(0), (value, before, onCleanup) => {
+      //                            ^?
+        onCleanup(() => {})
+      })
+      </script>
+      """
+
+    `204 the handle of a watcher` =
+      """
+      <script setup lang="ts">
+      import { ref, watch } from "vue"
+
+      const handle = watch(ref(0), () => {})
+      //    ^?
+      </script>
+      """
+
+    `205 watchEffect` =
+      """
+      <script setup lang="ts">
+      import { watchEffect } from "vue"
+
+      const stop = watchEffect((onCleanup) => {})
+      //    ^?                  ^?
+      </script>
+      """
+  }
+
+  `9 Errors` {
+    `901 a number is not a source` =
+      """
+      <script setup lang="ts">
+      import { watch } from "vue"
+
+      watch(1, () => {})
+      </script>
+      """
+
+    `902 unknown flush timing` =
+      """
+      <script setup lang="ts">
+      import { ref, watch } from "vue"
+
+      watch(ref(0), () => {}, { flush: "later" })
+      </script>
+      """
+  }
+}

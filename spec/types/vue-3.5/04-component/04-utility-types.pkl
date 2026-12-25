@@ -1,0 +1,84 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/04-component/04-utility-types.pkl")
+
+results {
+  // ExtractPropTypes
+  `utility-types-101` {
+    types {
+      new {
+        name = "name"
+        type = "string"
+        start = 231
+        end = 235
+      }
+      new {
+        name = "size"
+        type = "number | undefined"
+        start = 264
+        end = 268
+      }
+    }
+  }
+
+  // ExtractPublicPropTypes
+  `utility-types-102` {
+    types {
+      new {
+        name = "size"
+        type = "number | undefined"
+        start = 197
+        end = 201
+      }
+    }
+  }
+
+  // the props of a component
+  `utility-types-103` {
+    types {
+      new {
+        name = "size"
+        type = "number"
+        start = 122
+        end = 126
+      }
+    }
+  }
+
+  // ComponentPublicInstance
+  `utility-types-201` {
+    types {
+      new {
+        name = "size"
+        type = "number"
+        start = 149
+        end = 153
+      }
+      new {
+        name = "element"
+        type = "any"
+        start = 185
+        end = 192
+      }
+    }
+  }
+
+  // FunctionalComponent
+  `utility-types-202` {
+    types {
+      new {
+        name = "props"
+        type = "{ href: string; } & {}"
+        start = 126
+        end = 131
+      }
+      new {
+        name = "slots"
+        type = "Readonly<InternalSlots>"
+        start = 135
+        end = 140
+      }
+    }
+  }
+}

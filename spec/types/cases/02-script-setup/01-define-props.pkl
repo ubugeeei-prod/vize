@@ -1,0 +1,189 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Runtime declaration` {
+    `101 names only` =
+      """
+      <script setup lang="ts">
+      const props = defineProps(["size"])
+      const size = props.size
+      //    ^?
+      </script>
+      """
+
+    `102 constructors` =
+      """
+      <script setup lang="ts">
+      const props = defineProps({ size: Number, name: { type: String, required: true } })
+      const size = props.size
+      //    ^?
+      const name = props.name
+      //    ^?
+      </script>
+      """
+
+    `103 several constructors` =
+      """
+      <script setup lang="ts">
+      const props = defineProps({ size: [Number, String] })
+      const size = props.size
+      //    ^?
+      </script>
+      """
+
+    `104 PropType` =
+      """
+      <script setup lang="ts">
+      import type { PropType } from "vue"
+
+      const props = defineProps({ size: { type: String as PropType<"s" | "l">, required: true } })
+      const size = props.size
+      //    ^?
+      </script>
+      """
+
+    `105 default makes a prop present` =
+      """
+      <script setup lang="ts">
+      const props = defineProps({ size: { type: Number, default: 1 } })
+      const size = props.size
+      //    ^?
+      </script>
+      """
+
+    `106 a boolean prop is never undefined` =
+      """
+      <script setup lang="ts">
+      const props = defineProps({ open: Boolean })
+      const open = props.open
+      //    ^?
+      </script>
+      """
+
+    `107 null accepts anything` =
+      """
+      <script setup lang="ts">
+      const props = defineProps({ size: null })
+      const size = props.size
+      //    ^?
+      </script>
+      """
+  }
+
+  `2 Types` {
+    `201 type literal` =
+      """
+      <script setup lang="ts">
+      const props = defineProps<{ size: number; name?: string }>()
+      const size = props.size
+      //    ^?
+      const name = props.name
+      //    ^?
+      </script>
+      """
+
+    `202 interface` =
+      """
+      <script setup lang="ts">
+      interface Props {
+        tags: string[]
+      }
+      const props = defineProps<Props>()
+      const tags = props.tags
+      //    ^?
+      </script>
+      """
+
+    `203 an optional boolean is never undefined` =
+      """
+      <script setup lang="ts">
+      const props = defineProps<{ open?: boolean }>()
+      const open = props.open
+      //    ^?
+      </script>
+      """
+
+    `204 union of props` =
+      """
+      <script setup lang="ts">
+      const props = defineProps<{ kind: "link"; href: string } | { kind: "button" }>()
+      if (props.kind === "link") {
+        const href = props.href
+        //    ^?
+      }
+      </script>
+      """
+  }
+
+  `3 Defaults and destructuring` {
+    `301 withDefaults` =
+      """
+      <script setup lang="ts">
+      const props = withDefaults(defineProps<{ size?: number; name?: string }>(), { size: 1 })
+      const size = props.size
+      //    ^?
+      const name = props.name
+      //    ^?
+      </script>
+      """
+
+    `302 withDefaults with a factory` =
+      """
+      <script setup lang="ts">
+      const props = withDefaults(defineProps<{ tags?: string[] }>(), { tags: () => [] })
+      const tags = props.tags
+      //    ^?
+      </script>
+      """
+
+    `303 destructuring` =
+      """
+      <script setup lang="ts">
+      const { size, name } = defineProps<{ size: number; name?: string }>()
+      //      ^?    ^?
+      </script>
+      """
+
+    `304 destructuring with a default` =
+      """
+      <script setup lang="ts">
+      const { size = 1 } = defineProps<{ size?: number }>()
+      //      ^?
+      </script>
+      """
+
+    `305 the rest of the props` =
+      """
+      <script setup lang="ts">
+      const { size, ...rest } = defineProps<{ size: number; name: string }>()
+      const name = rest.name
+      //    ^?
+      </script>
+      """
+  }
+
+  `9 Errors` {
+    `901 write to a prop` =
+      """
+      <script setup lang="ts">
+      const props = defineProps<{ size: number }>()
+      props.size = 1
+      </script>
+      """
+
+    `902 default of another type` =
+      """
+      <script setup lang="ts">
+      withDefaults(defineProps<{ size?: number }>(), { size: "large" })
+      </script>
+      """
+
+    `903 prop that is not declared` =
+      """
+      <script setup lang="ts">
+      const props = defineProps<{ size: number }>()
+      props.name
+      </script>
+      """
+  }
+}

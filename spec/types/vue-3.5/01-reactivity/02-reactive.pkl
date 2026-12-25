@@ -1,0 +1,168 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/01-reactivity/02-reactive.pkl")
+
+results {
+  // reactive object
+  `reactive-101` {
+    types {
+      new {
+        name = "state"
+        type = "{ count: number; tags: string[]; }"
+        start = 63
+        end = 68
+      }
+    }
+  }
+
+  // reactive unwraps refs
+  `reactive-102` {
+    types {
+      new {
+        name = "count"
+        type = "number"
+        start = 137
+        end = 142
+      }
+      new {
+        name = "ok"
+        type = "boolean"
+        start = 172
+        end = 174
+      }
+    }
+  }
+
+  // reactive does not unwrap the items of an array
+  `reactive-103` {
+    types {
+      new {
+        name = "first"
+        type = "Ref<number, number>"
+        start = 100
+        end = 105
+      }
+    }
+  }
+
+  // reactive does not unwrap the values of a map
+  `reactive-104` {
+    types {
+      new {
+        name = "a"
+        type = "Ref<number, number> | undefined"
+        start = 115
+        end = 116
+      }
+    }
+  }
+
+  // reactive with an interface
+  `reactive-105` {
+    types {
+      new {
+        name = "user"
+        type = "{ name: string; } | null"
+        start = 161
+        end = 165
+      }
+    }
+  }
+
+  // shallowReactive does not unwrap
+  `reactive-201` {
+    types {
+      new {
+        name = "count"
+        type = "Ref<number, number>"
+        start = 136
+        end = 141
+      }
+    }
+  }
+
+  // readonly is deep
+  `reactive-202` {
+    types {
+      new {
+        name = "tags"
+        type = "readonly string[]"
+        start = 135
+        end = 139
+      }
+    }
+  }
+
+  // shallowReadonly keeps nested values writable
+  `reactive-203` {
+    types {
+      new {
+        name = "tags"
+        type = "string[]"
+        start = 129
+        end = 133
+      }
+    }
+  }
+
+  // toRaw
+  `reactive-204` {
+    types {
+      new {
+        name = "raw"
+        type = "{ count: number; }"
+        start = 70
+        end = 73
+      }
+    }
+  }
+
+  // markRaw keeps refs
+  `reactive-205` {
+    types {
+      new {
+        name = "count"
+        type = "Ref<number, number>"
+        start = 137
+        end = 142
+      }
+    }
+  }
+
+  // reactive of a number
+  `reactive-901` {
+    errors {
+      new {
+        code = "TS2345"
+        message = "Argument of type 'number' is not assignable to parameter of type 'object'."
+        start = 80
+        end = 81
+      }
+    }
+  }
+
+  // write to a readonly property
+  `reactive-902` {
+    errors {
+      new {
+        code = "TS2540"
+        message = "Cannot assign to 'count' because it is a read-only property."
+        start = 119
+        end = 124
+      }
+    }
+  }
+
+  // write to a shallowReadonly property
+  `reactive-903` {
+    errors {
+      new {
+        code = "TS2540"
+        message = "Cannot assign to 'count' because it is a read-only property."
+        start = 159
+        end = 164
+      }
+    }
+  }
+}

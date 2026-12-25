@@ -1,0 +1,159 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Elements` {
+    `101 a text input` =
+      """
+      <script setup lang="ts">
+      import { ref } from "vue"
+
+      const name = ref("")
+      </script>
+
+      <template>
+        <input v-model="name" />
+        <!--            ^? -->
+      </template>
+      """
+
+    `102 a checkbox with an array` =
+      """
+      <script setup lang="ts">
+      import { ref } from "vue"
+
+      const picked = ref<string[]>([])
+      </script>
+
+      <template>
+        <input v-model="picked" type="checkbox" value="a" />
+        <!--            ^? -->
+      </template>
+      """
+  }
+
+  `2 Components` {
+    `201 a model of the same type` {
+      input =
+        """
+        <script setup lang="ts">
+        import { ref } from "vue"
+        import Field from "./Field.vue"
+
+        const name = ref("")
+        </script>
+
+        <template>
+          <Field v-model="name" />
+          <!--            ^? -->
+        </template>
+        """
+      files {
+        `Field.vue` =
+          """
+          <script setup lang="ts">
+          const model = defineModel<string>()
+          </script>
+          """
+      }
+    }
+
+    `202 a named model` {
+      input =
+        """
+        <script setup lang="ts">
+        import { ref } from "vue"
+        import Field from "./Field.vue"
+
+        const title = ref("")
+        </script>
+
+        <template>
+          <Field v-model:title="title" />
+          <!--                  ^? -->
+        </template>
+        """
+      files {
+        `Field.vue` =
+          """
+          <script setup lang="ts">
+          const title = defineModel<string>("title")
+          </script>
+          """
+      }
+    }
+  }
+
+  `9 Errors` {
+    `901 a model of another type` {
+      input =
+        """
+        <script setup lang="ts">
+        import { ref } from "vue"
+        import Field from "./Field.vue"
+
+        const count = ref(0)
+        </script>
+
+        <template>
+          <Field v-model="count" />
+        </template>
+        """
+      files {
+        `Field.vue` =
+          """
+          <script setup lang="ts">
+          const model = defineModel<string>()
+          </script>
+          """
+      }
+    }
+
+    `902 a component without that model` {
+      input =
+        """
+        <script setup lang="ts">
+        import { ref } from "vue"
+        import Field from "./Field.vue"
+
+        const title = ref("")
+        </script>
+
+        <template>
+          <Field v-model:title="title" />
+        </template>
+        """
+      files {
+        `Field.vue` =
+          """
+          <script setup lang="ts">
+          const model = defineModel<string>()
+          </script>
+          """
+      }
+      options {
+        strictTemplates = true
+      }
+    }
+
+    `903 a missing required model` {
+      input =
+        """
+        <script setup lang="ts">
+        import Field from "./Field.vue"
+        </script>
+
+        <template>
+          <Field />
+        </template>
+        """
+      files {
+        `Field.vue` =
+          """
+          <script setup lang="ts">
+          const model = defineModel<string>({ required: true })
+          </script>
+          """
+      }
+    }
+  }
+}

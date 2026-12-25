@@ -1,0 +1,92 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 defineExpose` {
+    `101 what a parent sees` {
+      input =
+        """
+        <script setup lang="ts">
+        import { useTemplateRef } from "vue"
+        import Child from "./Child.vue"
+
+        const child = useTemplateRef("child")
+        const open = child.value?.open
+        //    ^?
+        const count = child.value?.count
+        //    ^?
+        </script>
+
+        <template>
+          <Child ref="child" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup lang="ts">
+          import { ref } from "vue"
+
+          const count = ref(0)
+          const open = (id: number) => {}
+          defineExpose({ count, open })
+          </script>
+          """
+      }
+    }
+
+    `102 props are always exposed` {
+      input =
+        """
+        <script setup lang="ts">
+        import { useTemplateRef } from "vue"
+        import Child from "./Child.vue"
+
+        const child = useTemplateRef("child")
+        const size = child.value?.size
+        //    ^?
+        </script>
+
+        <template>
+          <Child ref="child" :size="1" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup lang="ts">
+          defineProps<{ size: number }>()
+          </script>
+          """
+      }
+    }
+  }
+
+  `9 Errors` {
+    `901 what is not exposed is private` {
+      input =
+        """
+        <script setup lang="ts">
+        import { useTemplateRef } from "vue"
+        import Child from "./Child.vue"
+
+        const child = useTemplateRef("child")
+        child.value?.count
+        </script>
+
+        <template>
+          <Child ref="child" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup lang="ts">
+          import { ref } from "vue"
+
+          const count = ref(0)
+          </script>
+          """
+      }
+    }
+  }
+}

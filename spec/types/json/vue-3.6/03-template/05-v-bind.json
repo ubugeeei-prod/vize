@@ -1,0 +1,89 @@
+[
+  {
+    "id": "v-bind-101",
+    "group": "Elements",
+    "name": "class and style take several forms",
+    "input": "<template>\n  <p :class=\"['a', { b: true }]\" :style=\"[{ color: 'red' }, 'top: 0']\" />\n</template>",
+    "errors": [],
+    "types": []
+  },
+  {
+    "id": "v-bind-102",
+    "group": "Elements",
+    "name": "data and aria attributes",
+    "input": "<template>\n  <p :data-id=\"1\" :aria-hidden=\"true\" />\n</template>",
+    "errors": [],
+    "types": []
+  },
+  {
+    "id": "v-bind-103",
+    "group": "Elements",
+    "name": "same-name shorthand",
+    "input": "<script setup lang=\"ts\">\nconst title = \"a\"\n</script>\n\n<template>\n  <p :title />\n</template>",
+    "errors": [],
+    "types": []
+  },
+  {
+    "id": "v-bind-901",
+    "group": "Errors",
+    "name": "attribute of another type",
+    "input": "<template>\n  <a :href=\"1\">Vue</a>\n</template>",
+    "errors": [
+      {
+        "code": "TS2322",
+        "message": "Type 'number' is not assignable to type 'string'.",
+        "start": 17,
+        "end": 21
+      }
+    ],
+    "types": []
+  },
+  {
+    "id": "v-bind-902",
+    "group": "Errors",
+    "name": "unknown value of an attribute",
+    "input": "<template>\n  <button :type=\"'link'\" />\n</template>",
+    "errors": [
+      {
+        "code": "TS2322",
+        "message": "Type '\"link\"' is not assignable to type '\"button\" | \"reset\" | \"submit\" | undefined'.",
+        "start": 22,
+        "end": 26
+      }
+    ],
+    "types": []
+  },
+  {
+    "id": "v-bind-903",
+    "group": "Errors",
+    "name": "unknown attribute",
+    "input": "<template>\n  <p :colour=\"'red'\" />\n</template>",
+    "options": {
+      "strictTemplates": true
+    },
+    "errors": [
+      {
+        "code": "TS2561",
+        "message": "Object literal may only specify known properties, but 'colour' does not exist in type 'HTMLAttributes & ReservedProps'. Did you mean to write 'color'?",
+        "start": 17,
+        "end": 23
+      }
+    ],
+    "types": []
+  },
+  {
+    "id": "v-bind-904",
+    "group": "Errors",
+    "name": "style property of another type",
+    "input": "<template>\n  <p :style=\"{ position: 'middle' }\" />\n</template>",
+    "errors": [
+      {
+        "code": "TS2345",
+        "message": "Argument of type '{ style: { position: \"middle\"; }; }' is not assignable to parameter of type 'HTMLAttributes & ReservedProps & Record<string, unknown>'.",
+        "start": 14,
+        "end": 15
+      }
+    ],
+    "types": []
+  }
+]

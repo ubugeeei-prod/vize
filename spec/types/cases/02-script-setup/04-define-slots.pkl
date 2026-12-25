@@ -1,0 +1,66 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 defineSlots` {
+    `101 props of a slot` =
+      """
+      <script setup lang="ts">
+      const slots = defineSlots<{ default(props: { item: string }): any }>()
+      const slot = slots.default
+      //    ^?
+      </script>
+      """
+
+    `102 optional slot` =
+      """
+      <script setup lang="ts">
+      const slots = defineSlots<{ footer?(props: { year: number }): any }>()
+      const slot = slots.footer
+      //    ^?
+      </script>
+      """
+
+    `103 slots of any name` =
+      """
+      <script setup lang="ts">
+      const slots = defineSlots<{ [name: string]: (props: { index: number }) => any }>()
+      const slot = slots.anything
+      //    ^?
+      </script>
+      """
+
+    `104 useSlots` =
+      """
+      <script setup lang="ts">
+      import { useSlots } from "vue"
+
+      const slots = useSlots()
+      //    ^?
+      </script>
+      """
+  }
+
+  `9 Errors` {
+    `901 slot outlet with a prop of another type` =
+      """
+      <script setup lang="ts">
+      defineSlots<{ default(props: { item: string }): any }>()
+      </script>
+
+      <template>
+        <slot :item="1" />
+      </template>
+      """
+
+    `902 slot outlet without a prop` =
+      """
+      <script setup lang="ts">
+      defineSlots<{ default(props: { item: string }): any }>()
+      </script>
+
+      <template>
+        <slot />
+      </template>
+      """
+  }
+}

@@ -1,0 +1,371 @@
+[
+  {
+    "id": "ref-101",
+    "group": "ref",
+    "name": "ref of a number",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\n\nconst count = ref(0)\n//    ^?\nconst value = count.value\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "count",
+        "type": "Ref<number, number>",
+        "start": 58,
+        "end": 63
+      },
+      {
+        "name": "value",
+        "type": "number",
+        "start": 88,
+        "end": 93
+      }
+    ]
+  },
+  {
+    "id": "ref-102",
+    "group": "ref",
+    "name": "ref with a type argument",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\n\nconst id = ref<string | number>(\"a\")\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "id",
+        "type": "Ref<string | number, string | number>",
+        "start": 58,
+        "end": 60
+      }
+    ]
+  },
+  {
+    "id": "ref-103",
+    "group": "ref",
+    "name": "ref without a value can be undefined",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\n\nconst name = ref<string>()\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "name",
+        "type": "Ref<string | undefined, string | undefined>",
+        "start": 58,
+        "end": 62
+      }
+    ]
+  },
+  {
+    "id": "ref-104",
+    "group": "ref",
+    "name": "ref without a type or a value",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\n\nconst anything = ref()\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "anything",
+        "type": "Ref<any, any>",
+        "start": 58,
+        "end": 66
+      }
+    ]
+  },
+  {
+    "id": "ref-105",
+    "group": "ref",
+    "name": "ref of an object unwraps the refs in it",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\n\nconst user = ref({ name: \"Evan\", age: ref(20) })\nconst age = user.value.age\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "age",
+        "type": "number",
+        "start": 107,
+        "end": 110
+      }
+    ]
+  },
+  {
+    "id": "ref-106",
+    "group": "ref",
+    "name": "ref of a ref is that ref",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\n\nconst inner = ref(1)\nconst outer = ref(inner)\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "outer",
+        "type": "Ref<number, number>",
+        "start": 79,
+        "end": 84
+      }
+    ]
+  },
+  {
+    "id": "ref-107",
+    "group": "ref",
+    "name": "ref of an array does not unwrap its items",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\n\nconst list = ref([ref(1)])\nconst first = list.value[0]\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "first",
+        "type": "Ref<number, number>",
+        "start": 85,
+        "end": 90
+      }
+    ]
+  },
+  {
+    "id": "ref-201",
+    "group": "Other refs",
+    "name": "shallowRef",
+    "input": "<script setup lang=\"ts\">\nimport { shallowRef } from \"vue\"\n\nconst user = shallowRef({ name: \"Evan\" })\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "user",
+        "type": "ShallowRef<{ name: string; }, { name: string; }>",
+        "start": 65,
+        "end": 69
+      }
+    ]
+  },
+  {
+    "id": "ref-202",
+    "group": "Other refs",
+    "name": "shallowRef does not unwrap",
+    "input": "<script setup lang=\"ts\">\nimport { ref, shallowRef } from \"vue\"\n\nconst user = shallowRef({ age: ref(20) })\nconst age = user.value.age\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "age",
+        "type": "Ref<number, number>",
+        "start": 112,
+        "end": 115
+      }
+    ]
+  },
+  {
+    "id": "ref-203",
+    "group": "Other refs",
+    "name": "customRef",
+    "input": "<script setup lang=\"ts\">\nimport { customRef } from \"vue\"\n\nconst text = customRef((track, trigger) => ({\n//    ^?\n  get: () => \"a\",\n  set: (value) => trigger(),\n  //    ^?\n}))\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "text",
+        "type": "Ref<string, unknown>",
+        "start": 64,
+        "end": 68
+      },
+      {
+        "name": "value",
+        "type": "unknown",
+        "start": 139,
+        "end": 144
+      }
+    ]
+  },
+  {
+    "id": "ref-204",
+    "group": "Other refs",
+    "name": "toRef of a property",
+    "input": "<script setup lang=\"ts\">\nimport { reactive, toRef } from \"vue\"\n\nconst state = reactive({ count: 0, name: \"a\" })\nconst count = toRef(state, \"count\")\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "count",
+        "type": "Ref<number, number>",
+        "start": 118,
+        "end": 123
+      }
+    ]
+  },
+  {
+    "id": "ref-205",
+    "group": "Other refs",
+    "name": "toRef of a getter is read-only",
+    "input": "<script setup lang=\"ts\">\nimport { reactive, toRef } from \"vue\"\n\nconst state = reactive({ count: 0 })\nconst count = toRef(() => state.count)\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "count",
+        "type": "Readonly<Ref<number, number>>",
+        "start": 107,
+        "end": 112
+      }
+    ]
+  },
+  {
+    "id": "ref-206",
+    "group": "Other refs",
+    "name": "toRef of an optional property with a default",
+    "input": "<script setup lang=\"ts\">\nimport { reactive, toRef } from \"vue\"\n\nconst state = reactive<{ name?: string }>({})\nconst name = toRef(state, \"name\", \"none\")\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "name",
+        "type": "Ref<string, string>",
+        "start": 116,
+        "end": 120
+      }
+    ]
+  },
+  {
+    "id": "ref-207",
+    "group": "Other refs",
+    "name": "toRefs",
+    "input": "<script setup lang=\"ts\">\nimport { reactive, toRefs } from \"vue\"\n\nconst { count, name } = toRefs(reactive({ count: 0, name: \"a\" }))\n//      ^?     ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "count",
+        "type": "Ref<number, number>",
+        "start": 73,
+        "end": 78
+      },
+      {
+        "name": "name",
+        "type": "Ref<string, string>",
+        "start": 80,
+        "end": 84
+      }
+    ]
+  },
+  {
+    "id": "ref-301",
+    "group": "Reading",
+    "name": "unref",
+    "input": "<script setup lang=\"ts\">\nimport { ref, unref } from \"vue\"\n\nconst plain = unref(ref(1))\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "plain",
+        "type": "number",
+        "start": 65,
+        "end": 70
+      }
+    ]
+  },
+  {
+    "id": "ref-302",
+    "group": "Reading",
+    "name": "unref of a value or a ref",
+    "input": "<script setup lang=\"ts\">\nimport { type MaybeRef, unref } from \"vue\"\n\ndeclare const width: MaybeRef<number>\nconst plain = unref(width)\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "plain",
+        "type": "number",
+        "start": 113,
+        "end": 118
+      }
+    ]
+  },
+  {
+    "id": "ref-303",
+    "group": "Reading",
+    "name": "toValue of a value, a ref or a getter",
+    "input": "<script setup lang=\"ts\">\nimport { type MaybeRefOrGetter, toValue } from \"vue\"\n\ndeclare const width: MaybeRefOrGetter<number>\nconst plain = toValue(width)\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "plain",
+        "type": "number",
+        "start": 131,
+        "end": 136
+      }
+    ]
+  },
+  {
+    "id": "ref-304",
+    "group": "Reading",
+    "name": "isRef narrows",
+    "input": "<script setup lang=\"ts\">\nimport { isRef, type Ref } from \"vue\"\n\ndeclare const width: number | Ref<number>\nif (isRef(width)) {\n  const found = width\n  //    ^?\n} else {\n  const found = width\n  //    ^?\n}\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "found",
+        "type": "Ref<number, number>",
+        "start": 134,
+        "end": 139
+      },
+      {
+        "name": "found",
+        "type": "number",
+        "start": 176,
+        "end": 181
+      }
+    ]
+  },
+  {
+    "id": "ref-305",
+    "group": "Reading",
+    "name": "readonly of a ref",
+    "input": "<script setup lang=\"ts\">\nimport { readonly, ref } from \"vue\"\n\nconst count = readonly(ref(0))\nconst value = count.value\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "value",
+        "type": "number",
+        "start": 99,
+        "end": 104
+      }
+    ]
+  },
+  {
+    "id": "ref-901",
+    "group": "Errors",
+    "name": "value of another type",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\n\nconst count = ref(0)\ncount.value = \"one\"\n</script>",
+    "errors": [
+      {
+        "code": "TS2322",
+        "message": "Type 'string' is not assignable to type 'number'.",
+        "start": 73,
+        "end": 84
+      }
+    ],
+    "types": []
+  },
+  {
+    "id": "ref-902",
+    "group": "Errors",
+    "name": "write to a readonly ref",
+    "input": "<script setup lang=\"ts\">\nimport { readonly, ref } from \"vue\"\n\nconst count = readonly(ref(0))\ncount.value = 1\n</script>",
+    "errors": [
+      {
+        "code": "TS2540",
+        "message": "Cannot assign to 'value' because it is a read-only property.",
+        "start": 99,
+        "end": 104
+      }
+    ],
+    "types": []
+  },
+  {
+    "id": "ref-903",
+    "group": "Errors",
+    "name": "write to the ref of a getter",
+    "input": "<script setup lang=\"ts\">\nimport { toRef } from \"vue\"\n\nconst count = toRef(() => 1)\ncount.value = 2\n</script>",
+    "errors": [
+      {
+        "code": "TS2540",
+        "message": "Cannot assign to 'value' because it is a read-only property.",
+        "start": 89,
+        "end": 94
+      }
+    ],
+    "types": []
+  },
+  {
+    "id": "ref-904",
+    "group": "Errors",
+    "name": "toRef of a property that does not exist",
+    "input": "<script setup lang=\"ts\">\nimport { reactive, toRef } from \"vue\"\n\nconst state = reactive({ count: 0 })\nconst name = toRef(state, \"name\")\n</script>",
+    "errors": [
+      {
+        "code": "TS2345",
+        "message": "Argument of type '\"name\"' is not assignable to parameter of type '\"count\"'.",
+        "start": 127,
+        "end": 133
+      }
+    ],
+    "types": []
+  }
+]

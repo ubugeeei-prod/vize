@@ -1,0 +1,108 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/01-reactivity/03-computed.pkl")
+
+results {
+  // computed from a getter
+  `computed-101` {
+    types {
+      new {
+        name = "double"
+        type = "ComputedRef<number>"
+        start = 89
+        end = 95
+      }
+    }
+  }
+
+  // writable computed
+  `computed-102` {
+    types {
+      new {
+        name = "text"
+        type = "WritableComputedRef<string, string>"
+        start = 89
+        end = 93
+      }
+      new {
+        name = "value"
+        type = "string"
+        start = 158
+        end = 163
+      }
+    }
+  }
+
+  // computed with a type argument
+  `computed-103` {
+    types {
+      new {
+        name = "id"
+        type = "ComputedRef<string | number>"
+        start = 63
+        end = 65
+      }
+    }
+  }
+
+  // getter with the previous value
+  `computed-104` {
+    types {
+      new {
+        name = "previous"
+        type = "number | undefined"
+        start = 117
+        end = 125
+      }
+    }
+  }
+
+  // computed value
+  `computed-105` {
+    types {
+      new {
+        name = "value"
+        type = "string[]"
+        start = 63
+        end = 68
+      }
+    }
+  }
+
+  // getter and setter of different types
+  `computed-106` {
+    types {
+      new {
+        name = "text"
+        type = "WritableComputedRef<number, string>"
+        start = 89
+        end = 93
+      }
+    }
+  }
+
+  // write to a computed
+  `computed-901` {
+    errors {
+      new {
+        code = "TS2540"
+        message = "Cannot assign to 'value' because it is a read-only property."
+        start = 91
+        end = 96
+      }
+    }
+  }
+
+  // getter that returns another type
+  `computed-902` {
+    errors {
+      new {
+        code = "TS2769"
+        message = "No overload matches this call."
+        start = 69
+        end = 77
+      }
+    }
+  }
+}

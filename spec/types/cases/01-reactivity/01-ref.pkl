@@ -1,0 +1,263 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 ref` {
+    `101 ref of a number` =
+      """
+      <script setup lang="ts">
+      import { ref } from "vue"
+
+      const count = ref(0)
+      //    ^?
+      const value = count.value
+      //    ^?
+      </script>
+      """
+
+    `102 ref with a type argument` =
+      """
+      <script setup lang="ts">
+      import { ref } from "vue"
+
+      const id = ref<string | number>("a")
+      //    ^?
+      </script>
+      """
+
+    `103 ref without a value can be undefined` =
+      """
+      <script setup lang="ts">
+      import { ref } from "vue"
+
+      const name = ref<string>()
+      //    ^?
+      </script>
+      """
+
+    `104 ref without a type or a value` =
+      """
+      <script setup lang="ts">
+      import { ref } from "vue"
+
+      const anything = ref()
+      //    ^?
+      </script>
+      """
+
+    `105 ref of an object unwraps the refs in it` =
+      """
+      <script setup lang="ts">
+      import { ref } from "vue"
+
+      const user = ref({ name: "Evan", age: ref(20) })
+      const age = user.value.age
+      //    ^?
+      </script>
+      """
+
+    `106 ref of a ref is that ref` =
+      """
+      <script setup lang="ts">
+      import { ref } from "vue"
+
+      const inner = ref(1)
+      const outer = ref(inner)
+      //    ^?
+      </script>
+      """
+
+    `107 ref of an array does not unwrap its items` =
+      """
+      <script setup lang="ts">
+      import { ref } from "vue"
+
+      const list = ref([ref(1)])
+      const first = list.value[0]
+      //    ^?
+      </script>
+      """
+  }
+
+  `2 Other refs` {
+    `201 shallowRef` =
+      """
+      <script setup lang="ts">
+      import { shallowRef } from "vue"
+
+      const user = shallowRef({ name: "Evan" })
+      //    ^?
+      </script>
+      """
+
+    `202 shallowRef does not unwrap` =
+      """
+      <script setup lang="ts">
+      import { ref, shallowRef } from "vue"
+
+      const user = shallowRef({ age: ref(20) })
+      const age = user.value.age
+      //    ^?
+      </script>
+      """
+
+    `203 customRef` =
+      """
+      <script setup lang="ts">
+      import { customRef } from "vue"
+
+      const text = customRef((track, trigger) => ({
+      //    ^?
+        get: () => "a",
+        set: (value) => trigger(),
+        //    ^?
+      }))
+      </script>
+      """
+
+    `204 toRef of a property` =
+      """
+      <script setup lang="ts">
+      import { reactive, toRef } from "vue"
+
+      const state = reactive({ count: 0, name: "a" })
+      const count = toRef(state, "count")
+      //    ^?
+      </script>
+      """
+
+    `205 toRef of a getter is read-only` =
+      """
+      <script setup lang="ts">
+      import { reactive, toRef } from "vue"
+
+      const state = reactive({ count: 0 })
+      const count = toRef(() => state.count)
+      //    ^?
+      </script>
+      """
+
+    `206 toRef of an optional property with a default` =
+      """
+      <script setup lang="ts">
+      import { reactive, toRef } from "vue"
+
+      const state = reactive<{ name?: string }>({})
+      const name = toRef(state, "name", "none")
+      //    ^?
+      </script>
+      """
+
+    `207 toRefs` =
+      """
+      <script setup lang="ts">
+      import { reactive, toRefs } from "vue"
+
+      const { count, name } = toRefs(reactive({ count: 0, name: "a" }))
+      //      ^?     ^?
+      </script>
+      """
+  }
+
+  `3 Reading` {
+    `301 unref` =
+      """
+      <script setup lang="ts">
+      import { ref, unref } from "vue"
+
+      const plain = unref(ref(1))
+      //    ^?
+      </script>
+      """
+
+    `302 unref of a value or a ref` =
+      """
+      <script setup lang="ts">
+      import { type MaybeRef, unref } from "vue"
+
+      declare const width: MaybeRef<number>
+      const plain = unref(width)
+      //    ^?
+      </script>
+      """
+
+    `303 toValue of a value, a ref or a getter` =
+      """
+      <script setup lang="ts">
+      import { type MaybeRefOrGetter, toValue } from "vue"
+
+      declare const width: MaybeRefOrGetter<number>
+      const plain = toValue(width)
+      //    ^?
+      </script>
+      """
+
+    `304 isRef narrows` =
+      """
+      <script setup lang="ts">
+      import { isRef, type Ref } from "vue"
+
+      declare const width: number | Ref<number>
+      if (isRef(width)) {
+        const found = width
+        //    ^?
+      } else {
+        const found = width
+        //    ^?
+      }
+      </script>
+      """
+
+    `305 readonly of a ref` =
+      """
+      <script setup lang="ts">
+      import { readonly, ref } from "vue"
+
+      const count = readonly(ref(0))
+      const value = count.value
+      //    ^?
+      </script>
+      """
+  }
+
+  `9 Errors` {
+    `901 value of another type` =
+      """
+      <script setup lang="ts">
+      import { ref } from "vue"
+
+      const count = ref(0)
+      count.value = "one"
+      </script>
+      """
+
+    `902 write to a readonly ref` =
+      """
+      <script setup lang="ts">
+      import { readonly, ref } from "vue"
+
+      const count = readonly(ref(0))
+      count.value = 1
+      </script>
+      """
+
+    `903 write to the ref of a getter` =
+      """
+      <script setup lang="ts">
+      import { toRef } from "vue"
+
+      const count = toRef(() => 1)
+      count.value = 2
+      </script>
+      """
+
+    `904 toRef of a property that does not exist` =
+      """
+      <script setup lang="ts">
+      import { reactive, toRef } from "vue"
+
+      const state = reactive({ count: 0 })
+      const name = toRef(state, "name")
+      </script>
+      """
+  }
+}

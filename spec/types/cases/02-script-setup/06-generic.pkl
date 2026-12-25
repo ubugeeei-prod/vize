@@ -1,0 +1,147 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Type parameters` {
+    `101 inferred from a prop` {
+      input =
+        """
+        <script setup lang="ts">
+        import List from "./List.vue"
+
+        const users = [{ name: "Evan" }]
+        </script>
+
+        <template>
+          <List :items="users" @select="(item) => item.name" />
+          <!--                           ^? -->
+        </template>
+        """
+      files {
+        `List.vue` =
+          """
+          <script setup lang="ts" generic="T">
+          defineProps<{ items: T[] }>()
+          defineEmits<{ select: [item: T] }>()
+          </script>
+          """
+      }
+    }
+
+    `102 with a constraint` {
+      input =
+        """
+        <script setup lang="ts">
+        import Field from "./Field.vue"
+        </script>
+
+        <template>
+          <Field name="size" :value="1" @change="(value) => value" />
+          <!--                                    ^? -->
+        </template>
+        """
+      files {
+        `Field.vue` =
+          """
+          <script setup lang="ts" generic="T extends string | number">
+          defineProps<{ name: string; value: T }>()
+          defineEmits<{ change: [value: T] }>()
+          </script>
+          """
+      }
+    }
+
+    `103 in the props of a slot` {
+      input =
+        """
+        <script setup lang="ts">
+        import List from "./List.vue"
+        </script>
+
+        <template>
+          <List :items="[1, 2]" v-slot="{ item }">{{ item }}</List>
+          <!--                            ^? -->
+        </template>
+        """
+      files {
+        `List.vue` =
+          """
+          <script setup lang="ts" generic="T">
+          defineProps<{ items: T[] }>()
+          defineSlots<{ default(props: { item: T }): any }>()
+          </script>
+          """
+      }
+    }
+
+    `104 one parameter depends on another` {
+      input =
+        """
+        <script setup lang="ts">
+        import Pick from "./Pick.vue"
+
+        const user = { name: "Evan", age: 20 }
+        </script>
+
+        <template>
+          <Pick :from="user" field="age" @pick="(value) => value" />
+          <!--                                   ^? -->
+        </template>
+        """
+      files {
+        `Pick.vue` =
+          """
+          <script setup lang="ts" generic="T extends object, K extends keyof T">
+          defineProps<{ from: T; field: K }>()
+          defineEmits<{ pick: [value: T[K]] }>()
+          </script>
+          """
+      }
+    }
+  }
+
+  `9 Errors` {
+    `901 argument outside the constraint` {
+      input =
+        """
+        <script setup lang="ts">
+        import Field from "./Field.vue"
+        </script>
+
+        <template>
+          <Field :value="true" />
+        </template>
+        """
+      files {
+        `Field.vue` =
+          """
+          <script setup lang="ts" generic="T extends string | number">
+          defineProps<{ value: T }>()
+          </script>
+          """
+      }
+    }
+
+    `902 key that does not exist` {
+      input =
+        """
+        <script setup lang="ts">
+        import Pick from "./Pick.vue"
+
+        const user = { name: "Evan" }
+        </script>
+
+        <template>
+          <Pick :from="user" field="age" />
+        </template>
+        """
+      files {
+        `Pick.vue` =
+          """
+          <script setup lang="ts" generic="T extends object, K extends keyof T">
+          defineProps<{ from: T; field: K }>()
+          </script>
+          """
+      }
+    }
+  }
+}
