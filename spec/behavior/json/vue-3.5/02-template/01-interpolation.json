@@ -1,0 +1,167 @@
+[
+  {
+    "id": "interpolation-101",
+    "group": "Values",
+    "name": "strings, numbers and booleans",
+    "input": "<template>\n  {{ \"a\" }} {{ 1 }} {{ true }}\n</template>",
+    "moments": [
+      {
+        "html": "a 1 true"
+      }
+    ]
+  },
+  {
+    "id": "interpolation-102",
+    "group": "Values",
+    "name": "null and undefined are empty",
+    "input": "<template>\n  <p>{{ null }}{{ undefined }}</p>\n</template>",
+    "moments": [
+      {
+        "html": "<p></p>"
+      }
+    ]
+  },
+  {
+    "id": "interpolation-103",
+    "group": "Values",
+    "name": "objects and arrays are JSON",
+    "input": "<template>\n  <p>{{ { a: 1 } }}</p>\n  <p>{{ [1, \"b\"] }}</p>\n</template>",
+    "moments": [
+      {
+        "html": "<p>{\n  \"a\": 1\n}</p><p>[\n  1,\n  \"b\"\n]</p>"
+      }
+    ]
+  },
+  {
+    "id": "interpolation-104",
+    "group": "Values",
+    "name": "an object with its own toString",
+    "input": "<script setup>\nconst name = { toString: () => \"Evan\" }\n</script>\n\n<template>\n  <p>{{ name }}</p>\n</template>",
+    "moments": [
+      {
+        "html": "<p>Evan</p>"
+      }
+    ]
+  },
+  {
+    "id": "interpolation-105",
+    "group": "Values",
+    "name": "a ref in an object is shown as its value",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst state = { count: ref(1) }\n</script>\n\n<template>\n  <p>{{ state }}</p>\n</template>",
+    "moments": [
+      {
+        "html": "<p>{\n  \"count\": 1\n}</p>"
+      }
+    ]
+  },
+  {
+    "id": "interpolation-106",
+    "group": "Values",
+    "name": "a map, a set and a symbol",
+    "input": "<script setup>\nconst map = new Map([[\"a\", 1]])\nconst set = new Set([1, 2])\n</script>\n\n<template>\n  <p>{{ map }}</p>\n  <p>{{ set }}</p>\n  <p>{{ [Symbol(\"a\")] }}</p>\n</template>",
+    "moments": [
+      {
+        "html": "<p>{\n  \"Map(1)\": {\n    \"a =&gt;\": 1\n  }\n}</p><p>{\n  \"Set(2)\": [\n    1,\n    2\n  ]\n}</p><p>[\n  \"Symbol(a)\"\n]</p>"
+      }
+    ]
+  },
+  {
+    "id": "interpolation-107",
+    "group": "Values",
+    "name": "HTML is text",
+    "input": "<template>\n  <p>{{ \"<b>bold</b> &amp;\" }}</p>\n</template>",
+    "moments": [
+      {
+        "html": "<p>&lt;b&gt;bold&lt;/b&gt; &amp;</p>"
+      }
+    ]
+  },
+  {
+    "id": "interpolation-201",
+    "group": "v-text, v-html, v-pre and v-once",
+    "name": "v-text",
+    "input": "<template>\n  <p v-text=\"'<b>bold</b>'\" />\n</template>",
+    "moments": [
+      {
+        "html": "<p>&lt;b&gt;bold&lt;/b&gt;</p>"
+      }
+    ]
+  },
+  {
+    "id": "interpolation-202",
+    "group": "v-text, v-html, v-pre and v-once",
+    "name": "v-html",
+    "input": "<template>\n  <p v-html=\"'<b>bold</b>'\" />\n</template>",
+    "moments": [
+      {
+        "html": "<p><b>bold</b></p>"
+      }
+    ]
+  },
+  {
+    "id": "interpolation-203",
+    "group": "v-text, v-html, v-pre and v-once",
+    "name": "v-pre",
+    "input": "<template>\n  <p v-pre :id=\"a\">{{ b }}</p>\n</template>",
+    "moments": [
+      {
+        "html": "<p :id=\"a\">{{ b }}</p>"
+      }
+    ]
+  },
+  {
+    "id": "interpolation-204",
+    "group": "v-text, v-html, v-pre and v-once",
+    "name": "v-once",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst count = ref(0)\n</script>\n\n<template>\n  <button @click=\"count++\">{{ count }}</button>\n  <p v-once>{{ count }}</p>\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button>0</button><p>0</p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button>1</button><p>0</p>"
+      }
+    ]
+  },
+  {
+    "id": "interpolation-205",
+    "group": "v-text, v-html, v-pre and v-once",
+    "name": "v-memo",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst a = ref(0)\nconst b = ref(0)\n</script>\n\n<template>\n  <button @click=\"a++\">{{ a }}</button>\n  <i @click=\"b++\">{{ b }}</i>\n  <p v-memo=\"[a]\">{{ a }} {{ b }}</p>\n</template>",
+    "steps": [
+      "click i",
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button>0</button><i>0</i><p>0 0</p>"
+      },
+      {
+        "after": "click i",
+        "html": "<button>0</button><i>1</i><p>0 0</p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button>1</button><i>1</i><p>1 1</p>"
+      }
+    ]
+  },
+  {
+    "id": "interpolation-901",
+    "group": "Warnings",
+    "name": "a name that does not exist",
+    "input": "<template>\n  <p>{{ missing }}</p>\n</template>",
+    "moments": [
+      {
+        "html": "<p></p>",
+        "warnings": [
+          "Property \"missing\" was accessed during render but is not defined on instance."
+        ]
+      }
+    ]
+  }
+]

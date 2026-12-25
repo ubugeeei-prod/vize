@@ -1,0 +1,59 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/03-component/05-provide-and-inject.pkl")
+
+results {
+  // through a component in between
+  `provide-and-inject-101` {
+    moments {
+      new {
+        html = "<button></button><p>0</p>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p>1</p>"
+      }
+    }
+  }
+
+  // the closest one wins
+  `provide-and-inject-102` {
+    moments {
+      new {
+        html = "<p></p>"
+        log {
+          "far"
+          "near"
+        }
+      }
+    }
+  }
+
+  // a default and a factory
+  `provide-and-inject-103` {
+    moments {
+      new {
+        html = "<p></p>"
+        log {
+          "1 2"
+        }
+      }
+    }
+  }
+
+  // nothing was provided
+  `provide-and-inject-901` {
+    moments {
+      new {
+        html = "<p></p>"
+        log {
+          "undefined"
+        }
+        warnings {
+          #"injection "name" not found."#
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,170 @@
+[
+  {
+    "id": "lifecycle-101",
+    "group": "Order",
+    "name": "parent and child",
+    "input": "<script setup>\nimport { onBeforeMount, onBeforeUnmount, onMounted, onUnmounted } from \"vue\"\nimport Child from \"./Child.vue\"\n\nconsole.log(\"parent setup\")\nonBeforeMount(() => console.log(\"parent beforeMount\"))\nonMounted(() => console.log(\"parent mounted\"))\nonBeforeUnmount(() => console.log(\"parent beforeUnmount\"))\nonUnmounted(() => console.log(\"parent unmounted\"))\n</script>\n\n<template>\n  <Child />\n</template>",
+    "files": {
+      "Child.vue": "<script setup>\nimport { onBeforeMount, onBeforeUnmount, onMounted, onUnmounted } from \"vue\"\n\nconsole.log(\"child setup\")\nonBeforeMount(() => console.log(\"child beforeMount\"))\nonMounted(() => console.log(\"child mounted\"))\nonBeforeUnmount(() => console.log(\"child beforeUnmount\"))\nonUnmounted(() => console.log(\"child unmounted\"))\n</script>\n\n<template>\n  <p />\n</template>"
+    },
+    "steps": [
+      "unmount"
+    ],
+    "vapor": [
+      {
+        "html": "<p></p>",
+        "log": [
+          "parent setup",
+          "child setup",
+          "parent beforeMount",
+          "child beforeMount",
+          "child mounted",
+          "parent mounted"
+        ]
+      },
+      {
+        "after": "unmount",
+        "html": "",
+        "log": [
+          "parent beforeUnmount",
+          "child beforeUnmount",
+          "child unmounted",
+          "parent unmounted"
+        ]
+      }
+    ],
+    "vdom": [
+      {
+        "html": "<p></p>",
+        "log": [
+          "parent setup",
+          "parent beforeMount",
+          "child setup",
+          "child beforeMount",
+          "child mounted",
+          "parent mounted"
+        ]
+      },
+      {
+        "after": "unmount",
+        "html": "",
+        "log": [
+          "parent beforeUnmount",
+          "child beforeUnmount",
+          "child unmounted",
+          "parent unmounted"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lifecycle-102",
+    "group": "Order",
+    "name": "an update of the component itself",
+    "input": "<script setup>\nimport { onBeforeUpdate, onUpdated, ref, useTemplateRef } from \"vue\"\n\nconst count = ref(0)\nconst button = useTemplateRef(\"button\")\nonBeforeUpdate(() => console.log(\"beforeUpdate\", button.value.textContent))\nonUpdated(() => console.log(\"updated\", button.value.textContent))\n</script>\n\n<template>\n  <button ref=\"button\" @click=\"count++\">{{ count }}</button>\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button>0</button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button>1</button>",
+        "log": [
+          "beforeUpdate 0",
+          "updated 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lifecycle-103",
+    "group": "Order",
+    "name": "a new prop of a child",
+    "input": "<script setup>\nimport { onUpdated, ref } from \"vue\"\nimport Child from \"./Child.vue\"\n\nconst count = ref(0)\nonUpdated(() => console.log(\"parent updated\"))\n</script>\n\n<template>\n  <button @click=\"count++\" />\n  <Child :count=\"count\" />\n</template>",
+    "files": {
+      "Child.vue": "<script setup>\nimport { onUpdated } from \"vue\"\n\ndefineProps([\"count\"])\nonUpdated(() => console.log(\"child updated\"))\n</script>\n\n<template>\n  <p>{{ count }}</p>\n</template>"
+    },
+    "steps": [
+      "click button"
+    ],
+    "vapor": [
+      {
+        "html": "<button></button><p>0</p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p>1</p>",
+        "log": [
+          "child updated"
+        ]
+      }
+    ],
+    "vdom": [
+      {
+        "html": "<button></button><p>0</p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p>1</p>",
+        "log": [
+          "child updated",
+          "parent updated"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lifecycle-104",
+    "group": "Order",
+    "name": "the same hook twice",
+    "input": "<script setup>\nimport { onMounted } from \"vue\"\n\nonMounted(() => console.log(\"first\"))\nonMounted(() => console.log(\"second\"))\n</script>\n\n<template>\n  <p />\n</template>",
+    "moments": [
+      {
+        "html": "<p></p>",
+        "log": [
+          "first",
+          "second"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lifecycle-201",
+    "group": "Errors",
+    "name": "onErrorCaptured",
+    "input": "<script setup>\nimport { onErrorCaptured, ref } from \"vue\"\nimport Child from \"./Child.vue\"\n\nconst message = ref(\"none\")\nonErrorCaptured((error, instance, info) => {\n  message.value = error.message\n  return false\n})\n</script>\n\n<template>\n  <p>{{ message }}</p>\n  <Child />\n</template>",
+    "files": {
+      "Child.vue": "<script setup>\nimport { onMounted } from \"vue\"\n\nonMounted(() => {\n  throw new Error(\"broken\")\n})\n</script>\n\n<template>\n  <i />\n</template>"
+    },
+    "moments": [
+      {
+        "html": "<p>broken</p><i></i>"
+      }
+    ],
+    "ssr": "<p>none</p><i></i>"
+  },
+  {
+    "id": "lifecycle-901",
+    "group": "Warnings",
+    "name": "a hook outside setup",
+    "input": "<script setup>\nimport { onMounted } from \"vue\"\n\nsetTimeout(() => onMounted(() => console.log(\"never\")))\n</script>\n\n<template>\n  <p />\n</template>",
+    "steps": [
+      "wait 10"
+    ],
+    "moments": [
+      {
+        "html": "<p></p>"
+      },
+      {
+        "after": "wait 10",
+        "html": "<p></p>",
+        "warnings": [
+          "onMounted is called when there is no active component instance to be associated with. Lifecycle injection APIs can only be used during execution of setup(). If you are using async setup(), make sure to register lifecycle hooks before the first await statement."
+        ]
+      }
+    ]
+  }
+]

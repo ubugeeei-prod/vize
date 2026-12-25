@@ -1,0 +1,241 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/01-reactivity/01-ref-and-reactive.pkl")
+
+results {
+  // a ref updates the text
+  `ref-and-reactive-101` {
+    moments {
+      new {
+        html = "<button>0</button>"
+      }
+      new {
+        after = "click button"
+        html = "<button>1</button>"
+      }
+      new {
+        after = "click button"
+        html = "<button>2</button>"
+      }
+    }
+  }
+
+  // a property of a reactive object
+  `ref-and-reactive-102` {
+    moments {
+      new {
+        html = "<button>0</button>"
+      }
+      new {
+        after = "click button"
+        html = "<button>1</button>"
+      }
+    }
+  }
+
+  // a new property of a reactive object
+  `ref-and-reactive-103` {
+    moments {
+      new {
+        html = "<button></button>"
+      }
+      new {
+        after = "click button"
+        html = "<button>Evan</button>"
+      }
+    }
+  }
+
+  // a deleted property
+  `ref-and-reactive-104` {
+    moments {
+      new {
+        html =
+          #"""
+          <button>[
+            "name"
+          ]</button>
+          """#
+      }
+      new {
+        after = "click button"
+        html = "<button>[]</button>"
+      }
+    }
+  }
+
+  // an array index and its length
+  `ref-and-reactive-105` {
+    moments {
+      new {
+        html = "<button>2 a,b</button><p>cut</p>"
+      }
+      new {
+        after = "click button"
+        html = "<button>3 a,b,c</button><p>cut</p>"
+      }
+      new {
+        after = "click p"
+        html = "<button>1 a</button><p>cut</p>"
+      }
+    }
+  }
+
+  // a map and a set
+  `ref-and-reactive-106` {
+    moments {
+      new {
+        html = "<button> false</button>"
+      }
+      new {
+        after = "click button"
+        html = "<button>1 true</button>"
+      }
+    }
+  }
+
+  // a plain variable does not update the text
+  `ref-and-reactive-201` {
+    moments {
+      new {
+        html = "<button>0</button>"
+      }
+      new {
+        after = "click button"
+        html = "<button>0</button>"
+      }
+    }
+  }
+
+  // a property that was destructured
+  `ref-and-reactive-202` {
+    moments {
+      new {
+        html = "<button>0 0</button>"
+      }
+      new {
+        after = "click button"
+        html = "<button>0 1</button>"
+      }
+    }
+  }
+
+  // a nested change of a shallowRef, and triggerRef
+  `ref-and-reactive-203` {
+    moments {
+      new {
+        html = "<button>Evan</button><p>trigger</p>"
+      }
+      new {
+        after = "click button"
+        html = "<button>Evan</button><p>trigger</p>"
+      }
+      new {
+        after = "click p"
+        html = "<button>Anthony</button><p>trigger</p>"
+      }
+    }
+  }
+
+  // the same value again does not render
+  `ref-and-reactive-204` {
+    moments {
+      new {
+        html = "<button>0</button><p>one</p>"
+      }
+      new {
+        after = "click button"
+        html = "<button>0</button><p>one</p>"
+      }
+      new {
+        after = "click p"
+        html = "<button>1</button><p>one</p>"
+        log {
+          "updated"
+        }
+      }
+    }
+  }
+
+  // the same object has one proxy
+  `ref-and-reactive-301` {
+    moments {
+      new {
+        html = "<p></p>"
+        log {
+          "true false"
+        }
+      }
+    }
+  }
+
+  // a ref in a reactive object is one value
+  `ref-and-reactive-302` {
+    moments {
+      new {
+        html = "<button>0</button>"
+      }
+      new {
+        after = "click button"
+        html = "<button>1</button>"
+      }
+    }
+  }
+
+  // toRef writes to its source
+  `ref-and-reactive-303` {
+    moments {
+      new {
+        html = "<button>0</button>"
+      }
+      new {
+        after = "click button"
+        html = "<button>1</button>"
+      }
+    }
+  }
+
+  // includes finds the raw object
+  `ref-and-reactive-304` {
+    moments {
+      new {
+        html = "<p></p>"
+        log {
+          "true 0 false"
+        }
+      }
+    }
+  }
+
+  // write to a readonly object
+  `ref-and-reactive-901` {
+    moments {
+      new {
+        html = "<button>0</button>"
+      }
+      new {
+        after = "click button"
+        html = "<button>0</button>"
+        warnings {
+          #"Set operation on key "count" failed: target is readonly."#
+        }
+      }
+    }
+  }
+
+  // reactive of a number
+  `ref-and-reactive-902` {
+    moments {
+      new {
+        html = "<p></p>"
+        log {
+          "1"
+        }
+        warnings {
+          "value cannot be made reactive: 1"
+        }
+      }
+    }
+  }
+}

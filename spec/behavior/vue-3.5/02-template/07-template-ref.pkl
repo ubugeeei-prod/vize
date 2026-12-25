@@ -1,0 +1,78 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/02-template/07-template-ref.pkl")
+
+results {
+  // after the component is mounted
+  `template-ref-101` {
+    moments {
+      new {
+        html = "<input>"
+        log {
+          "setup null"
+          "mounted input"
+        }
+      }
+    }
+  }
+
+  // null again when the element goes
+  `template-ref-102` {
+    moments {
+      new {
+        html = "<button></button><input>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+        log {
+          "null"
+        }
+      }
+    }
+  }
+
+  // a list in a loop
+  `template-ref-103` {
+    moments {
+      new {
+        html = "<li>1</li><li>2</li><li>3</li>"
+        log {
+          "1,2,3"
+        }
+      }
+    }
+  }
+
+  // a function
+  `template-ref-104` {
+    moments {
+      new {
+        html = "<button></button><input>"
+        log {
+          "input"
+        }
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+        log {
+          "null"
+        }
+      }
+    }
+  }
+
+  // what a component exposes
+  `template-ref-105` {
+    moments {
+      new {
+        html = "<p></p>"
+        log {
+          "1 undefined"
+        }
+      }
+    }
+  }
+}

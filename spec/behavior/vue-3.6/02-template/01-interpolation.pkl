@@ -1,0 +1,51 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../vue-3.5/02-template/01-interpolation.pkl"
+
+results {
+  // v-memo
+  `interpolation-205` = new Dynamic {
+    vapor {
+      new {
+        html = "<button>0</button><i>0</i><p>0 0</p>"
+      }
+      new {
+        after = "click i"
+        html = "<button>0</button><i>1</i><p>0 1</p>"
+      }
+      new {
+        after = "click button"
+        html = "<button>1</button><i>1</i><p>1 1</p>"
+      }
+    }
+    vdom {
+      new {
+        html = "<button>0</button><i>0</i><p>0 0</p>"
+      }
+      new {
+        after = "click i"
+        html = "<button>0</button><i>1</i><p>0 0</p>"
+      }
+      new {
+        after = "click button"
+        html = "<button>1</button><i>1</i><p>1 1</p>"
+      }
+    }
+  }
+
+  // a name that does not exist
+  `interpolation-901` = new Dynamic {
+    vapor {
+      new {
+        html = "<p></p>"
+      }
+    }
+    vdom {
+      new {
+        html = "<p></p>"
+        warnings {
+          #"Property "missing" was accessed during render but is not defined on instance."#
+        }
+      }
+    }
+  }
+}

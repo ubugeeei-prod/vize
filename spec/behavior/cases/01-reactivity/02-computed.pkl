@@ -1,0 +1,152 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Values` {
+    `101 a computed follows its source` {
+      input =
+        """
+        <script setup>
+        import { computed, ref } from "vue"
+
+        const count = ref(1)
+        const double = computed(() => count.value * 2)
+        </script>
+
+        <template>
+          <button @click="count++">{{ double }}</button>
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `102 a writable computed` {
+      input =
+        """
+        <script setup>
+        import { computed, ref } from "vue"
+
+        const count = ref(1)
+        const double = computed({
+          get: () => count.value * 2,
+          set: (value) => (count.value = value / 2),
+        })
+        </script>
+
+        <template>
+          <button @click="double = 10">{{ count }} {{ double }}</button>
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+  }
+
+  `2 When it runs` {
+    `201 only when it is read, and once` =
+      """
+      <script setup>
+      import { computed, ref } from "vue"
+
+      const count = ref(1)
+      const double = computed(() => {
+        console.log("run")
+        return count.value * 2
+      })
+      console.log("before")
+      double.value
+      double.value
+      </script>
+
+      <template>
+        <p />
+      </template>
+      """
+
+    `202 not for a source it did not read` {
+      input =
+        """
+        <script setup>
+        import { computed, ref } from "vue"
+
+        const on = ref(false)
+        const count = ref(0)
+        const text = computed(() => {
+          console.log("run")
+          return on.value ? count.value : "off"
+        })
+        </script>
+
+        <template>
+          <button @click="count++">{{ text }}</button>
+          <p @click="on = true">on</p>
+        </template>
+        """
+      steps {
+        "click button"
+        "click p"
+        "click button"
+      }
+    }
+
+    `203 an equal result does not render again` {
+      input =
+        """
+        <script setup>
+        import { computed, onUpdated, ref } from "vue"
+
+        const count = ref(1)
+        const positive = computed(() => count.value > 0)
+        onUpdated(() => console.log("updated"))
+        </script>
+
+        <template>
+          <button @click="count++">{{ positive }}</button>
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `204 the getter gets the previous value` {
+      input =
+        """
+        <script setup>
+        import { computed, ref } from "vue"
+
+        const count = ref(3)
+        const highest = computed((previous) => Math.max(previous ?? 0, count.value))
+        </script>
+
+        <template>
+          <button @click="count = 1">{{ highest }}</button>
+          <p @click="count = 5">five</p>
+        </template>
+        """
+      steps {
+        "click button"
+        "click p"
+      }
+    }
+  }
+
+  `9 Warnings` {
+    `901 write to a computed without a setter` =
+      """
+      <script setup>
+      import { computed } from "vue"
+
+      const one = computed(() => 1)
+      one.value = 2
+      console.log(one.value)
+      </script>
+
+      <template>
+        <p />
+      </template>
+      """
+  }
+}

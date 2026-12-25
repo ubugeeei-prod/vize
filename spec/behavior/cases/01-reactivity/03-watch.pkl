@@ -1,0 +1,408 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Sources` {
+    `101 a ref` {
+      input =
+        """
+        <script setup>
+        import { ref, watch } from "vue"
+
+        const count = ref(0)
+        watch(count, (value, before) => console.log(value, before))
+        </script>
+
+        <template>
+          <button @click="count++" />
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `102 a getter` {
+      input =
+        """
+        <script setup>
+        import { reactive, watch } from "vue"
+
+        const state = reactive({ count: 0, name: "a" })
+        watch(() => state.count, (value, before) => console.log(value, before))
+        </script>
+
+        <template>
+          <button @click="state.count++" />
+          <p @click="state.name += 'a'" />
+        </template>
+        """
+      steps {
+        "click button"
+        "click p"
+      }
+    }
+
+    `103 several sources run the callback once` {
+      input =
+        """
+        <script setup>
+        import { ref, watch } from "vue"
+
+        const a = ref(0)
+        const b = ref(0)
+        watch([a, b], (values, before) => console.log(values, before))
+        </script>
+
+        <template>
+          <button @click="a++, b++" />
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `104 a reactive object is watched deeply` {
+      input =
+        """
+        <script setup>
+        import { reactive, watch } from "vue"
+
+        const state = reactive({ user: { name: "a" } })
+        watch(state, (value, before) => console.log(value === before, value.user.name))
+        </script>
+
+        <template>
+          <button @click="state.user.name = 'b'" />
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `105 a ref of an object is not` {
+      input =
+        """
+        <script setup>
+        import { ref, watch } from "vue"
+
+        const user = ref({ name: "a" })
+        watch(user, () => console.log("shallow"))
+        watch(user, () => console.log("deep"), { deep: true })
+        </script>
+
+        <template>
+          <button @click="user.name = 'b'" />
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `106 deep with a number of levels` {
+      input =
+        """
+        <script setup>
+        import { ref, watch } from "vue"
+
+        const state = ref({ a: { b: 0 } })
+        watch(state, () => console.log("one level"), { deep: 1 })
+        watch(state, () => console.log("two levels"), { deep: 2 })
+        </script>
+
+        <template>
+          <button @click="state.a.b++" />
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+  }
+
+  `2 When it runs` {
+    `201 immediate` =
+      """
+      <script setup>
+      import { ref, watch } from "vue"
+
+      const count = ref(0)
+      watch(count, (value, before) => console.log(value, before), { immediate: true })
+      console.log("after")
+      </script>
+
+      <template>
+        <p />
+      </template>
+      """
+
+    `202 once` {
+      input =
+        """
+        <script setup>
+        import { ref, watch } from "vue"
+
+        const count = ref(0)
+        watch(count, (value) => console.log(value), { once: true })
+        </script>
+
+        <template>
+          <button @click="count++" />
+        </template>
+        """
+      steps {
+        "click button"
+        "click button"
+      }
+    }
+
+    `203 several changes in a row` {
+      input =
+        """
+        <script setup>
+        import { ref, watch } from "vue"
+
+        const count = ref(0)
+        watch(count, (value, before) => console.log(value, before))
+        </script>
+
+        <template>
+          <button @click="count++, count++, count++" />
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `204 there and back again` {
+      input =
+        """
+        <script setup>
+        import { ref, watch } from "vue"
+
+        const count = ref(0)
+        watch(count, () => console.log("changed"))
+        </script>
+
+        <template>
+          <button @click="count++, count--" />
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `205 before the DOM changes, or after` {
+      input =
+        """
+        <script setup>
+        import { ref, useTemplateRef, watch } from "vue"
+
+        const count = ref(0)
+        const text = useTemplateRef("text")
+        watch(count, () => console.log("pre", text.value.textContent))
+        watch(count, () => console.log("post", text.value.textContent), { flush: "post" })
+        watch(count, () => console.log("sync", text.value.textContent), { flush: "sync" })
+        </script>
+
+        <template>
+          <button @click="count++" />
+          <p ref="text">{{ count }}</p>
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `206 watchEffect runs at once and again` {
+      input =
+        """
+        <script setup>
+        import { ref, watchEffect } from "vue"
+
+        const count = ref(0)
+        watchEffect(() => console.log("effect", count.value))
+        console.log("after")
+        </script>
+
+        <template>
+          <button @click="count++" />
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+  }
+
+  `3 Stopping and cleanup` {
+    `301 stop` {
+      input =
+        """
+        <script setup>
+        import { ref, watch } from "vue"
+
+        const count = ref(0)
+        const stop = watch(count, (value) => console.log(value))
+        </script>
+
+        <template>
+          <button @click="count++" />
+          <p @click="stop()" />
+        </template>
+        """
+      steps {
+        "click button"
+        "click p"
+        "click button"
+      }
+    }
+
+    `302 pause and resume` {
+      input =
+        """
+        <script setup>
+        import { ref, watch } from "vue"
+
+        const count = ref(0)
+        const { pause, resume } = watch(count, (value) => console.log(value))
+        </script>
+
+        <template>
+          <button @click="count++" />
+          <p @click="pause()" />
+          <i @click="resume()" />
+        </template>
+        """
+      steps {
+        "click p"
+        "click button"
+        "click i"
+      }
+    }
+
+    `303 cleanup runs before the next run and at the end` {
+      input =
+        """
+        <script setup>
+        import { ref, watchEffect } from "vue"
+
+        const count = ref(0)
+        watchEffect((onCleanup) => {
+          const value = count.value
+          console.log("run", value)
+          onCleanup(() => console.log("cleanup", value))
+        })
+        </script>
+
+        <template>
+          <button @click="count++" />
+        </template>
+        """
+      steps {
+        "click button"
+        "unmount"
+      }
+    }
+
+    `304 onWatcherCleanup` {
+      input =
+        """
+        <script setup>
+        import { onWatcherCleanup, ref, watch } from "vue"
+
+        const count = ref(0)
+        watch(count, (value) => {
+          onWatcherCleanup(() => console.log("cleanup", value))
+        })
+        </script>
+
+        <template>
+          <button @click="count++" />
+        </template>
+        """
+      steps {
+        "click button"
+        "click button"
+      }
+    }
+
+    `305 a watcher ends with its component` {
+      input =
+        """
+        <script setup>
+        import { ref, watch } from "vue"
+        import Child from "./Child.vue"
+
+        const count = ref(0)
+        const show = ref(true)
+        </script>
+
+        <template>
+          <button @click="count++" />
+          <p @click="show = false" />
+          <Child v-if="show" :count="count" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          import { watch } from "vue"
+
+          const props = defineProps(["count"])
+          watch(() => props.count, (count) => console.log(count))
+          </script>
+
+          <template>
+            <i />
+          </template>
+          """
+      }
+      steps {
+        "click button"
+        "click p"
+        "click button"
+      }
+    }
+  }
+
+  `9 Warnings` {
+    `901 a source that is not reactive` =
+      """
+      <script setup>
+      import { watch } from "vue"
+
+      watch(1, () => {})
+      </script>
+
+      <template>
+        <p />
+      </template>
+      """
+
+    `902 a watcher that changes its own source for ever` {
+      input =
+        """
+        <script setup>
+        import { ref, watch } from "vue"
+
+        const count = ref(0)
+        watch(count, () => count.value++)
+        </script>
+
+        <template>
+          <button @click="count++" />
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+  }
+}

@@ -1,0 +1,102 @@
+[
+  {
+    "id": "attributes-101",
+    "group": "Falling through",
+    "name": "to the root element",
+    "input": "<script setup>\nimport Child from \"./Child.vue\"\n</script>\n\n<template>\n  <Child id=\"a\" class=\"b\" style=\"top: 0\" data-c=\"d\" />\n</template>",
+    "files": {
+      "Child.vue": "<template>\n  <p class=\"e\" style=\"left: 0\" />\n</template>"
+    },
+    "moments": [
+      {
+        "html": "<p class=\"e b\" data-c=\"d\" id=\"a\" style=\"left: 0px; top: 0px;\"></p>"
+      }
+    ]
+  },
+  {
+    "id": "attributes-102",
+    "group": "Falling through",
+    "name": "not when it is a prop",
+    "input": "<script setup>\nimport Child from \"./Child.vue\"\n</script>\n\n<template>\n  <Child id=\"a\" title=\"b\" />\n</template>",
+    "files": {
+      "Child.vue": "<script setup>\ndefineProps([\"id\"])\n</script>\n\n<template>\n  <p />\n</template>"
+    },
+    "moments": [
+      {
+        "html": "<p title=\"b\"></p>"
+      }
+    ]
+  },
+  {
+    "id": "attributes-103",
+    "group": "Falling through",
+    "name": "inheritAttrs false and $attrs",
+    "input": "<script setup>\nimport Child from \"./Child.vue\"\n</script>\n\n<template>\n  <Child id=\"a\" class=\"b\" />\n</template>",
+    "files": {
+      "Child.vue": "<script setup>\ndefineOptions({ inheritAttrs: false })\n</script>\n\n<template>\n  <div><p v-bind=\"$attrs\" /></div>\n</template>"
+    },
+    "moments": [
+      {
+        "html": "<div><p class=\"b\" id=\"a\"></p></div>"
+      }
+    ]
+  },
+  {
+    "id": "attributes-104",
+    "group": "Falling through",
+    "name": "through a component that is the root",
+    "input": "<script setup>\nimport Middle from \"./Middle.vue\"\n</script>\n\n<template>\n  <Middle id=\"a\" />\n</template>",
+    "files": {
+      "Middle.vue": "<script setup>\nimport Child from \"./Child.vue\"\n</script>\n\n<template>\n  <Child class=\"b\" />\n</template>",
+      "Child.vue": "<template>\n  <p />\n</template>"
+    },
+    "moments": [
+      {
+        "html": "<p class=\"b\" id=\"a\"></p>"
+      }
+    ]
+  },
+  {
+    "id": "attributes-105",
+    "group": "Falling through",
+    "name": "an attribute that changes",
+    "input": "<script setup>\nimport { ref } from \"vue\"\nimport Child from \"./Child.vue\"\n\nconst id = ref(\"a\")\n</script>\n\n<template>\n  <button @click=\"id = id ? null : 'a'\" />\n  <Child :id=\"id\" />\n</template>",
+    "files": {
+      "Child.vue": "<template>\n  <p>{{ $attrs.id }}</p>\n</template>"
+    },
+    "steps": [
+      "click button",
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><p id=\"a\">a</p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p></p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p id=\"a\">a</p>"
+      }
+    ]
+  },
+  {
+    "id": "attributes-901",
+    "group": "Warnings",
+    "name": "several roots",
+    "input": "<script setup>\nimport Child from \"./Child.vue\"\n</script>\n\n<template>\n  <Child id=\"a\" />\n</template>",
+    "files": {
+      "Child.vue": "<template>\n  <i /><b />\n</template>"
+    },
+    "moments": [
+      {
+        "html": "<i></i><b></b>",
+        "warnings": [
+          "Extraneous non-props attributes (id) were passed to component but could not be automatically inherited because component renders fragment or text or teleport root nodes."
+        ]
+      }
+    ]
+  }
+]

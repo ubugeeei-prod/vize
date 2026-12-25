@@ -1,0 +1,247 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 is` {
+    `101 another component` {
+      input =
+        """
+        <script setup>
+        import { shallowRef } from "vue"
+        import A from "./A.vue"
+        import B from "./B.vue"
+
+        const view = shallowRef(A)
+        </script>
+
+        <template>
+          <button @click="view = B" />
+          <component :is="view" />
+        </template>
+        """
+      files {
+        `A.vue` =
+          """
+          <script setup>
+          import { onUnmounted } from "vue"
+
+          onUnmounted(() => console.log("a unmounted"))
+          </script>
+
+          <template>
+            <p>a</p>
+          </template>
+          """
+        `B.vue` =
+          """
+          <template>
+            <p>b</p>
+          </template>
+          """
+      }
+      steps {
+        "click button"
+      }
+    }
+
+    `102 an element name` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const tag = ref("h1")
+        </script>
+
+        <template>
+          <button @click="tag = 'h2'" />
+          <component :is="tag" id="a">text</component>
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `103 null` =
+      """
+      <template>
+        <div><component :is="null" /></div>
+      </template>
+      """
+  }
+
+  `2 KeepAlive` {
+    `201 the state stays` {
+      input =
+        """
+        <script setup>
+        import { shallowRef } from "vue"
+        import A from "./A.vue"
+        import B from "./B.vue"
+
+        const view = shallowRef(A)
+        </script>
+
+        <template>
+          <button @click="view = view === A ? B : A" />
+          <KeepAlive><component :is="view" /></KeepAlive>
+        </template>
+        """
+      files {
+        `A.vue` =
+          """
+          <script setup>
+          import { onActivated, onDeactivated, onMounted, onUnmounted, ref } from "vue"
+
+          const count = ref(0)
+          onMounted(() => console.log("mounted"))
+          onActivated(() => console.log("activated"))
+          onDeactivated(() => console.log("deactivated"))
+          onUnmounted(() => console.log("unmounted"))
+          </script>
+
+          <template>
+            <p @click="count++">{{ count }}</p>
+          </template>
+          """
+        `B.vue` =
+          """
+          <template>
+            <i />
+          </template>
+          """
+      }
+      steps {
+        "click p"
+        "click button"
+        "click button"
+        "unmount"
+      }
+    }
+
+    `202 max drops the oldest` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+        import Child from "./Child.vue"
+
+        const id = ref(1)
+        </script>
+
+        <template>
+          <button @click="id++" />
+          <KeepAlive :max="1"><Child :key="id" :id="id" /></KeepAlive>
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          import { onUnmounted } from "vue"
+
+          const { id } = defineProps(["id"])
+          const own = id
+          onUnmounted(() => console.log("unmounted", own))
+          </script>
+
+          <template>
+            <p>{{ own }}</p>
+          </template>
+          """
+      }
+      steps {
+        "click button"
+        "click button"
+      }
+    }
+  }
+
+  `3 Teleport and Suspense` {
+    `301 Teleport into another element` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const on = ref(true)
+        </script>
+
+        <template>
+          <button @click="on = !on" />
+          <div id="target" />
+          <main><Teleport defer to="#target" :disabled="!on"><p>text</p></Teleport></main>
+        </template>
+        """
+      steps {
+        "click button"
+        "click button"
+      }
+    }
+
+    `302 Suspense waits for async setup` {
+      input =
+        """
+        <script setup>
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Suspense><Child /><template #fallback>loading</template></Suspense>
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          await new Promise((resolve) => setTimeout(resolve, 20))
+          </script>
+
+          <template>
+            <p>done</p>
+          </template>
+          """
+      }
+      targets {
+        "vdom"
+        "ssr"
+      }
+      steps {
+        "wait 40"
+      }
+    }
+
+    `303 an async component` {
+      input =
+        """
+        <script setup>
+        import { defineAsyncComponent } from "vue"
+        import Child from "./Child.vue"
+
+        const Later = defineAsyncComponent(
+          () => new Promise((resolve) => setTimeout(() => resolve(Child), 20)),
+        )
+        </script>
+
+        <template>
+          <div><Later /></div>
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <template>
+            <p>done</p>
+          </template>
+          """
+      }
+      targets {
+        "vdom"
+        "ssr"
+      }
+      steps {
+        "wait 40"
+      }
+    }
+  }
+}

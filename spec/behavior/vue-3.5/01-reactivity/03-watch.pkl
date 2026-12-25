@@ -1,0 +1,354 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/01-reactivity/03-watch.pkl")
+
+results {
+  // a ref
+  `watch-101` {
+    moments {
+      new {
+        html = "<button></button>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+        log {
+          "1 0"
+        }
+      }
+    }
+  }
+
+  // a getter
+  `watch-102` {
+    moments {
+      new {
+        html = "<button></button><p></p>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p></p>"
+        log {
+          "1 0"
+        }
+      }
+      new {
+        after = "click p"
+        html = "<button></button><p></p>"
+      }
+    }
+  }
+
+  // several sources run the callback once
+  `watch-103` {
+    moments {
+      new {
+        html = "<button></button>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+        log {
+          "1,1 0,0"
+        }
+      }
+    }
+  }
+
+  // a reactive object is watched deeply
+  `watch-104` {
+    moments {
+      new {
+        html = "<button></button>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+        log {
+          "true b"
+        }
+      }
+    }
+  }
+
+  // a ref of an object is not
+  `watch-105` {
+    moments {
+      new {
+        html = "<button></button>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+        log {
+          "deep"
+        }
+      }
+    }
+  }
+
+  // deep with a number of levels
+  `watch-106` {
+    moments {
+      new {
+        html = "<button></button>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+        log {
+          "two levels"
+        }
+      }
+    }
+  }
+
+  // immediate
+  `watch-201` {
+    moments {
+      new {
+        html = "<p></p>"
+        log {
+          "0 undefined"
+          "after"
+        }
+      }
+    }
+  }
+
+  // once
+  `watch-202` {
+    moments {
+      new {
+        html = "<button></button>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+        log {
+          "1"
+        }
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+      }
+    }
+  }
+
+  // several changes in a row
+  `watch-203` {
+    moments {
+      new {
+        html = "<button></button>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+        log {
+          "3 0"
+        }
+      }
+    }
+  }
+
+  // there and back again
+  `watch-204` {
+    moments {
+      new {
+        html = "<button></button>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+      }
+    }
+  }
+
+  // before the DOM changes, or after
+  `watch-205` {
+    moments {
+      new {
+        html = "<button></button><p>0</p>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p>1</p>"
+        log {
+          "sync 0"
+          "pre 0"
+          "post 1"
+        }
+      }
+    }
+  }
+
+  // watchEffect runs at once and again
+  `watch-206` {
+    moments {
+      new {
+        html = "<button></button>"
+        log {
+          "effect 0"
+          "after"
+        }
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+        log {
+          "effect 1"
+        }
+      }
+    }
+  }
+
+  // stop
+  `watch-301` {
+    moments {
+      new {
+        html = "<button></button><p></p>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p></p>"
+        log {
+          "1"
+        }
+      }
+      new {
+        after = "click p"
+        html = "<button></button><p></p>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p></p>"
+      }
+    }
+  }
+
+  // pause and resume
+  `watch-302` {
+    moments {
+      new {
+        html = "<button></button><p></p><i></i>"
+      }
+      new {
+        after = "click p"
+        html = "<button></button><p></p><i></i>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p></p><i></i>"
+      }
+      new {
+        after = "click i"
+        html = "<button></button><p></p><i></i>"
+        log {
+          "1"
+        }
+      }
+    }
+  }
+
+  // cleanup runs before the next run and at the end
+  `watch-303` {
+    moments {
+      new {
+        html = "<button></button>"
+        log {
+          "run 0"
+        }
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+        log {
+          "cleanup 0"
+          "run 1"
+        }
+      }
+      new {
+        after = "unmount"
+        html = ""
+        log {
+          "cleanup 1"
+        }
+      }
+    }
+  }
+
+  // onWatcherCleanup
+  `watch-304` {
+    moments {
+      new {
+        html = "<button></button>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+        log {
+          "cleanup 1"
+        }
+      }
+    }
+  }
+
+  // a watcher ends with its component
+  `watch-305` {
+    moments {
+      new {
+        html = "<button></button><p></p><i></i>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p></p><i></i>"
+        log {
+          "1"
+        }
+      }
+      new {
+        after = "click p"
+        html = "<button></button><p></p>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p></p>"
+      }
+    }
+  }
+
+  // a source that is not reactive
+  `watch-901` {
+    moments {
+      new {
+        html = "<p></p>"
+        warnings {
+          "Invalid watch source:"
+        }
+      }
+    }
+  }
+
+  // a watcher that changes its own source for ever
+  `watch-902` {
+    moments {
+      new {
+        html = "<button></button>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+        warnings {
+          "Unhandled error during execution of app errorHandler"
+          "Maximum recursive updates exceeded in component <App>. This means you have a reactive effect that is mutating its own dependencies and thus recursively triggering itself. Possible sources include component template, render function, updated hook or watcher source function."
+        }
+      }
+    }
+  }
+}

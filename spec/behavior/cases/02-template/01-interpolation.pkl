@@ -1,0 +1,145 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Values` {
+    `101 strings, numbers and booleans` =
+      """
+      <template>
+        {{ "a" }} {{ 1 }} {{ true }}
+      </template>
+      """
+
+    `102 null and undefined are empty` =
+      """
+      <template>
+        <p>{{ null }}{{ undefined }}</p>
+      </template>
+      """
+
+    `103 objects and arrays are JSON` =
+      """
+      <template>
+        <p>{{ { a: 1 } }}</p>
+        <p>{{ [1, "b"] }}</p>
+      </template>
+      """
+
+    `104 an object with its own toString` =
+      """
+      <script setup>
+      const name = { toString: () => "Evan" }
+      </script>
+
+      <template>
+        <p>{{ name }}</p>
+      </template>
+      """
+
+    `105 a ref in an object is shown as its value` =
+      """
+      <script setup>
+      import { ref } from "vue"
+
+      const state = { count: ref(1) }
+      </script>
+
+      <template>
+        <p>{{ state }}</p>
+      </template>
+      """
+
+    `106 a map, a set and a symbol` =
+      """
+      <script setup>
+      const map = new Map([["a", 1]])
+      const set = new Set([1, 2])
+      </script>
+
+      <template>
+        <p>{{ map }}</p>
+        <p>{{ set }}</p>
+        <p>{{ [Symbol("a")] }}</p>
+      </template>
+      """
+
+    `107 HTML is text` =
+      """
+      <template>
+        <p>{{ "<b>bold</b> &amp;" }}</p>
+      </template>
+      """
+  }
+
+  `2 v-text, v-html, v-pre and v-once` {
+    `201 v-text` =
+      """
+      <template>
+        <p v-text="'<b>bold</b>'" />
+      </template>
+      """
+
+    `202 v-html` =
+      """
+      <template>
+        <p v-html="'<b>bold</b>'" />
+      </template>
+      """
+
+    `203 v-pre` =
+      """
+      <template>
+        <p v-pre :id="a">{{ b }}</p>
+      </template>
+      """
+
+    `204 v-once` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const count = ref(0)
+        </script>
+
+        <template>
+          <button @click="count++">{{ count }}</button>
+          <p v-once>{{ count }}</p>
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `205 v-memo` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const a = ref(0)
+        const b = ref(0)
+        </script>
+
+        <template>
+          <button @click="a++">{{ a }}</button>
+          <i @click="b++">{{ b }}</i>
+          <p v-memo="[a]">{{ a }} {{ b }}</p>
+        </template>
+        """
+      steps {
+        "click i"
+        "click button"
+      }
+    }
+  }
+
+  `9 Warnings` {
+    `901 a name that does not exist` =
+      """
+      <template>
+        <p>{{ missing }}</p>
+      </template>
+      """
+  }
+}

@@ -1,0 +1,165 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/02-template/01-interpolation.pkl")
+
+results {
+  // strings, numbers and booleans
+  `interpolation-101` {
+    moments {
+      new {
+        html = "a 1 true"
+      }
+    }
+  }
+
+  // null and undefined are empty
+  `interpolation-102` {
+    moments {
+      new {
+        html = "<p></p>"
+      }
+    }
+  }
+
+  // objects and arrays are JSON
+  `interpolation-103` {
+    moments {
+      new {
+        html =
+          #"""
+          <p>{
+            "a": 1
+          }</p><p>[
+            1,
+            "b"
+          ]</p>
+          """#
+      }
+    }
+  }
+
+  // an object with its own toString
+  `interpolation-104` {
+    moments {
+      new {
+        html = "<p>Evan</p>"
+      }
+    }
+  }
+
+  // a ref in an object is shown as its value
+  `interpolation-105` {
+    moments {
+      new {
+        html =
+          #"""
+          <p>{
+            "count": 1
+          }</p>
+          """#
+      }
+    }
+  }
+
+  // a map, a set and a symbol
+  `interpolation-106` {
+    moments {
+      new {
+        html =
+          #"""
+          <p>{
+            "Map(1)": {
+              "a =&gt;": 1
+            }
+          }</p><p>{
+            "Set(2)": [
+              1,
+              2
+            ]
+          }</p><p>[
+            "Symbol(a)"
+          ]</p>
+          """#
+      }
+    }
+  }
+
+  // HTML is text
+  `interpolation-107` {
+    moments {
+      new {
+        html = "<p>&lt;b&gt;bold&lt;/b&gt; &amp;</p>"
+      }
+    }
+  }
+
+  // v-text
+  `interpolation-201` {
+    moments {
+      new {
+        html = "<p>&lt;b&gt;bold&lt;/b&gt;</p>"
+      }
+    }
+  }
+
+  // v-html
+  `interpolation-202` {
+    moments {
+      new {
+        html = "<p><b>bold</b></p>"
+      }
+    }
+  }
+
+  // v-pre
+  `interpolation-203` {
+    moments {
+      new {
+        html = #"<p :id="a">{{ b }}</p>"#
+      }
+    }
+  }
+
+  // v-once
+  `interpolation-204` {
+    moments {
+      new {
+        html = "<button>0</button><p>0</p>"
+      }
+      new {
+        after = "click button"
+        html = "<button>1</button><p>0</p>"
+      }
+    }
+  }
+
+  // v-memo
+  `interpolation-205` {
+    moments {
+      new {
+        html = "<button>0</button><i>0</i><p>0 0</p>"
+      }
+      new {
+        after = "click i"
+        html = "<button>0</button><i>1</i><p>0 0</p>"
+      }
+      new {
+        after = "click button"
+        html = "<button>1</button><i>1</i><p>1 1</p>"
+      }
+    }
+  }
+
+  // a name that does not exist
+  `interpolation-901` {
+    moments {
+      new {
+        html = "<p></p>"
+        warnings {
+          #"Property "missing" was accessed during render but is not defined on instance."#
+        }
+      }
+    }
+  }
+}

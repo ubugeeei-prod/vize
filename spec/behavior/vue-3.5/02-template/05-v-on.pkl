@@ -1,0 +1,321 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/02-template/05-v-on.pkl")
+
+results {
+  // a function gets the event
+  `v-on-101` {
+    moments {
+      new {
+        html = "<button></button>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+        log {
+          "click"
+        }
+      }
+    }
+  }
+
+  // an expression and $event
+  `v-on-102` {
+    moments {
+      new {
+        html = "<button></button>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+        log {
+          "1 click"
+        }
+      }
+    }
+  }
+
+  // several statements
+  `v-on-103` {
+    moments {
+      new {
+        html = "<button>0</button>"
+      }
+      new {
+        after = "click button"
+        html = "<button>2</button>"
+      }
+    }
+  }
+
+  // several handlers of one event
+  `v-on-104` {
+    moments {
+      new {
+        html = "<button></button>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+        log {
+          "a"
+          "b"
+        }
+      }
+    }
+  }
+
+  // a handler that changes
+  `v-on-105` {
+    moments {
+      new {
+        html = "<button></button><p></p>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p></p>"
+        log {
+          "first"
+        }
+      }
+      new {
+        after = "click p"
+        html = "<button></button><p></p>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p></p>"
+        log {
+          "second"
+        }
+      }
+    }
+  }
+
+  // a dynamic event name
+  `v-on-106` {
+    moments {
+      new {
+        html = "<input><p></p>"
+      }
+      new {
+        after = "click input"
+        html = "<input><p></p>"
+        log {
+          "click"
+        }
+      }
+      new {
+        after = "click p"
+        html = "<input><p></p>"
+      }
+      new {
+        after = "click input"
+        html = "<input><p></p>"
+      }
+      new {
+        after = "type input = a"
+        html = #"<input value="a"><p></p>"#
+        log {
+          "input"
+        }
+      }
+    }
+  }
+
+  // bubbling and stop
+  `v-on-201` {
+    moments {
+      new {
+        html = "<div><p></p><b></b></div>"
+      }
+      new {
+        after = "click p"
+        html = "<div><p></p><b></b></div>"
+        log {
+          "p"
+          "outer"
+        }
+      }
+      new {
+        after = "click b"
+        html = "<div><p></p><b></b></div>"
+        log {
+          "b"
+        }
+      }
+    }
+  }
+
+  // prevent
+  `v-on-202` {
+    moments {
+      new {
+        html = "<p><b></b></p>"
+      }
+      new {
+        after = "click b"
+        html = "<p><b></b></p>"
+        log {
+          "true"
+        }
+      }
+    }
+  }
+
+  // self
+  `v-on-203` {
+    moments {
+      new {
+        html = "<div><p></p></div>"
+      }
+      new {
+        after = "click p"
+        html = "<div><p></p></div>"
+      }
+      new {
+        after = "click div"
+        html = "<div><p></p></div>"
+        log {
+          "self"
+        }
+      }
+    }
+  }
+
+  // capture
+  `v-on-204` {
+    moments {
+      new {
+        html = "<div><p></p></div>"
+      }
+      new {
+        after = "click p"
+        html = "<div><p></p></div>"
+        log {
+          "outer"
+          "inner"
+        }
+      }
+    }
+  }
+
+  // once
+  `v-on-205` {
+    moments {
+      new {
+        html = "<button></button>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+        log {
+          "once"
+        }
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+      }
+    }
+  }
+
+  // the order of modifiers matters
+  `v-on-206` {
+    moments {
+      new {
+        html = "<div><p><b></b></p></div>"
+      }
+      new {
+        after = "click b"
+        html = "<div><p><b></b></p></div>"
+        log {
+          "outer"
+        }
+      }
+      new {
+        after = "click p"
+        html = "<div><p><b></b></p></div>"
+        log {
+          "p"
+        }
+      }
+    }
+  }
+
+  // one key
+  `v-on-301` {
+    moments {
+      new {
+        html = "<input>"
+      }
+      new {
+        after = "press input = a"
+        html = "<input>"
+      }
+      new {
+        after = "press input = Enter"
+        html = "<input>"
+        log {
+          "enter"
+        }
+      }
+    }
+  }
+
+  // several keys
+  `v-on-302` {
+    moments {
+      new {
+        html = "<input>"
+      }
+      new {
+        after = "press input = Enter"
+        html = "<input>"
+        log {
+          "Enter"
+        }
+      }
+      new {
+        after = "press input = Escape"
+        html = "<input>"
+        log {
+          "Escape"
+        }
+      }
+    }
+  }
+
+  // a key by its name
+  `v-on-303` {
+    moments {
+      new {
+        html = "<input>"
+      }
+      new {
+        after = "press input = PageDown"
+        html = "<input>"
+        log {
+          "down"
+        }
+      }
+    }
+  }
+
+  // exact
+  `v-on-304` {
+    moments {
+      new {
+        html = "<button></button>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+        log {
+          "exact"
+        }
+      }
+    }
+  }
+}

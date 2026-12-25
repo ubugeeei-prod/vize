@@ -39,8 +39,8 @@ const results = new Map(
 );
 const all = [...results].flatMap(([output, cases]) => cases.map((item) => ({ output, item })));
 
-test("the Vue spec is what the official tools return today", () => {
-  assert.equal(generateVueSpec(["--check"]), 0);
+test("the Vue spec is what the official tools return today", async () => {
+  assert.equal(await generateVueSpec(["--check"]), 0);
 });
 
 test("the spec has these outputs, and each has every case it can have", () => {

@@ -1,0 +1,298 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Updates` {
+    `101 a ref updates the text` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const count = ref(0)
+        </script>
+
+        <template>
+          <button @click="count++">{{ count }}</button>
+        </template>
+        """
+      steps {
+        "click button"
+        "click button"
+      }
+    }
+
+    `102 a property of a reactive object` {
+      input =
+        """
+        <script setup>
+        import { reactive } from "vue"
+
+        const state = reactive({ count: 0 })
+        </script>
+
+        <template>
+          <button @click="state.count++">{{ state.count }}</button>
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `103 a new property of a reactive object` {
+      input =
+        """
+        <script setup>
+        import { reactive } from "vue"
+
+        const state = reactive({})
+        </script>
+
+        <template>
+          <button @click="state.name = 'Evan'">{{ state.name }}</button>
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `104 a deleted property` {
+      input =
+        """
+        <script setup>
+        import { reactive } from "vue"
+
+        const state = reactive({ name: "Evan" })
+        </script>
+
+        <template>
+          <button @click="delete state.name">{{ Object.keys(state) }}</button>
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `105 an array index and its length` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const list = ref(["a", "b"])
+        </script>
+
+        <template>
+          <button @click="list[2] = 'c'">{{ list.length }} {{ list.join() }}</button>
+          <p @click="list.length = 1">cut</p>
+        </template>
+        """
+      steps {
+        "click button"
+        "click p"
+      }
+    }
+
+    `106 a map and a set` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const map = ref(new Map())
+        const set = ref(new Set())
+        </script>
+
+        <template>
+          <button @click="map.set('a', 1), set.add('b')">{{ map.get("a") }} {{ set.has("b") }}</button>
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+  }
+
+  `2 Not reactive` {
+    `201 a plain variable does not update the text` {
+      input =
+        """
+        <script setup>
+        let count = 0
+        </script>
+
+        <template>
+          <button @click="count++">{{ count }}</button>
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `202 a property that was destructured` {
+      input =
+        """
+        <script setup>
+        import { reactive } from "vue"
+
+        const state = reactive({ count: 0 })
+        const { count } = state
+        </script>
+
+        <template>
+          <button @click="state.count++">{{ count }} {{ state.count }}</button>
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `203 a nested change of a shallowRef, and triggerRef` {
+      input =
+        """
+        <script setup>
+        import { shallowRef, triggerRef } from "vue"
+
+        const user = shallowRef({ name: "Evan" })
+        const trigger = () => triggerRef(user)
+        </script>
+
+        <template>
+          <button @click="user.name = 'Anthony'">{{ user.name }}</button>
+          <p @click="trigger">trigger</p>
+        </template>
+        """
+      steps {
+        "click button"
+        "click p"
+      }
+    }
+
+    `204 the same value again does not render` {
+      input =
+        """
+        <script setup>
+        import { onUpdated, ref } from "vue"
+
+        const count = ref(0)
+        onUpdated(() => console.log("updated"))
+        </script>
+
+        <template>
+          <button @click="count = 0">{{ count }}</button>
+          <p @click="count = 1">one</p>
+        </template>
+        """
+      steps {
+        "click button"
+        "click p"
+      }
+    }
+  }
+
+  `3 Identity` {
+    `301 the same object has one proxy` =
+      """
+      <script setup>
+      import { reactive } from "vue"
+
+      const raw = {}
+      console.log(reactive(raw) === reactive(raw), reactive(raw) === raw)
+      </script>
+
+      <template>
+        <p />
+      </template>
+      """
+
+    `302 a ref in a reactive object is one value` {
+      input =
+        """
+        <script setup>
+        import { reactive, ref } from "vue"
+
+        const count = ref(0)
+        const state = reactive({ count })
+        </script>
+
+        <template>
+          <button @click="state.count++">{{ count }}</button>
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `303 toRef writes to its source` {
+      input =
+        """
+        <script setup>
+        import { reactive, toRef } from "vue"
+
+        const state = reactive({ count: 0 })
+        const count = toRef(state, "count")
+        </script>
+
+        <template>
+          <button @click="count++">{{ state.count }}</button>
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `304 includes finds the raw object` =
+      """
+      <script setup>
+      import { reactive } from "vue"
+
+      const item = {}
+      const list = reactive([item])
+      console.log(list.includes(item), list.indexOf(item), list[0] === item)
+      </script>
+
+      <template>
+        <p />
+      </template>
+      """
+  }
+
+  `9 Warnings` {
+    `901 write to a readonly object` {
+      input =
+        """
+        <script setup>
+        import { readonly, reactive } from "vue"
+
+        const state = readonly(reactive({ count: 0 }))
+        </script>
+
+        <template>
+          <button @click="state.count++">{{ state.count }}</button>
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `902 reactive of a number` =
+      """
+      <script setup>
+      import { reactive } from "vue"
+
+      console.log(reactive(1))
+      </script>
+
+      <template>
+        <p />
+      </template>
+      """
+  }
+}

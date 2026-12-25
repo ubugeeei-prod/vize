@@ -1,0 +1,50 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 nextTick` {
+    `101 the DOM changes later` {
+      input =
+        """
+        <script setup>
+        import { nextTick, ref, useTemplateRef } from "vue"
+
+        const count = ref(0)
+        const text = useTemplateRef("text")
+        async function add() {
+          count.value++
+          console.log("now", text.value.textContent)
+          await nextTick()
+          console.log("next tick", text.value.textContent)
+        }
+        </script>
+
+        <template>
+          <button @click="add" />
+          <p ref="text">{{ count }}</p>
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `102 several changes render once` {
+      input =
+        """
+        <script setup>
+        import { onUpdated, ref } from "vue"
+
+        const count = ref(0)
+        onUpdated(() => console.log("updated"))
+        </script>
+
+        <template>
+          <button @click="count++, count++">{{ count }}</button>
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+  }
+}

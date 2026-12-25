@@ -1,0 +1,17 @@
+/// The inputs of one topic of the behavior spec. Each input is a `.vue` file that is
+/// mounted, and `steps` is what a user then does:
+///
+/// - `click button` clicks the first element that the selector finds.
+/// - `type input = Evan` writes into a field, and `change input = Evan` also leaves it.
+/// - `select select = a` picks the option with that value.
+/// - `press input = Enter` presses and releases a key.
+/// - `wait 40` waits that many milliseconds.
+/// - `unmount` unmounts the app.
+///
+/// An input can import the other `files` of its case. `targets` is for what only some
+/// of Vapor, the virtual DOM and the server have, such as `<Suspense>`.
+open module vue.spec.behavior.Topic
+
+extends "../Topic.pkl"
+
+fields = Set("files", "steps", "targets")
