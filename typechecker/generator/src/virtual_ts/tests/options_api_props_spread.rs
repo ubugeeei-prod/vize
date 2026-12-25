@@ -339,3 +339,42 @@ export default defineComponent({
         output.code
     );
 }
+
+#[test]
+fn options_api_unreferenced_setup_return_keys_have_no_lexical_anchor() {
+    let fixture = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/typechecker/options-setup-anchor-15125/Clean.vue.txt"
+    ));
+    let descriptor = vize_compiler_sfc::parse_sfc(fixture, Default::default()).unwrap();
+    let script = descriptor.script.as_ref().unwrap().content.as_ref();
+    let template = descriptor.template.as_ref().unwrap().content.as_ref();
+    let allocator = vize_carton::Allocator::new();
+    let (root, errors) = vize_parser::parse(&allocator, template);
+    assert_eq!(errors.len(), 0);
+    let mut analyzer =
+        vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full())
+            .with_options_api();
+    analyzer.analyze_script_plain(script);
+    analyzer.analyze_template(&root);
+    let summary = analyzer.finish();
+    let output = generate_virtual_ts_with_offsets_options_api(
+        &summary,
+        Some(script),
+        Some(&root),
+        0,
+        0,
+        &Default::default(),
+    );
+    let anchor = output
+        .code
+        .lines()
+        .skip_while(|line| *line != "  // Reference setup bindings (used in template/CSS v-bind)")
+        .nth(1);
+    assert_eq!(
+        anchor,
+        Some(
+            "  void classes; void (null as unknown as keyof typeof computed); void (null as unknown as keyof typeof defineComponent); void (null as unknown as keyof typeof ref);"
+        )
+    );
+}

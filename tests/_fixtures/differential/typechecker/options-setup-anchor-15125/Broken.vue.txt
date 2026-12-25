@@ -1,0 +1,11 @@
+<template><div :class="classes"></div></template>
+<script lang="ts">
+import { computed, defineComponent, ref } from 'vue'
+export default defineComponent({
+  setup() {
+    const size = ref('small')
+    const classes = computed(() => ['menu', size.missing])
+    return { size, classes }
+  },
+})
+</script>
