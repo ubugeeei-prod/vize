@@ -155,19 +155,20 @@ export function assertWorkspaceInstall(receipt: WorkspaceReceipt): void {
   if ("error" in snapshot) assert.fail(snapshot.error);
   const packageRoot = fs.realpathSync(path.join(receipt.cwd, "packages/b/node_modules/@x/c"));
   const variant = packageRoot === path.join(receipt.cwd, "packages/c-variant");
-  assert.equal(snapshot.kind, variant ? "directory" : "link");
+  // Every workspace package links to its own generated folder, so the variant
+  // keeps an identity of its own.
+  assert.equal(snapshot.kind, "link");
   assert.ok(snapshot.canonicalTarget.startsWith(`${snapshot.virtualRoot}${path.sep}`));
-  if (variant) {
-    assert.equal(snapshot.target, null);
-    assert.equal(snapshot.canonicalTarget, snapshot.selected);
-  } else {
-    assert.ok(snapshot.target?.startsWith(`${snapshot.virtualRoot}${path.sep}`));
-    assert.equal(fs.realpathSync(snapshot.target!), snapshot.canonicalTarget);
-  }
+  assert.equal(path.basename(snapshot.canonicalTarget), variant ? "c-variant" : "c");
+  assert.ok(snapshot.target?.startsWith(`${snapshot.virtualRoot}${path.sep}`));
+  assert.equal(fs.realpathSync(snapshot.target!), snapshot.canonicalTarget);
   for (const relative of ["package.json", "src/index.ts", "src/util.ts"]) {
     assert.equal(
       snapshot.files.find((file) => file.relative === relative)?.content,
-      fs.readFileSync(path.join(packageRoot, relative), "utf8"),
+      // Both installs lead to the generated folder, where an SFC is a `.vue.ts` module.
+      fs
+        .readFileSync(path.join(packageRoot, relative), "utf8")
+        .replaceAll('"./Btn.vue"', '"./Btn.vue.ts"'),
     );
   }
   const source = `${variant ? "packages/c-variant" : "packages/c"}/src/Btn.vue`;
