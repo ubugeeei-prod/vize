@@ -5,6 +5,7 @@ import path from "node:path";
 import { DEPENDENCY_SECTIONS, object, readJson } from "./manifest.ts";
 import { writeJsonPretty } from "./process.ts";
 import { isRepositoryRoot, javascriptRoots } from "../../repository-layout.ts";
+import { admitPrereleasePeer } from "../prerelease-peer.ts";
 
 function owningWorkspace(start: string): string | undefined {
   let current: string;
@@ -130,7 +131,8 @@ export function preparePublishManifest(directory: string) {
             if (version !== undefined) dependencies[name] = version;
             else errors.push(`Missing catalog version for ${name} from ${catalog} in ${section}`);
           }
-        }
+        } else if (section === "peerDependencies")
+          dependencies[name] = admitPrereleasePeer(spec, workspace.get(name));
       }
     }
   if (manifest?.name === "vize") {

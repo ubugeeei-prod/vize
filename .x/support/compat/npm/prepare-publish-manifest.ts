@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { admitPrereleasePeer } from "../../release/prerelease-peer.ts";
 import { isRepositoryRoot, javascriptRoots } from "../../repository-layout.ts";
 
 const dependencySections = [
@@ -157,6 +158,12 @@ function normalizeDependencySections(
         }
         continue;
       }
+
+      if (section === "peerDependencies")
+        dependencies[dependencyName] = admitPrereleasePeer(
+          versionSpec,
+          workspaceVersions.get(dependencyName),
+        );
 
       if (versionSpec.startsWith("catalog:")) {
         const catalogName = versionSpec.slice("catalog:".length);
