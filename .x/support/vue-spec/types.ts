@@ -114,8 +114,8 @@ function check(
     fileExists: (file) => files.has(file) || ts.sys.fileExists(file),
     readFile: read,
     directoryExists: (name) => name.startsWith(directory) || ts.sys.directoryExists(name),
-    getDirectories: ts.sys.getDirectories,
-    readDirectory: ts.sys.readDirectory,
+    getDirectories: (path) => ts.sys.getDirectories(path),
+    readDirectory: (...args) => ts.sys.readDirectory(...args),
     realpath: (file) => (file.startsWith(directory) ? file : ts.sys.realpath!(file)),
   };
   // The Vue tools only resolve `.vue` files for a host that resolves modules itself.
