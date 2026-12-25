@@ -179,6 +179,8 @@ void test("Patina is protected across its direct and inherited Canon legacy path
   value.add("vize_linter", "vize_typechecker_generator", {
     target: 'cfg(not(target_arch = "wasm32"))',
   });
+  for (const rules of ["vize_linter_rule", "vize_linter_builtin_rules"])
+    value.add("vize_linter", rules);
   for (const entry of initialPatinaProductAllowlist.entries) value.add(entry.from, entry.to);
   const products = combineProductAllowlists([
     initialGlyphProductAllowlist,
@@ -191,7 +193,7 @@ void test("Patina is protected across its direct and inherited Canon legacy path
   const report = inspectLevelDependencies(value.metadata, combined, products.roots);
   assertDependencyReport(report);
   assert.deepEqual(report.protectedProducts, ["vize_formatter", "vize_linter"]);
-  assert.equal(report.witnesses.filter(({ root }) => root === "vize_linter").length, 10);
+  assert.equal(report.witnesses.filter(({ root }) => root === "vize_linter").length, 19);
   assert.ok(
     report.witnesses.some(
       ({ root, edge, path: route }) =>
@@ -234,6 +236,8 @@ void test("Canon and Maestro are protected across their direct and inherited leg
     "vize_linter",
   ])
     value.add("vize_language_server", product);
+  for (const rules of ["vize_linter_rule", "vize_linter_builtin_rules"])
+    value.add("vize_linter", rules);
   const initials = productPolicies.map(({ initial }) => initial);
   const edges = new Set(
     initials.flatMap(({ entries }) => entries.map(({ from, to }) => from + ">" + to)),
@@ -253,7 +257,7 @@ void test("Canon and Maestro are protected across their direct and inherited leg
     "vize_typechecker",
   ]);
   const count = (root) => report.witnesses.filter((witness) => witness.root === root).length;
-  assert.deepEqual([count("vize_typechecker"), count("vize_language_server")], [16, 33]);
+  assert.deepEqual([count("vize_typechecker"), count("vize_language_server")], [16, 42]);
   assert.ok(
     report.witnesses.some(
       ({ root, path: route }) =>

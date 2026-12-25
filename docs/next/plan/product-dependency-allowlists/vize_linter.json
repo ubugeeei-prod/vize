@@ -113,6 +113,105 @@
       "roots": ["vize_linter"],
       "issue": 6851,
       "reason": "Remove Patina's direct legacy Relief dependency."
+    },
+    {
+      "from": "vize_linter_rule",
+      "to": "vize_parser",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_linter"],
+      "issue": 6851,
+      "reason": "Remove the Patina rule API's direct legacy Armature dependency."
+    },
+    {
+      "from": "vize_linter_rule",
+      "to": "vize_compiler_jsx",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_linter"],
+      "issue": 6851,
+      "reason": "Remove the Patina rule API's direct legacy Atelier JSX dependency."
+    },
+    {
+      "from": "vize_linter_rule",
+      "to": "vize_compiler_sfc",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_linter"],
+      "issue": 6851,
+      "reason": "Remove the Patina rule API's direct legacy Atelier SFC dependency."
+    },
+    {
+      "from": "vize_linter_rule",
+      "to": "vize_semantic",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_linter"],
+      "issue": 6851,
+      "reason": "Remove the Patina rule API's direct legacy Croquis dependency."
+    },
+    {
+      "from": "vize_linter_rule",
+      "to": "vize_ast",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_linter"],
+      "issue": 6851,
+      "reason": "Remove the Patina rule API's direct legacy Relief dependency."
+    },
+    {
+      "from": "vize_linter_builtin_rules",
+      "to": "vize_parser",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_linter"],
+      "issue": 6851,
+      "reason": "Remove the Patina built-in rules' direct legacy Armature dependency."
+    },
+    {
+      "from": "vize_linter_builtin_rules",
+      "to": "vize_compiler_sfc",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_linter"],
+      "issue": 6851,
+      "reason": "Remove the Patina built-in rules' direct legacy Atelier SFC dependency."
+    },
+    {
+      "from": "vize_linter_builtin_rules",
+      "to": "vize_semantic",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_linter"],
+      "issue": 6851,
+      "reason": "Remove the Patina built-in rules' direct legacy Croquis dependency."
+    },
+    {
+      "from": "vize_linter_builtin_rules",
+      "to": "vize_ast",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_linter"],
+      "issue": 6851,
+      "reason": "Remove the Patina built-in rules' direct legacy Relief dependency."
     }
   ]
 }

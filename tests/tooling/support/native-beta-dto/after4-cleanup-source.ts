@@ -243,7 +243,7 @@ export function verifyAfter4CleanupSource(
   for (const row of artifacts) assert.ok(rows.indexOf(row) < rows.indexOf(finished[0]!));
   const tests = artifacts.filter(
     (row) =>
-      object(row.target).name === "vize_canon" &&
+      object(row.target).name === "vize_typechecker_client" &&
       object(row.profile).test === true &&
       row.executable !== null,
   );

@@ -333,6 +333,105 @@
       "roots": ["vize_language_server"],
       "issue": 6851,
       "reason": "Remove Maestro's inherited Patina-to-Relief path."
+    },
+    {
+      "from": "vize_linter_rule",
+      "to": "vize_parser",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_language_server"],
+      "issue": 6851,
+      "reason": "Remove Maestro's inherited Patina rule API-to-Armature path."
+    },
+    {
+      "from": "vize_linter_rule",
+      "to": "vize_compiler_jsx",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_language_server"],
+      "issue": 6851,
+      "reason": "Remove Maestro's inherited Patina rule API-to-Atelier JSX path."
+    },
+    {
+      "from": "vize_linter_rule",
+      "to": "vize_compiler_sfc",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_language_server"],
+      "issue": 6851,
+      "reason": "Remove Maestro's inherited Patina rule API-to-Atelier SFC path."
+    },
+    {
+      "from": "vize_linter_rule",
+      "to": "vize_semantic",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_language_server"],
+      "issue": 6851,
+      "reason": "Remove Maestro's inherited Patina rule API-to-Croquis path."
+    },
+    {
+      "from": "vize_linter_rule",
+      "to": "vize_ast",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_language_server"],
+      "issue": 6851,
+      "reason": "Remove Maestro's inherited Patina rule API-to-Relief path."
+    },
+    {
+      "from": "vize_linter_builtin_rules",
+      "to": "vize_parser",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_language_server"],
+      "issue": 6851,
+      "reason": "Remove Maestro's inherited Patina built-in rules-to-Armature path."
+    },
+    {
+      "from": "vize_linter_builtin_rules",
+      "to": "vize_compiler_sfc",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_language_server"],
+      "issue": 6851,
+      "reason": "Remove Maestro's inherited Patina built-in rules-to-Atelier SFC path."
+    },
+    {
+      "from": "vize_linter_builtin_rules",
+      "to": "vize_semantic",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_language_server"],
+      "issue": 6851,
+      "reason": "Remove Maestro's inherited Patina built-in rules-to-Croquis path."
+    },
+    {
+      "from": "vize_linter_builtin_rules",
+      "to": "vize_ast",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_language_server"],
+      "issue": 6851,
+      "reason": "Remove Maestro's inherited Patina built-in rules-to-Relief path."
     }
   ]
 }

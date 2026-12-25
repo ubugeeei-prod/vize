@@ -411,11 +411,6 @@
       "before": "eb22e4e7c41606b4df76383410e3813ef094ddbea008b7ef81a8370560695dca",
       "after": "883989cc3abb008ee68f6310f49e29b24c0e10f217dd16c695e0706d47d40859"
     },
-    "compiler/template/ssr/src/l4/emit/element.rs": {
-      "from": "crates/vize_atelier_ssr/src/l4/emit/element.rs",
-      "before": "0b3823f85f653ff9bd0a2832f1b19f51d0b0da584ff6407e2cc84fde01073f48",
-      "after": "f0e04f45c86cf871e9be9b814cd44b2c7836d0ad386d75868317b9544fa73c7a"
-    },
     "compiler/template/ssr/src/l4/string_plan.rs": {
       "from": "crates/vize_atelier_ssr/src/l4/string_plan.rs",
       "before": "f223a188b5b19bebb0486b306d320fcad52bbcd93408affba6d5480fb6b17ba8",
@@ -690,6 +685,11 @@
       "from": "crates/vize_patina/src/rules/opinionated/vapor.rs",
       "before": "406c82476f4f2894f0845afc7101b3e35dcc68dc46c537784608d82e14c73510",
       "after": "66f147e5db697ba3696c6210c01da9eb5e3eb64e0876b071cbfa9b1963ef465e"
+    },
+    "linter/builtin_rules/src/opinionated/vue.rs": {
+      "from": "crates/vize_patina/src/rules/opinionated/vue.rs",
+      "before": "6d1732edac22fb779fa9f54b177ba7c19765ded591774738eba301506cc52d85",
+      "after": "6f16f90eb373f525ff8ec63c472ed41e9e6470af8bb9cbbdea195346f65dd85b"
     },
     "linter/builtin_rules/src/script/define_macros_order.rs": {
       "from": "crates/vize_patina/src/rules/script/define_macros_order.rs",
