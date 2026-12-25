@@ -4,7 +4,7 @@ interpreter = "bash"
 
 local expectedTests: Mapping<String, Int> = new {
   ["recent_issues::javascript_sfc_membership"] = 2
-  ["artifacts::javascript_collision_tests"] = 2
+  ["artifacts::javascript_collision_tests"] = 4
   ["batch::source_policy::tests"] = 3
   ["artifacts::options_projection_tests"] = 2
   ["recent_issues::options_projection"] = 1
