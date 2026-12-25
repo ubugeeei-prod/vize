@@ -132,25 +132,25 @@ graph TD
 
 ## クレートの役割
 
-| 層             | クレート             | 役割                                                                 |
-| -------------- | -------------------- | -------------------------------------------------------------------- |
-| 共通基盤       | `vize_carton`        | 共通のユーティリティ、アリーナアロケーター、文字列のインターン       |
-| AST            | `vize_ast`        | AST ノードの定義、エラーの型、コンパイラのオプション                 |
-| 構文解析       | `vize_parser`      | 字句解析器と再帰下降パーサー                                         |
-| 意味解析       | `vize_semantic`       | 意味解析、スコープの追跡、バインディングの検出                       |
-| コンパイル     | `vize_atelier_core`  | 共通の変換処理、コード生成のユーティリティ、ソースマップ             |
+| 層             | クレート               | 役割                                                                 |
+| -------------- | ---------------------- | -------------------------------------------------------------------- |
+| 共通基盤       | `vize_carton`          | 共通のユーティリティ、アリーナアロケーター、文字列のインターン       |
+| AST            | `vize_ast`             | AST ノードの定義、エラーの型、コンパイラのオプション                 |
+| 構文解析       | `vize_parser`          | 字句解析器と再帰下降パーサー                                         |
+| 意味解析       | `vize_semantic`        | 意味解析、スコープの追跡、バインディングの検出                       |
+| コンパイル     | `vize_atelier_core`    | 共通の変換処理、コード生成のユーティリティ、ソースマップ             |
 | コンパイル     | `vize_compiler_vdom`   | VDOM のコード生成                                                    |
-| コンパイル     | `vize_compiler_vapor` | Vapor モードのコード生成                                             |
-| コンパイル     | `vize_compiler_sfc`   | SFC 全体の処理（スクリプト・テンプレート・スタイル・HMR）            |
-| コンパイル     | `vize_compiler_ssr`   | サーバーレンダリング向けのコンパイル                                 |
-| バインディング | `vize_ffi`       | Node.js (NAPI) と WASM のバインディング                              |
-| CLI            | `vize`               | コマンドラインインターフェース (clap・rayon)                         |
-| 型チェック     | `vize_typechecker`         | `corsa-bind` を通じたネイティブ TypeScript・Vue の診断               |
-| lint           | `vize_linter`        | 各言語の診断 (en・ja・zh) を提供する Vue.js のリンター               |
-| 整形           | `vize_formatter`         | Vue.js のフォーマッタ（テンプレート・スクリプト・スタイル）          |
-| LSP            | `vize_language_server`       | Language Server Protocol (tower-lsp)                                 |
+| コンパイル     | `vize_compiler_vapor`  | Vapor モードのコード生成                                             |
+| コンパイル     | `vize_compiler_sfc`    | SFC 全体の処理（スクリプト・テンプレート・スタイル・HMR）            |
+| コンパイル     | `vize_compiler_ssr`    | サーバーレンダリング向けのコンパイル                                 |
+| バインディング | `vize_ffi`             | Node.js (NAPI) と WASM のバインディング                              |
+| CLI            | `vize`                 | コマンドラインインターフェース (clap・rayon)                         |
+| 型チェック     | `vize_typechecker`     | `corsa-bind` を通じたネイティブ TypeScript・Vue の診断               |
+| lint           | `vize_linter`          | 各言語の診断 (en・ja・zh) を提供する Vue.js のリンター               |
+| 整形           | `vize_formatter`       | Vue.js のフォーマッタ（テンプレート・スクリプト・スタイル）          |
+| LSP            | `vize_language_server` | Language Server Protocol (tower-lsp)                                 |
 | Musea          | `vize_gallery`         | art ファイルの解析、ドキュメント、パレット、自動生成、VRT の中核処理 |
-| TUI            | `vize_tui`        | ターミナル UI のフレームワーク (crossterm・taffy)                    |
+| TUI            | `vize_tui`             | ターミナル UI のフレームワーク (crossterm・taffy)                    |
 
 Musea のギャラリー UI と開発サーバーとの連携は、JavaScript パッケージの
 `@vizejs/vite-plugin-musea` が担当します。Rust クレートは解析と生成の中核処理を担当します。
@@ -196,14 +196,14 @@ Musea のギャラリー UI と開発サーバーとの連携は、JavaScript �
 
 専門的な処理には、Rust エコシステムのライブラリなどを利用します。
 
-| 依存関係                                                 | 用途                                                 | 利用するクレート                            |
-| -------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------- |
-| [OXC](https://oxc.rs/)                                   | JavaScript・TypeScript の AST の解析                 | `vize_semantic`, `vize_atelier_core`         |
-| [Rayon](https://docs.rs/rayon)                           | データ並列によるマルチスレッド処理                   | `vize`, `vize_ffi`                      |
-| [bumpalo](https://docs.rs/bumpalo)                       | AST ノードのアリーナ割り当て                         | `vize_carton`                               |
-| [LightningCSS](https://lightningcss.dev/)                | CSS の解析と変換                                     | `vize_compiler_sfc`                          |
+| 依存関係                                                 | 用途                                                 | 利用するクレート                                          |
+| -------------------------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------- |
+| [OXC](https://oxc.rs/)                                   | JavaScript・TypeScript の AST の解析                 | `vize_semantic`, `vize_atelier_core`                      |
+| [Rayon](https://docs.rs/rayon)                           | データ並列によるマルチスレッド処理                   | `vize`, `vize_ffi`                                        |
+| [bumpalo](https://docs.rs/bumpalo)                       | AST ノードのアリーナ割り当て                         | `vize_carton`                                             |
+| [LightningCSS](https://lightningcss.dev/)                | CSS の解析と変換                                     | `vize_compiler_sfc`                                       |
 | [`corsa-bind`](https://github.com/ubugeeei/corsa-bind)   | ネイティブ TypeScript のプロジェクトセッションと診断 | `vize_typechecker`, `vize_language_server`, `vize_linter` |
-| [tower-lsp](https://docs.rs/tower-lsp)                   | LSP サーバーのフレームワーク                         | `vize_language_server`                              |
-| [clap](https://docs.rs/clap)                             | CLI の引数の解析                                     | `vize`                                      |
-| [wasm-bindgen](https://rustwasm.github.io/wasm-bindgen/) | WASM と JavaScript の連携                            | `vize_ffi`                              |
-| [napi-rs](https://napi.rs/)                              | Node.js のネイティブアドオン用バインディング         | `vize_ffi`                              |
+| [tower-lsp](https://docs.rs/tower-lsp)                   | LSP サーバーのフレームワーク                         | `vize_language_server`                                    |
+| [clap](https://docs.rs/clap)                             | CLI の引数の解析                                     | `vize`                                                    |
+| [wasm-bindgen](https://rustwasm.github.io/wasm-bindgen/) | WASM と JavaScript の連携                            | `vize_ffi`                                                |
+| [napi-rs](https://napi.rs/)                              | Node.js のネイティブアドオン用バインディング         | `vize_ffi`                                                |

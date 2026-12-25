@@ -122,25 +122,25 @@ parity, benchmark, and readiness evidence expected for review.
 
 ## Crate Responsibilities
 
-| Layer         | Crate                | Role                                                   |
-| ------------- | -------------------- | ------------------------------------------------------ |
-| Foundation    | `vize_carton`        | Shared utilities, arena allocator, string interning    |
-| AST           | `vize_ast`        | AST node definitions, error types, compiler options    |
-| Parsing       | `vize_parser`      | Tokenizer + recursive descent parser                   |
-| Analysis      | `vize_semantic`       | Semantic analysis, scope tracking, binding detection   |
-| Compilation   | `vize_atelier_core`  | Shared transform lane, codegen utilities, source maps  |
+| Layer         | Crate                  | Role                                                   |
+| ------------- | ---------------------- | ------------------------------------------------------ |
+| Foundation    | `vize_carton`          | Shared utilities, arena allocator, string interning    |
+| AST           | `vize_ast`             | AST node definitions, error types, compiler options    |
+| Parsing       | `vize_parser`          | Tokenizer + recursive descent parser                   |
+| Analysis      | `vize_semantic`        | Semantic analysis, scope tracking, binding detection   |
+| Compilation   | `vize_atelier_core`    | Shared transform lane, codegen utilities, source maps  |
 | Compilation   | `vize_compiler_vdom`   | VDOM code generation                                   |
-| Compilation   | `vize_compiler_vapor` | Vapor mode code generation                             |
-| Compilation   | `vize_compiler_sfc`   | SFC orchestration (script + template + style + HMR)    |
-| Compilation   | `vize_compiler_ssr`   | Server-side rendering compilation                      |
-| Bindings      | `vize_ffi`       | Node.js (NAPI) + WASM bindings                         |
-| CLI           | `vize`               | Command-line interface (clap + rayon)                  |
-| Type Checking | `vize_typechecker`         | Native TypeScript and Vue diagnostics via `corsa-bind` |
-| Linting       | `vize_linter`        | Vue.js linter with i18n (en/ja/zh)                     |
-| Formatting    | `vize_formatter`         | Vue.js formatter (template + script + style)           |
-| LSP           | `vize_language_server`       | Language Server Protocol (tower-lsp)                   |
+| Compilation   | `vize_compiler_vapor`  | Vapor mode code generation                             |
+| Compilation   | `vize_compiler_sfc`    | SFC orchestration (script + template + style + HMR)    |
+| Compilation   | `vize_compiler_ssr`    | Server-side rendering compilation                      |
+| Bindings      | `vize_ffi`             | Node.js (NAPI) + WASM bindings                         |
+| CLI           | `vize`                 | Command-line interface (clap + rayon)                  |
+| Type Checking | `vize_typechecker`     | Native TypeScript and Vue diagnostics via `corsa-bind` |
+| Linting       | `vize_linter`          | Vue.js linter with i18n (en/ja/zh)                     |
+| Formatting    | `vize_formatter`       | Vue.js formatter (template + script + style)           |
+| LSP           | `vize_language_server` | Language Server Protocol (tower-lsp)                   |
 | Musea         | `vize_gallery`         | Art parsing, docs, palette, autogen, and VRT core      |
-| TUI           | `vize_tui`        | Terminal UI framework (crossterm + taffy)              |
+| TUI           | `vize_tui`             | Terminal UI framework (crossterm + taffy)              |
 
 The gallery UI and dev-server integration for Musea live in the JavaScript package
 `@vizejs/vite-plugin-musea`; the Rust crate focuses on the parsing and generation core.
@@ -182,14 +182,14 @@ This naming convention makes the crate hierarchy intuitive: when you see `vize_c
 
 Vize integrates with the broader Rust ecosystem for specialized tasks:
 
-| Dependency                                               | Purpose                                            | Used By                                     |
-| -------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------- |
-| [OXC](https://oxc.rs/)                                   | JavaScript/TypeScript AST parsing                  | `vize_semantic`, `vize_atelier_core`         |
-| [Rayon](https://docs.rs/rayon)                           | Data-parallel multi-threading                      | `vize`, `vize_ffi`                      |
-| [bumpalo](https://docs.rs/bumpalo)                       | Arena allocation for AST nodes                     | `vize_carton`                               |
-| [LightningCSS](https://lightningcss.dev/)                | CSS parsing and transformation                     | `vize_compiler_sfc`                          |
+| Dependency                                               | Purpose                                            | Used By                                                   |
+| -------------------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------- |
+| [OXC](https://oxc.rs/)                                   | JavaScript/TypeScript AST parsing                  | `vize_semantic`, `vize_atelier_core`                      |
+| [Rayon](https://docs.rs/rayon)                           | Data-parallel multi-threading                      | `vize`, `vize_ffi`                                        |
+| [bumpalo](https://docs.rs/bumpalo)                       | Arena allocation for AST nodes                     | `vize_carton`                                             |
+| [LightningCSS](https://lightningcss.dev/)                | CSS parsing and transformation                     | `vize_compiler_sfc`                                       |
 | [`corsa-bind`](https://github.com/ubugeeei/corsa-bind)   | Native TypeScript project sessions and diagnostics | `vize_typechecker`, `vize_language_server`, `vize_linter` |
-| [tower-lsp](https://docs.rs/tower-lsp)                   | LSP server framework                               | `vize_language_server`                              |
-| [clap](https://docs.rs/clap)                             | CLI argument parsing                               | `vize`                                      |
-| [wasm-bindgen](https://rustwasm.github.io/wasm-bindgen/) | WASM-JavaScript interop                            | `vize_ffi`                              |
-| [napi-rs](https://napi.rs/)                              | Node.js native addon bindings                      | `vize_ffi`                              |
+| [tower-lsp](https://docs.rs/tower-lsp)                   | LSP server framework                               | `vize_language_server`                                    |
+| [clap](https://docs.rs/clap)                             | CLI argument parsing                               | `vize`                                                    |
+| [wasm-bindgen](https://rustwasm.github.io/wasm-bindgen/) | WASM-JavaScript interop                            | `vize_ffi`                                                |
+| [napi-rs](https://napi.rs/)                              | Node.js native addon bindings                      | `vize_ffi`                                                |
