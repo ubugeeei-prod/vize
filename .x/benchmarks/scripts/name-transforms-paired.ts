@@ -14,6 +14,13 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { captureSourceOperationPerf, sourcePerfEnvironment } from "./source-operation-perf.ts";
 import { calibrateSourcePmu } from "./source-pmu-calibration.ts";
+import {
+  predatesRoleMove,
+  recordedLockIdentity,
+  sourceCrate,
+  sourceDependency,
+  sourcePath,
+} from "./role-move-consumer.ts";
 
 const root = resolve(import.meta.dirname, "../../..");
 const out = join(process.env.RUNNER_TEMP!, "name-transforms");
@@ -50,15 +57,19 @@ function lockPackages(file: string): Array<Record<string, string>> {
 
 function build(side: string, source: string, sourceSha: string) {
   const consumer = join(out, side);
+  // A head across the role-folder move names its crates differently, so it
+  // resolves its own lock; the package identities are compared afterwards.
+  const ownLock =
+    side === "base" || predatesRoleMove(join(out, "base-source")) !== predatesRoleMove(source);
   mkdirSync(consumer);
   const sourceFile = join(root, ".x/benchmarks/src/name_transforms.rs");
   copyFileSync(sourceFile, join(consumer, "main.rs"));
   writeFileSync(
     join(consumer, "Cargo.toml"),
-    `[package]\nname="vize_name_bench"\nversion="0.0.0"\nedition="2024"\n[workspace]\n[dependencies]\nvize_l0={path=${JSON.stringify(join(source, "shared/lib"))}}\n[features]\nallocation-probe=[]\n[[bin]]\nname="name-transforms"\npath="main.rs"\n[profile.release]\nopt-level=3\nlto="fat"\ncodegen-units=1\ndebug=1\npanic="unwind"\n`,
+    `[package]\nname="vize_name_bench"\nversion="0.0.0"\nedition="2024"\n[workspace]\n[dependencies]\n${sourceDependency(source, "vize_shared_lib", "shared/lib")}\n[features]\nallocation-probe=[]\n[[bin]]\nname="name-transforms"\npath="main.rs"\n[profile.release]\nopt-level=3\nlto="fat"\ncodegen-units=1\ndebug=1\npanic="unwind"\n`,
   );
   copyFileSync(
-    side === "base" ? join(source, "Cargo.lock") : join(out, "base/Cargo.lock"),
+    ownLock ? join(source, "Cargo.lock") : join(out, "base/Cargo.lock"),
     join(consumer, "Cargo.lock"),
   );
   const env = {
@@ -78,7 +89,7 @@ function build(side: string, source: string, sourceSha: string) {
       join(consumer, "target"),
       "--message-format=json-render-diagnostics",
     ];
-    if (side === "head" || mode === "allocation") args.push("--locked");
+    if (!ownLock || mode === "allocation") args.push("--locked");
     if (mode === "allocation") args.push("--features", "allocation-probe");
     const result = spawnSync("cargo", args, {
       cwd: consumer,
@@ -123,8 +134,9 @@ function build(side: string, source: string, sourceSha: string) {
       "1",
     ]),
   );
-  const foundation = metadata.packages.find((p: { name: string }) => p.name === "vize_shared_lib");
-  assert.equal(foundation.manifest_path, join(source, "shared/lib/Cargo.toml"));
+  const sharedLib = sourceCrate(source, "vize_shared_lib");
+  const foundation = metadata.packages.find((p: { name: string }) => p.name === sharedLib);
+  assert.equal(foundation.manifest_path, sourcePath(source, "shared/lib/Cargo.toml"));
   json(join(consumer, "metadata.json"), metadata);
   return {
     source,
@@ -133,7 +145,11 @@ function build(side: string, source: string, sourceSha: string) {
     binaries,
     carrierSha256: hash(readFileSync(sourceFile)),
     lockSha256: hash(readFileSync(join(consumer, "Cargo.lock"))),
-    generalSha256: hash(readFileSync(join(source, "shared/lib/src/general.rs"))),
+    lockIdentity: recordedLockIdentity(
+      lockPackages(join(consumer, "Cargo.lock")),
+      "vize_name_bench",
+    ),
+    generalSha256: hash(readFileSync(sourcePath(source, "shared/lib/src/general.rs"))),
   };
 }
 
@@ -151,7 +167,9 @@ function prepare() {
     assert.equal(execute("git", ["rev-parse", "HEAD"], source).trim(), sha);
     builds[side] = build(side, source, sha);
   }
-  assert.equal(builds.base.lockSha256, builds.head.lockSha256);
+  if (predatesRoleMove(builds.base.source) === predatesRoleMove(builds.head.source))
+    assert.equal(builds.base.lockSha256, builds.head.lockSha256);
+  else assert.equal(builds.base.lockIdentity, builds.head.lockIdentity);
   json(join(out, "builds.json"), {
     builds,
     rustc: execute("rustc", ["-Vv"]),

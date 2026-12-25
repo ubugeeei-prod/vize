@@ -18,8 +18,12 @@ export const orders: SourceRole[][] = [
 export const hash = (bytes: string | Buffer): string =>
   createHash("sha256").update(bytes).digest("hex");
 
-/** Audit the separate production target, never the NAPI-enabled unit-test target/debug directory. */
-export function productionFeatures(target: string) {
+/**
+ * Audit the separate production target, never the NAPI-enabled unit-test target/debug directory.
+ * `ffi` is the native crate as the source names it: a source from before the
+ * role-folder move still calls it by its recorded name.
+ */
+export function productionFeatures(target: string, ffi = "vize_ffi") {
   assert.equal(path.basename(target), "imported-props");
   const profile = path.join(target, "ci-opt");
   const records: {
@@ -32,7 +36,7 @@ export function productionFeatures(target: string) {
   for (const [crate, library, required] of [
     ["napi", "napi", ["napi8", "serde-json"]],
     ["napi-sys", "napi_sys", ["napi8"]],
-    ["vize_ffi", "vize_ffi", ["napi", "legacy"]],
+    [ffi, ffi, ["napi", "legacy"]],
   ] as const) {
     const files: string[] = [];
     const legacy = path.join(profile, ".fingerprint");

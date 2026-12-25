@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { recordedPath } from "../../support/role-move-source.ts";
 
 const scripts = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(scripts, "../../..");
@@ -55,13 +56,21 @@ for (const [side, ref] of [
   mkdirSync(dir);
   writeFileSync(join(dir, "main.rs"), harness);
   writeFileSync(join(dir, "allocations.rs"), allocationProbe);
-  const paths = git("ls-tree", "-r", "--name-only", sha, "--", `${module}.rs`, module)
-    .toString()
-    .trim()
-    .split("\n");
+  const list = (at: string) =>
+    git("ls-tree", "-r", "--name-only", sha, "--", `${at}.rs`, at)
+      .toString()
+      .trim()
+      .split("\n")
+      .filter(Boolean);
+  // A commit from before the role-folder move keeps the module at its recorded path.
+  let at = module;
+  let paths = list(at);
+  if (paths.length === 0) paths = list((at = recordedPath(module)));
+  assert.ok(paths.includes(`${at}.rs`), `${side}: ${module} not found in ${sha}`);
   const files: Record<string, string> = {};
   for (const path of paths) {
-    const relative = path.slice(path.lastIndexOf("/content_mapper/") + "/content_mapper/".length);
+    // The harness declares `mod span_normalize;` beside its own main.rs.
+    const relative = path.slice(dirname(at).length + 1);
     const bytes = git("show", `${sha}:${path}`);
     const target = join(dir, relative);
     mkdirSync(dirname(target), { recursive: true });

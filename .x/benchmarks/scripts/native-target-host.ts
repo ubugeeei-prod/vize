@@ -18,6 +18,7 @@ import {
 import { reportInput } from "./vite-client-resolution-profile.ts";
 import { observedNativeWork, type NativeCall } from "./native-target-host-observed.ts";
 import { verifiedReplay } from "./native-target-host-replay.ts";
+import { recordedCrate } from "../../support/role-move-source.ts";
 import type { Report, SourceRole } from "./imported-props-types.ts";
 import {
   sameBytes,
@@ -73,17 +74,20 @@ const features =
     roles.map((side) => {
       const provider = original.sources[side];
       assert(provider);
+      // A source from before the role-folder move builds the crate under its recorded name.
+      const ffi = provider.cargoArgs[5];
+      assert(ffi === "vize_ffi" || ffi === recordedCrate("vize_ffi"));
       assert.deepEqual(provider.cargoArgs, [
         "build",
         "--locked",
         "--profile",
         "ci-opt",
         "-p",
-        "vize_ffi",
+        ffi,
         "--features",
         "napi,legacy",
       ]);
-      return [side, productionFeatures(provider.target)];
+      return [side, productionFeatures(provider.target, ffi)];
     }),
   );
 fs.writeFileSync(path.join(out, "cargo-features.json"), JSON.stringify(features, null, 2) + "\n");

@@ -14,7 +14,7 @@ import {
   realpathSync,
   writeFileSync,
 } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parse as parseToml } from "@iarna/toml";
 import { flags, verifyPrPerformanceBuildPair } from "./pr-performance-build.ts";
@@ -23,6 +23,7 @@ import {
   producerDependencyPackage,
   verifyProducerDependencyLinks,
 } from "./pr-performance-retention-links.ts";
+import { sourcePath } from "./role-move-consumer.ts";
 import type { RetainedSymlink } from "./pr-performance-retention-links.ts";
 
 const roles = ["base", "head"] as const;
@@ -78,8 +79,10 @@ export function sourceIdentity(root: string, expected: string) {
     "",
     "ignored foreign Cargo locks are not committed source inputs",
   );
-  const cliManifest = "cli/vize/Cargo.toml";
-  const cliEntrypoint = "cli/vize/src/main.rs";
+  // A source from before the role-folder move keeps the CLI at its recorded path.
+  const cliRoot = relative(root, sourcePath(root, "cli/vize"));
+  const cliManifest = `${cliRoot}/Cargo.toml`;
+  const cliEntrypoint = `${cliRoot}/src/main.rs`;
   const manifests = [
     "Cargo.toml",
     "Cargo.lock",

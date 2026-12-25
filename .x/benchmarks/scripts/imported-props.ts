@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { assertDeclarationInventory } from "./imported-props-declarations.ts";
 import { separateDependencies } from "./imported-props-fixture.ts";
 import { profileNative } from "./imported-props-profile.ts";
+import { predatesRoleMove, sourceCrate, thirdPartyLockIdentity } from "./role-move-consumer.ts";
 import type { BinaryLike } from "node:crypto";
 import type {
   Report,
@@ -108,16 +109,9 @@ function build(input: string, role: Exclude<SourceRole, "aa">, expected?: string
   assert.equal(git("diff", "--name-only", "HEAD"), "", "source must match the committed tree");
   const token = randomBytes(16).toString("hex");
   const target = path.join(root, "target/imported-props");
-  const args = [
-    "build",
-    "--locked",
-    "--profile",
-    "ci-opt",
-    "-p",
-    "vize_ffi",
-    "--features",
-    "napi,legacy",
-  ];
+  // A checkout from before the role-folder move names the crate as it was then.
+  const ffi = sourceCrate(root, "vize_ffi");
+  const args = ["build", "--locked", "--profile", "ci-opt", "-p", ffi, "--features", "napi,legacy"];
   const source: SourceBuild = {
     root,
     sha,
@@ -137,7 +131,7 @@ function build(input: string, role: Exclude<SourceRole, "aa">, expected?: string
     VIZE_NATIVE_BUILD_TOKEN: token,
     NAPI_TYPE_DEF_TMP_FOLDER: declarations,
   });
-  const definitions = fs.readFileSync(path.join(declarations, "vize_ffi"), "utf8");
+  const definitions = fs.readFileSync(path.join(declarations, ffi), "utf8");
   source.declarations = definitions
     .trim()
     .split("\n")
@@ -150,10 +144,10 @@ function build(input: string, role: Exclude<SourceRole, "aa">, expected?: string
   assert(source.declarations.length > 100, "retain the complete generated declaration inventory");
   const name =
     process.platform === "win32"
-      ? "vize_ffi.dll"
+      ? `${ffi}.dll`
       : process.platform === "darwin"
-        ? "libvize_ffi.dylib"
-        : "libvize_ffi.so";
+        ? `lib${ffi}.dylib`
+        : `lib${ffi}.so`;
   const image = path.join(out, `${role}.node`);
   fs.copyFileSync(path.join(target, "ci-opt", name), image);
   source.image = image;
@@ -172,7 +166,15 @@ function sourceFor(role: SourceRole): SourceBuild {
 // The A/A role uses the very same baseline image and token. Its fresh-process
 // samples quantify host/runtime variation without another compiler build.
 report.sources.aa = { ...sourceFor("base") };
-assert.equal(sourceFor("base").lockSha256, sourceFor("head").lockSha256);
+// Across the role-folder move the workspace crates were renamed, so only the
+// third-party packages of the two locks can be required to match.
+if (predatesRoleMove(sourceFor("base").root) === predatesRoleMove(sourceFor("head").root))
+  assert.equal(sourceFor("base").lockSha256, sourceFor("head").lockSha256);
+else
+  assert.equal(
+    thirdPartyLockIdentity(path.join(sourceFor("base").root, "Cargo.lock")),
+    thirdPartyLockIdentity(path.join(sourceFor("head").root, "Cargo.lock")),
+  );
 assertDeclarationInventory(sourceFor("head").declarations, sourceFor("base").declarations);
 // Functional gates use their own processes and fixture. They cannot warm the
 // measured processes' source caches or change the original 567+21 samples.
