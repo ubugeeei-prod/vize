@@ -157,16 +157,22 @@ const _ = { item: 1 }
     );
     let diagnostics = snapshot_project_diagnostics(&root).unwrap();
     std::fs::remove_dir_all(root).unwrap();
-    assert_eq!(diagnostics.len(), 2, "{diagnostics:?}");
-    for (file, property) in [
-        ("src/Generic.vue", "missing"),
-        ("src/Parent.vue", "toUpperCase"),
-    ] {
-        assert!(
-            diagnostics.iter().any(|(path, code, text)| path == file
-                && *code == Some(2339)
-                && text.contains(property)),
-            "{diagnostics:?}"
-        );
-    }
+    let expected = [
+        (
+            "src/Generic.vue",
+            "7:85:error Property 'missing' does not exist on type 'string'.",
+        ),
+        (
+            "src/Parent.vue",
+            "5:59:error Property 'toUpperCase' does not exist on type 'number'.",
+        ),
+    ]
+    .map(|(path, message)| {
+        (
+            vize_carton::String::from(path),
+            Some(2339),
+            vize_carton::String::from(message),
+        )
+    });
+    assert_eq!(diagnostics, expected);
 }
