@@ -7,6 +7,7 @@ mod enum_member_prop;
 mod gated_emit_props;
 mod generic_overload_order;
 mod overload_depth;
+mod sequence_values;
 
 #[test]
 fn batch_type_checker_accepts_component_fallthrough_touch_listener() {

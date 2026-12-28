@@ -1,0 +1,7 @@
+<script setup lang="ts">
+const Local = {} as (new () => { $props: {}; $emit: never; $slots: {} }) & (new <T>(props: { value: T }) => { $props: { value: T; onSave?: (value:T) => void }; $emit: (event:'save', value:T) => void; $slots:{} })
+const label = 'text'
+</script>
+<template>
+  <Local :value="void 0, label" @save="item => item.toUpperCase()" />
+</template>
