@@ -132,6 +132,18 @@ fn listeners_sharing_a_visible_declaration_do_not_redeclare_it() {
     }
 }
 
+fn inference_value(code: &str) -> &str {
+    let (_, call) = code
+        .split_once("const __vize_emit_props_0 = ")
+        .expect("listener inference call");
+    let (props, _) = call.split_once("\n  });").expect("end of listener props");
+    props
+        .lines()
+        .map(str::trim)
+        .find_map(|line| line.strip_prefix(r#""value": "#))
+        .expect("value prop")
+}
+
 #[test]
 fn sequence_values_in_listener_inference_stay_single_expressions() {
     let template = "<!-- 日本語 -->\r\n<Child :value=\"void 0, value\" @save=\"onSave\" />";
@@ -141,7 +153,7 @@ fn sequence_values_in_listener_inference_stay_single_expressions() {
     let generated = key + output.code.get(key..).unwrap().find(expression).unwrap();
     let source = template.find(expression).unwrap();
     let mapped_value = generated..generated + expression.len();
-    assert!(output.code.contains(r#""value": (void 0, value),"#));
+    assert_eq!(inference_value(&output.code), "(void 0, value),");
     assert_eq!(output.code.as_bytes().get(generated - 1), Some(&b'('));
     assert_eq!(output.code.as_bytes().get(mapped_value.end), Some(&b')'));
     let row = output
@@ -166,25 +178,17 @@ fn sequence_values_in_listener_inference_stay_single_expressions() {
     );
     let spread =
         generate(r#"<Child v-bind="{ other: 1 }" :value="void 0, value" @save="onSave" />"#);
-    assert!(spread.contains(r#""value": (void 0, value),"#), "{spread}");
+    assert_eq!(inference_value(&spread), "(void 0, value),");
     let static_value = generate(r#"<Child value="hello, world" @save="onSave" />"#);
-    assert!(
-        static_value.contains(r#""value": "hello, world","#),
-        "{static_value}"
-    );
+    assert_eq!(inference_value(&static_value), r#""hello, world","#);
     let commented = generate(r#"<Child :value="void 0, /* note */ value" @save="onSave" />"#);
-    assert!(
-        commented
-            .lines()
-            .any(|line| line.trim().starts_with(r#""value": (void 0,"#)),
-        "{commented}"
-    );
+    assert_eq!(inference_value(&commented), "(void 0,   value),");
     for expression in ["(void 0, value)", "String(value, value)", "value"] {
         let template = vize_carton::cstr!("<Child :value=\"{expression}\" @save=\"onSave\" />");
         let code = generate(&template);
-        assert!(
-            code.contains(vize_carton::cstr!("\"value\": {expression},").as_str()),
-            "{code}"
+        assert_eq!(
+            inference_value(&code),
+            vize_carton::cstr!("{expression},").as_str()
         );
     }
 }
@@ -201,5 +205,8 @@ fn bound_instance_inference_groups_sequences_too() {
         .lines()
         .find(|line| line.contains("const __vize_emit_instance_"))
         .unwrap_or_else(|| panic!("{code}"));
-    assert!(line.contains(r#""value": (void 0, label),"#), "{line}");
+    assert_eq!(
+        line.trim(),
+        r#"const __vize_emit_instance_0 = new (undefined as unknown as (__vize_emit_bound_0 extends true ? typeof Local : any))({ "value": (void 0, label), });"#
+    );
 }
