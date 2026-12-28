@@ -4,6 +4,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import { rewriteSfcTemplateAssetReferences } from "@vizejs/native";
 import type { CompiledModule } from "../types/index.ts";
+import { splitStyleSrc } from "./style-src.ts";
 import { genHotReloadCode, genCSSModuleHotReloadCode } from "./hotReload.ts";
 import { bindDefaultExport } from "@vizejs/builder-shared/native-shape";
 import { hmrImportSnapshot, type ModuleImportInfo } from "./module-output.ts";
@@ -122,7 +123,8 @@ export function generateOutputWithMap(
           ...(style.src ? ["src"] : []),
         ];
         const query = queryParts.join("&");
-        const resource = `${style.src ?? options.requestPath}?${query}`;
+        const { request: file, suffix } = splitStyleSrc(style.src ?? options.requestPath);
+        const resource = `${file}?${query}${suffix.replace(/^\?/, "&")}`;
         // A match resource routes the block through the bundler's rule for its
         // language; a `<style src>` file already carries its own extension.
         const request =

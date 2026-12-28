@@ -5,6 +5,7 @@ import { transformViteCssVarsForPipeline } from "@vizejs/native";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { extractStyleBlocks } from "../shared/utils.ts";
+import { escapeStyleEnd } from "../shared/style-src.ts";
 import type { VizeStyleLoaderOptions } from "../types/index.ts";
 
 /** Extract the requested style block from its owning Vue SFC. */
@@ -22,6 +23,9 @@ export default function vizeStyleLoader(
 
   const params = new URLSearchParams(resourceQuery.slice(1));
   const type = params.get("type");
+  if (type === "style" && params.has("src") && source.includes("v-bind(")) {
+    source = escapeStyleEnd(source);
+  }
 
   if (type !== "style") {
     callback(null, source);

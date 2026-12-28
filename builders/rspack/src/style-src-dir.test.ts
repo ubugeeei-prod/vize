@@ -177,3 +177,17 @@ const background = "teal";
     for (const name of names) assert.ok(js.includes(`"${name}"`), name);
   });
 }
+
+void test("external expressions containing a closing style tag use the name published by setup", async (t) => {
+  const root = project(t, {
+    "src/components/Foo.vue": `<script setup>const label = "label"</script>
+<template><div class="a">{{ label }}</div></template>
+<style src="../styles/a.css?theme=test" />`,
+    "src/styles/a.css": `.a { --label: v-bind("'</style>'"); color: v-bind(label); }`,
+  });
+  const { css, js, errors } = await build(root, "src/entry.js");
+  assert.deepEqual(errors, []);
+  const names = [...css.matchAll(/var\(--([\w-]+)\)/g)].map((match) => match[1]);
+  assert.equal(new Set(names).size, 2, css);
+  for (const name of names) assert.ok(js.includes(`"${name}"`), name);
+});
