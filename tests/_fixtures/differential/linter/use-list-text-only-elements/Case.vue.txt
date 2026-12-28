@@ -1,0 +1,15 @@
+<script setup lang="ts">
+defineProps<{ title: string }>();
+</script>
+
+<template>
+  <div>
+    <p>{{ title }}</p>
+    <select><option value="">- Select -</option></select>
+    <textarea>- one</textarea>
+    <kbd>- key</kbd>
+    <samp>* output</samp>
+    <p data-bullet>- one</p>
+    <span data-bullet>* two</span>
+  </div>
+</template>
