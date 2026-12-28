@@ -29,7 +29,9 @@ export type $NativeSlotsFactory<C> = [C] extends [new (...args: any[]) => any]
     ? "__ctx" extends keyof R
       ? (component: C) => C
       : typeof __vizeFunctionalSlots
-    : (component: C) => (props: any) => $SlotHostSlots<C>;
+    : C extends (...args: any[]) => { __ctx?: unknown }
+      ? (component: C) => C
+      : (component: C) => (props: any) => $SlotHostSlots<C>;
 export type $SlotsFactory<C> =
   $IsAny<C> extends true
     ? (component: C) => (props: any) => any
@@ -119,5 +121,11 @@ export type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never]
                 : any
               : any
             : S
-          : S
+          : C extends (...args: any[]) => { __ctx?: unknown }
+            ? S extends { __ctx?: infer X }
+              ? NonNullable<X> extends { slots: infer Slots }
+                ? Slots
+                : any
+              : any
+            : S
   : <I extends { $slots: any }>(instance: I, slots: unknown) => I["$slots"];

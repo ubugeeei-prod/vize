@@ -57,6 +57,7 @@ mod lib_type_shadowing_audit;
 mod library_generic_slots;
 mod library_kebab_listeners;
 mod library_props_fallthrough;
+mod library_slot_inference;
 mod listener_contract;
 mod listener_relations;
 mod loose_emit_sdk;

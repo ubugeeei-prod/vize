@@ -7,10 +7,14 @@ const RECORD: &str = "tests/_fixtures/tooling/shared-usage-contracts.json";
 const RECORD_SHA: &str = "bccc0ebe6c3af9059c2fbc4864a8ee3ba37b85b95365445f826928f741f31971";
 
 fn record() -> Value {
-    let bytes = fs::read(support::source(RECORD)).unwrap();
-    assert_eq!(support::hash(&bytes), RECORD_SHA);
+    load(RECORD, RECORD_SHA, "vize.sharedUsageContractsSource.v1")
+}
+
+pub(super) fn load(path: &str, digest: &str, schema: &str) -> Value {
+    let bytes = fs::read(support::source(path)).unwrap();
+    assert_eq!(support::hash(&bytes), digest);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
-    assert_eq!(record["schema"], "vize.sharedUsageContractsSource.v1");
+    assert_eq!(record["schema"], schema);
     assert_eq!(
         record["credit"],
         json!({ "compiled": false, "native": false, "performance": false })
@@ -44,7 +48,11 @@ fn restore_if_current(current: String, entry: &Value) -> String {
 }
 
 pub(super) fn source_before(path: &str, current: String) -> String {
-    let record = record();
+    let current = restore_source(&super::library_slot_inference::record(), path, current);
+    restore_source(&record(), path, current)
+}
+
+fn restore_source(record: &Value, path: &str, current: String) -> String {
     match record["files"]
         .as_array()
         .unwrap()
@@ -57,7 +65,12 @@ pub(super) fn source_before(path: &str, current: String) -> String {
 }
 
 pub(super) fn preamble_before(current: &str) -> String {
-    record()["compiledPreambles"]
+    let previous = restore_preamble(&super::library_slot_inference::record(), current);
+    restore_preamble(&record(), &previous)
+}
+
+fn restore_preamble(record: &Value, current: &str) -> String {
+    record["compiledPreambles"]
         .as_array()
         .unwrap()
         .iter()
@@ -70,25 +83,41 @@ mod tests {
 
     #[test]
     fn complete_sources_and_compiled_preambles_restore_only_the_shared_usage_contracts() {
-        let record = record();
+        let inference = super::super::library_slot_inference::record();
+        check_images(&inference, None);
+        check_images(&record(), Some(&inference));
+    }
+
+    fn check_images(record: &Value, successor: Option<&Value>) {
         let mut images: Vec<(&Value, String)> = record["files"]
             .as_array()
             .unwrap()
             .iter()
             .map(|entry| {
                 let path = entry["path"].as_str().unwrap();
-                (entry, fs::read_to_string(support::source(path)).unwrap())
+                let text = fs::read_to_string(support::source(path)).unwrap();
+                (
+                    entry,
+                    match successor {
+                        Some(next) => restore_source(next, path, text),
+                        None => text,
+                    },
+                )
             })
             .collect();
         let preambles = record["compiledPreambles"].as_array().unwrap();
         assert_eq!(preambles.len(), 2);
+        let preamble = |text: &str| match successor {
+            Some(next) => restore_preamble(next, text),
+            None => text.to_owned(),
+        };
         images.push((
             &preambles[0],
-            vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS.into(),
+            preamble(vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS),
         ));
         images.push((
             &preambles[1],
-            vize_typechecker::virtual_ts::SHARED_PREAMBLE_STRICT_DTS.into(),
+            preamble(vize_typechecker::virtual_ts::SHARED_PREAMBLE_STRICT_DTS),
         ));
         for (entry, current) in images {
             assert_eq!(support::hash(current.as_bytes()), entry["after"]["sha256"]);
