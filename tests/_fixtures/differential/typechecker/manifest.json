@@ -76468,6 +76468,50 @@
       }
     },
     {
+      "id": "typechecker/regression/slot-outlet-computed-payloads",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "slot-outlet-computed-payloads/Child.vue.txt",
+          "sha256": "786f1f2cc94726c912d90eb911ca2b4da14d69fe0f1d8e0a3f1c1795c0d03c89",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "slot-outlet-computed-payloads/Declared.vue.txt",
+          "sha256": "d74d86d957a7eb74483f007a2175d6cb62ab42ad8e00b37b8638a8b029c6b12e",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "slot-outlet-computed-payloads/Parent.vue.txt",
+          "sha256": "14e40f4dc0c994b6b3ee6b03463927d2047c24cf956afc52bc5d6dd7fe1aba18",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "slot-outlet-computed-payloads/tsconfig.json.txt",
+          "sha256": "3080a9aef0670973903c0a56d3e5c4be624eeb13113250bbd9bf40261beecbfd",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "recent_issues::slot_outlet_computed_payloads; declared and inferred computed slot payloads with clean/broken/repaired diagnostics, VDOM and Vapor. Input-only registration."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/slot-outlet-loose-payload-4979",
       "state": "active",
       "targets": [

@@ -1,0 +1,5 @@
+<script setup lang="ts">
+const key = 'label' as const
+const state = { label: 'ok' }
+</script>
+<template><slot :[key]="state.label" /></template>

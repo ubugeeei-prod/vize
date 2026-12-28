@@ -4,8 +4,8 @@ use super::SlotOutlet;
 use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 use crate::virtual_ts::{
     expressions::{
-        ComponentPropSource, append_prop_value, append_spread_value, generated_prop_span,
-        prop_name_source_range, prop_value_source_range,
+        ComponentPropSource, append_computed_prop_entry, append_prop_value, append_spread_value,
+        generated_prop_span, prop_name_source_range, prop_value_source_range,
     },
     helpers::to_camel_case,
     types::{VizeMapping, VizeSubSpan},
@@ -63,6 +63,13 @@ pub(super) fn append_slot_outlet_literal(
     for entry in entries {
         match entry {
             SlotOutletLiteralEntry::Prop(prop) => {
+                if prop.name_is_dynamic {
+                    append_computed_prop_entry(
+                        ts, mappings, ScopeId::new(outlet.scope_id), prop,
+                        template_binding_access, source_context, expr_indent,
+                    );
+                    continue;
+                }
                 let Some(generated_value) = generated_prop_span(prop, template_binding_access)
                 else {
                     continue;

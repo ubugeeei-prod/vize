@@ -57,7 +57,7 @@ pub(super) fn emit_slot_outlet_helpers(
         if outlet
             .props
             .iter()
-            .any(|prop| to_camel_case(prop.name.as_str()) == "key")
+            .any(|prop| !prop.name_is_dynamic && to_camel_case(prop.name.as_str()) == "key")
         {
             needs_key = true;
         }

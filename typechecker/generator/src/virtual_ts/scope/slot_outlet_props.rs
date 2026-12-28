@@ -137,8 +137,18 @@ impl SlotOutletChecks {
     /// Authored ranges of the outlet bindings, which the generated outlet
     /// literals already type; emitting them again as bare statements would
     /// drop that contextual type.
-    pub(super) fn expression_ranges(&self, summary: &Croquis) -> FxHashSet<(u32, u32)> {
-        collect::slot_outlet_expression_ranges(summary, &self.by_scope)
+    pub(super) fn expression_ranges(
+        &self,
+        summary: &Croquis,
+        source: crate::virtual_ts::expressions::ComponentPropSource<'_>,
+        check_slot_outlet_props: bool,
+    ) -> FxHashSet<(u32, u32)> {
+        collect::slot_outlet_expression_ranges(
+            summary,
+            &self.by_scope,
+            source,
+            check_slot_outlet_props || self.infer,
+        )
     }
 
     pub(super) fn covers_event_handler_scope(&self, start: u32, end: u32) -> bool {

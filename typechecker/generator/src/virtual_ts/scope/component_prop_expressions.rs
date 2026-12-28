@@ -28,7 +28,15 @@ pub(super) fn collect_component_prop_expression_ranges(
     }
 
     let mut plan = ComponentPropExpressionPlan {
-        skipped: slot_outlets.expression_ranges(summary),
+        skipped: slot_outlets.expression_ranges(
+            summary,
+            ComponentPropSource::new(
+                options.template_ast.map(|root| root.source),
+                0,
+                &summary.scopes,
+            ),
+            options.check_options.check_slot_outlet_props,
+        ),
         owners: FxHashMap::default(),
     };
     let positions: FxHashSet<_> = if options.diagnostic_ownership.is_some() {

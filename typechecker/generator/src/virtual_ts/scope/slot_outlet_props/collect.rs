@@ -8,6 +8,7 @@ use vize_semantic::{
 
 use super::super::handler_shape::{inline_callback_event_argument, is_callable_handler_reference};
 use super::SlotOutlet;
+use crate::virtual_ts::expressions::{ComponentPropSource, model_value_range, name_source_range};
 
 pub(super) fn collect_slot_outlets_by_scope(
     summary: &Croquis,
@@ -34,6 +35,8 @@ pub(super) fn collect_slot_outlets_by_scope(
 pub(super) fn slot_outlet_expression_ranges(
     summary: &Croquis,
     by_scope: &FxHashMap<u32, Vec<SlotOutlet>>,
+    source: ComponentPropSource<'_>,
+    computed_checks_enabled: bool,
 ) -> FxHashSet<(u32, u32)> {
     if by_scope.is_empty() {
         return FxHashSet::default();
@@ -44,36 +47,75 @@ pub(super) fn slot_outlet_expression_ranges(
         .filter(|expr| {
             matches!(
                 expr.kind,
-                TemplateExpressionKind::VBind | TemplateExpressionKind::VOn
+                TemplateExpressionKind::VBind
+                    | TemplateExpressionKind::VOn
+                    | TemplateExpressionKind::DynamicDirectiveArgument
             )
         })
         .collect();
     expressions.sort_unstable_by_key(|expr| expr.start);
-    let nested_expression = |start: u32, end: u32, content: &str| {
-        let from = expressions.partition_point(|expr| expr.start < start);
-        expressions
-            .get(from..)
-            .unwrap_or_default()
-            .iter()
-            .take_while(|expr| expr.start <= end)
-            .find(|expr| expr.end <= end && expr.content.as_str().trim() == content)
-            .map(|expr| (expr.start, expr.end))
-    };
+    let nested_expression =
+        |start: u32, end: u32, content: &str, kind: Option<TemplateExpressionKind>| {
+            let from = expressions.partition_point(|expr| expr.start < start);
+            expressions
+                .get(from..)
+                .unwrap_or_default()
+                .iter()
+                .take_while(|expr| expr.start <= end)
+                .find(|expr| {
+                    expr.end <= end
+                        && kind.map_or_else(
+                            || expr.kind != TemplateExpressionKind::DynamicDirectiveArgument,
+                            |kind| expr.kind == kind,
+                        )
+                        && expr.content.as_str().trim() == content
+                })
+                .map(|expr| (expr.start, expr.end))
+        };
 
     let mut ranges = FxHashSet::default();
     for outlet in by_scope.values().flatten() {
         for prop in &outlet.props {
+            // A declared outlet with its payload checks disabled emits no
+            // computed entry. Keep both standalone authored reads in that case.
+            if prop.name_is_dynamic && !computed_checks_enabled {
+                continue;
+            }
+            if prop.name_is_dynamic
+                && name_source_range(source, prop).is_some()
+                && let Some(range) = nested_expression(
+                    prop.start,
+                    prop.end,
+                    prop.name.trim(),
+                    Some(TemplateExpressionKind::DynamicDirectiveArgument),
+                )
+            {
+                ranges.insert(range);
+            }
             if prop.is_dynamic
+                && (!prop.name_is_dynamic || model_value_range(source, prop).is_some())
                 && let Some(value) = prop.value.as_ref()
-                && let Some(range) = nested_expression(prop.start, prop.end, value.as_str().trim())
+                && let Some(range) = nested_expression(
+                    prop.start,
+                    prop.end,
+                    value.as_str().trim(),
+                    if prop.name_is_dynamic {
+                        Some(TemplateExpressionKind::VBind)
+                    } else {
+                        None
+                    },
+                )
             {
                 ranges.insert(range);
             }
         }
         for spread in &outlet.spread_props {
-            if let Some(range) =
-                nested_expression(spread.start, spread.end, spread.expression.as_str().trim())
-            {
+            if let Some(range) = nested_expression(
+                spread.start,
+                spread.end,
+                spread.expression.as_str().trim(),
+                Some(TemplateExpressionKind::VBind),
+            ) {
                 ranges.insert(range);
             }
         }
@@ -174,13 +216,20 @@ fn slot_outlet(summary: &Croquis, element: &ElementNode<'_>, source: &str) -> Op
                         record_expression_scope(summary, directive.exp.as_ref(), &mut scope);
                         continue;
                     }
-                    if prop_name_is_dynamic || !is_payload_prop_name(prop_name.as_str()) {
+                    // A computed name is a payload key, not a static slot
+                    // selector or ref. Only an explicitly authored value can
+                    // provide the contextual property check.
+                    if prop_name_is_dynamic {
+                        if directive.exp.is_none() || !directive.modifiers.is_empty() {
+                            continue;
+                        }
+                    } else if !is_payload_prop_name(prop_name.as_str()) {
                         continue;
                     }
                     record_expression_scope(summary, directive.exp.as_ref(), &mut scope);
                     props.push(PassedProp {
                         name: prop_name,
-                        name_is_dynamic: false,
+                        name_is_dynamic: prop_name_is_dynamic,
                         value,
                         start: directive.loc.span.start,
                         end: directive.loc.span.end,
