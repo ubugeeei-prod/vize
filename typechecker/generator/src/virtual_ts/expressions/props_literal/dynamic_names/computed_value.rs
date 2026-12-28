@@ -1,5 +1,6 @@
 //! Scope-aware computed payload expressions with authored receiver mappings.
 
+use super::computed_comments::{SuppressionPolicy, mask_suppression_directives};
 use crate::virtual_ts::expressions::{
     component_props::ComponentPropSource, instance_rewrite::rewrite_computed_payload,
     prop_sources::append_prop_value,
@@ -16,13 +17,16 @@ pub(super) fn append_computed_value(
     bindings: &TemplateBindingAccess,
     context: ComponentPropSource<'_>,
     scope: ScopeId,
+    policy: SuppressionPolicy,
 ) -> (Range<usize>, Vec<VizeSubSpan>) {
     let bindings = bindings.for_scope(scope);
+    let policy = if source.is_some() {
+        policy
+    } else {
+        SuppressionPolicy::MaskAll
+    };
     if let Some(rewritten) = rewrite_computed_payload(expression, &bindings, context.scopes) {
-        let sanitized = super::computed_comments::mask_suppression_directives(
-            rewritten.code.as_str(),
-            source.is_some(),
-        );
+        let sanitized = mask_suppression_directives(rewritten.code.as_str(), policy);
         let generated = append_prop_value(ts, sanitized.as_ref());
         let sub_spans = source.map_or_else(Vec::new, |source| {
             for prefix in &rewritten.diagnostic_prefixes {
@@ -61,8 +65,7 @@ pub(super) fn append_computed_value(
         });
         return (generated, sub_spans);
     }
-    let sanitized =
-        super::computed_comments::mask_suppression_directives(expression, source.is_some());
+    let sanitized = mask_suppression_directives(expression, policy);
     let generated = append_prop_value(ts, sanitized.as_ref());
     let sub_spans = source.map_or_else(Vec::new, |source| {
         vec![VizeSubSpan {
