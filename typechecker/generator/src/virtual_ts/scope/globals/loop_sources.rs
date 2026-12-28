@@ -36,8 +36,14 @@ impl DecodedParents {
                 continue;
             }
             for read in extract_identifier_refs_oxc(&data.source) {
+                // A read bound in the parent produces no undefined fact.
+                // It must never claim a same-named fact at the decoded
+                // coordinate, even when that byte belongs to another scope.
                 if let Some(offset) = span.start.checked_add(read.offset)
                     && offset >= span.end
+                    && !super::template_scope::is_visible_template_binding_in_scope(
+                        summary, &read.name, parent,
+                    )
                 {
                     result.0.push((offset, read.name, parent));
                 }
