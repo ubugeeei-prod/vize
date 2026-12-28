@@ -109,3 +109,64 @@ fn annotated_slot_scope_uses_declared_payload_after_rejected_annotation() {
     expected.sort();
     assert_eq!(diagnostics, expected);
 }
+
+#[test]
+fn annotated_slot_body_preserves_generic_members_and_script_type_queries() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let generic = include_str!("../../../../../../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/explicit-slot-beside-mapped-keys-keeps-its-payload/src/Generic.vue.txt")
+        .replace("{group}\"", "{group}: { group: string }\"");
+    let root = super::real_vue::create_project_case(
+        "annotated-slot-value-selection",
+        &[
+            (
+                "tsconfig.json",
+                include_str!(
+                    "../../../../../../../tests/_fixtures/differential/typechecker/annotated-slot-body-fallback/tsconfig.json.txt"
+                ),
+            ),
+            ("src/Generic.vue", &generic),
+            (
+                "src/Grid.vue",
+                include_str!(
+                    "../../../../../../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/explicit-slot-beside-mapped-keys-keeps-its-payload/src/Grid.vue.txt"
+                ),
+            ),
+            (
+                "src/slots.ts",
+                include_str!(
+                    "../../../../../../../tests/_fixtures/differential/typechecker/contributor-template-contracts-14763/explicit-slot-beside-mapped-keys-keeps-its-payload/src/slots.ts.txt"
+                ),
+            ),
+            (
+                "src/Number.vue",
+                r#"<script setup lang="ts">
+defineSlots<{default(props: {item:number}): any}>()
+</script><template><slot :item="1" /></template>"#,
+            ),
+            (
+                "src/Parent.vue",
+                r#"<script setup lang="ts">
+import Numeric from './Number.vue'
+const _ = { item: 1 }
+</script>
+<template><Numeric v-slot="props: typeof _">{{ props.item.toUpperCase() }}</Numeric></template>"#,
+            ),
+        ],
+    );
+    let diagnostics = snapshot_project_diagnostics(&root).unwrap();
+    std::fs::remove_dir_all(root).unwrap();
+    assert_eq!(diagnostics.len(), 2, "{diagnostics:?}");
+    for (file, property) in [
+        ("src/Generic.vue", "missing"),
+        ("src/Parent.vue", "toUpperCase"),
+    ] {
+        assert!(
+            diagnostics.iter().any(|(path, code, text)| path == file
+                && *code == Some(2339)
+                && text.contains(property)),
+            "{diagnostics:?}"
+        );
+    }
+}
