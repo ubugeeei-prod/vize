@@ -1,0 +1,13 @@
+<script setup lang="ts">
+defineProps<{ title: string }>();
+</script>
+
+<template>
+  <div>
+    <p style="color: red; background: url('data:image/svg+xml;color:b')">{{ title }}</p>
+    <p style="color: red; content: 'a;color:b'">String</p>
+    <p style="color: red; /* a; color: b; */ margin: 0">Comment</p>
+    <p data-duplicate style="color: red; /* note */ color: blue">After a comment</p>
+    <p data-duplicate style="background: url(data:image/png;base64,AA); color: red; color: blue">After a URL</p>
+  </div>
+</template>
