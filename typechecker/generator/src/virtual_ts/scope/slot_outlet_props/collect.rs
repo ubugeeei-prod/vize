@@ -84,6 +84,7 @@ pub(super) fn slot_outlet_expression_ranges(
                 continue;
             }
             if prop.name_is_dynamic
+                && !prop.name.trim().is_empty()
                 && !needs_expression_repair(prop.name.trim())
                 && name_source_range(source, prop).is_some()
                 && let Some(range) = nested_expression(

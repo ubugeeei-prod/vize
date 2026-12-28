@@ -2,9 +2,11 @@
 
 mod delimiters;
 mod handler;
+mod repair_detection;
 mod retained;
 use delimiters::delimiter_imbalance;
 pub(crate) use handler::isolate_incomplete_handler;
+pub(crate) use repair_detection::needs_expression_repair;
 pub(crate) use retained::align_retained_values;
 
 use oxc_allocator::Allocator;
@@ -82,12 +84,6 @@ pub(crate) fn isolate_incomplete_expression(source: &str) -> IsolatedExpression<
         return IsolatedExpression::Borrowed(source);
     }
     repaired_expression(source)
-}
-
-/// True only for the editor expression shapes the standalone emitter repairs.
-pub(crate) fn needs_expression_repair(source: &str) -> bool {
-    let trimmed = source.trim();
-    !trimmed.is_empty() && looks_incomplete(trimmed) && !expression_parses(trimmed)
 }
 
 /// [`isolate_incomplete_expression`] for a value written as a statement,
@@ -346,7 +342,7 @@ fn wrapper_covers_all(source: &str, open: char, close: char) -> bool {
 
 fn expression_parses(expr: &str) -> bool {
     let allocator = Allocator::default();
-    let wrapped = cstr!("void ({expr});\n");
+    let wrapped = cstr!("void ({expr}\n);\n");
     let parsed = Parser::new(&allocator, wrapped.as_str(), SourceType::ts()).parse();
     !parsed.panicked && parsed.diagnostics.is_empty()
 }

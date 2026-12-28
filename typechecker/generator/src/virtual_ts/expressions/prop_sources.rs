@@ -267,10 +267,21 @@ pub(crate) fn ends_in_line_comment(value: &str) -> bool {
     }
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, value, SourceType::ts()).parse();
-    parsed.program.comments.iter().any(|comment| {
-        matches!(comment.kind, oxc_ast::ast::CommentKind::Line)
-            && comment.span.end as usize == value.len()
-    })
+    let terminal = |comments: &[oxc_ast::ast::Comment], end| {
+        comments.iter().any(|comment| {
+            matches!(comment.kind, oxc_ast::ast::CommentKind::Line)
+                && comment.span.end as usize == end
+        })
+    };
+    if terminal(&parsed.program.comments, value.len()) {
+        return true;
+    }
+    // A value beginning with an object literal or anonymous function is not a
+    // valid standalone program. Retry in expression context so the parser
+    // observes its terminal comment instead of stopping at the brace.
+    let wrapped = vize_carton::cstr!("({value}\n)");
+    let parsed = Parser::new(&allocator, wrapped.as_str(), SourceType::ts()).parse();
+    terminal(&parsed.program.comments, value.len() + 1)
 }
 
 /// Append one generated prop value and return its range without synthetic
@@ -290,6 +301,9 @@ pub(crate) fn append_prop_value(ts: &mut crate::virtual_ts::TextBuf, value: &str
     ts.push_str(value);
     let value_end = ts.len();
     if needs_grouping {
+        if ends_in_line_comment(value) {
+            ts.push('\n');
+        }
         ts.push(')');
     }
     value_start..value_end
