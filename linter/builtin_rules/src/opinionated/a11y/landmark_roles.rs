@@ -27,9 +27,11 @@
 //! </template>
 //! ```
 
-use std::cell::Cell;
+use std::cell::RefCell;
 use vize_ast::RootNode;
-use vize_linter_rule::a11y_markup::get_static_or_bound_literal_markup_value;
+use vize_linter_rule::a11y_markup::{
+    get_static_or_bound_literal_markup_value, is_vue_is_component,
+};
 use vize_linter_rule::context::LintContext;
 use vize_linter_rule::diagnostic::{LintDiagnostic, Severity};
 use vize_linter_rule::ir::TemplateSyntax;
@@ -116,6 +118,7 @@ fn get_landmark_role(element: &MarkupElement<'_>) -> Option<&'static str> {
 fn scopes_header_and_footer(element: &MarkupElement<'_>) -> bool {
     // A component, `<template>` or `<slot>` renders no element of its own.
     element.kind() == MarkupElementKind::Element
+        && !is_vue_is_component(element)
         && (matches!(
             element.tag(),
             "article" | "aside" | "main" | "nav" | "section"
@@ -125,30 +128,45 @@ fn scopes_header_and_footer(element: &MarkupElement<'_>) -> bool {
         ))
 }
 
+/// Whether `element` is a `<Teleport>` that can render its children elsewhere.
+fn moves_children(element: &MarkupElement<'_>) -> bool {
+    if !matches!(element.tag(), "Teleport" | "teleport") {
+        return false;
+    }
+    let mut disabled = false;
+    element.walk_bindings(&mut |binding| {
+        disabled |= binding.is_unqualified_arg_exact("disabled")
+            && (binding.kind() == MarkupBindingKind::Attribute
+                || binding
+                    .expression()
+                    .is_some_and(|value| value.trim() == "true"));
+    });
+    !disabled
+}
+
 /// Start offsets of each `<header>` and `<footer>` without a landmark role.
 ///
 /// HTML-AAM maps them to `banner` and `contentinfo` only outside of
 /// sectioning content and `<main>`.
 fn scoped_headers_and_footers(document: &MarkupDocument<'_>) -> FxHashSet<u32> {
-    let depth = Cell::new(0usize);
+    // Whether the children of each open element are inside such content.
+    let open = RefCell::new(Vec::new());
     let mut scoped = FxHashSet::default();
     document.walk_tree(
         &mut |element| {
-            if depth.get() > 0
+            let mut open = open.borrow_mut();
+            let inside = open.last().copied().unwrap_or(false);
+            if inside
                 && matches!(element.tag(), "header" | "footer")
                 && !get_static_or_bound_literal_markup_value(&element, "role")
                     .is_some_and(|role| EXPLICIT_LANDMARK_ROLES.contains(&role))
             {
                 scoped.insert(element.range().start);
             }
-            if scopes_header_and_footer(&element) {
-                depth.set(depth.get() + 1);
-            }
+            open.push(!moves_children(&element) && (inside || scopes_header_and_footer(&element)));
         },
-        &mut |element| {
-            if scopes_header_and_footer(&element) {
-                depth.set(depth.get().saturating_sub(1));
-            }
+        &mut |_| {
+            open.borrow_mut().pop();
         },
     );
     scoped
