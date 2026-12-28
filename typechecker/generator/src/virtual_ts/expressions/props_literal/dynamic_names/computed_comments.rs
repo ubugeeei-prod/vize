@@ -55,6 +55,10 @@ pub(super) fn mask_suppression_directives(
         // Require a real token on a later authored line, never the synthetic
         // expression wrapper or the next contextual property. In particular,
         // a terminal directive cannot apply to a line outside this binding.
+        let directive_start = expression
+            .get(comment_start..comment_end)
+            .and_then(recognized_suppression_offset)
+            .map(|offset| comment_start + offset);
         let has_following_code = expression.get(comment_end..).is_some_and(|tail| {
             let Some(newline) = tail.find(['\n', '\r', '\u{2028}', '\u{2029}']) else {
                 return false;
@@ -87,7 +91,7 @@ pub(super) fn mask_suppression_directives(
             if retains_authored_comments
                 && has_following_code
                 && matches!(token, "@ts-ignore" | "@ts-expect-error")
-                && content.trim_start().starts_with(token)
+                && directive_start == Some(start + offset)
             {
                 continue;
             }
@@ -101,9 +105,96 @@ pub(super) fn mask_suppression_directives(
     masked.map_or(Cow::Borrowed(expression), Cow::Owned)
 }
 
+// Match TypeScript's scanner, not arbitrary substrings in comment text.
+// For a block comment it scans only the final physical line, allowing a
+// contiguous slash/star prefix followed by ECMAScript whitespace. A line
+// comment accepts two or three opening slashes in TS6; TS7 accepts
+// additional slashes. Preserve the raw spelling for the provider to decide.
+fn recognized_suppression_offset(comment: &str) -> Option<usize> {
+    use vize_shared_lib::expression_guard::scan::is_ecmascript_whitespace;
+    let text = if let Some(body) = comment.strip_prefix("//") {
+        body.trim_start_matches('/')
+    } else if comment.starts_with("/*") {
+        comment
+            .rsplit(['\n', '\r', '\u{2028}', '\u{2029}'])
+            .next()?
+            .trim_start_matches(is_ecmascript_whitespace)
+            .trim_start_matches(['/', '*'])
+    } else {
+        return None;
+    };
+    let directive = text.trim_start_matches(is_ecmascript_whitespace);
+    ["@ts-ignore", "@ts-expect-error"]
+        .into_iter()
+        .any(|token| directive.starts_with(token))
+        .then_some(comment.len() - directive.len())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn recognizes_exact_typescript_comment_directive_spellings() {
+        for (comment, expected) in [
+            ("/** @ts-ignore */", Some(4)),
+            ("/****\t@ts-ignore */", Some(6)),
+            ("/// @ts-ignore", Some(4)),
+            ("//// @ts-ignore", Some(5)),
+            ("///// @ts-ignore", Some(6)),
+            ("//\t@ts-ignore", Some(3)),
+            ("/* * @ts-ignore */", None),
+            ("/*\n * @ts-ignore */", Some(6)),
+            ("/* @ts-ignore\n */", None),
+            ("/*\n ***\t@ts-expect-error */", Some(8)),
+            ("/* @ts-ignore and @ts-expect-error */", Some(3)),
+            ("/* /@ts-ignore */", None),
+            ("/*\u{feff}@ts-ignore */", Some(5)),
+            ("/*\u{0085}@ts-ignore */", None),
+        ] {
+            assert_eq!(
+                recognized_suppression_offset(comment),
+                expected,
+                "{comment:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn model_keeps_alternate_contained_directives_but_masks_escaping_and_slot_copies() {
+        let source = "items[/** @ts-ignore */\nstate.missing]";
+        let masked = "items[/**            */\nstate.missing]";
+        assert_eq!(
+            mask_suppression_directives(source, SuppressionPolicy::Contained).as_ref(),
+            source
+        );
+        assert_eq!(
+            mask_suppression_directives(source, SuppressionPolicy::LeadingOptIn).as_ref(),
+            masked
+        );
+        assert_eq!(
+            mask_suppression_directives(source, SuppressionPolicy::MaskAll).as_ref(),
+            masked
+        );
+        let source = "items[/// @ts-ignore\nstate.missing] /** @ts-ignore */";
+        let expected = "items[/// @ts-ignore\nstate.missing] /**            */";
+        assert_eq!(
+            mask_suppression_directives(source, SuppressionPolicy::Contained).as_ref(),
+            expected
+        );
+        let source = "items[/** @ts-ignore and @ts-expect-error */\nstate.missing]";
+        let expected = "items[/** @ts-ignore and                  */\nstate.missing]";
+        assert_eq!(
+            mask_suppression_directives(source, SuppressionPolicy::Contained).as_ref(),
+            expected
+        );
+        let source = "/** @ts-ignore */\nitems[/// @ts-ignore\nstate.missing]";
+        let expected = "/**            */\nitems[///           \nstate.missing]";
+        assert_eq!(
+            mask_suppression_directives(source, SuppressionPolicy::LeadingOptIn).as_ref(),
+            expected
+        );
+    }
+
     #[test]
     fn retains_only_contained_suppressions_after_leading_opt_in() {
         let value = "/* @ts-ignore */\n() => {\n // @ts-ignore\n return missing\n}";
