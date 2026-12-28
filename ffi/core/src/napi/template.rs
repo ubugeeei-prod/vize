@@ -26,6 +26,7 @@ use crate::{
     whitespace::resolve_whitespace,
 };
 use vize_atelier_core::{
+    CompilerErrorWithSource, ErrorCode,
     codegen::generate_with_experimental_options,
     lane::{
         transform_with_custom_elements_and_template_syntax_quirks_and_hoisted_scope_id,
@@ -104,7 +105,7 @@ fn compile_scoped(
         experimental_patterned_template: opts.experimental_patterned_template.unwrap_or(false),
         ..Default::default()
     };
-    if v_pre_elements.is_empty() {
+    let mut diagnostics = if v_pre_elements.is_empty() {
         transform_with_custom_elements_and_template_syntax_quirks_and_hoisted_scope_id(
             &allocator,
             &mut root,
@@ -113,7 +114,7 @@ fn compile_scoped(
             custom_elements,
             template_syntax.is_quirks(),
             None,
-        );
+        )
     } else {
         // The spans of `v-pre` elements keep each one a plain element.
         transform_with_frozen_elements(
@@ -126,7 +127,24 @@ fn compile_scoped(
             template_syntax.is_quirks(),
             None,
             v_pre_elements,
-        );
+        )
+    };
+    // A missing binding can leave an empty property value in the render
+    // function. Keep the existing recovery policy for unrelated diagnostics.
+    diagnostics.retain(|error| {
+        matches!(
+            error.code,
+            ErrorCode::VBindNoExpression | ErrorCode::VBindSameNameShorthand
+        )
+    });
+    if !diagnostics.is_empty() {
+        return Err(Error::new(
+            Status::GenericFailure,
+            format!(
+                "Transform errors: {:?}",
+                CompilerErrorWithSource::list(&diagnostics, &template)
+            ),
+        ));
     }
 
     // Codegen

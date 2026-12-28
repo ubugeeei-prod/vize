@@ -40,3 +40,27 @@ test("the strict template syntax is how a project opts into the self-closing err
 test("parseTemplate still throws for a template syntax error", () => {
   assert.throws(() => parseTemplate("<div /><span>"), /^Error: Parse errors: .*MissingEndTag/s);
 });
+
+test("compile rejects missing bindings before emitting a render function", () => {
+  for (const ssr of [false, true]) {
+    assert.throws(
+      () => compile('<div :id=""></div>', { ssr }),
+      /VBindNoExpression.*v-bind is missing expression\./s,
+    );
+    assert.throws(
+      () => compile('<template v-if="a" :[k]><p/></template>', { ssr }),
+      /VBindSameNameShorthand.*source: "\[k\]"/s,
+    );
+    assert.throws(
+      () => compile('<div v-pre :raw=""/><div :id=""/>', { ssr }),
+      /VBindNoExpression.*source: ":id/s,
+    );
+    for (const source of [
+      '<div v-pre :id=""/>',
+      "<div :id/>",
+      '<template v-if="a" :key=""><p/></template>',
+    ]) {
+      assert.equal(typeof compile(source, { ssr }).code, "string");
+    }
+  }
+});
