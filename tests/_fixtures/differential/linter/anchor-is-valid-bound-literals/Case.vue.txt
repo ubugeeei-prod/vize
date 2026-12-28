@@ -1,0 +1,16 @@
+<script setup lang="ts">
+defineProps<{ url: string }>();
+</script>
+
+<template>
+  <div>
+    <a :href="'/about'">About</a>
+    <a :href="'#top'">Top</a>
+    <a :href="url">Link</a>
+    <a :href="url || '#'">Fallback</a>
+    <a data-invalid :href="'#'">Hash</a>
+    <a data-invalid :href="`#`">Template hash</a>
+    <a data-invalid :href="''">Empty</a>
+    <a data-invalid v-bind:href="'javascript:void(0)'">Script</a>
+  </div>
+</template>
