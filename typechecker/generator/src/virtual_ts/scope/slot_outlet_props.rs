@@ -36,8 +36,23 @@ pub(super) struct SlotOutlet {
     start: u32,
     vif_guard: Option<CompactString>,
     props: Vec<PassedProp>,
+    computed_values: FxHashMap<u32, ComputedSlotValue>,
     spread_props: Vec<SpreadProp>,
     event_handler_ranges: Vec<Range<u32>>,
+}
+
+struct ComputedSlotValue {
+    /// Actual value bytes supplied by the parser, not a whole-attribute search.
+    source: Option<Range<u32>>,
+    repair: bool,
+}
+
+impl ComputedSlotValue {
+    fn mapped_range(&self, offset: u32) -> Option<Range<usize>> {
+        self.source
+            .as_ref()
+            .map(|range| (offset + range.start) as usize..(offset + range.end) as usize)
+    }
 }
 
 /// The `<slot>` outlets of one component, grouped by the scope that generates

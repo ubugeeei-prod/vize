@@ -133,9 +133,12 @@ pub(super) fn collect_component_prop_expression_ranges(
                 }
                 let value = prop.value.as_deref().unwrap_or_default().trim();
                 let mapped_value = dynamic_model
+                    && !crate::virtual_ts::expressions::needs_expression_repair(value)
                     && crate::virtual_ts::expressions::model_value_range(source, prop).is_some();
                 let mapped_key = !dynamic_model
-                    || crate::virtual_ts::expressions::name_source_range(source, prop).is_some();
+                    || (!crate::virtual_ts::expressions::needs_expression_repair(prop.name.trim())
+                        && crate::virtual_ts::expressions::name_source_range(source, prop)
+                            .is_some());
                 for expr in &summary.template_expressions {
                     let owned = match expr.kind {
                         TemplateExpressionKind::VBind if !dynamic_model => value,

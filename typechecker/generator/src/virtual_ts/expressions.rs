@@ -42,12 +42,12 @@ pub use props_literal::NAMED_PROP_DIAGNOSTIC_MARKER;
 #[cfg(feature = "native")]
 pub use props_literal::key_sub_spans;
 pub(crate) use props_literal::{
-    append_computed_prop_entry, is_dynamic_model_binding, is_dynamic_name_binding,
-    model_value_range, name_source_range,
-};
-pub(crate) use props_literal::{
     append_inference_props_literal, append_props_literal, append_spread_value, flush_binding_reads,
     prop_entry_sub_spans_with_synthetic_value_gaps, reset_binding_reads,
+};
+pub(crate) use props_literal::{
+    append_mapped_computed_prop_entry, is_dynamic_model_binding, is_dynamic_name_binding,
+    model_value_range, name_source_range,
 };
 mod instance_rewrite;
 pub(crate) use instance_rewrite::{PreparedInstanceRewrite, prepare_instance_rewrite};
@@ -78,7 +78,7 @@ pub(crate) use generic_props_call::{
 };
 pub(crate) use incomplete::{
     align_retained_values, ends_unfinished, isolate_incomplete_expression,
-    isolate_incomplete_handler,
+    isolate_incomplete_handler, needs_expression_repair,
 };
 pub(crate) use model_modifiers::ModelModifierBindings;
 pub(crate) use prop_sources::{

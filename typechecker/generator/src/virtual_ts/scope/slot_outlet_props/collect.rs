@@ -7,8 +7,10 @@ use vize_semantic::{
 };
 
 use super::super::handler_shape::{inline_callback_event_argument, is_callable_handler_reference};
-use super::SlotOutlet;
-use crate::virtual_ts::expressions::{ComponentPropSource, model_value_range, name_source_range};
+use super::{ComputedSlotValue, SlotOutlet};
+use crate::virtual_ts::expressions::{
+    ComponentPropSource, name_source_range, needs_expression_repair,
+};
 
 pub(super) fn collect_slot_outlets_by_scope(
     summary: &Croquis,
@@ -82,6 +84,7 @@ pub(super) fn slot_outlet_expression_ranges(
                 continue;
             }
             if prop.name_is_dynamic
+                && !needs_expression_repair(prop.name.trim())
                 && name_source_range(source, prop).is_some()
                 && let Some(range) = nested_expression(
                     prop.start,
@@ -93,7 +96,11 @@ pub(super) fn slot_outlet_expression_ranges(
                 ranges.insert(range);
             }
             if prop.is_dynamic
-                && (!prop.name_is_dynamic || model_value_range(source, prop).is_some())
+                && (!prop.name_is_dynamic
+                    || outlet
+                        .computed_values
+                        .get(&prop.start)
+                        .is_some_and(|value| !value.repair && value.source.is_some()))
                 && let Some(value) = prop.value.as_ref()
                 && let Some(range) = nested_expression(
                     prop.start,
@@ -175,6 +182,7 @@ fn slot_outlet(summary: &Croquis, element: &ElementNode<'_>, source: &str) -> Op
     let mut name_is_dynamic = false;
     let mut name_source_range = None;
     let mut props = Vec::new();
+    let mut computed_values = FxHashMap::default();
     let mut spread_props = Vec::new();
     let mut event_handler_ranges = Vec::new();
     let mut scope = None;
@@ -220,9 +228,41 @@ fn slot_outlet(summary: &Croquis, element: &ElementNode<'_>, source: &str) -> Op
                     // selector or ref. Only an explicitly authored value can
                     // provide the contextual property check.
                     if prop_name_is_dynamic {
-                        if directive.exp.is_none() || !directive.modifiers.is_empty() {
+                        let Some(exp) = directive
+                            .exp
+                            .as_ref()
+                            .filter(|_| directive.modifiers.is_empty())
+                        else {
+                            continue;
+                        };
+                        let content = expression_content(exp, source);
+                        let span = exp.loc().span;
+                        // Do not claim a same-name synthesized expression in
+                        // the computed argument's own source range.
+                        if span.start < arg.loc().span.end {
                             continue;
                         }
+                        let leading = content.len() - content.trim_start().len();
+                        let end = leading + content.trim().len();
+                        let authored = source
+                            .get(span.start as usize..span.end as usize)
+                            .and_then(|raw| {
+                                vize_parser::patterns::attribute_source_span(
+                                    raw,
+                                    content,
+                                    oxc_span::Span::new(leading as u32, end as u32),
+                                )
+                            })
+                            .filter(|mapped| mapped.start < mapped.end)
+                            .map(|mapped| span.start + mapped.start..span.start + mapped.end);
+                        computed_values.insert(
+                            directive.loc.span.start,
+                            ComputedSlotValue {
+                                source: authored,
+                                repair: content.trim().is_empty()
+                                    || needs_expression_repair(content),
+                            },
+                        );
                     } else if !is_payload_prop_name(prop_name.as_str()) {
                         continue;
                     }
@@ -284,6 +324,7 @@ fn slot_outlet(summary: &Croquis, element: &ElementNode<'_>, source: &str) -> Op
         start: element.loc.span.start,
         vif_guard,
         props,
+        computed_values,
         spread_props,
         event_handler_ranges,
     })
