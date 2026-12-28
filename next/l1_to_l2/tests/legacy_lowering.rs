@@ -321,6 +321,12 @@ fn historical_empty_bind_getters_are_not_modern_missing_bindings() {
     ] {
         for (source, vue2_exception) in [
             (r#"<input v-model="x" :type=" ">"#, true),
+            (r#"<input v-model="x" :type=" " v-bind:type=" ">"#, false),
+            (r#"<input v-model="x" v-bind:type=" " :type=" ">"#, false),
+            (r#"<input v-model="x" :type="" v-bind:type=" ">"#, true),
+            (r#"<input v-model="x" :type="kind" v-bind:type=" ">"#, false),
+            (r#"<div v-if="ok" :key.prop=""></div>"#, false),
+            (r#"<div v-if="ok" :key=""></div>"#, true),
             (r#"<input v-bind:type=" " v-model="x">"#, true),
             (r#"<input v-model="x" :type="">"#, false),
             (r#"<input :type=" ">"#, false),
@@ -349,6 +355,11 @@ fn historical_empty_bind_getters_are_not_modern_missing_bindings() {
             );
             let vue2 = matches!(dialect, VueVersion::V2 | VueVersion::V2_7);
             let artifact = artifact_caps(source, LegacyCaps::for_version(dialect));
+            if vue2 && source.contains(r#" :type=" ""#) && source.contains(r#"v-bind:type=" ""#) {
+                assert_eq!(artifact.diagnostics.len(), 1, "{source}");
+                let error = artifact.diagnostics.first().expect("unconsumed binding");
+                assert_eq!(error.span.slice(source), r#"v-bind:type=" ""#);
+            }
             assert_eq!(
                 artifact
                     .diagnostics

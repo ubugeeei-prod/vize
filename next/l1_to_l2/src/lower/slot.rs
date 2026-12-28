@@ -102,7 +102,7 @@ pub(crate) fn lower_slot<'a>(
                         tag: "slot",
                         component: false,
                         slot_template: false,
-                        vue2_model_input: false,
+                        vue2_model_type: Default::default(),
                     },
                 )),
                 Head::On => bindings.push(lower_on(cx, attr, directive)),

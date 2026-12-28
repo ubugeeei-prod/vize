@@ -307,11 +307,8 @@ fn validate_bind_value(
         _ => false,
     };
     if invalid {
-        if owner.vue2_model_input
-            && matches!(attr.name.text, ":type" | "v-bind:type")
-            && attr_text(attr).is_some_and(|value| {
-                !value.is_empty() && value.chars().all(is_ecmascript_whitespace)
-            })
+        if owner.vue2_model_type.consumes(attr.name.text)
+            && attr_text(attr).is_some_and(|value| value.chars().all(is_ecmascript_whitespace))
         {
             return;
         }

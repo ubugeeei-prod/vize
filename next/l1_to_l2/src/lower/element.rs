@@ -327,16 +327,24 @@ pub(crate) fn element_core<'a>(
         .then(|| super::sugar::companion_slot_index(element, analyzed))
         .flatten();
 
+    let mut vue2_model_type = vize_shared_lib::dialect::Vue2ModelType::default();
+    if cx.caps.scoped_slot_attrs && tag == "input" {
+        let mut has_model = false;
+        for attr in &element.open.attrs {
+            if let Some(value) = attr_text(attr) {
+                has_model |= attr.name.text == "v-model" && !value.is_empty();
+                vue2_model_type.observe(attr.name.text, value);
+            }
+        }
+        if !has_model {
+            vue2_model_type = Default::default();
+        }
+    }
     let owner = Owner {
         tag,
         component,
         slot_template: tag == "template" && analyzed.has_slot_spelling(),
-        vue2_model_input: cx.caps.scoped_slot_attrs
-            && tag == "input"
-            && element.open.attrs.iter().any(|attr| {
-                attr.name.text == "v-model"
-                    && attr_text(attr).is_some_and(|value| !value.is_empty())
-            }),
+        vue2_model_type,
     };
     let mut attributes: Vec<'a, Attribute<'a>> = Vec::new_in(&cx.allocator);
     let mut bindings: Vec<'a, BindingOp<'a>> = Vec::new_in(&cx.allocator);
