@@ -75104,6 +75104,45 @@
       }
     },
     {
+      "id": "typechecker/regression/readonly-ref-event",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "readonly-ref-event/App.vue.txt",
+          "sha256": "ee5e48f1c8b64b65b481f38d78edfbabd442430e0a054d070cb64af18549ecf8",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "readonly-ref-event/Child.vue.txt",
+          "sha256": "97214d234b86a7d651b2f7c0d4fdfba5aa9250c82e0b015cee7f17714bb9cfdb",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "readonly-ref-event/tsconfig.json.txt",
+          "sha256": "029123fff7396b57e513da91378a99f1cc731e0c5d684056b00f5f82ee9cbab6",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "define_model_template_unwrap::readonly_ref_event_preserves_write_targets checks readonly wrapper event assignments, compound/update/destructured writes, guarded reads and scope shadowing in VDOM and Vapor, before/after repair. Input-only registration."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/readonly-ref-model",
       "state": "active",
       "targets": [

@@ -299,6 +299,7 @@ pub(super) struct EventHandlerExprContext<'a> {
     /// terms that narrow immutable `v-for` aliases across the closure boundary.
     pub(super) enclosing_vif_guard: Option<&'a str>,
     pub(super) template_binding_access: &'a TemplateBindingAccess<'a>,
+    pub(super) template_source: Option<&'a str>,
     pub(super) template_offset: u32,
     pub(super) indent: &'a str,
 }
