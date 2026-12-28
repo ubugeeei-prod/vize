@@ -2,6 +2,7 @@
 
 import { sources, type LoaderContext } from "@rspack/core";
 import { parseSfc } from "@vizejs/native";
+import { isRelativeSfcSrc, resolveSfcSrcRequests } from "../../../shared/sfc-src.ts";
 import fs from "node:fs";
 import path from "node:path";
 import { compileFile, generateOutputWithMap } from "../shared/compiler.ts";
@@ -89,7 +90,7 @@ export default function vizeLoader(this: LoaderContext<VizeLoaderOptions>, sourc
     return;
   }
 
-  try {
+  const compile = async () => {
     const isCustomElement = resolveCustomElement(resourcePath, options.customElement);
 
     // Resolve external src references
@@ -101,42 +102,50 @@ export default function vizeLoader(this: LoaderContext<VizeLoaderOptions>, sourc
         : null,
     );
 
-    if (srcInfo.scriptSrc) {
-      const scriptPath = path.resolve(path.dirname(resourcePath), srcInfo.scriptSrc);
-      this.addDependency(scriptPath);
-      try {
-        const scriptContent = fs.readFileSync(scriptPath, "utf-8");
-        inlineSrcBlock(resolvedSource, parseSfc, "script", scriptContent, {
-          filename: scriptPath,
-          sourceFilename: resourcePath,
+    const blocks = [
+      ["script", srcInfo.scriptSrc],
+      ["template", srcInfo.templateSrc],
+    ] as const;
+    const directory = path.dirname(resourcePath);
+    for (const [tag, src] of blocks) {
+      if (!src) continue;
+      let filename: string;
+      if (isRelativeSfcSrc(src) || path.isAbsolute(src)) {
+        filename = path.resolve(directory, src);
+      } else {
+        // Keep Rspack's aliases, package exports and resolution dependencies.
+        const resolve = this.getResolve();
+        const resolutions = await resolveSfcSrcRequests(resourcePath, [src], async (request) => {
+          try {
+            const id = await resolve(directory, request);
+            return id ? { id } : null;
+          } catch (cause) {
+            throw new Error(
+              `[vize] <${tag} src="${src}"> not found by Rspack in ${resourcePath}: ${String(cause)}`,
+              { cause },
+            );
+          }
         });
-      } catch {
-        callback(
-          new Error(
-            `[vize] <script src="${srcInfo.scriptSrc}"> not found (resolved: ${scriptPath}) in ${resourcePath}`,
-          ),
-        );
-        return;
+        const target = resolutions.get(src);
+        if (!target || !("file" in target)) {
+          throw new Error(`[vize] <${tag} src="${src}"> not found by Rspack in ${resourcePath}`);
+        }
+        filename = target.file;
       }
-    }
-
-    if (srcInfo.templateSrc) {
-      const templatePath = path.resolve(path.dirname(resourcePath), srcInfo.templateSrc);
-      this.addDependency(templatePath);
+      this.addDependency(filename);
+      let content: string;
       try {
-        const templateContent = fs.readFileSync(templatePath, "utf-8");
-        inlineSrcBlock(resolvedSource, parseSfc, "template", templateContent, {
-          filename: templatePath,
-          sourceFilename: resourcePath,
-        });
-      } catch {
-        callback(
-          new Error(
-            `[vize] <template src="${srcInfo.templateSrc}"> not found (resolved: ${templatePath}) in ${resourcePath}`,
-          ),
+        content = fs.readFileSync(filename, "utf-8");
+      } catch (cause) {
+        throw new Error(
+          `[vize] <${tag} src="${src}"> not found (resolved: ${filename}) in ${resourcePath}`,
+          { cause },
         );
-        return;
       }
+      inlineSrcBlock(resolvedSource, parseSfc, tag, content, {
+        filename,
+        sourceFilename: resourcePath,
+      });
     }
 
     const rootContext = options.root
@@ -188,9 +197,8 @@ export default function vizeLoader(this: LoaderContext<VizeLoaderOptions>, sourc
           ).map({ columns: true })
         : output.map;
     callback(null, output.code, map ? JSON.stringify(map) : undefined);
-  } catch (error) {
-    callback(error as Error);
-  }
+  };
+  void compile().catch((error: Error) => callback(error));
 }
 
 function shouldCompileFile(file: string, options: VizeLoaderOptions): boolean {

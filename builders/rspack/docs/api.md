@@ -98,6 +98,10 @@ values, including `false`, take precedence. Without an explicit source-map optio
 or loader context value, maps default to enabled in development and disabled in
 production. `filename` and `scopeId` are derived internally.
 
+The SFC loader resolves package and alias requests in `<script src>` and
+`<template src>` through Rspack. Relative paths are read next to the SFC.
+The resolved files are tracked as build dependencies.
+
 The SFC loader passes native source maps to Rspack after accounting for generated
 imports, export rewrites, component metadata, and template asset replacements.
 External script content maps back to its source file. Rspack's `devtool` controls
