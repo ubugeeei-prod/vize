@@ -269,6 +269,38 @@ pub(crate) fn attr_text<'a>(attr: &vize_ir_l1::markup::Attribute<'a>) -> Option<
     attr.value.as_ref().map(|value| value.content.text)
 }
 
+/// Mirror Vue 2 getBindingAttr's short-before-long removal on model inputs.
+fn vue2_consumed_input_type(
+    cx: &Cx<'_, impl ProvenanceSink>,
+    element: &Element<'_>,
+) -> [Option<u32>; 2] {
+    let mut first = [None, None];
+    let mut nonempty = [false, false];
+    let mut model = false;
+    for attr in &element.open.attrs {
+        let has_value = attr_text(attr).is_some_and(|value| !value.is_empty());
+        let alias = match attr.name.text {
+            ":type" => 0,
+            "v-bind:type" => 1,
+            "v-model" => {
+                model = has_value;
+                continue;
+            }
+            _ => continue,
+        };
+        if let Some((first, nonempty)) = first.get_mut(alias).zip(nonempty.get_mut(alias)) {
+            first.get_or_insert(attr_span(cx, attr).start);
+            *nonempty = has_value;
+        }
+    }
+    let [short_nonempty, long_nonempty] = nonempty;
+    let [short, long] = first;
+    if !model || !(short_nonempty || long_nonempty) {
+        return [None, None];
+    }
+    [short, if short_nonempty { None } else { long }]
+}
+
 /// Lower one element (its structural directives already consumed by the
 /// caller): `<slot>` outlet, component, or native element.
 pub(crate) fn element_core<'a>(
@@ -331,12 +363,11 @@ pub(crate) fn element_core<'a>(
         tag,
         component,
         slot_template: tag == "template" && analyzed.has_slot_spelling(),
-        vue2_model_input: cx.caps.scoped_slot_attrs
-            && tag == "input"
-            && element.open.attrs.iter().any(|attr| {
-                attr.name.text == "v-model"
-                    && attr_text(attr).is_some_and(|value| !value.is_empty())
-            }),
+        vue2_consumed_type: if cx.caps.scoped_slot_attrs && tag == "input" {
+            vue2_consumed_input_type(cx, element)
+        } else {
+            [None, None]
+        },
     };
     let mut attributes: Vec<'a, Attribute<'a>> = Vec::new_in(&cx.allocator);
     let mut bindings: Vec<'a, BindingOp<'a>> = Vec::new_in(&cx.allocator);

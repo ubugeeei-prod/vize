@@ -42,7 +42,7 @@ pub(crate) struct Owner<'a> {
     /// Whether the owner is a `ui.component`.
     pub component: bool,
     pub slot_template: bool,
-    pub vue2_model_input: bool,
+    pub vue2_consumed_type: [Option<u32>; 2],
 }
 
 /// Lower one non-structural directive attribute of an element or

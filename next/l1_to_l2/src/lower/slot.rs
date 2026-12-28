@@ -68,6 +68,25 @@ pub(crate) fn lower_slot<'a>(
                 Head::Bind
                     if matches!(directive.arg, Some(Arg::Static("name"))) && name.is_none() =>
                 {
+                    // Vue 2 does not consume modified name bindings; retain
+                    // the existing outlet projection but diagnose blank values.
+                    if cx.caps.scoped_slot_attrs
+                        && !matches!(attr.name.text, ":name" | "v-bind:name")
+                    {
+                        super::bindop::validate_bind_value(
+                            cx,
+                            attr,
+                            directive,
+                            &super::binding::Owner {
+                                tag: "slot",
+                                component: false,
+                                slot_template: false,
+                                vue2_consumed_type: [None, None],
+                            },
+                            Some("name"),
+                            attr_span(cx, attr),
+                        );
+                    }
                     // The shipped parser applies Vue 3.4 same-name
                     // shorthand before slot-outlet name resolution, so
                     // a missing or blank `:name` / `v-bind:name`
@@ -102,7 +121,7 @@ pub(crate) fn lower_slot<'a>(
                         tag: "slot",
                         component: false,
                         slot_template: false,
-                        vue2_model_input: false,
+                        vue2_consumed_type: [None, None],
                     },
                 )),
                 Head::On => bindings.push(lower_on(cx, attr, directive)),
