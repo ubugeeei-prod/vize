@@ -1,13 +1,8 @@
-/**
- * JSX/TSX loader. Compiles `.jsx`/`.tsx` Vue components → render code via the
- * native JSX compiler. Mirrors the main `.vue` loader's routing, but the JSX
- * lowering path has no style/custom blocks, so the output is the render module
- * verbatim. TypeScript stripping for `.tsx` is left to a `builtin:swc-loader`
- * post-rule, exactly as `.vue` files rely on one.
- */
+/** JSX/TSX render modules and their already scoped CSS sub-requests. */
 
 import type { LoaderContext } from "@rspack/core";
-import { compileJsxModule } from "../shared/compiler.ts";
+import { compileJsxSource, emitJsxModule } from "../shared/compiler.ts";
+import { JSX_STYLE_QUERY, jsxStyleRequest } from "../shared/jsx-style.ts";
 import { parseSourceMap } from "../shared/source-map.ts";
 import { matchesPattern } from "../shared/utils.ts";
 import type { VizeJsxLoaderOptions as VizeLoaderOptions } from "../types/index.ts";
@@ -39,13 +34,23 @@ export default function vizeJsxLoader(
     const isProduction = this.mode === "production" || process.env.NODE_ENV === "production";
     const sourceMap = options.sourceMap ?? this.sourceMap ?? !isProduction;
 
-    const { code, map, warnings } = compileJsxModule(resourcePath, source, {
+    const style = JSX_STYLE_QUERY.test(this.resourceQuery);
+    const result = compileJsxSource(resourcePath, source, {
       jsxMode: options.jsxMode,
       jsxCompat: options.jsxCompat,
       vapor: options.vapor ?? false,
-      sourceMap,
+      sourceMap: !style && sourceMap,
     });
 
+    if (style) {
+      callback(null, result.css);
+      return;
+    }
+
+    const { code, map, warnings } = emitJsxModule(
+      result,
+      result.css ? jsxStyleRequest(this) : undefined,
+    );
     for (const warning of warnings) {
       this.emitWarning(new Error(`[vize] ${warning}`));
     }

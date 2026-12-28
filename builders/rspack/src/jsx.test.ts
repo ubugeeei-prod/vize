@@ -48,9 +48,11 @@ function createJsxCompiler(
   fixtureName: string,
   outputName: string,
   vapor: boolean,
+  css?: boolean,
 ): ReturnType<typeof rspack> {
   return rspack({
     mode: "development",
+    experiments: { css },
     devtool: false,
     context: resolveFixturePath(fixtureName, "."),
     entry: {
@@ -166,11 +168,8 @@ void test("jsx: a .jsx Vue component compiles to VDOM render code", async (t) =>
 });
 
 void test("jsx: a .jsx <style scoped> block emits scope-rewritten CSS into the bundle", async (t) => {
-  // The JSX loader emits the component's `<style scoped>` CSS through the same
-  // inline-style injection the integrations use for plain SFC CSS, so the
-  // rewritten CSS (scope id baked into the selector) lands in the bundle and the
-  // `data-v-<hash>` attribute is injected at runtime (#1495, #1533).
-  const compiler = createJsxCompiler("jsx-scoped", "jsx-scoped", false);
+  // With CSS disabled and no style rule, keep the inline fallback (#1495, #1533).
+  const compiler = createJsxCompiler("jsx-scoped", "jsx-scoped", false, false);
   const stats = await runCompiler(compiler);
 
   if (stats.hasErrors()) {

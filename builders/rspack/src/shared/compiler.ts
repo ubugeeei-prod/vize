@@ -59,23 +59,24 @@ const __vize_css_id__ = ${cssId};
 ${output}`;
 }
 
-/**
- * Compile a `.jsx`/`.tsx` Vue module to render code via the native JSX
- * compiler. Mirrors {@link compileFile} but for the JSX lowering path: no custom
- * blocks or asset-url rewriting apply. A component's `<style scoped>` CSS is
- * surfaced (already scope-rewritten) and emitted through the same inline-style
- * injection path the integrations use for plain SFC CSS (#1495, #1533).
- */
+interface JsxModuleOptions {
+  jsxMode?: "vdom" | "vapor";
+  jsxCompat?: "native" | "babel";
+  vapor?: boolean;
+  sourceMap?: boolean;
+}
+
+/** Standalone JSX compilation keeps its inline style fallback. */
 export function compileJsxModule(
   filePath: string,
   source: string,
-  options: {
-    jsxMode?: "vdom" | "vapor";
-    jsxCompat?: "native" | "babel";
-    vapor?: boolean;
-    sourceMap?: boolean;
-  } = {},
+  options: JsxModuleOptions = {},
 ): { code: string; map: string | null; warnings: string[] } {
+  return emitJsxModule(compileJsxSource(filePath, source, options));
+}
+
+/** Compile the same source for the JavaScript module and its CSS sub-request. */
+export function compileJsxSource(filePath: string, source: string, options: JsxModuleOptions) {
   const result = compileJsx(source, {
     filename: filePath,
     lang: filePath.endsWith(".tsx") ? "tsx" : "jsx",
@@ -90,6 +91,12 @@ export function compileJsxModule(
   }
 
   const css = (result.scopedStyles ?? []).map((style) => style.css).join("\n");
+  return { ...result, css };
+}
+
+/** The native JSX compiler has already scoped every block in source order. */
+export function emitJsxModule(result: ReturnType<typeof compileJsxSource>, styleRequest?: string) {
+  const { css } = result;
   let code = result.code;
   let map = result.map ?? null;
   if (css) {
@@ -97,7 +104,9 @@ export function compileJsxModule(
     ({ code, map } = prependMappedJsxCode(
       code,
       map,
-      prependInlineStyleInjection("", css, styleKey),
+      styleRequest
+        ? `import ${JSON.stringify(styleRequest)};\n`
+        : prependInlineStyleInjection("", css, styleKey),
     ));
   }
 

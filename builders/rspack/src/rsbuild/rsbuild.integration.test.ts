@@ -198,6 +198,24 @@ void test("supports Rsbuild's built-in CSS (css: true)", async (t) => {
   }
 });
 
+for (const builtin of [false, true]) {
+  void test(`routes TSX scoped styles through Rsbuild (css: ${builtin})`, async (t) => {
+    const { js, css } = await build(t, {
+      plugin: { jsx: true },
+      config: { css: builtin },
+      files: {
+        "src/index.ts": 'import App from "./App.tsx"; console.log(App);',
+        "src/App.tsx":
+          'export default function App() { return <div class="box"><style scoped>{`.box { color: red }`}</style>box</div> }',
+      },
+    });
+    const id = /\.box\[(data-v-[\da-f]+)\]/.exec(css)?.[1];
+    assert.ok(id, css);
+    assert.ok(js.includes(id));
+    assert.doesNotMatch(js, /vize-style-|__vize_css__/);
+  });
+}
+
 void test("compiles Vue JSX and TSRX modules when enabled", async (t) => {
   const counter = fs.readFileSync(
     path.join(workspaceRoot, "tests", "_fixtures", "tsrx", "mount", "counter.tsrx"),

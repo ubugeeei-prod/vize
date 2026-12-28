@@ -2,6 +2,7 @@
 
 import type { Compiler, RuleSetRule } from "@rspack/core";
 import type { VizeRspackPluginOptions } from "../types/index.ts";
+import { JSX_STYLE_QUERY } from "../shared/jsx-style.ts";
 import { matchesPattern } from "../shared/utils.ts";
 import { getLegacyNativeCssState, resolveNativeCss } from "../shared/nativeCss.ts";
 import { applyRuleCloning } from "./ruleCloning.ts";
@@ -74,6 +75,12 @@ export class VizePlugin {
       const rules = compiler.options.module?.rules;
       if (rules) {
         const result = applyRuleCloning(rules as (RuleSetRule | "...")[], isCssNativeEnabled);
+        // Keep CSS from used JSX components even under package sideEffects: false.
+        rules.push({
+          resourceQuery: JSX_STYLE_QUERY,
+          sideEffects: true,
+          ...(isCssNativeEnabled ? { test: /\.[jt]sx\.css$/, type: "css/auto" } : {}),
+        });
         if (result.applied && this.options.debug) {
           logger.debug(
             `Auto-injected ${result.clonedCount} style rule(s) for Vue SFC sub-requests.`,
