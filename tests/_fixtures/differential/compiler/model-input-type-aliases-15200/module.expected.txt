@@ -1,0 +1,24 @@
+import { ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrRenderDynamicModel as _ssrRenderDynamicModel } from "@vue/server-renderer"
+
+
+function ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {
+  _push(`<div${_ssrRenderAttrs(_attrs)}><input${_ssrRenderDynamicModel($props.kind, $setup.value, null)}${_ssrRenderAttr("type", $props.kind)}><input${_ssrRenderAttr("type", $props.kind)}${_ssrRenderDynamicModel($props.kind, $setup.value, null)}></div>`)
+}
+import { ref } from 'vue'
+
+
+export default {
+  __name: 'Layout',
+  props: { kind: String },
+  ssrRender: ssrRender,
+  setup(__props, { expose: __expose }) {
+  __expose();
+
+const value = ref('')
+
+const __returned__ = { value, ref }
+Object.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })
+return __returned__
+}
+
+}
