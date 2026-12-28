@@ -124,3 +124,45 @@ fn non_ascii_template_string_literals_survive_comment_stripping() {
         output.code
     );
 }
+
+#[test]
+fn commented_prop_checks_map_members_to_their_authored_bytes() {
+    use crate::virtual_ts::mapping::map_generated_range_to_source;
+    let script = "import Child from './Child.vue'\nconst state = { height: 100 }";
+    for value in [
+        "state.height - 30 /* padding-top */ -\n  state.missing /* padding-bottom 雪 */",
+        "/* 🧭 */ state.height - 30 /* padding-top */ -\r\n  state.missing",
+        "state.height - 30 // padding-top\n  - state.missing",
+        "state.height - 30 - // padding-top\nstate.missing",
+        "state.height - 30 - state.missing",
+        "state.height + Number('/* literal */') - state.missing",
+    ] {
+        let template = vize_carton::cstr!("<Child :min-height=\"{value}\" />");
+        let output = generate(script, &template, true);
+        let member = "missing";
+        let authored_start = template.find(member).unwrap();
+        let expected = (authored_start, authored_start + member.len());
+        // Cover both the per-prop initializer and the checked props literal.
+        // The string literal and unstripped cases keep their old identity map.
+        for check in ["const __vize_prop_check_", "\"minHeight\":"] {
+            let start = output.code.find(check).unwrap();
+            let generated_start = start + output.code.get(start..).unwrap().find(member).unwrap();
+            let mapping = output.mapping.spans().iter().find(|mapping| {
+                mapping.gen_range.start <= start
+                    && generated_start + member.len() <= mapping.gen_range.end
+                    && mapping.src_range.start <= authored_start
+                    && authored_start + member.len() <= mapping.src_range.end
+            });
+            assert!(
+                mapping.is_some(),
+                "{value:?} {check} must own its generated copy"
+            );
+            let actual = map_generated_range_to_source(
+                output.mapping.spans(),
+                generated_start,
+                generated_start + member.len(),
+            );
+            assert_eq!(actual, Some(expected), "{value:?} {check}: {}", output.code);
+        }
+    }
+}

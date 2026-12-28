@@ -8,6 +8,7 @@ mod bound_props;
 mod callback_prop_resolution;
 #[cfg(test)]
 mod callback_prop_resolution_tests;
+mod comment_spans;
 mod component_prop_bindings;
 mod component_props;
 #[cfg(test)]

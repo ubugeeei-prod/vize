@@ -466,11 +466,12 @@ fn emit_expression_statement(
             && rewritten_expression.is_none()
             && !isolated_expression.is_owned()
         {
-            comment_spans::stripped_comment_sub_spans(
+            super::comment_spans::stripped_comment_sub_spans(
                 expr.content.as_str(),
                 src_start,
                 generated_expression,
                 gen_range.start,
+                false,
             )
         } else {
             Vec::new()

@@ -194,6 +194,7 @@ pub(super) fn append_prop_entry<'p>(
             prop,
             entry_gen_start..key_gen_end,
             value_span.clone(),
+            Some(ts.as_str()),
         ),
     };
     mappings.push(VizeMapping {
@@ -261,6 +262,7 @@ pub(crate) fn entry_sub_spans(
     prop: &PassedProp,
     key_gen_range: std::ops::Range<usize>,
     value_gen_range: std::ops::Range<usize>,
+    emitted: Option<&str>,
 ) -> Vec<VizeSubSpan> {
     if let Some(spans) = crate::virtual_ts::expressions::model_modifiers::modifier_sub_spans(
         source_context,
@@ -276,10 +278,20 @@ pub(crate) fn entry_sub_spans(
         return Vec::new();
     };
     let mut spans = key_sub_spans(key_gen_range, name_src_range);
-    spans.push(VizeSubSpan {
-        gen_range: value_gen_range,
-        src_range: value_src_range,
-    });
+    if let Some(emitted) = emitted {
+        super::super::prop_sources::append_prop_value_sub_spans(
+            &mut spans,
+            prop,
+            value_gen_range,
+            value_src_range,
+            emitted,
+        );
+    } else {
+        spans.push(VizeSubSpan {
+            gen_range: value_gen_range,
+            src_range: value_src_range,
+        });
+    }
     spans
 }
 
@@ -296,7 +308,7 @@ pub(crate) fn entry_sub_spans_with_synthetic_value_gaps(
     synthetic_ranges: &[std::ops::Range<usize>],
 ) -> Vec<VizeSubSpan> {
     if synthetic_ranges.is_empty() {
-        return entry_sub_spans(source_context, prop, key_gen_range, value_gen_range);
+        return entry_sub_spans(source_context, prop, key_gen_range, value_gen_range, None);
     }
     let Some(name_src_range) = prop_name_source_range(source_context, prop) else {
         return Vec::new();
