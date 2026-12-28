@@ -33,6 +33,7 @@ pub(super) struct SlotParameterGeneratedParts {
     pub(super) function_start: usize,
     pub(super) pattern_start: usize,
     pub(super) annotation_start: Option<usize>,
+    pub(super) payload_index_start: Option<usize>,
     pub(super) default_start: Option<usize>,
 }
 
@@ -63,6 +64,9 @@ pub(super) fn emit_slot_function_open(
         function_start,
         pattern_start,
         annotation_start,
+        payload_index_start: annotation_start
+            .and_then(|_| props_type.strip_suffix("[0]"))
+            .map(|prefix| emitted_annotation_start + prefix.len() + 1),
         default_start: parameter
             .default
             .map(|_| emitted_annotation_start + props_type.len() + 3),

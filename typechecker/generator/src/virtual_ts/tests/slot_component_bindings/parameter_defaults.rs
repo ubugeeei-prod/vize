@@ -194,3 +194,38 @@ fn annotated_slot_scope_keeps_authored_type_and_default_offsets() {
         oxc_parser::Parser::new(&allocator, &output.code, oxc_span::SourceType::ts()).parse();
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
 }
+
+#[test]
+fn inferred_slot_tuple_index_owns_only_the_authored_pattern_start() {
+    let template = r#"<Slotty v-slot="  { editor }: NamedSlotType = fallback"><Other :value="editor" /></Slotty>"#;
+    let allocator = vize_carton::Allocator::new();
+    let (root, _) = vize_parser::parse(&allocator, template);
+    let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
+    analyzer.analyze_template(&root);
+    let output = generate_virtual_ts_with_offsets(
+        &analyzer.finish(),
+        None,
+        Some(&root),
+        0,
+        0,
+        &Default::default(),
+    );
+    let start = template.find("{ editor }").expect("authored pattern");
+    let actual = output
+        .mapping
+        .rows()
+        .filter(|row| {
+            row.meta.features == crate::virtual_ts::mapping::ProjectionFeatures::DIAGNOSTICS
+                && output.code.get(row.span.gen_range.clone()) == Some("0")
+        })
+        .map(|row| {
+            let generated = row.span.gen_range.start;
+            assert_eq!(
+                output.code.get(generated - 11..generated + 2),
+                Some("annotation[0]")
+            );
+            row.span.src_range.clone()
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(actual, vec![start..start + 1]);
+}

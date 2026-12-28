@@ -1,6 +1,6 @@
 use vize_semantic::Scope;
 
-use super::super::emit::SlotParameterGeneratedParts;
+use super::super::{context::ScopeMappings, emit::SlotParameterGeneratedParts};
 use crate::virtual_ts::types::VizeMapping;
 
 fn push_mapped_segment(
@@ -40,7 +40,7 @@ fn push_mapped_segment(
 }
 
 pub(super) fn map_slot_props_pattern(
-    mappings: &mut Vec<VizeMapping>,
+    mappings: &mut ScopeMappings<'_>,
     scope: &Scope,
     pattern_offset: Option<u32>,
     template_offset: u32,
@@ -50,6 +50,20 @@ pub(super) fn map_slot_props_pattern(
 ) {
     let function_text = ts.get(generated_parts.function_start..).unwrap_or_default();
     let parameter = super::super::emit::slot_parameter(props_pattern);
+    // The constrained slot call may infer an empty argument tuple. TS2493
+    // is anchored on its generated index, representing the first authored
+    // binding pattern. Only the template pass calls this mapping function.
+    if let (Some(index), Some(offset), Some(first)) = (
+        generated_parts.payload_index_start,
+        pattern_offset,
+        parameter.pattern.text.chars().next(),
+    ) {
+        let authored_start = (template_offset + offset) as usize + parameter.pattern.start;
+        mappings.diagnostics.push(VizeMapping::new(
+            index..index + 1,
+            authored_start..authored_start + first.len_utf8(),
+        ));
+    }
     let mut binding_ranges = Vec::new();
     for (prop_name, binding) in scope.bindings() {
         let Some(pattern_relative) =
