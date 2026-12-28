@@ -1,0 +1,16 @@
+<script setup lang="ts">
+import Child from './Child.vue'
+const state = { label: 'ready' }
+const handle = (value: string) => value
+</script>
+<template>
+  <Child @save="value => value.missing // 雪" />
+  <Child @save="handle($event.missing) // comment" />
+  <button @click="() => state.missing // comment" />
+  <button @click="() => { state.missing } // comment" />
+  <Child @save="value => value.toUpperCase() // clean" />
+  <button @click="() => state.label // clean" />
+  <button @click="() => '// literal'" />
+  <button @click="() => `// template literal`" />
+  <button @click="() => /https?:\/\//.test('https://')" />
+</template>

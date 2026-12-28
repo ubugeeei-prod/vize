@@ -140,3 +140,63 @@ fn disabled_emit_checks_preserve_expression_shaped_handlers() {
     );
     assert_parseable(&code);
 }
+
+#[test]
+fn terminal_line_comments_leave_generated_handler_delimiters_outside_the_value() {
+    use super::mapping::map_generated_range_to_source;
+    let script = "import Child from './Child.vue'; const handle = () => 1; const state = { label: 'ready' };";
+    for (tag, handler) in [
+        ("Child @save", "handle // comment"),
+        ("Child @save", "value => state.label // 雪"),
+        ("Child @save", "handle($event) // inline"),
+        ("button @click", "handle // comment"),
+        ("button @click", "() => state.label // comment"),
+        ("button @click", "() => { state.label } // comment"),
+        ("button @click", "() => '// literal'"),
+        ("button @click", "() => `// template literal`"),
+        ("button @click", r"() => /https?:\/\//.test('https://')"),
+        ("button @click", "handle /* block comment */"),
+        ("button @click", "function () {} // anonymous"),
+        ("button @click", "({ a: 1 }) // object expression"),
+        ("button @click", "handle // already terminated\r\n"),
+        ("button @click", "handle // CR\r"),
+        ("button @click", "handle // separator\u{2028}"),
+        (
+            "button @click",
+            r"() => /https?:\/\//.test('https://') // regex then comment",
+        ),
+    ] {
+        let template = if tag.starts_with("button ") {
+            vize_carton::cstr!("<{tag}=\"{handler}\"></button>")
+        } else {
+            vize_carton::cstr!("<{tag}=\"{handler}\" />")
+        };
+        let allocator = vize_carton::Allocator::new();
+        let (root, errors) = vize_parser::parse(&allocator, &template);
+        assert!(errors.is_empty(), "{template}: {errors:?}");
+        let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
+        analyzer.analyze_script_setup(script);
+        analyzer.analyze_template(&root);
+        let output = super::generate_virtual_ts(&analyzer.finish(), Some(script), Some(&root), 0);
+        assert_parseable(&output.code);
+        let primary = output.code.find("handler ->").expect("event primary");
+        let generated = output
+            .code
+            .get(..primary)
+            .unwrap()
+            .rfind(handler)
+            .expect("authored handler text");
+        let authored = template.find(handler).unwrap();
+        assert_eq!(
+            map_generated_range_to_source(
+                output.mapping.spans(),
+                generated,
+                generated + handler.len()
+            ),
+            Some((authored, authored + handler.len())),
+            "{template}: {}",
+            output.code,
+        );
+        assert_parseable(&generate_unchecked_emit_handler(script, &template));
+    }
+}

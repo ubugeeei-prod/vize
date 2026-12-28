@@ -48,7 +48,7 @@ pub(super) fn generate_vif_guard_expression(
     template_binding_access: &TemplateBindingAccess,
     template_offset: u32,
     indent: &str,
-    slot_reads: Option<&super::SlotConditionReads>,
+    checks: super::TemplateValueChecks<'_>,
 ) {
     let guard = expr.vif_guard.as_deref().unwrap_or_default();
     let src_start = (template_offset + expr.start) as usize;
@@ -112,12 +112,29 @@ pub(super) fn generate_vif_guard_expression(
             });
         }
     } else {
-        mappings.push(VizeMapping {
-            gen_range: generated_text_range(
-                ts.get(gen_stmt_start..gen_stmt_end).unwrap_or_default(),
-                mapping_needle,
+        let segment = ts.get(gen_stmt_start..gen_stmt_end).unwrap_or_default();
+        // Unlike ordinary value emission, these folded guards retain authored
+        // comments in the predicate. The stripped expression cannot locate its
+        // owner, so the old fallback mapped a wrapper (or an enclosing guard)
+        // onto the authored span. Authenticate the raw last term and point at
+        // its actual bytes instead, without changing the predicate's text.
+        let raw_range = if rewritten_expression.is_none()
+            && expression.as_ref() != expr.content.as_str()
+            && checks.template_source.is_some_and(|source| {
+                source.get(expr.start as usize..expr.end as usize) == Some(expr.content.as_str())
+            }) {
+            authored_guard_range(
+                segment,
+                generated_guard,
+                expr.content.as_str(),
                 gen_stmt_start,
-            ),
+            )
+        } else {
+            None
+        };
+        mappings.push(VizeMapping {
+            gen_range: raw_range
+                .unwrap_or_else(|| generated_text_range(segment, mapping_needle, gen_stmt_start)),
             src_range: src_start..src_end,
             sub_spans: Vec::new(),
         });
@@ -134,12 +151,71 @@ pub(super) fn generate_vif_guard_expression(
         *ts,
         "{indent}  // @vize-map: expr -> {src_start}:{src_end}\n",
     );
-    if let Some(slot_reads) = slot_reads {
+    if let Some(slot_reads) = checks.slot_condition_reads {
         slot_reads.append(ts, expr, template_binding_access, indent);
     }
     if chained.is_some() {
         append_chained_vif_guard_close(ts, indent);
     } else {
         append!(*ts, "{indent}}}\n");
+    }
+}
+
+/// Locate only the final, byte-identical authored condition, not an enclosing
+/// occurrence or a synthetic wrapper. This is the emitter's two closing
+/// parentheses (the guard term and the generated if condition).
+fn authored_guard_range(
+    segment: &str,
+    guard: &str,
+    authored: &str,
+    generated_start: usize,
+) -> Option<std::ops::Range<usize>> {
+    guard
+        .strip_suffix(')')?
+        .strip_suffix(authored)?
+        .strip_suffix('(')?;
+    let prefix = segment.strip_suffix(")) {\n")?.strip_suffix(authored)?;
+    prefix.strip_suffix('(')?;
+    let start = generated_start + prefix.len();
+    Some(start..start + authored.len())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::authored_guard_range;
+
+    #[test]
+    fn raw_condition_mapping_owns_only_the_exact_final_term() {
+        let authored = "/* 雪 */ state.missing";
+        let guard = vize_carton::cstr!("({authored}) && ({authored})");
+        let segment = vize_carton::cstr!("  if ({guard}) {{\n");
+        let offset = 13;
+        let expected_start = offset + "  if ((".len() + authored.len() + ") && (".len();
+        assert_eq!(
+            authored_guard_range(segment.as_str(), guard.as_str(), authored, offset),
+            Some(expected_start..expected_start + authored.len())
+        );
+
+        let separate = vize_carton::cstr!("  else if (({authored})) {{\n");
+        let own_start = offset + "  else if ((".len();
+        assert_eq!(
+            authored_guard_range(separate.as_str(), guard.as_str(), authored, offset),
+            Some(own_start..own_start + authored.len())
+        );
+
+        for (wrong_segment, wrong_guard) in [
+            (segment.as_str(), "(other) && (state.missing)"),
+            ("  if ((state.missing)) {\n", guard.as_str()),
+            ("  if ((/* 雪 */ state.missing) {\n", guard.as_str()),
+            (
+                "  if ((/* 雪 */ state.missing)) as boolean {\n",
+                guard.as_str(),
+            ),
+        ] {
+            assert_eq!(
+                authored_guard_range(wrong_segment, wrong_guard, authored, offset),
+                None
+            );
+        }
     }
 }

@@ -1,0 +1,11 @@
+<script setup lang="ts">
+const props = defineProps<{ user: { name: string }; flag: boolean }>();
+</script>
+<template vapor>
+  <section v-if="props.flag">
+    <p v-if="/* 雪 */ props.user.title">A</p>
+    <p v-if="props.user.name + /* 🚀 */ props.user.title">B</p>
+    <p v-if="props.user.name + // note
+props.user.title">C</p>
+  </section>
+</template>

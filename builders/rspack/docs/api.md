@@ -92,6 +92,10 @@ const options = {
 | `transformAssetUrls`  | Rewrites supported static template asset URLs; defaults to true                                                                    |
 | `inlineMatchResource` | Requests style blocks as `App.vue.<lang>` match resources for the bundler's own CSS rules; defaults to false (set by `pluginVize`) |
 
+Production builds drop development-only prop metadata and inline eligible
+`<script setup>` renders on the client. SSR keeps a separate `ssrRender`.
+The SFC loader's `isProduction` override also controls CSS variable names.
+
 Set `ssr`, `vapor`, and `sourceMap` at loader top level. Their nested
 `compilerOptions` counterparts remain as deprecated fallbacks. Explicit top-level
 values, including `false`, take precedence. Without an explicit source-map option

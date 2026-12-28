@@ -172,7 +172,7 @@ pub(crate) fn generate_expression(
                 template_binding_access,
                 template_offset,
                 indent,
-                checks.slot_condition_reads,
+                checks,
             );
             return;
         }
