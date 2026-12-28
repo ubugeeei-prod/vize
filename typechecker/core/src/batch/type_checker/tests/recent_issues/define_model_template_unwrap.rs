@@ -280,3 +280,73 @@ fn readonly_ref_model_preserves_read_and_write_types() {
         std::fs::remove_dir_all(root).unwrap();
     }
 }
+
+#[test]
+fn readonly_ref_event_preserves_write_targets() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let app = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/typechecker/readonly-ref-event/App.vue.txt"
+    ));
+    let child = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/typechecker/readonly-ref-event/Child.vue.txt"
+    ));
+    let config = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/typechecker/readonly-ref-event/tsconfig.json.txt"
+    ));
+    for vapor in [false, true] {
+        let app = if vapor {
+            app.replace("<script setup ", "<script setup vapor ")
+        } else {
+            app.to_owned()
+        };
+        let child = if vapor {
+            child.replace("<script setup ", "<script setup vapor ")
+        } else {
+            child.to_owned()
+        };
+        let repaired = app
+            .replace("readonly(ref(0))", "ref(0)")
+            .replace("freeze(ref(0))", "ref(0)")
+            .replace(
+                "readonly(ref<number | undefined>(0))",
+                "ref<number | undefined>(0)",
+            )
+            .replace("readonly({ value: 0 })", "{ value: 0 }");
+        let project = create_project_case(
+            "readonly-ref-event",
+            &[
+                ("tsconfig.json", config),
+                ("src/App.vue", &repaired),
+                ("src/Child.vue", &child),
+            ],
+        );
+        assert_eq!(snapshot_project_diagnostics(&project), Some(Vec::new()));
+        std::fs::write(project.join("src/App.vue"), &app).unwrap();
+        let expected = [
+            "14:19", "15:19", "16:21", "17:19", "20:25", "21:46", "24:22", "25:21", "26:20",
+            "27:19", "29:27", "30:25", "32:35", "33:27", "34:21", "35:19", "36:25", "37:21",
+        ]
+        .map(|position| {
+            (
+                vize_shared_lib::String::from("src/App.vue"),
+                Some(2540),
+                vize_shared_lib::cstr!(
+                    "{position}:error Cannot assign to 'value' because it is a read-only property."
+                ),
+            )
+        });
+        assert_eq!(
+            snapshot_project_diagnostics(&project).unwrap(),
+            expected,
+            "vapor={vapor}"
+        );
+        std::fs::write(project.join("src/App.vue"), &repaired).unwrap();
+        assert_eq!(snapshot_project_diagnostics(&project), Some(Vec::new()));
+        std::fs::remove_dir_all(project).unwrap();
+    }
+}

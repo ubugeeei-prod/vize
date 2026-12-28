@@ -12,6 +12,7 @@ use crate::virtual_ts::types::{VizeMapping, VizeSubSpan};
 
 use super::context::{EventHandlerExprContext, ScopeMappings};
 mod contextual_listener;
+mod readonly_mapping;
 use super::handler_shape::is_single_expression_statement;
 use super::vif_guard::append_ignored_vif_guard_open;
 use super::vif_guard::callback_vif_guard;
@@ -60,7 +61,19 @@ pub(super) fn generate_event_handler_expressions(
             let callback_reads = guarded_callback_reads(expr);
             let scoped_access = ctx.template_binding_access.for_scope(expr.scope_id);
             let rewritten = rewrite_reserved_template_binding(projected_content, &scoped_access);
-            let content = rewritten.as_deref().unwrap_or(projected_content);
+            let readonly_rewrite = if unfinished {
+                None
+            } else {
+                crate::virtual_ts::expressions::rewrite_readonly_event(
+                    projected_content,
+                    &scoped_access,
+                )
+            };
+            let content = readonly_rewrite
+                .as_ref()
+                .map(|row| row.code.as_str())
+                .or(rewritten.as_deref())
+                .unwrap_or(projected_content);
             let mapped_generated_offset = if unfinished {
                 let retained_prefix = projected_content.get(..retained_offset).unwrap_or_default();
                 rewrite_reserved_template_binding(retained_prefix, &scoped_access)
@@ -311,19 +324,44 @@ pub(super) fn generate_event_handler_expressions(
                 }
                 None => (gen_range, Vec::new()),
             };
-            mappings.push(VizeMapping {
-                gen_range: gen_range.clone(),
-                src_range: src_start..src_end,
-                sub_spans,
-            });
-            map_rewritten_template_binding(
-                ts,
-                mappings,
-                gen_range.start,
-                src_start,
-                source_content,
-                &scoped_access,
-            );
+            if let Some(rewrite) = readonly_rewrite {
+                // The synthetic .value owns errors, not navigation. Every
+                // unchanged source segment retains its original bytes.
+                readonly_mapping::append(
+                    mappings,
+                    &rewrite,
+                    value_range.start,
+                    src_start,
+                    ctx.template_source
+                        .and_then(|source| source.get(expr.start as usize..expr.end as usize)),
+                    authored_content,
+                );
+                // Retain declaration-name diagnostic ownership only, since an
+                // affine whole-body mapping would point into synthetic text.
+                if let Some(span) = sub_spans
+                    .first()
+                    .filter(|span| span.gen_range.start < value_range.start)
+                {
+                    mappings.diagnostics.push(VizeMapping::new(
+                        span.gen_range.clone(),
+                        span.src_range.clone(),
+                    ));
+                }
+            } else {
+                mappings.push(VizeMapping {
+                    gen_range: gen_range.clone(),
+                    src_range: src_start..src_end,
+                    sub_spans,
+                });
+                map_rewritten_template_binding(
+                    ts,
+                    mappings,
+                    gen_range.start,
+                    src_start,
+                    source_content,
+                    &scoped_access,
+                );
+            }
             if has_listener_value && let Some(ownership) = ctx.diagnostic_ownership {
                 ownership.borrow_mut().record(
                     crate::virtual_ts::diagnostic_ownership::InputOwner::for_listener_reference(

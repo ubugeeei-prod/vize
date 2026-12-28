@@ -336,3 +336,14 @@ fn legacy_readonly_objects_do_not_adopt_vue3_ref_shadows() {
         .collect();
     assert_eq!(captures, Vec::<&str>::new(), "{code}");
 }
+
+#[test]
+fn legacy_readonly_event_retains_authored_target() {
+    let code = legacy_virtual_ts(
+        "import { readonly, ref } from 'vue'; const ro = readonly(ref(0));",
+        r#"<button @click="ro++">+</button>"#,
+        &VirtualTsOptions::default(),
+    );
+    assert!(!code.contains("__R_ro extends Readonly"), "{code}");
+    assert!(code.contains("ro++"), "{code}");
+}

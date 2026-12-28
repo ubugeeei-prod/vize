@@ -9,6 +9,7 @@ use super::{helpers::is_reserved_identifier, props::collect_template_prop_names}
 mod authored_calls;
 mod contextual;
 mod diagnostic_prefixes;
+mod readonly_write;
 use diagnostic_prefixes::DiagnosticPrefixes;
 #[cfg(test)]
 mod script_binding_names_tests;

@@ -54,6 +54,8 @@ pub(crate) use instance_rewrite::{
     PreparedInstanceRewrite, computed_payload_needs_repair, prepare_instance_rewrite,
 };
 mod read_ownership;
+mod readonly_event;
+pub(crate) use readonly_event::rewrite_readonly_event;
 mod reserved_props;
 pub(crate) use spread_reserved_props::BindingRewrite;
 #[cfg(test)]
