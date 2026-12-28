@@ -26,12 +26,12 @@
       "line": 89,
       "column": 10,
       "vize": {
-        "code": 2589,
-        "message": "Type instantiation is excessively deep and possibly infinite. (source: <CountTo v-bind=\"props\" @started=\"onStarted\" @finished=\"onFinished\" />; binding: @started)"
+        "code": 5114,
+        "message": "Instantiations of type 'UnwrapRefSimple' appear infinitely circular. (source: <CountTo v-bind=\"props\" @started=\"onStarted\" @finished=\"onFinished\" />; binding: @started)"
       },
       "baseline": null,
       "issue": 3984,
-      "reason": "Spreading this reactive() object (v-bind=\"props\") exceeds TypeScript instantiation depth; the same spread in a plain .ts file reports TS2589 under both TypeScript 6 and 7. vue-tsc emits the props call too, but the checker anchors the error on the unmapped call start, so vue-tsc drops it. Vize reports it on the component tag the props literal maps to, because dropping a give-up hides why the props and listeners of this usage are degraded."
+      "reason": "Spreading this reactive() object (v-bind=\"props\") exceeds TypeScript instantiation limits. The same recursive Vue StyleValue spread in plain TypeScript reports TS2589 under TypeScript 6.0.3 and native 7.0.2, and TS5114 (UnwrapRefSimple circular instantiation) under native 7.1.2. Matrix runs 51334123669 and 52318562733 preserve the same pinned source revision, coverage and authored binding; only the native give-up code/message changed. vue-tsc drops the unmapped call-start diagnostic. Vize retains it on the authored component owner to expose degraded props and listener checking."
     },
     {
       "project": "vue-vben-admin",
@@ -158,6 +158,20 @@
       "baseline": null,
       "issue": 13044,
       "reason": "`Input` declares no `aria-expanded` prop and renders a root `<input>`, so the attribute falls through to that element, where Vue types `aria-expanded` as `Booleanish`. `\"visible\"` is not a valid ARIA state value (only true or false). Vize checks fallthrough attributes against the root element, and vue-tsc reports the same TS2322 here with `vueCompilerOptions.fallthroughAttributes` enabled. By default vue-tsc accepts any undeclared component attribute through `Record<string, unknown>`."
+    },
+    {
+      "project": "vue-vben-admin",
+      "file": "packages/effects/common-ui/src/components/captcha/slider-translate-captcha/index.vue",
+      "severity": "error",
+      "line": 156,
+      "column": 3,
+      "vize": {
+        "code": 2820,
+        "message": "Type '\"Anonymous\"' is not assignable to type '\"anonymous\" | \"use-credentials\" | null'. Did you mean '\"anonymous\"'?"
+      },
+      "baseline": null,
+      "issue": 13044,
+      "reason": "The pinned authored script assigns img.crossOrigin = 'Anonymous'. Plain TypeScript 6.0.3 and native 7.0.2 accept it (HTMLImageElement.crossOrigin is string | null); native 7.1.2 narrows this declaration to \"anonymous\" | \"use-credentials\" | null and reports the same TS2820. Matrix runs 51334123669 and 52318562733 retain the same fixture revision and coverage. Keep the native diagnostic rather than rewriting authored script or weakening the compiler check."
     },
     {
       "project": "nuxt-ui",
@@ -1111,11 +1125,11 @@
       "column": 8,
       "vize": {
         "code": 2322,
-        "message": "Type '(payload: { folderPath: string | undefined; folder: HoppCollection | TeamCollection; }) => void' is not assignable to type '(payload: { folder: TeamCollection; }) => any'. Types of parameters 'payload' and 'payload' are incompatible. Property 'folderPath' is missing in type '{ folder: TeamCollection; }' but required in type '{ folderPath: string | undefined; folder: TeamCollection | ({ name: string; headers: { value: string; key: string; active: boolean; description: string; }[] | { value: string; key: string; active: boolean; description: string; }[]; ... 8 more ...; _ref_id?: string | undefined; } & { ...; }); }'. (source: @edit-folder=\"editFolder\"; binding: @edit-folder)"
+        "message": "Type '(payload: { folderPath: string | undefined; folder: HoppCollection | TeamCollection; }) => void' is not assignable to type '(payload: { folder: TeamCollection; }) => any'. Types of parameters 'payload' and 'payload' are incompatible. Property 'folderPath' is missing in type '{ folder: TeamCollection; }' but required in type '{ folderPath: string | undefined; folder: TeamCollection | ({ name: string; headers: { value: string; key: string; active: boolean; description: string; }[] | { value: string; key: string; active: boolean; description: string; }[]; ... 8 more ...; _ref_id?: string | undefined; } & ...); }'. (source: @edit-folder=\"editFolder\"; binding: @edit-folder)"
       },
       "baseline": null,
       "issue": 13298,
-      "reason": "Vize reports this pinned Hoppscotch diagnostic while vue-tsc accepts the same source; the exact Vize-only row is tracked under issue 13298."
+      "reason": "Vize reports this pinned Hoppscotch diagnostic while vue-tsc accepts the same source; the exact Vize-only row is tracked under issue 13298. After the native 7.0.2 to 7.1.2 pin change, the observed rendering differs in type abbreviation at this exact code, severity and authored position in matrix runs 51334123669 and 52318562733; the pinned fixture revision, lockfile, Vue coverage and baseline side are unchanged. This remains an observed difference, not a convergence."
     },
     {
       "project": "hoppscotch",
@@ -1279,11 +1293,11 @@
       "column": 61,
       "vize": {
         "code": 2769,
-        "message": "No overload matches this call. The last overload gave the following error. Type '{ type: \"response\"; time: number; operationName: string | undefined; operationType: OperationType; data: string; rawQuery?: RunQueryOptions | undefined; document?: { ...; } | undefined; } | { ...; } | undefined' is not assignable to type 'GQLResponseEvent'. Type 'undefined' is not assignable to type 'GQLResponseEvent'."
+        "message": "No overload matches this call. The last overload gave the following error. Type '{ type: \"response\"; time: number; operationName: string | undefined; operationType: OperationType; data: string; rawQuery?: RunQueryOptions | undefined; document?: ... | undefined; } | ... | undefined' is not assignable to type 'GQLResponseEvent'. Type 'undefined' is not assignable to type 'GQLResponseEvent'."
       },
       "baseline": null,
       "issue": 13298,
-      "reason": "Vize reports this pinned Hoppscotch diagnostic while vue-tsc accepts the same source; the exact Vize-only row is tracked under issue 13298."
+      "reason": "Vize reports this pinned Hoppscotch TS2769 at a different authored column from the baseline TS2769 on the same line; the exact Vize-only row is tracked under issue 13298. The baseline diagnostic is unchanged and remains separately classified. After the native 7.0.2 to 7.1.2 pin change, the observed rendering differs in type abbreviation at this exact code, severity and authored position in matrix runs 51334123669 and 52318562733; the pinned fixture revision, lockfile, Vue coverage and baseline side are unchanged. This remains an observed difference, not a convergence."
     },
     {
       "project": "hoppscotch",
@@ -1293,11 +1307,11 @@
       "column": 31,
       "vize": {
         "code": 2769,
-        "message": "No overload matches this call. The last overload gave the following error. Argument of type '{ type: string; error: { message: string; type: string; component: ComponentPublicInstanceConstructor<any, any, any, any, ComputedOptions, MethodOptions> | FunctionalComponent<...> | { ...; } | undefined; }; }[]' is not assignable to parameter of type 'GQLResponseEvent[]'. Type '{ type: string; error: { message: string; type: string; component: ComponentPublicInstanceConstructor<any, any, any, any, ComputedOptions, MethodOptions> | FunctionalComponent<...> | { ...; } | undefined; }; }' is not assignable to type 'GQLResponseEvent'. Type '{ type: string; error: { message: string; type: string; component: ComponentPublicInstanceConstructor<any, any, any, any, ComputedOptions, MethodOptions> | FunctionalComponent<...> | { ...; } | undefined; }; }' is not assignable to type '{ type: \"error\"; error: { type: string; message: string; component?: Component | undefined; }; }'. Types of property 'type' are incompatible. Type 'string' is not assignable to type '\"error\"'."
+        "message": "No overload matches this call. The last overload gave the following error. Argument of type '{ type: string; error: { message: string; type: string; component: ComponentPublicInstanceConstructor<any, any, any, any, ComputedOptions, MethodOptions> | ... | ... | undefined; }; }[]' is not assignable to parameter of type 'GQLResponseEvent[]'. Type '{ type: string; error: { message: string; type: string; component: ComponentPublicInstanceConstructor<any, any, any, any, ComputedOptions, MethodOptions> | ... | ... | undefined; }; }' is not assignable to type 'GQLResponseEvent'. Type '{ type: string; error: { message: string; type: string; component: ComponentPublicInstanceConstructor<any, any, any, any, ComputedOptions, MethodOptions> | ... | ... | undefined; }; }' is not assignable to type '{ type: \"error\"; error: { type: string; message: string; component?: Component | undefined; }; }'. Types of property 'type' are incompatible. Type 'string' is not assignable to type '\"error\"'."
       },
       "baseline": null,
       "issue": 13298,
-      "reason": "Vize reports this pinned Hoppscotch diagnostic while vue-tsc accepts the same source; the exact Vize-only row is tracked under issue 13298."
+      "reason": "Vize reports this pinned Hoppscotch TS2769 at a different authored column from the baseline TS2769 on the same line; the exact Vize-only row is tracked under issue 13298. The baseline diagnostic is unchanged and remains separately classified. After the native 7.0.2 to 7.1.2 pin change, the observed rendering differs in type abbreviation at this exact code, severity and authored position in matrix runs 51334123669 and 52318562733; the pinned fixture revision, lockfile, Vue coverage and baseline side are unchanged. This remains an observed difference, not a convergence."
     },
     {
       "project": "hoppscotch",
@@ -1615,11 +1629,11 @@
       "column": 36,
       "vize": {
         "code": 6387,
-        "message": "The signature '(x: unknown, defaultReq: { name: string; params: { value: string; key: string; active: boolean; description: string; }[]; headers: { value: string; key: string; active: boolean; description: string; }[]; method: string; preRequestScript: string; ... 9 more ...; _ref_id?: string | undefined; }): { ...; }' of 'safelyExtractRESTRequest' is deprecated."
+        "message": "The signature '(x: unknown, defaultReq: { name: string; params: { value: string; key: string; active: boolean; description: string; }[]; headers: { value: string; key: string; active: boolean; description: string; }[]; method: string; preRequestScript: string; ... 9 more ...; _ref_id?: string | undefined; }): ...' of 'safelyExtractRESTRequest' is deprecated."
       },
       "baseline": null,
       "issue": 13298,
-      "reason": "Pinned Hoppscotch exposes a Vize language-service hint that vue-tsc batch output omits; the exact Vize-only row is tracked under issue 13298 after semantic baseline preparation."
+      "reason": "Pinned Hoppscotch exposes a Vize language-service hint that vue-tsc batch output omits; the exact Vize-only row is tracked under issue 13298 after semantic baseline preparation. After the native 7.0.2 to 7.1.2 pin change, the observed rendering differs in type abbreviation at this exact code, severity and authored position in matrix runs 51334123669 and 52318562733; the pinned fixture revision, lockfile, Vue coverage and baseline side are unchanged. This remains an observed difference, not a convergence."
     },
     {
       "project": "hoppscotch",
@@ -1643,11 +1657,11 @@
       "column": 52,
       "vize": {
         "code": 6387,
-        "message": "The signature '(x: unknown, defaultReq: { name: string; params: { value: string; key: string; active: boolean; description: string; }[]; headers: { value: string; key: string; active: boolean; description: string; }[]; method: string; preRequestScript: string; ... 9 more ...; _ref_id?: string | undefined; }): { ...; }' of 'safelyExtractRESTRequest' is deprecated."
+        "message": "The signature '(x: unknown, defaultReq: { name: string; params: { value: string; key: string; active: boolean; description: string; }[]; headers: { value: string; key: string; active: boolean; description: string; }[]; method: string; preRequestScript: string; ... 9 more ...; _ref_id?: string | undefined; }): ...' of 'safelyExtractRESTRequest' is deprecated."
       },
       "baseline": null,
       "issue": 13298,
-      "reason": "Pinned Hoppscotch exposes a Vize language-service hint that vue-tsc batch output omits; the exact Vize-only row is tracked under issue 13298 after semantic baseline preparation."
+      "reason": "Pinned Hoppscotch exposes a Vize language-service hint that vue-tsc batch output omits; the exact Vize-only row is tracked under issue 13298 after semantic baseline preparation. After the native 7.0.2 to 7.1.2 pin change, the observed rendering differs in type abbreviation at this exact code, severity and authored position in matrix runs 51334123669 and 52318562733; the pinned fixture revision, lockfile, Vue coverage and baseline side are unchanged. This remains an observed difference, not a convergence."
     },
     {
       "project": "hoppscotch",
@@ -1699,11 +1713,11 @@
       "column": 16,
       "vize": {
         "code": 6387,
-        "message": "The signature '(x: unknown, defaultReq: { name: string; params: { value: string; key: string; active: boolean; description: string; }[]; headers: { value: string; key: string; active: boolean; description: string; }[]; method: string; preRequestScript: string; ... 9 more ...; _ref_id?: string | undefined; }): { ...; }' of 'safelyExtractRESTRequest' is deprecated."
+        "message": "The signature '(x: unknown, defaultReq: { name: string; params: { value: string; key: string; active: boolean; description: string; }[]; headers: { value: string; key: string; active: boolean; description: string; }[]; method: string; preRequestScript: string; ... 9 more ...; _ref_id?: string | undefined; }): ...' of 'safelyExtractRESTRequest' is deprecated."
       },
       "baseline": null,
       "issue": 13298,
-      "reason": "Pinned Hoppscotch exposes a Vize language-service hint that vue-tsc batch output omits; the exact Vize-only row is tracked under issue 13298 after semantic baseline preparation."
+      "reason": "Pinned Hoppscotch exposes a Vize language-service hint that vue-tsc batch output omits; the exact Vize-only row is tracked under issue 13298 after semantic baseline preparation. After the native 7.0.2 to 7.1.2 pin change, the observed rendering differs in type abbreviation at this exact code, severity and authored position in matrix runs 51334123669 and 52318562733; the pinned fixture revision, lockfile, Vue coverage and baseline side are unchanged. This remains an observed difference, not a convergence."
     },
     {
       "project": "hoppscotch",
