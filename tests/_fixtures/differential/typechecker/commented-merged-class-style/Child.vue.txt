@@ -1,0 +1,5 @@
+<script setup lang="ts" generic="T">
+defineProps<{ value?: T; class?: string | string[]; style?: unknown; transform?: (x:T)=>string }>()
+defineEmits<{ save:[value:T] }>()
+</script>
+<template><div/></template>
