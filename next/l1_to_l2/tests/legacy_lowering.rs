@@ -370,8 +370,8 @@ fn structural_templates_check_dynamic_shorthand_before_unwrapping() {
         });
         let error = errors.next().expect(source);
         assert_eq!(
-            &source[error.span.start as usize..error.span.end as usize],
-            "[k]"
+            source.get(error.span.start as usize..error.span.end as usize),
+            Some("[k]")
         );
         assert!(errors.next().is_none());
         assert!(
