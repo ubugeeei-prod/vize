@@ -136,6 +136,22 @@ pub fn map_generated_range_to_source(
                 .min_by_key(|mapping| mapping.gen_range.len())
         })?
     })?;
+    // Strict v-model emits both the binding and a synthetic `value`
+    // token for the same authored name. When a diagnostic covers the
+    // entire alias, its exact-width sibling establishes the full range.
+    // Single links (e.g. camelized directives) retain byte affinity.
+    if start_offset < end_offset
+        && start_mapping.sub_spans.len() >= 2
+        && let Some(alias) = start_mapping.sub_spans.iter().find(|span| {
+            span.gen_range == (start_offset..end_offset)
+                && span.gen_range.len() < span.src_range.len()
+        })
+        && start_mapping.sub_spans.iter().any(|span| {
+            span.src_range == alias.src_range && span.gen_range.len() == span.src_range.len()
+        })
+    {
+        return Some((alias.src_range.start, alias.src_range.end));
+    }
     let at_row_end = start_offset == end_offset && start_offset == start_mapping.gen_range.end;
     let src_start = if at_row_end {
         // Diagnostic ranges intentionally cover at least one authored byte.
@@ -146,9 +162,7 @@ pub fn map_generated_range_to_source(
         map_generated_offset_to_source(start_mapping, start_offset)
     };
     let src_end = mapping_for_end_offset(mappings, start_mapping, end_offset)
-        // A nonempty diagnostic ending on a synthetic token such as
-        // `value` covers the complete binding. Carets keep start affinity.
-        .map(|mapping| map_generated_position_to_source(mapping, end_offset, start_offset < end_offset))
+        .map(|mapping| map_generated_offset_to_source(mapping, end_offset))
         .unwrap_or_else(|| {
             let generated_len = end_offset.saturating_sub(start_offset);
             src_start
