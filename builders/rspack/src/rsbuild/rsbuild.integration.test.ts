@@ -231,3 +231,19 @@ void test("refuses to run next to @rsbuild/plugin-vue", async (t) => {
   const pluginVue: RsbuildPlugin = { name: "rsbuild:vue", setup() {} };
   await assert.rejects(build(t, { plugins: [pluginVue] }), /@rsbuild\/plugin-vue/);
 });
+
+void test("binds an expression used only in an external CSS Module", async (t) => {
+  const { js, css } = await build(t, {
+    files: {
+      "src/App.vue": `<script setup>const accent = "teal"</script>
+<template><p :class="$style.card">card</p></template>
+<style module src="./shared.css" />`,
+      "src/shared.css": ".card { color: v-bind(accent); }",
+    },
+  });
+  const name = /color:\s*var\(--([\w-]+)\)/.exec(css)?.[1];
+  assert.ok(name, css);
+  assert.match(js, /useCssVars/);
+  assert.ok(js.includes(`"${name}"`));
+  assert.doesNotMatch(css, /data-v-/);
+});

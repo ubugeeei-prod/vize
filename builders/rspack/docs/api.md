@@ -250,6 +250,11 @@ Only relative (`./`, `../`), alias (`@/`), and tilde (`~/`, `~pkg`) URLs are tra
 
 ### VizeStyleLoader
 
+Vue `v-bind()` expressions are rewritten before preprocessing in scoped, global
+and CSS Module blocks. For `<style src>`, the SFC loader also tracks the file
+to discover bindings used by setup. The stylesheet remains a separate resource
+so its imports and URLs resolve from its own directory.
+
 ```typescript
 // In rspack.config.js
 {

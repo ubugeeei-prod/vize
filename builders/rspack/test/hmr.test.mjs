@@ -298,6 +298,33 @@ if (module.hot) module.hot.addStatusHandler(status => { window.hotStatus = statu
       await edit("after {{", "again {{");
       assert.equal(await button.textContent(), "again 5");
 
+      // A binding used only in the external stylesheet must still enter setup.
+      await fs.writeFile(path.join(root, "vars.css"), "button { color: v-bind(accent); }");
+      await write(
+        "App.vue",
+        `<script setup>
+import { ref } from "vue";
+const accent = ref("rgb(12, 34, 56)");
+const background = "rgb(21, 43, 65)";
+</script>
+<template><button id="counter" @click="accent = 'rgb(65, 43, 21)'">bound</button></template>
+<style>button { background-color: v-bind(background); }</style>
+<style src="./vars.css" scoped />`,
+      );
+      await page.waitForFunction(() => {
+        const style = getComputedStyle(document.querySelector("button"));
+        return style.color === "rgb(12, 34, 56)" && style.backgroundColor === "rgb(21, 43, 65)";
+      });
+      await button.click();
+      await page.waitForFunction(
+        () => getComputedStyle(document.querySelector("button")).color === "rgb(65, 43, 21)",
+      );
+      await write("vars.css", "button { color: v-bind(accent); padding: 17px; }");
+      await page.waitForFunction(() => {
+        const style = getComputedStyle(document.querySelector("button"));
+        return style.padding === "17px" && style.color === "rgb(65, 43, 21)";
+      });
+
       // External blocks are loader dependencies, not separate Vue component modules.
       await fs.writeFile(
         path.join(root, "script.js"),

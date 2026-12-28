@@ -149,3 +149,31 @@ void test("#11568 rspack with css-loader resolves a src block's references from 
   assert.match(js, /\.a \{ background: url\(\$\{___CSS_LOADER_URL_REPLACEMENT_0___\}\); \}/);
   assert.match(js, /\.s\[data-v-[0-9a-f]{8}\]\s*\{\s*color: green;/);
 });
+
+for (const native of [true, false]) {
+  void test(`v-bind() reaches setup and the CSS pipeline (${native ? "native" : "css-loader"})`, async (t) => {
+    const root = project(t, {
+      "src/components/Foo.vue": `<!-- 🚀 -->
+<style src="../styles/a.css" />
+<script setup>
+const accent = "red";
+const border = "blue";
+const background = "teal";
+</script>
+<template><div class="a" /></template>
+<style>.a { color: v-bind(accent); }</style>
+<style scoped src="../styles/b.css"></style>`,
+      "src/styles/a.css": ".a { border-color: v-bind(border); background-image: url(./img.svg); }",
+      "src/styles/b.css": ".a { background-color: v-bind(background); }",
+    });
+    const { css, js, errors } = await build(root, "src/entry.js", native);
+    assert.deepEqual(errors, []);
+    const output = native ? css : js;
+    assert.match(js, /useCssVars/);
+    assert.match(output, /\.a\s*\{\s*color: var\(/);
+    assert.match(output, /\.a\[data-v-[\da-f]+\]\s*\{\s*background-color: var\(/);
+    const names = [...output.matchAll(/var\(--([\w-]+)\)/g)].map((match) => match[1]);
+    assert.equal(new Set(names).size, 3);
+    for (const name of names) assert.ok(js.includes(`"${name}"`), name);
+  });
+}
