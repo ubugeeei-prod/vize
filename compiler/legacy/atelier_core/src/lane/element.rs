@@ -30,7 +30,7 @@ pub fn transform_element<'a>(
 ) -> Option<ExitFns<'a>> {
     frozen::resolve_identity(ctx, el);
     validate_v_slot_usage(ctx, el);
-    directive_validation::validate_bind_values(ctx, el);
+    directive_validation::validate_directive_values(ctx, el);
     process_element_props(ctx, el);
 
     // Determine helpers based on element type

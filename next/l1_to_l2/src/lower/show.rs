@@ -17,6 +17,9 @@ pub(crate) fn lower_show<'a>(
     directive: &Directive<'a>,
 ) -> Option<BindingOp<'a>> {
     let span = attr_span(cx, attr);
+    if attr.value.is_none() && !cx.caps.attr_value_interpolation && !cx.caps.scoped_slot_attrs {
+        cx.error(span, String::from("v-show is missing expression."));
+    }
     let text = attr_text(attr)
         .map(str::trim)
         .filter(|text| !text.is_empty());

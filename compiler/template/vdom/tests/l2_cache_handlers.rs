@@ -54,7 +54,7 @@ const BATTERY: &[(&str, &str)] = &[
         r#"<li v-for="i in items" :key="i" @click="handler(i)"></li>"#,
     ),
     ("component", r#"<MyComp @finish="handler(1)" />"#),
-    ("no_handler", r#"<div @click></div>"#),
+    ("no_handler", r#"<div @click=""></div>"#),
     (
         "merged",
         r#"<div v-bind="attrs" @click="handler(1)"></div>"#,

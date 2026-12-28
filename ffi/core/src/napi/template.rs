@@ -129,12 +129,15 @@ fn compile_scoped(
             v_pre_elements,
         )
     };
-    // A missing binding can leave an empty property value in the render
-    // function. Keep the existing recovery policy for unrelated diagnostics.
+    // Surface missing directive values on both compile entry points.
+    // Keep the existing recovery policy for unrelated diagnostics.
     diagnostics.retain(|error| {
         matches!(
             error.code,
-            ErrorCode::VBindNoExpression | ErrorCode::VBindSameNameShorthand
+            ErrorCode::VBindNoExpression
+                | ErrorCode::VBindSameNameShorthand
+                | ErrorCode::VOnNoExpression
+                | ErrorCode::VShowNoExpression
         )
     });
     if !diagnostics.is_empty() {

@@ -135,7 +135,16 @@ fn malformed_bindings_match_official_messages_and_spans() {
         "../../../../tests/_fixtures/differential/compiler/malformed-bind-15183/cases.json"
     ))
     .expect("pinned Vue fixture");
-    for fixture in fixtures["cases"].as_array().expect("cases") {
+    let directives: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../tests/_fixtures/differential/compiler/malformed-bind-15183/events-and-show.json"
+    ))
+    .expect("pinned Vue directive fixture");
+    for fixture in fixtures["cases"]
+        .as_array()
+        .expect("cases")
+        .iter()
+        .chain(directives["cases"].as_array().expect("directive cases"))
+    {
         let source = fixture["source"].as_str().expect("source");
         let (errors, _) = compile(source);
         let allocator = Allocator::new();
@@ -180,6 +189,8 @@ fn malformed_bindings_match_official_messages_and_spans() {
                     let code = match error.code {
                         ErrorCode::VBindNoExpression => 34,
                         ErrorCode::VBindSameNameShorthand => 53,
+                        ErrorCode::VOnNoExpression => 35,
+                        ErrorCode::VShowNoExpression => 62,
                         other => panic!("unexpected error {other:?} for {source}: {error:?}"),
                     };
                     serde_json::json!({

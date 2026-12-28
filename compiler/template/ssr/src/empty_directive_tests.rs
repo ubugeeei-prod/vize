@@ -30,7 +30,7 @@ fn both_ssr_lanes_keep_empty_component_handlers_as_whole_no_value_output() {
     for lane in [SsrLane::Selected, SsrLane::LegacyOnly] {
         for is_ts in [false, true] {
             for event in ["@click", "@update:focused", "@click.stop"] {
-                let baseline = compile(&cstr!("<Child {event} />"), lane, is_ts);
+                let baseline = compile(&cstr!("<Child {event}='' />"), lane, is_ts);
                 assert!(baseline.contains(": () => {}"), "{baseline}");
                 for value in ["\"\"", "''", "\" \t \""] {
                     let source = cstr!("<Child {event}={value} />");
@@ -123,7 +123,16 @@ fn malformed_bindings_match_official_ssr_on_both_lanes() {
         "../../../../tests/_fixtures/differential/compiler/malformed-bind-15183/cases.json"
     ))
     .expect("pinned Vue fixture");
-    for fixture in cases["cases"].as_array().expect("cases") {
+    let directives: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../tests/_fixtures/differential/compiler/malformed-bind-15183/events-and-show.json"
+    ))
+    .expect("pinned Vue directive fixture");
+    for fixture in cases["cases"]
+        .as_array()
+        .expect("cases")
+        .iter()
+        .chain(directives["cases"].as_array().expect("directive cases"))
+    {
         let source = fixture["source"].as_str().expect("source");
         for lane in [SsrLane::Selected, SsrLane::LegacyOnly] {
             let allocator = Allocator::new();
@@ -175,6 +184,8 @@ fn malformed_bindings_match_official_ssr_on_both_lanes() {
                         let code = match error.code {
                             ErrorCode::VBindNoExpression => 34,
                             ErrorCode::VBindSameNameShorthand => 53,
+                            ErrorCode::VOnNoExpression => 35,
+                            ErrorCode::VShowNoExpression => 62,
                             other => panic!("unexpected error {other:?}"),
                         };
                         serde_json::json!({
@@ -185,7 +196,17 @@ fn malformed_bindings_match_official_ssr_on_both_lanes() {
                         })
                     })
                     .collect();
-                assert_eq!(serde_json::json!(actual), fixture["ssr"], "{source}");
+                let mut expected = fixture["ssr"].clone();
+                // Vue SSR reports missing v-show without a location. Vize
+                // retains the authored span, which Vue DOM also supplies.
+                for diagnostic in expected.as_array_mut().expect("SSR diagnostics") {
+                    if diagnostic["code"] == 62 && diagnostic["start"].is_null() {
+                        let start = source.find("v-show").expect("authored v-show");
+                        diagnostic["start"] = start.into();
+                        diagnostic["end"] = (start + "v-show".len()).into();
+                    }
+                }
+                assert_eq!(serde_json::json!(actual), expected, "{source}");
             }
         }
     }
