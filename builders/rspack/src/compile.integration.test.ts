@@ -25,12 +25,23 @@ export default {
 
 async function build(
   t: TestContext,
-  options: { nativeCss?: boolean; namedExport?: boolean; sourceMap?: boolean; ssr?: boolean } = {},
+  options: {
+    nativeCss?: boolean;
+    namedExport?: boolean;
+    sourceMap?: boolean;
+    ssr?: boolean;
+    files?: Record<string, string>;
+  } = {},
 ) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "vize-rspack-compile-")));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.writeFileSync(path.join(root, "App.vue"), source);
   fs.writeFileSync(path.join(root, "entry.js"), 'export { default } from "./App.vue";');
+  for (const [name, content] of Object.entries(options.files ?? {})) {
+    const filename = path.join(root, name);
+    fs.mkdirSync(path.dirname(filename), { recursive: true });
+    fs.writeFileSync(filename, content);
+  }
   const nativeCss = options.nativeCss ?? true;
   const outputPath = path.join(root, "dist");
   const compiler = rspack({
@@ -53,6 +64,7 @@ async function build(
       "@vue/server-renderer": `commonjs ${require.resolve("vue/server-renderer")}`,
     },
     infrastructureLogging: { level: "error" },
+    resolve: { alias: { "@blocks": path.join(root, "blocks") } },
     resolveLoader: { alias: packageLoaderAliases },
     module: {
       rules: [
@@ -111,7 +123,14 @@ async function build(
     .filter((file) => file.endsWith(".css"))
     .map((file) => fs.readFileSync(path.join(outputPath, file), "utf8"))
     .join("\n");
-  return { code, map, component, css };
+  return {
+    code,
+    map,
+    component,
+    css,
+    root,
+    dependencies: new Set(stats.compilation.fileDependencies),
+  };
 }
 
 function assertScriptMapping(code: string, map: SourceMapV3) {
@@ -165,3 +184,38 @@ for (const namedExport of [false, true]) {
     }
   });
 }
+
+void test("script and template src use Rspack aliases and package exports", async (t) => {
+  const script = 'export default { name: "ResolvedBlock" };';
+  const { code, map, component, dependencies, root } = await build(t, {
+    ssr: true,
+    files: {
+      "App.vue": '<script src="@blocks/script.js" /><template src="block-kit/view" />',
+      "blocks/script.js": script,
+      "node_modules/block-kit/package.json": JSON.stringify({
+        exports: { "./view": "./view.html" },
+      }),
+      "node_modules/block-kit/view.html": "<p>Package view</p>",
+    },
+  });
+  assert.equal(await renderToString(createSSRApp(component)), "<p>Package view</p>");
+  assert.ok(dependencies.has(path.join(root, "blocks/script.js")));
+  assert.ok(dependencies.has(path.join(root, "node_modules/block-kit/view.html")));
+  const offset = code.indexOf('name: "ResolvedBlock"');
+  assert.notEqual(offset, -1);
+  const prefix = code.slice(0, offset);
+  const original = originalPositionFor(new TraceMap(JSON.stringify(map)), {
+    line: prefix.split("\n").length,
+    column: offset - prefix.lastIndexOf("\n") - 1,
+  });
+  assert.ok(original.source?.endsWith("/blocks/script.js"));
+  assert.equal(original.column, script.indexOf("name:"));
+  assert.ok(map.sourcesContent?.includes(script));
+});
+
+void test("an unresolved module src identifies the block and its owner", async (t) => {
+  await assert.rejects(
+    build(t, { files: { "App.vue": '<template src="@blocks/missing.html" />' } }),
+    /<template src=.*@blocks\/missing\.html.*not found.*App\.vue/,
+  );
+});
