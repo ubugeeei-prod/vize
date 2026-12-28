@@ -233,3 +233,91 @@ fn default_type_rendering_is_shared_without_replacing_response_texts() {
     assert_eq!(requests.take(), ["typeToString"]);
     session.close();
 }
+
+#[test]
+fn single_and_batch_queries_reuse_the_same_native_symbol_type() {
+    use crate::linter::corsa_session::checker_memo::CheckerMemo;
+
+    let Some(corsa_path) = retained_document_corsa_path() else {
+        return;
+    };
+    let root = tempfile::tempdir().unwrap();
+    let root = root.path().canonicalize().unwrap();
+    std::fs::write(root.join("package.json"), "{}").unwrap();
+    let source = "export declare const first: true;\nexport declare const second: false;\nvoid first;\nvoid second;\n";
+    let filename = root.join("Entry.ts");
+    let filename = filename.to_str().unwrap();
+    let requests = Arc::new(Requests::default());
+    let mut session =
+        CorsaTypeAwareSession::new_with_configure(filename, Some(&corsa_path), None, |config| {
+            config.with_profiler(requests.clone())
+        })
+        .unwrap();
+    session
+        .open_virtual_projects(&[(source, filename)])
+        .unwrap();
+    let read_symbols = |session: &CorsaTypeAwareSession, source: &str| {
+        let document = session.document_query(filename).unwrap();
+        ["first", "second"].map(|name| {
+            block_on(session.session.get_symbol_at_position(
+                document.virtual_file_wire.as_str(),
+                source.rfind(name).unwrap() as u32,
+            ))
+            .unwrap()
+            .unwrap()
+            .id
+        })
+    };
+    let [first, second] = read_symbols(&session, source);
+    // Direct calls independently establish endpoint equivalence for both symbols.
+    let expected_first = block_on(session.session.get_type_of_symbol(first.clone())).unwrap();
+    let expected_second = block_on(session.session.get_type_of_symbol(second.clone())).unwrap();
+    assert_eq!(
+        block_on(
+            session
+                .session
+                .get_types_of_symbols(vec![second.clone(), first.clone()])
+        )
+        .unwrap(),
+        [expected_second.clone(), expected_first.clone()]
+    );
+    requests.restart(&session);
+    let memo = CheckerMemo::new(&session.session, &session.answers);
+    assert_eq!(
+        block_on(memo.get_type_of_symbol(first.clone())).unwrap(),
+        expected_first
+    );
+    assert_eq!(
+        block_on(memo.get_types_of_symbols(vec![second.clone(), first.clone(), second.clone()]))
+            .unwrap(),
+        [
+            expected_second.clone(),
+            expected_first,
+            expected_second.clone()
+        ]
+    );
+    let second_reader = CheckerMemo::new(&session.session, &session.answers);
+    assert_eq!(
+        block_on(second_reader.get_type_of_symbol(second)).unwrap(),
+        expected_second
+    );
+    assert_eq!(requests.take(), ["getTypeOfSymbol", "getTypesOfSymbols"]);
+
+    let edited = source.replace("first: true", "first: 'edited'");
+    session
+        .open_virtual_projects(&[(&edited, filename)])
+        .unwrap();
+    let [updated, _] = read_symbols(&session, &edited);
+    let oracle = block_on(session.session.get_type_of_symbol(updated.clone())).unwrap();
+    requests.restart(&session);
+    let memo = CheckerMemo::new(&session.session, &session.answers);
+    let answer = block_on(memo.get_types_of_symbols(vec![updated.clone()])).unwrap();
+    assert_eq!(answer, [oracle.clone()]);
+    assert_eq!(block_on(memo.get_type_of_symbol(updated)).unwrap(), oracle);
+    assert_eq!(requests.take(), ["getTypesOfSymbols"]);
+    assert_eq!(
+        block_on(memo.default_type_text(&oracle.unwrap().id)).unwrap(),
+        "\"edited\""
+    );
+    session.close();
+}
