@@ -134,6 +134,10 @@ fn executable_tail_not_comment_punctuation_drives_repair() {
         "({ label: state.count }) // TODO.",
         "touch(), state.count // TODO.",
         "state.count + /\\//.source.length",
+        "state.label /* closed */",
+        "'/* unfinished'",
+        "(/[/][*]/ as RegExp).source",
+        "`/* unfinished`",
     ] {
         assert_eq!(
             super::computed_expression_needs_repair(valid),
@@ -148,6 +152,10 @@ fn executable_tail_not_comment_punctuation_drives_repair() {
         "() => { // unfinished",
         "// comment only",
         "/* comment only */",
+        "state.label /* unfinished",
+        "state.label /* 雪\n unfinished",
+        "/* unfinished",
+        "`value ${state.label /* unfinished",
     ] {
         assert_eq!(
             super::computed_expression_needs_repair(invalid),

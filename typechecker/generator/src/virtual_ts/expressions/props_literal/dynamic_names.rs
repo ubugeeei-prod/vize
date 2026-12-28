@@ -25,10 +25,12 @@
 //! from that model's value.
 
 use super::append_spread_value;
+mod computed_value;
 use crate::virtual_ts::expressions::component_props::ComponentPropSource;
 use crate::virtual_ts::expressions::prop_sources::prop_value_source_range;
 use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 use crate::virtual_ts::types::{VizeMapping, VizeSubSpan};
+use computed_value::append_computed_value;
 use vize_carton::append;
 use vize_semantic::{
     ScopeId,
@@ -116,7 +118,7 @@ pub(crate) fn append_mapped_computed_prop_entry(
     let name_source = (!repair_name && !source_context.is_inference_only())
         .then(|| name_source_range(source_context, prop))
         .flatten();
-    let (name_range, mut sub_spans) = append_spread_value(
+    let (name_range, mut sub_spans) = append_computed_value(
         ts,
         if repair_name {
             "undefined as any"
@@ -125,7 +127,7 @@ pub(crate) fn append_mapped_computed_prop_entry(
         },
         name_source.clone(),
         template_binding_access,
-        source_context.scopes,
+        source_context,
         scope_id,
     );
     if !repair_name && crate::virtual_ts::expressions::prop_sources::ends_in_line_comment(name) {
@@ -156,13 +158,21 @@ pub(crate) fn append_mapped_computed_prop_entry(
     }
     ts.push_str(": ");
     let before = mappings.len();
-    append_mapped(
+    let (gen_range, sub_spans) = append_computed_value(
         ts,
-        mappings,
         trimmed,
-        value_source,
-        (template_binding_access, source_context, scope_id),
+        value_source.clone(),
+        template_binding_access,
+        source_context,
+        scope_id,
     );
+    if let Some(src_range) = value_source {
+        mappings.push(VizeMapping {
+            gen_range,
+            src_range,
+            sub_spans,
+        });
+    }
     if let Some(mapping) = mappings.get_mut(before)
         && let Some(template) = source_context.template
     {
