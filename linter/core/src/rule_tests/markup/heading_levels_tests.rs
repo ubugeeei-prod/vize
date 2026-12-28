@@ -72,8 +72,8 @@ fn heading_levels_template_sequence_contract() {
         ),
         (
             r#"<template v-if="ok"><h1>Title</h1></template><template v-else><h3>Subsection</h3></template>"#,
-            1,
-            "v-if branches preserve source-order traversal",
+            0,
+            "exclusive v-if branches never follow each other",
         ),
         (
             r#"<template v-for="item in items"><h1>Title</h1><h3>Subsection</h3></template>"#,
