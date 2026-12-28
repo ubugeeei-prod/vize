@@ -318,3 +318,25 @@ fn an_outer_decoded_read_cannot_be_rebound_by_a_nested_iterable() {
         1
     );
 }
+
+#[test]
+fn a_resolved_loop_read_cannot_capture_an_unrelated_authored_reference() {
+    let entities = "&nGt;".repeat(64);
+    let prefix = vize_carton::cstr!(
+        r#"<div v-for="missing in list"><p v-for="v in ['{entities}', missing]"/></div>"#
+    );
+    let decoded = prefix.rfind("missing").unwrap() + 64;
+    let padding = " ".repeat(decoded - prefix.len() - 3);
+    let template = vize_carton::cstr!("{prefix}{padding}{{{{ missing }}}}");
+    assert_eq!(template.rfind("missing"), Some(decoded));
+    let (code, spans) = setup_output("const list = [1]", &template, &VirtualTsOptions::default());
+    let actual = spans
+        .iter()
+        .filter(|row| {
+            code.get(..row.gen_range.start)
+                .is_some_and(|s| s.ends_with("__vize_public_instance."))
+        })
+        .map(|row| row.src_range.start)
+        .collect::<Vec<_>>();
+    assert_eq!(actual, [decoded]);
+}
