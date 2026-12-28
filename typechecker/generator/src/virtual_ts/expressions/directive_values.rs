@@ -200,14 +200,8 @@ impl<'a> DirectiveValueProjection<'a> {
     pub(super) fn new(
         text: &'a str,
         (mapped_start, mapped_len): (usize, usize),
-        expr: &TemplateExpression,
-        template_source: Option<&'a str>,
-        exact_comment_elision: bool,
+        comment_source: Option<&'a str>,
     ) -> Self {
-        let comment_source = exact_comment_elision
-            .then(|| template_source?.get(expr.start as usize..expr.end as usize))
-            .flatten()
-            .filter(|source| *source == expr.content.as_str());
         Self {
             text,
             mapped_start,
