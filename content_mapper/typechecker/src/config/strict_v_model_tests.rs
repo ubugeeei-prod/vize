@@ -16,7 +16,7 @@ const PAGE: &str = include_str!(concat!(
 ));
 
 /// The write-back statement `model_update` emits for the bound target.
-const WRITE_BACK: &str = "(undefined as unknown as (__R_climate extends import(\"vue\").WritableComputedRef<unknown> ? __R_climate : __R_climate extends import(\"vue\").ComputedRef<unknown> ? { value: typeof climate } : __R_climate extends import(\"vue\").Ref<unknown> ? __R_climate : { value: typeof climate })).value = __";
+const WRITE_BACK: &str = "(undefined as unknown as (__R_climate extends import(\"vue\").WritableComputedRef<unknown> ? __R_climate : __R_climate extends import(\"vue\").ComputedRef<unknown> ? __R_climate : __R_climate extends import(\"vue\").Ref<unknown> ? __R_climate : { value: typeof climate })).value = __";
 
 fn projection(vue_compiler_options: &str) -> vize_shared_lib::String {
     let directory = tempfile::tempdir().unwrap();
@@ -129,4 +129,37 @@ fn write_back_owns_the_bound_target_diagnostics() {
         [true, true],
         "{text}"
     );
+}
+
+#[test]
+fn readonly_model_writeback_preserves_the_exact_token_in_both_modes() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("tsconfig.json");
+    std::fs::write(&path, r#"{"vueCompilerOptions":{"strictTemplates":true}}"#).unwrap();
+    let configuration = ContentMapperProjectConfiguration::load(&path).unwrap();
+    let source = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/typechecker/readonly-computed-model/App.vue.txt"
+    ));
+    let authored = source.find("ro /* tail */").unwrap();
+    for check in [true, false] {
+        let result = generate_vue_content_mapper_transform_with_options(
+            Path::new("App.vue"),
+            source,
+            configuration.transform_options.with_diagnostics_only(check),
+        )
+        .unwrap();
+        let generated = result
+            .text
+            .find(".value = __Child_3_model_modelValue_value;")
+            .unwrap()
+            + 1;
+        let spans = result
+            .mappings
+            .iter()
+            .filter(|span| span.0[0] == generated)
+            .map(|span| (span.0[1], span.0[2], span.0[3]))
+            .collect::<Vec<_>>();
+        assert_eq!(spans, [(5, authored, 2)]);
+    }
 }

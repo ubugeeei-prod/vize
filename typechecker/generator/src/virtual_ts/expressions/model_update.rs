@@ -103,11 +103,14 @@ pub(super) fn append_model_update_check(
             template_binding_access.scope_id(),
             binding,
         );
+    let mut captured_name = None;
     if capture {
         append!(
             *ts,
-            "(undefined as unknown as (__R_{binding} extends import(\"vue\").WritableComputedRef<unknown> ? __R_{binding} : __R_{binding} extends import(\"vue\").ComputedRef<unknown> ? __R_{binding} : __R_{binding} extends import(\"vue\").Ref<unknown> ? __R_{binding} : {{ value: typeof {binding} }})).value"
+            "(undefined as unknown as (__R_{binding} extends import(\"vue\").WritableComputedRef<unknown> ? __R_{binding} : __R_{binding} extends import(\"vue\").ComputedRef<unknown> ? __R_{binding} : __R_{binding} extends import(\"vue\").Ref<unknown> ? __R_{binding} : {{ value: typeof {binding}"
         );
+        captured_name = Some(ts.len() - binding.len()..ts.len());
+        ts.push_str(" })).value");
     } else {
         ts.push_str(target);
     }
@@ -115,15 +118,23 @@ pub(super) fn append_model_update_check(
     append!(*ts, " = {value_name}; throw 0; }}\n");
     source_context.record_model_write_back(usage, prop, target_start..target_end);
     let mut sub_spans = Vec::new();
-    if capture
+    if let Some(name) = captured_name
         && let Some(authored) = prop.value.as_deref()
         && let Some(source) = bare_binding_source(authored, binding)
     {
+        // Preserve the exact identifier even in diagnostics-only mode. Without
+        // this verbatim boundary, a shorter read mapping such as "ro " can
+        // absorb the token and displace the indivisible write-back mapping.
+        let authored_name = target_source.start + source.start..target_source.start + source.end;
+        sub_spans.push(VizeSubSpan {
+            gen_range: name,
+            src_range: authored_name.clone(),
+        });
         // A readonly assignment diagnostic points at the synthetic `value`
         // property rather than the cast. Link it to the authored binding.
         sub_spans.push(VizeSubSpan {
             gen_range: (target_end - "value".len())..target_end,
-            src_range: target_source.start + source.start..target_source.start + source.end,
+            src_range: authored_name,
         });
     }
     sub_spans.push(VizeSubSpan {
