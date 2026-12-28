@@ -132,10 +132,10 @@ pub(super) fn append_prop_value_sub_spans(
             generated.start,
             true,
         );
-        if !spans.is_empty() {
-            sub_spans.extend(spans);
-            return;
-        }
+        // Point diagnostics use the first matching fragment. Keep the entire
+        // value after those fragments so type-aware lint can still bind the
+        // complete expression, including multiline arrow functions.
+        sub_spans.extend(spans);
     }
     sub_spans.push(crate::virtual_ts::VizeSubSpan {
         gen_range: generated,
