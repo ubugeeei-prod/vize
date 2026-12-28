@@ -1,5 +1,6 @@
 use super::{create_project_case, resolve_test_tsgo_binary, snapshot_project_diagnostics};
 mod allow_importing_ts_extensions;
+mod annotated_slot_body_fallback;
 mod art_variant;
 mod art_variant_implicit_component;
 mod authored_listener_types;

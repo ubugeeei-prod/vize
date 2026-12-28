@@ -154,3 +154,43 @@ fn default_mapping_uses_the_emitted_initializer_after_the_inferred_type() {
         Some("= Slotty")
     );
 }
+
+#[test]
+fn annotated_slot_scope_keeps_authored_type_and_default_offsets() {
+    let template =
+        r#"<Slotty v-slot="{ editor }: NamedSlotType = fallback"> {{ editor }}</Slotty>"#;
+    let allocator = vize_carton::Allocator::new();
+    let (root, _) = vize_parser::parse(&allocator, template);
+    let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
+    analyzer.analyze_template(&root);
+    let output = generate_virtual_ts_with_offsets(
+        &analyzer.finish(),
+        None,
+        Some(&root),
+        0,
+        0,
+        &Default::default(),
+    );
+    assert_eq!(
+        exact_line_count(
+            &output.code,
+            "  void function _slot_default_1({ editor }: typeof _slot_default_1_annotation[0] = fallback) {"
+        ),
+        1
+    );
+    for token in ["NamedSlotType", "fallback"] {
+        let source_start = template.find(token).unwrap();
+        let source_range = source_start..source_start + token.len();
+        let row = output
+            .mapping
+            .spans()
+            .iter()
+            .find(|mapping| mapping.src_range == source_range)
+            .expect("authored parameter part");
+        assert_eq!(output.code.get(row.gen_range.clone()), Some(token));
+    }
+    let allocator = oxc_allocator::Allocator::default();
+    let parsed =
+        oxc_parser::Parser::new(&allocator, &output.code, oxc_span::SourceType::ts()).parse();
+    assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
+}

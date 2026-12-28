@@ -1,0 +1,9 @@
+<script setup lang="ts" generic="T extends {id:number; label:string}">
+import GenericChild from './GenericChild.vue'
+const props = defineProps<{items:T[]}>()
+</script>
+<template>
+  <GenericChild :items="props.items" v-slot="{ item }: {item: {id:number; label:string; extra?:number}}">
+    {{ item.extra }} {{ item.label.toUpperCase() }}
+  </GenericChild>
+</template>

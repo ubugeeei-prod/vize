@@ -1,0 +1,7 @@
+<script setup lang="ts">
+defineSlots<{
+  default(props: { item: { name: string; count: number }; optional?: string }): unknown;
+  named(props: { item: { label: string }; index: number }): unknown;
+}>();
+</script>
+<template><slot :item="{name:'a',count:1}" /><slot name="named" :item="{label:'b'}" :index="0"/></template>
