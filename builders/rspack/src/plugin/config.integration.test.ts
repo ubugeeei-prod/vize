@@ -191,3 +191,25 @@ for (const explicitCss of [false, true]) {
     assert.notEqual(result.css, "");
   });
 }
+
+for (const isProduction of [true, false]) {
+  void test(`CSS variable names follow the SFC production override (${isProduction})`, async (t) => {
+    const result = await build(
+      t,
+      { test: /\.vue$/, loader, options: { isProduction } },
+      {
+        files: {
+          "src/App.vue": `<script setup>const accent = "red"</script>
+<template><p>text</p></template>
+<style scoped>p { color: v-bind(accent); }</style>`,
+        },
+      },
+    );
+    const name = /color:\s*var\(--([\w-]+)\)/.exec(result.css)?.[1];
+    assert.ok(name, result.css);
+    const code = String(result.modules.find((module) => module.name === "./src/App.vue")?.source);
+    assert.match(code, /useCssVars/);
+    assert.ok(code.includes(`"${name}"`), code);
+    assert.equal(name.endsWith("-accent"), !isProduction);
+  });
+}
