@@ -16,7 +16,11 @@ fn owner_module_files(report: &Value, project: &str) -> Vec<String> {
         .as_array()
         .unwrap()
         .iter()
-        .find(|program| program["root"] == project)
+        .find(|program| {
+            program["root"]
+                .as_str()
+                .is_some_and(|root| root.replace('\\', "/") == project)
+        })
         .unwrap();
     let mut modules = program["files"]
         .as_array()
@@ -261,5 +265,52 @@ fn node_next_project_references_preserve_export_assignment_and_require() {
         owner_module_files(&shared_report, "packages/app"),
         Vec::<String>::new()
     );
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn an_unbuilt_commonjs_package_keeps_its_export_assignment() {
+    let Some(corsa) = corsa_requirement::required_or_skip(resolve_test_corsa_path()) else {
+        return;
+    };
+    let root = create_solution("check-shared-unbuilt-commonjs");
+    write(
+        &root,
+        "tsconfig.base.json",
+        r#"{"compilerOptions":{"strict":true,"target":"ES2022","module":"NodeNext","moduleResolution":"NodeNext","composite":true,"emitDeclarationOnly":true,"skipLibCheck":true}}"#,
+    );
+    write(
+        &root,
+        "packages/kit/package.json",
+        r#"{"name":"kit","version":"1.0.0","exports":{".":{"require":"./dist/index.cjs"}}}"#,
+    );
+    write(
+        &root,
+        "packages/kit/src/index.cts",
+        "const value: number = 1; export = { value };\n",
+    );
+    for path in ["packages/kit/src/KitPanel.vue", "packages/app/src/App.vue"] {
+        write(&root, path, "<template><p>valid</p></template>\n");
+    }
+    write(
+        &root,
+        "packages/app/src/consume.cts",
+        "import common = require('kit');\nexport const valid: number = common.value;\nexport const wrong: string = common.value;\n",
+    );
+    let modules = root.join("packages/app/node_modules");
+    std::fs::create_dir_all(&modules).unwrap();
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(root.join("packages/kit"), modules.join("kit")).unwrap();
+    #[cfg(windows)]
+    std::os::windows::fs::symlink_dir(root.join("packages/kit"), modules.join("kit")).unwrap();
+    let (shared, emits, shared_report) = run_with_report(&root, &corsa, true, 1);
+    let (sources, _, sources_report) = run_with_report(&root, &corsa, false, 1);
+    assert_eq!(
+        shared,
+        vec![("app/src/consume.cts".to_owned(), 3, "TS2322".to_owned())]
+    );
+    assert_eq!(emits, 1);
+    assert_eq!(shared, sources);
+    assert_eq!(shared_report["files"], sources_report["files"]);
     let _ = std::fs::remove_dir_all(&root);
 }
