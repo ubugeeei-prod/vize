@@ -27,7 +27,10 @@ pub(super) fn authored_references(
             let span = summary.scopes.v_for_source_span(scope.id)?;
             let start = span.start;
             let end = start.checked_add(data.source.len() as u32)?;
-            if reference.offset < start || reference.offset >= end {
+            // An expanding HTML entity can push a decoded window into
+            // the following element. Keep the original facts in that case:
+            // only a window within the authored iterable may group reads.
+            if end > span.end || reference.offset < start || reference.offset >= end {
                 return None;
             }
             let template = template?;
