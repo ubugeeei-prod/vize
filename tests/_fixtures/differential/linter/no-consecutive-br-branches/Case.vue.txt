@@ -1,0 +1,13 @@
+<script setup lang="ts">
+defineProps<{ wide: boolean; tall: boolean }>();
+</script>
+
+<template>
+  <div>
+    <p>One<br v-if="wide" class="wide"><br v-else class="narrow">two</p>
+    <p>One<br v-if="wide"><br v-else-if="tall"><br v-else>two</p>
+    <p>One<br v-if="wide"><br v-if="tall" data-consecutive>two</p>
+    <p>One<br v-if="wide"><br v-else><br data-consecutive>two</p>
+    <p>One<br><br v-if="wide" data-consecutive><br v-else data-consecutive>two</p>
+  </div>
+</template>
