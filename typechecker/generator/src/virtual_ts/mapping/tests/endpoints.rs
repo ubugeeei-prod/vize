@@ -55,3 +55,23 @@ fn declared_endpoints_preserve_whole_tokens_without_changing_start_affinity() {
         ],
     );
 }
+
+#[test]
+fn model_write_diagnostics_cover_the_authored_binding_without_widening_carets() {
+    for binding in ["ro", "readonlyCounter", "値値"] {
+        let end = 32 + binding.len();
+        let mappings = [VizeMapping {
+            gen_range: 0..100,
+            src_range: 30..end + 5,
+            sub_spans: vec![VizeSubSpan {
+                gen_range: 75..80, // synthetic .value property
+                src_range: 32..end,
+            }],
+        }];
+        let range = |start, stop| super::map_generated_range_to_source(&mappings, start, stop);
+        assert_eq!(range(75, 80), Some((32, end)), "{binding}");
+        assert_eq!(range(75, 76), Some((32, 33)));
+        let caret = end.min(37);
+        assert_eq!(range(80, 80), Some((caret, caret + 1)));
+    }
+}
