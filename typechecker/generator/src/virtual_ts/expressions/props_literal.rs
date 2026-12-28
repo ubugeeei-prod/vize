@@ -26,7 +26,9 @@ use vize_shared_lib::ts;
 pub(super) mod binding_read;
 pub(crate) use binding_read::{flush as flush_binding_reads, reset as reset_binding_reads};
 mod dynamic_names;
-pub(crate) use dynamic_names::{append_camelized_key_alias, is_dynamic_name_binding};
+pub(crate) use dynamic_names::{
+    append_camelized_key_alias, is_dynamic_model_binding, is_dynamic_name_binding,
+};
 mod entry_marks;
 mod prop_entry;
 pub(crate) use entry_marks::{literal_carries_value, named_entry_marks};
@@ -112,7 +114,12 @@ pub(crate) fn append_props_literal(
     let mut spreads = usage.spread_props.iter().peekable();
     let marks = named_entry_marks(usage, (merge_class_bindings, merge_style_bindings));
     for (prop, marked) in usage.props.iter().zip(marks) {
-        if !is_checkable_prop(prop) || overridden_component_binding(usage, prop) {
+        let dynamic_model = (source_context.aria_value_contract_index.is_some()
+            || source_context.is_inference_only())
+            && dynamic_names::is_dynamic_model_binding(source_context.template, prop);
+        if !dynamic_model
+            && (!is_checkable_prop(prop) || overridden_component_binding(usage, prop))
+        {
             continue;
         }
         while let Some(spread) = spreads.next_if(|pending| pending.start < prop.start) {
@@ -127,6 +134,18 @@ pub(crate) fn append_props_literal(
             );
         }
 
+        if dynamic_model {
+            dynamic_names::append_dynamic_model_entry(
+                ts,
+                mappings,
+                usage,
+                prop,
+                template_binding_access,
+                source_context,
+                expr_indent,
+            );
+            continue;
+        }
         let (merge_bindings, bindings, emitted_merged) = if prop.name.as_str() == "style" {
             (
                 merge_style_bindings,

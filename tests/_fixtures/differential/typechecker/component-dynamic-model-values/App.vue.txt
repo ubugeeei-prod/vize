@@ -1,0 +1,18 @@
+<script setup lang="ts">
+import Child from './Child.vue'
+import { ref } from 'vue'
+const field = 'count' as const
+const model = 'modelValue' as const
+const text = ref('text')
+const count = ref(1)
+const holder = { text: 'hello', count: 1 }
+</script>
+<template>
+  <Child v-model:[field]="text" :model-value="text" />
+  <Child v-model:[model]="count" :count="count" />
+  <Child v-model:[field]="count" :model-value="text" />
+  <Child v-model:[model]="text" :count="count" />
+  <Child v-model:[field]="count" v-model:[model]="text" />
+  <Child v-model:[field]="  holder.text" v-model:[model]="holder.text" />
+  <Child v-model:[model]="holder.text" v-model:[field]="holder.count" />
+</template>

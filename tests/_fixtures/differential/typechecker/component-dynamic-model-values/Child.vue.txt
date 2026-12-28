@@ -1,0 +1,5 @@
+<script setup lang="ts">
+defineModel<string>({required:true})
+defineModel<number>('count', {required:true})
+</script>
+<template><div /></template>

@@ -70218,6 +70218,55 @@
       }
     },
     {
+      "id": "typechecker/regression/component-dynamic-model-values",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "component-dynamic-model-values/App.vue.txt",
+          "sha256": "f195f51347b58d61ee0396f0c5f814b0ee1b900d97fddb922caa9d5fa004213a",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "component-dynamic-model-values/Child.vue.txt",
+          "sha256": "f3ab16828bf0c266eb9525f7a94134261a98fc16b0b3186e88f6afa05b4c0dce",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "component-dynamic-model-values/tsconfig.json.txt",
+          "sha256": "5b6c27ccfee88a12f4717cfded662ba3889a1a04fca463d84ee28f864ac0d947",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "component-dynamic-model-values/GenericApp.vue.txt",
+          "sha256": "2ef351ab3b5b741a5be931f9f2653c777a2f80919e79b3ef5d0bf2f5eaf85321",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "component-dynamic-model-values/GenericChild.vue.txt",
+          "sha256": "aa72e0b52854d9c1a0d361e6657e893482ee40e27b3b031ba04dc96068e3c378",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "recent_issues::component_dynamic_model_values::dynamic_model_checks_the_computed_input_prop; real Vue and native checker, clean/broken/repaired in VDOM and Vapor. Generic child model/slot inference included."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/component-dynamic-prop-whitespace-range",
       "state": "active",
       "targets": [

@@ -1,0 +1,10 @@
+<script setup lang="ts">
+import Child from './GenericChild.vue'
+import { ref } from 'vue'
+const key = 'item' as const
+const item = ref({name: 'a'})
+</script>
+<template>
+  <Child v-model:[key]="item" #default="{ value }">{{ value.name }}</Child>
+  <Child v-model:[key]="item" #default="{ value }">{{ value.missing }}</Child>
+</template>
