@@ -141,6 +141,7 @@ mod slot_outlet_computed_comment_recovery;
 mod slot_outlet_computed_keywords;
 mod slot_outlet_computed_payloads;
 mod slot_outlet_computed_receivers;
+mod slot_outlet_computed_suppression;
 mod slot_outlet_loose_payload;
 mod slots_display_name;
 mod split_script_diagnostic_anchors;

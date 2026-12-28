@@ -331,9 +331,13 @@ fn computed_slot_incomplete_value_keeps_standalone_recovery() {
 
 #[test]
 fn computed_keyword_payloads_keep_existing_reserved_binding_normalization() {
-    let script = "defineProps<{class:\"label\",new:string,true:number,from:string}>(); const key = 'label' as const; const holder={class:'ok'}";
+    let script = "defineProps<{class:\"label\",new:string,true:number,null:number,from:string}>(); const key = 'label' as const; const holder={class:'ok'}";
     let template = r#"<slot :[key]="class" />
 <slot :[key]="class + true" />
+<slot :[key]="(class)" />
+<slot :[key]="true ? class : new" />
+<slot :[key]="true + class" />
+<slot :[key]="(class + true + null)" />
 <slot :[key]="true" />
 <slot :[class]="new" />
 <slot :[key]="new" />
@@ -356,6 +360,10 @@ fn computed_keyword_payloads_keep_existing_reserved_binding_normalization() {
         [
             "[key]: props[\"class\"],",
             "[key]: props[\"class\"] + true,",
+            "[key]: (props[\"class\"]),",
+            "[key]: true ? props[\"class\"] : props[\"new\"],",
+            "[key]: true + props[\"class\"],",
+            "[key]: (props[\"class\"] + true + null),",
             "[key]: true,",
             "[key]: props[\"new\"],",
             "[key]: props[\"class\"].missing,",

@@ -25,6 +25,7 @@
 //! from that model's value.
 
 use super::append_spread_value;
+mod computed_comments;
 mod computed_value;
 use crate::virtual_ts::expressions::component_props::ComponentPropSource;
 use crate::virtual_ts::expressions::prop_sources::prop_value_source_range;
