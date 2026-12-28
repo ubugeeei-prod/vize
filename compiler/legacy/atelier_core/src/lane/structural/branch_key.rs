@@ -3,7 +3,6 @@
 use super::super::structural_keys::keys_equal;
 use crate::errors::ErrorCode;
 use crate::{ElementNode, IfNode, PropNode, TemplateChildNode};
-use vize_shared_lib::config::VueVersion;
 
 use super::super::TransformContext;
 use super::{MATCH_SCOPE_RAW_NAME, extract_key_prop};
@@ -42,10 +41,7 @@ pub(super) fn process_user_key<'a>(
     // Check the consumed key before rewriting its expression. Element
     // traversal only sees the bindings that stayed on the branch root.
     if let TemplateChildNode::Element(el) = node
-        && !matches!(
-            ctx.options.dialect,
-            VueVersion::V0_10 | VueVersion::V0_11 | VueVersion::V1
-        )
+        && ctx.options.dialect.uses_vue3_behavior()
         && let Some(PropNode::Directive(dir)) = user_key
     {
         super::super::element::directive_validation::validate_bind_value(ctx, el, dir);

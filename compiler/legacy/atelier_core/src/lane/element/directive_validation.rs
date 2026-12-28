@@ -54,10 +54,15 @@ pub(in crate::lane) fn validate_bind_value(
     if !missing {
         return;
     }
-    // Vue 2 selects the input type before trimming the binding value.
+    // Vue 2 consumes a nonempty :type before trimming on a v-model input.
+    // An empty string, modified directive or ordinary input still gets checked.
     if matches!(ctx.options.dialect, VueVersion::V2 | VueVersion::V2_7)
         && el.tag == "input"
+        && matches!(dir.raw_name, Some(":" | "v-bind" | ":type" | "v-bind:type"))
+        && matches!(&dir.arg, Some(ExpressionNode::Simple(arg)) if arg.is_static && arg.content == "type")
+        && dir.modifiers.is_empty()
         && let Some(ExpressionNode::Simple(value)) = &dir.exp
+        && !value.loc.span.slice(ctx.source).is_empty()
         && value
             .loc
             .span
@@ -70,20 +75,8 @@ pub(in crate::lane) fn validate_bind_value(
                 && model.exp.as_ref().is_some_and(|exp| matches!(exp,
                     ExpressionNode::Simple(value) if !value.content.is_empty())))
         })
-        && let Some(name) = type_binding_name(dir)
     {
-        let mut selected = vize_shared_lib::dialect::Vue2ModelType::default();
-        for prop in &el.props {
-            if let PropNode::Directive(binding) = prop
-                && let Some(name) = type_binding_name(binding)
-                && let Some(ExpressionNode::Simple(value)) = &binding.exp
-            {
-                selected.observe(name, value.loc.span.slice(ctx.source));
-            }
-        }
-        if selected.consumes(name) {
-            return;
-        }
+        return;
     }
     // Vue 2's special-attribute transforms consume these unmodified
     // names and omit empty values before generic v-bind checking.
@@ -129,19 +122,5 @@ fn validate_dynamic_shorthand(ctx: &mut TransformContext<'_>, dir: &DirectiveNod
                 },
             )),
         );
-    }
-}
-
-fn type_binding_name(dir: &DirectiveNode<'_>) -> Option<&'static str> {
-    if dir.name != "bind"
-        || !dir.modifiers.is_empty()
-        || !matches!(&dir.arg, Some(ExpressionNode::Simple(arg)) if arg.is_static && arg.content == "type")
-    {
-        return None;
-    }
-    match dir.raw_name {
-        Some(":" | ":type") => Some(":type"),
-        Some("v-bind" | "v-bind:type") => Some("v-bind:type"),
-        _ => None,
     }
 }
