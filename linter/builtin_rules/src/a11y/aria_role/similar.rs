@@ -26,13 +26,16 @@ pub(super) fn find_similar(invalid: &str) -> Option<&'static str> {
     if let Some((_, role)) = COMMON_MISTAKES.iter().find(|(name, _)| *name == invalid) {
         return Some(role);
     }
-    let allowed = match invalid.len() {
+    let length = invalid.chars().count();
+    let allowed = match length {
         0..=2 => return None,
         3..=5 => 1,
         _ => 2,
     };
     VALID_ARIA_ROLES
         .iter()
+        // Role names are ASCII. A larger difference in length needs more edits.
+        .filter(|role| role.len().abs_diff(length) <= allowed)
         .map(|role| (edit_distance(invalid, role), *role))
         .filter(|(distance, _)| *distance <= allowed)
         .min_by_key(|(distance, _)| *distance)
@@ -75,6 +78,8 @@ mod tests {
             ("aside", Some("complementary")),
             ("foo", None),
             ("card", None),
+            ("tåbé", None),
+            ("navigation-of-the-whole-site", None),
             ("x", None),
         ] {
             assert_eq!(find_similar(invalid), expected, "{invalid}");
