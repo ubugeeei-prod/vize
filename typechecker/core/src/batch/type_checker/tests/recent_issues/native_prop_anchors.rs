@@ -206,3 +206,46 @@ fn commented_native_bindings_keep_authored_diagnostic_ranges() {
         )),
     );
 }
+
+#[test]
+fn native_boundary_tokens_follow_elided_comments() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let source = r#"<script setup lang="ts">
+const state = { label: 'ready' }
+</script>
+<template>
+  <div :title="state.label + /*雪*/state.missing" />
+  <div :title="state./*雪*/missing" />
+  <div :title="state.// snow
+missing" />
+</template>
+"#;
+    let root = super::real_vue::create_project_case(
+        "native-commented-boundary-reproduction",
+        &[("src/App.vue", source)],
+    );
+    let diagnostics = snapshot_project_diagnostics(&root).unwrap();
+    std::fs::remove_dir_all(root).unwrap();
+    assert_eq!(
+        diagnostics,
+        vec![
+            (
+                "src/App.vue".into(),
+                Some(2339),
+                "5:41:error Property 'missing' does not exist on type '{ label: string; }'.".into()
+            ),
+            (
+                "src/App.vue".into(),
+                Some(2339),
+                "6:27:error Property 'missing' does not exist on type '{ label: string; }'.".into()
+            ),
+            (
+                "src/App.vue".into(),
+                Some(2339),
+                "8:1:error Property 'missing' does not exist on type '{ label: string; }'.".into()
+            ),
+        ],
+    );
+}

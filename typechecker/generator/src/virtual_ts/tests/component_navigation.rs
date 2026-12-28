@@ -134,6 +134,9 @@ fn commented_prop_checks_map_members_to_their_authored_bytes() {
         "/* 🧭 */ state.height - 30 /* padding-top */ -\r\n  state.missing",
         "state.height - 30 // padding-top\n  - state.missing",
         "state.height - 30 - // padding-top\nstate.missing",
+        "state.height - 30 - /*雪*/state.missing",
+        "state./*雪*/missing",
+        "state.// note\nmissing",
         "state.height - 30 - state.missing",
         "state.height + Number('/* literal */') - state.missing",
     ] {
