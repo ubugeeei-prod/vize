@@ -138,13 +138,13 @@ fn dynamic_model_is_a_contextual_computed_input_with_authored_ranges() {
         0,
         &VirtualTsOptions::default(),
     );
-    assert_eq!(
-        output.code.matches("[field]: holder.雪,").count(),
-        1,
-        "{}",
-        output.code
-    );
-    assert!(!output.code.contains("void ({ [field]: undefined })"));
+    let field_uses = output
+        .code
+        .lines()
+        .filter(|line| line.contains("[field]"))
+        .map(str::trim)
+        .collect::<Vec<_>>();
+    assert_eq!(field_uses, ["[field]: holder.雪,"]);
     let key_start = source.find("v-model").unwrap();
     let value = "holder.雪";
     let value_start = source.find(value).unwrap();
