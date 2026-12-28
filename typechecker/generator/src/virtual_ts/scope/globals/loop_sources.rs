@@ -5,21 +5,67 @@
 //! Canon needs each authored read to own a separate diagnostic and mapping.
 
 use oxc_span::Span;
-use vize_carton::{FxHashMap, FxHashSet};
+use vize_carton::{CompactString, FxHashMap, FxHashSet};
 use vize_parser::patterns::attribute_source_span;
 use vize_semantic::drawer::{
     AuthoredSourceOffsets, extract_identifier_refs_with_witness, extract_identifier_uses_checked,
 };
-use vize_semantic::{Croquis, ScopeData, UndefinedRef, analyzer::extract_identifier_refs_oxc};
+use vize_semantic::{
+    Croquis, ScopeData, ScopeId, UndefinedRef, analyzer::extract_identifier_refs_oxc,
+};
+
+/// Coordinates past the authored iterable can still be historical facts
+/// from an expanding entity. Preserve the parent of a witnessed read before
+/// a nested loop gets a chance to group or rebind it by offset alone.
+#[derive(Default)]
+pub(super) struct DecodedParents(Vec<(u32, CompactString, ScopeId)>);
+
+impl DecodedParents {
+    pub(super) fn collect(summary: &Croquis) -> Self {
+        let mut result = Self::default();
+        for scope in summary.scopes.iter() {
+            let ScopeData::VFor(data) = scope.data() else {
+                continue;
+            };
+            let (Some(span), Some(parent)) =
+                (summary.scopes.v_for_source_span(scope.id), scope.parent())
+            else {
+                continue;
+            };
+            if data.source.len() <= span.len() {
+                continue;
+            }
+            for read in extract_identifier_refs_oxc(&data.source) {
+                if let Some(offset) = span.start.checked_add(read.offset)
+                    && offset >= span.end
+                {
+                    result.0.push((offset, read.name, parent));
+                }
+            }
+        }
+        result
+    }
+
+    pub(super) fn get(&self, reference: &UndefinedRef) -> Option<ScopeId> {
+        self.0.iter().find_map(|(offset, name, parent)| {
+            (*offset == reference.offset && *name == reference.name).then_some(*parent)
+        })
+    }
+}
 
 pub(super) fn authored_references(
     summary: &Croquis,
     references: Vec<UndefinedRef>,
+    decoded: &DecodedParents,
     template: Option<&str>,
 ) -> Vec<UndefinedRef> {
     let mut result = Vec::with_capacity(references.len());
     let mut expanded = FxHashSet::default();
     for reference in &references {
+        if decoded.get(reference).is_some() {
+            result.push(reference.clone());
+            continue;
+        }
         let source = summary.scopes.iter().find_map(|scope| {
             let ScopeData::VFor(data) = scope.data() else {
                 return None;
@@ -49,9 +95,9 @@ pub(super) fn authored_references(
             continue;
         }
         if authored != source {
-            let original = references
-                .iter()
-                .filter(|item| start <= item.offset && item.offset < end);
+            let original = references.iter().filter(|item| {
+                start <= item.offset && item.offset < end && decoded.get(item).is_none()
+            });
             if let Some(recovered) = recover_decoded(authored, source, start, original.clone()) {
                 result.extend(recovered);
             } else {
@@ -61,7 +107,7 @@ pub(super) fn authored_references(
         }
         let unresolved: FxHashSet<_> = references
             .iter()
-            .filter(|item| start <= item.offset && item.offset < end)
+            .filter(|item| start <= item.offset && item.offset < end && decoded.get(item).is_none())
             .map(|item| item.name.as_str())
             .collect();
         let reads = extract_identifier_refs_oxc(source);
@@ -76,7 +122,9 @@ pub(super) fn authored_references(
             result.extend(
                 references
                     .iter()
-                    .filter(|item| start <= item.offset && item.offset < end)
+                    .filter(|item| {
+                        start <= item.offset && item.offset < end && decoded.get(item).is_none()
+                    })
                     .cloned(),
             );
             continue;
