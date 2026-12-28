@@ -66,7 +66,7 @@ fn computed_reserved_keyword_inference_reaches_parent_slot_consumer() {
 defineProps<{class:string}>()
 const key = 'label' as const
 </script>
-<template><slot :[key]="class" /></template>"#;
+<template><slot :[key]="(class)" /></template>"#;
     let parent = r#"<script setup lang="ts">
 import Child from './Child.vue'
 </script>

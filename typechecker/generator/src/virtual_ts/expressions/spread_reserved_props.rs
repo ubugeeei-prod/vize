@@ -123,7 +123,7 @@ pub(crate) fn materialize_instance_references(
         .then(|| apply_replacements(expression, &parsed.replacements, bindings))
 }
 
-fn has_reserved_name_candidate(
+pub(super) fn has_reserved_name_candidate(
     expression: &str,
     template_binding_access: &TemplateBindingAccess,
 ) -> bool {

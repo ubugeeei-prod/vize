@@ -19,7 +19,11 @@ pub(super) fn append_computed_value(
 ) -> (Range<usize>, Vec<VizeSubSpan>) {
     let bindings = bindings.for_scope(scope);
     if let Some(rewritten) = rewrite_computed_payload(expression, &bindings, context.scopes) {
-        let generated = append_prop_value(ts, rewritten.code.as_str());
+        let sanitized = super::computed_comments::mask_suppression_directives(
+            rewritten.code.as_str(),
+            source.is_some(),
+        );
+        let generated = append_prop_value(ts, sanitized.as_ref());
         let sub_spans = source.map_or_else(Vec::new, |source| {
             for prefix in &rewritten.diagnostic_prefixes {
                 // The source window may be entity-encoded. Unlike navigation
@@ -57,7 +61,9 @@ pub(super) fn append_computed_value(
         });
         return (generated, sub_spans);
     }
-    let generated = append_prop_value(ts, expression);
+    let sanitized =
+        super::computed_comments::mask_suppression_directives(expression, source.is_some());
+    let generated = append_prop_value(ts, sanitized.as_ref());
     let sub_spans = source.map_or_else(Vec::new, |source| {
         vec![VizeSubSpan {
             gen_range: generated.clone(),
