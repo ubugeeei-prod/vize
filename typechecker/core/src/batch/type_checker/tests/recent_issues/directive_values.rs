@@ -55,13 +55,10 @@ const vFocus: Directive<HTMLElement, number> = () => {}
     );
 }
 
-/// The shapes that must stay silent, each of which would be a false positive on
-/// correct code across the ecosystem:
+/// vue-tsc 3.3.11 reports only the two unknown `v-global` names under
+/// strictTemplates. With checkUnknownDirectives off it reports nothing.
+/// In both modes, no value check is possible for these directives:
 ///
-/// * `v-global` is registered through `app.directive`, a plugin, or an Options
-///   API `directives` block, so no `vGlobal` binding exists. Naming it anyway is
-///   `TS2304: Cannot find name` — the single highest-volume risk in this change,
-///   since global registration is how most Vue apps ship directives.
 /// * `vUntyped: Directive` leaves `Value` at its `any` default, so nothing about
 ///   the bound value is knowable.
 /// * `vNotADirective = 42` does not match `Directive<any, infer V>` at all and
@@ -69,14 +66,13 @@ const vFocus: Directive<HTMLElement, number> = () => {}
 /// * An argument and modifiers on any of them (`v-access:code="[…]"`, the
 ///   vue-vben-admin shape) are as unknowable as the value: a binding nobody
 ///   declared must accept `arg` and `modifiers` too, not only `value`.
-///
-/// vue-tsc 3.3.4 and 3.3.11 report nothing on this file.
 #[test]
-fn unresolvable_and_untyped_directives_stay_silent() {
+fn untyped_directive_values_stay_silent_under_both_name_policies() {
     if resolve_test_tsgo_binary().is_none() {
         return;
     }
-    let project_root = create_project_case(
+    // The workspace stub omits GlobalDirectives, so use the real registry.
+    let project_root = super::real_vue::create_project_case(
         "custom-directive-value-no-false-positive",
         &[(
             "src/App.vue",
@@ -98,13 +94,26 @@ const vNotADirective = 42
         )],
     );
 
-    let snapshot = snapshot_project_diagnostics(&project_root);
-    let _ = std::fs::remove_dir_all(&project_root);
-    let Some(snapshot) = snapshot else {
-        return;
-    };
+    let strict = snapshot_project_diagnostics(&project_root).expect("strict directive diagnostics");
+    let config = project_root.join("tsconfig.json");
+    let mut options: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&config).unwrap()).unwrap();
+    options["vueCompilerOptions"]["checkUnknownDirectives"] = false.into();
+    std::fs::write(config, serde_json::to_vec(&options).unwrap()).unwrap();
+    let relaxed =
+        snapshot_project_diagnostics(&project_root).expect("relaxed directive diagnostics");
+    std::fs::remove_dir_all(&project_root).unwrap();
 
-    assert_eq!(snapshot, vec![]);
+    assert_eq!(strict.len(), 2, "{strict:?}");
+    for ((file, code, message), location) in strict.iter().zip(["11:8:", "8:8:"]) {
+        assert_eq!(file.as_str(), "src/App.vue");
+        assert_eq!(*code, Some(2339));
+        assert!(
+            message.starts_with(location) && message.contains("'vGlobal'"),
+            "{message}"
+        );
+    }
+    assert!(relaxed.is_empty(), "{relaxed:?}");
 }
 
 /// Collecting the directive value is also what makes it reach the checker *at
