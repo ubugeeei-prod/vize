@@ -2,7 +2,7 @@
 
 use super::super::structural_keys::keys_equal;
 use crate::errors::ErrorCode;
-use crate::{ElementNode, IfNode, PropNode, TemplateChildNode};
+use crate::{ElementNode, ElementType, IfNode, PropNode, TemplateChildNode};
 
 use super::super::TransformContext;
 use super::{MATCH_SCOPE_RAW_NAME, extract_key_prop};
@@ -38,6 +38,15 @@ pub(super) fn process_user_key<'a>(
     node: &TemplateChildNode<'a>,
     user_key: &mut Option<PropNode<'a>>,
 ) {
+    // The legacy branch-key extractor also consumes `:[key]`. Report its
+    // shorthand error before the carrier is traversed without the binding.
+    if let TemplateChildNode::Element(el) = node
+        && el.tag_type == ElementType::Template
+        && ctx.options.dialect.uses_vue3_behavior()
+        && let Some(PropNode::Directive(dir)) = user_key
+    {
+        super::super::element::directive_validation::validate_dynamic_shorthand(ctx, dir);
+    }
     if let TemplateChildNode::Element(el) = node
         && let Some(PropNode::Directive(dir)) = user_key
         && (ctx.options.prefix_identifiers || ctx.options.is_ts)

@@ -358,10 +358,14 @@ fn historical_empty_bind_getters_are_not_modern_missing_bindings() {
 
 #[test]
 fn structural_templates_check_dynamic_shorthand_before_unwrapping() {
-    for source in [
-        r#"<template v-if="a" :[k]><p></p></template>"#,
-        r#"<template v-for="x in xs" :[k]><p></p></template>"#,
-        r#"<C><template #a :[k]>x</template></C>"#,
+    for (source, argument) in [
+        (r#"<template v-if="a" :[k]><p></p></template>"#, "[k]"),
+        (
+            r#"<template v-for="x in xs" :[k]><p></p></template>"#,
+            "[k]",
+        ),
+        (r#"<C><template #a :[k]>x</template></C>"#, "[k]"),
+        (r#"<template v-if="a" :[key]><p></p></template>"#, "[key]"),
     ] {
         let result = artifact(source);
         let mut errors = result.diagnostics.iter().filter(|diagnostic| {
@@ -371,7 +375,7 @@ fn structural_templates_check_dynamic_shorthand_before_unwrapping() {
         let error = errors.next().expect(source);
         assert_eq!(
             source.get(error.span.start as usize..error.span.end as usize),
-            Some("[k]")
+            Some(argument)
         );
         assert!(errors.next().is_none());
         assert!(

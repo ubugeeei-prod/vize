@@ -254,6 +254,7 @@ pub(crate) fn validate_template_shorthand(
     directive: &Directive<'_>,
 ) {
     if !cx.caps.attr_value_interpolation
+        && !cx.caps.scoped_slot_attrs
         && attr.value.is_none()
         && let Some(Arg::Dynamic(inner)) = directive.arg
     {
@@ -264,7 +265,7 @@ pub(crate) fn validate_template_shorthand(
         }
         cx.error(
             span,
-            String::from("v-bind with same-name shorthand only allows static argument."),
+            cstr!("v-bind with same-name shorthand only allows static argument."),
         );
     }
 }
