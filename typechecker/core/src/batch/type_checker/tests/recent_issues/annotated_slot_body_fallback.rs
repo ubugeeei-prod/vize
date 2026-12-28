@@ -230,3 +230,81 @@ defineSlots<{default(props: {item:number}): any}>()
     });
     assert_eq!(diagnostics, expected);
 }
+
+#[test]
+fn annotated_empty_slot_payload_reports_tuple_index_at_authored_pattern() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let parent = include_str!(
+        "../../../../../../../tests/_fixtures/differential/typechecker/annotated-slot-empty-payload/Parent.vue.txt"
+    );
+    let vapor = include_str!(
+        "../../../../../../../tests/_fixtures/differential/typechecker/annotated-slot-empty-payload/Vapor.vue.txt"
+    );
+    let repair = |source: &str| {
+        source
+            .replace("<Zero v-slot=", "<Zero><template #item=")
+            .replace(" }}</Zero>", " }}</template></Zero>")
+            .replace("toUpperCase", "toFixed")
+    };
+    let root = super::real_vue::create_project_case(
+        "annotated-slot-empty-payload",
+        &[
+            (
+                "tsconfig.json",
+                include_str!(
+                    "../../../../../../../tests/_fixtures/differential/typechecker/annotated-slot-empty-payload/tsconfig.json.txt"
+                ),
+            ),
+            (
+                "src/Zero.vue",
+                include_str!(
+                    "../../../../../../../tests/_fixtures/differential/typechecker/annotated-slot-empty-payload/Zero.vue.txt"
+                ),
+            ),
+            ("src/Parent.vue", &repair(parent)),
+            ("src/Vapor.vue", &repair(vapor)),
+        ],
+    );
+    assert_eq!(snapshot_project_diagnostics(&root).unwrap(), []);
+    std::fs::write(root.join("src/Parent.vue"), parent).unwrap();
+    std::fs::write(root.join("src/Vapor.vue"), vapor).unwrap();
+    let diagnostics = snapshot_project_diagnostics(&root).unwrap();
+    std::fs::write(root.join("src/Parent.vue"), repair(parent)).unwrap();
+    std::fs::write(root.join("src/Vapor.vue"), repair(vapor)).unwrap();
+    assert_eq!(snapshot_project_diagnostics(&root).unwrap(), []);
+    std::fs::remove_dir_all(root).unwrap();
+
+    let mismatch = "Argument of type '(_: { value: number; }) => any' is not assignable to parameter of type '() => unknown'.\nTarget signature provides too few arguments. Expected 1 or more, but got 0.";
+    let tuple = "Tuple type '[]' of length '0' has no element at index '0'.";
+    let expected = [
+        (5, 17, 2345, mismatch),
+        (5, 17, 2493, tuple),
+        (
+            5,
+            18,
+            2339,
+            "Property 'value' does not exist on type 'undefined'.",
+        ),
+        (6, 17, 2345, mismatch),
+        (6, 17, 2493, tuple),
+        (6, 44, 18048, "'props' is possibly 'undefined'."),
+    ];
+    let mut expected = ["src/Parent.vue", "src/Vapor.vue"]
+        .into_iter()
+        .flat_map(|file| {
+            expected
+                .into_iter()
+                .map(move |(line, column, code, message)| {
+                    (
+                        vize_carton::String::from(file),
+                        Some(code),
+                        vize_carton::cstr!("{line}:{column}:error {message}"),
+                    )
+                })
+        })
+        .collect::<Vec<_>>();
+    expected.sort();
+    assert_eq!(diagnostics, expected);
+}

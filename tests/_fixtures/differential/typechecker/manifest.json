@@ -69426,6 +69426,55 @@
       }
     },
     {
+      "id": "typechecker/regression/annotated-slot-empty-payload",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "annotated-slot-empty-payload/Parent.vue.txt",
+          "sha256": "188fa82c070de9fde252b955cada64df85fa161e8c18c7b75c86a94f5d30f6d7",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "annotated-slot-empty-payload/Vapor.vue.txt",
+          "sha256": "6098dd606b94df831a5f31a81d99001ea24ec5edc779d7606b31c5bb16dc97b4",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "annotated-slot-empty-payload/Zero.vue.txt",
+          "sha256": "666bb4c02f6e2a5746d40d7555398f2f68fdba9c33fe49ffed2f4cde86c0504f",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "annotated-slot-empty-payload/tsconfig.json.txt",
+          "sha256": "8b0eae8e6525528d766a5be35bb9f4bcc7d378aa20c4c7f220b466f72e72da66",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "annotated-slot-empty-payload/tsconfig.mapper.json.txt",
+          "sha256": "e5f200e844c987228e5950f8565df5242ce9f886e8b3ff29646c76ce5fa7f452",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "annotated_empty_slot_payload_reports_tuple_index_at_authored_pattern; exact VDOM/Vapor diagnostics with destructuring and identifier annotations, compatible named slot and clean/broken/repaired controls."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/annotated-slot-props",
       "state": "active",
       "targets": [

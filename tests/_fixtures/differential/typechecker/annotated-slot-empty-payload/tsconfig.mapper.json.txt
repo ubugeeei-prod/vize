@@ -1,0 +1,1 @@
+{"compilerOptions":{"strict":true,"target":"ES2022","module":"ESNext","moduleResolution":"bundler","noEmit":true,"lib":["ESNext","DOM"],"types":[],"skipLibCheck":true},"vueCompilerOptions":{"strictTemplates":true},"include":["*.vue"],"contentMappers":[{"package":"vize","extensions":[".vue"]}]}

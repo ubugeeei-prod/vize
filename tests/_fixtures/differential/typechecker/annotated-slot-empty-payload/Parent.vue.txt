@@ -1,0 +1,8 @@
+<script setup lang="ts">
+import Zero from './Zero.vue'
+</script>
+<template>
+  <Zero v-slot="{value}: {value: number}">{{ value.toUpperCase() }}</Zero>
+  <Zero v-slot="props: {value: number}">{{ props.value }}</Zero>
+  <Zero><template #item="{value}: {value: number}">{{value.toFixed()}}</template></Zero>
+</template>

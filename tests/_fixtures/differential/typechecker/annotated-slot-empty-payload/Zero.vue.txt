@@ -1,0 +1,4 @@
+<script setup lang="ts">
+defineSlots<{default(): unknown; item(props: { value: number }): unknown}>()
+</script>
+<template><slot /></template>
