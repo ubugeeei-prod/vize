@@ -1,6 +1,6 @@
 //! Visibility of template-scope bindings at a template-relative offset.
 
-use vize_semantic::{Croquis, Scope, ScopeData, ScopeId, ScopeKind};
+use vize_semantic::{Croquis, Scope, ScopeId, ScopeKind};
 
 /// Whether `name` is already bound where a template expression uses it.
 ///
@@ -80,11 +80,8 @@ fn binds_in_enclosing_template_scope(summary: &Croquis, name: &str, template_off
     // An iterable is evaluated before its own aliases exist. Resolve its
     // references from the actual parent rather than the enclosing element span.
     if let Some(parent) = summary.scopes.iter().find_map(|scope| {
-        let ScopeData::VFor(data) = scope.data() else {
-            return None;
-        };
-        let start = summary.scopes.v_for_source_offset(scope.id)?;
-        (start <= template_offset && template_offset < start + data.source.len() as u32)
+        let span = summary.scopes.v_for_source_span(scope.id)?;
+        span.contains(&template_offset)
             .then(|| scope.parent())
             .flatten()
     }) {

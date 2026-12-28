@@ -4,8 +4,12 @@
 //! first occurrence. Keep that relation and its independent corpus oracle intact;
 //! Canon needs each authored read to own a separate diagnostic and mapping.
 
-use vize_carton::FxHashSet;
-use vize_semantic::drawer::extract_identifier_refs_with_witness;
+use oxc_span::Span;
+use vize_carton::{FxHashMap, FxHashSet};
+use vize_parser::patterns::attribute_source_span;
+use vize_semantic::drawer::{
+    AuthoredSourceOffsets, extract_identifier_refs_with_witness, extract_identifier_uses_checked,
+};
 use vize_semantic::{Croquis, ScopeData, UndefinedRef, analyzer::extract_identifier_refs_oxc};
 
 pub(super) fn authored_references(
@@ -20,23 +24,36 @@ pub(super) fn authored_references(
             let ScopeData::VFor(data) = scope.data() else {
                 return None;
             };
-            let start = summary.scopes.v_for_source_offset(scope.id)?;
-            let end = start + data.source.len() as u32;
+            let span = summary.scopes.v_for_source_span(scope.id)?;
+            let start = span.start;
+            let end = start.checked_add(data.source.len() as u32)?;
             if reference.offset < start || reference.offset >= end {
                 return None;
             }
-            // The parser decodes entities. Only identical bytes support
-            // translating expression offsets by adding the source start.
-            if template?.get(start as usize..end as usize)? != data.source.as_str() {
-                return None;
-            }
-            Some((scope.id, start, end, data.source.as_str()))
+            let template = template?;
+            let source = data.source.as_str();
+            let authored = match template.get(start as usize..end as usize) {
+                Some(plain) if plain == source => plain,
+                _ => template.get(start as usize..span.end as usize)?.trim_end(),
+            };
+            Some((scope.id, start, end, source, authored))
         });
-        let Some((scope, start, end, source)) = source else {
+        let Some((scope, start, end, source, authored)) = source else {
             result.push(reference.clone());
             continue;
         };
         if !expanded.insert(scope) {
+            continue;
+        }
+        if authored != source {
+            let original = references
+                .iter()
+                .filter(|item| start <= item.offset && item.offset < end);
+            if let Some(recovered) = recover_decoded(authored, source, start, original.clone()) {
+                result.extend(recovered);
+            } else {
+                result.extend(original.cloned());
+            }
             continue;
         }
         let unresolved: FxHashSet<_> = references
@@ -72,4 +89,111 @@ pub(super) fn authored_references(
         }
     }
     result
+}
+
+/// A decoded iterable may shift even the first historical fact. Recover only
+/// actual, complete free runtime tokens, with identical multiplicity and an
+/// authenticated source window. Refuse the whole recovery if any name fails.
+fn recover_decoded<'a>(
+    authored: &str,
+    source: &str,
+    start: u32,
+    original: impl Iterator<Item = &'a UndefinedRef>,
+) -> Option<Vec<UndefinedRef>> {
+    // Authenticate once per loop, including every decoded byte. A stale or
+    // truncated expression cannot borrow a plausible offset from another node.
+    attribute_source_span(authored, source, Span::new(0, source.len() as u32))?;
+    let mut counts = FxHashMap::default();
+    for item in original {
+        let entry = counts.entry(item.name.as_str()).or_insert((0usize, item));
+        entry.0 += 1;
+    }
+    let checked: FxHashSet<_> = extract_identifier_uses_checked(source)?
+        .into_iter()
+        .map(|item| (item.name, item.offset))
+        .collect();
+    let allocator = oxc_allocator::Allocator::default();
+    let expression = oxc_parser::Parser::new(&allocator, source, oxc_span::SourceType::ts())
+        .parse_expression()
+        .ok()?;
+    let retained = vize_ast::JsExpression {
+        ast: &expression,
+        raw: source,
+    };
+    let runtime = vize_semantic::drawer::retained_expression_refs(&retained)?;
+    let offsets = AuthoredSourceOffsets::attribute(authored);
+    let mut result = Vec::new();
+    for read in runtime {
+        let Some((remaining, item)) = counts.get_mut(read.name.as_str()) else {
+            continue;
+        };
+        if !checked.contains(&(read.name.clone(), read.span.start)) {
+            return None;
+        }
+        let span = Span::new(
+            offsets.offset(read.span.start),
+            offsets.offset(read.span.end),
+        );
+        // Encoded identifiers require mapping their full authored token width
+        // through emission as well. Do not synthesize a short range for them.
+        if authored.get(span.start as usize..span.end as usize) != Some(read.name.as_str()) {
+            return None;
+        }
+        *remaining = remaining.checked_sub(1)?;
+        result.push(UndefinedRef {
+            offset: start.checked_add(span.start)?,
+            ..(*item).clone()
+        });
+    }
+    result.sort_by_key(|reference| reference.offset);
+    counts
+        .values()
+        .all(|(remaining, _)| *remaining == 0)
+        .then_some(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::recover_decoded;
+    use vize_semantic::UndefinedRef;
+
+    fn fact() -> UndefinedRef {
+        UndefinedRef {
+            name: "missing".into(),
+            offset: 0,
+            context: "template expression".into(),
+        }
+    }
+
+    #[test]
+    fn decoded_recovery_refuses_unwitnessed_or_incomplete_tokens() {
+        for (authored, source, facts) in [
+            (
+                "[&#109;issing, missing]",
+                "[missing, missing]",
+                vec![fact(), fact()],
+            ),
+            (
+                "[missing &amp;&amp; missing.]",
+                "[missing && missing.]",
+                vec![fact()],
+            ),
+            (
+                "[missing &amp;&amp; missing]",
+                "[missing && missing]",
+                vec![fact()],
+            ),
+            (
+                "[missing &amp;&amp; other]",
+                "[missing && missing]",
+                vec![fact(), fact()],
+            ),
+        ] {
+            assert_eq!(
+                recover_decoded(authored, source, 0, facts.iter()),
+                None,
+                "{authored}"
+            );
+        }
+    }
 }
