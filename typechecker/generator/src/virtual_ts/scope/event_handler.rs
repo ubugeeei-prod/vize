@@ -161,18 +161,14 @@ pub(super) fn generate_event_handler_expressions(
                 && (is_callable_reference || inline_callback_arg.is_some())
             {
                 append!(*ts, "{indent}void (", indent = handler_indent);
-                let mapped_start = ts.len();
-                ts.push_str(content);
-                let mapped_end = ts.len();
+                let value_range = append_handler_content(ts, content);
                 ts.push_str(");  // handler expression (emit checks disabled)\n");
-                mapped_start..mapped_end
+                value_range
             } else if !ctx.check_emits {
                 append!(*ts, "{indent}", indent = handler_indent);
-                let mapped_start = ts.len();
-                ts.push_str(content);
-                let mapped_end = ts.len();
+                let value_range = append_handler_content(ts, content);
                 ts.push_str(";  // handler expression (emit checks disabled)\n");
-                mapped_start..mapped_end
+                value_range
             } else if let (Some(contextless), Some(listener_type)) =
                 (ctx.event_handler_contextless, ctx.event_listener_type)
                 && (is_reference || inline_callback_arg.is_some())
@@ -201,9 +197,7 @@ pub(super) fn generate_event_handler_expressions(
                 ts.push_str(handler_name.as_str());
                 let name_end = ts.len();
                 vize_shared_lib::emit_ts!(ts, ": {handler_type} | null | undefined = (");
-                let mapped_start = ts.len();
-                ts.push_str(content);
-                let mapped_end = ts.len();
+                let value_range = append_handler_content(ts, content);
                 ts.push_str(");\n");
                 listener_spans = Some((stmt_start..ts.len(), name_start..name_end));
                 append!(
@@ -211,7 +205,7 @@ pub(super) fn generate_event_handler_expressions(
                     "{indent}if (typeof {handler_name} === \"function\") ({handler_name} as {listener_type})(...__vize_args);  // handler expression\n",
                     indent = handler_indent,
                 );
-                mapped_start..mapped_end
+                value_range
             } else if let Some(listener_type) = ctx.event_listener_type
                 && (is_reference || inline_callback_arg.is_some())
             {
@@ -222,9 +216,7 @@ pub(super) fn generate_event_handler_expressions(
                 ts.push_str(handler_name.as_str());
                 let name_end = ts.len();
                 vize_shared_lib::emit_ts!(ts, ": {listener_type} | null | undefined = (");
-                let mapped_start = ts.len();
-                ts.push_str(content);
-                let mapped_end = ts.len();
+                let value_range = append_handler_content(ts, content);
                 ts.push_str(");\n");
                 listener_spans = Some((stmt_start..ts.len(), name_start..name_end));
                 append!(
@@ -232,7 +224,7 @@ pub(super) fn generate_event_handler_expressions(
                     "{indent}if ({handler_name}) {handler_name}(...__vize_args);  // handler expression\n",
                     indent = handler_indent,
                 );
-                mapped_start..mapped_end
+                value_range
             } else if is_reference || inline_callback_arg.is_some() {
                 let handler_name = cstr!("__vize_handler_{scope_id}_{}", expr.start);
                 append!(
@@ -241,33 +233,27 @@ pub(super) fn generate_event_handler_expressions(
                     indent = handler_indent,
                     event_type = ctx.event_type,
                 );
-                let mapped_start = ts.len();
-                ts.push_str(content);
-                let mapped_end = ts.len();
+                let value_range = append_handler_content(ts, content);
                 ts.push_str("));\n");
                 append!(
                     *ts,
                     "{indent}if ({handler_name}) {handler_name}({event_value});  // handler expression\n",
                     indent = handler_indent,
                 );
-                mapped_start..mapped_end
+                value_range
             } else if ctx.return_single_expression
                 && exprs.len() == 1
                 && is_single_expression_statement(authored_content)
             {
                 append!(*ts, "{indent}return (", indent = handler_indent);
-                let mapped_start = ts.len();
-                ts.push_str(content);
-                let mapped_end = ts.len();
+                let value_range = append_handler_content(ts, content);
                 ts.push_str(");  // handler expression\n");
-                mapped_start..mapped_end
+                value_range
             } else {
                 append!(*ts, "{indent}", indent = handler_indent);
-                let mapped_start = ts.len();
-                ts.push_str(content);
-                let mapped_end = ts.len();
+                let value_range = append_handler_content(ts, content);
                 ts.push_str(";  // handler expression\n");
-                mapped_start..mapped_end
+                value_range
             };
             // The declared identifier receives the handler-shape error, which
             // vue-tsc anchors at the attribute name; the initializer keeps the
@@ -372,6 +358,21 @@ pub(super) fn generate_event_handler_expressions(
             }
         }
     }
+}
+
+/// Close a terminal authored line comment before emitting synthetic delimiters.
+/// The inserted newline is generated-only and is excluded from the mapping.
+fn append_handler_content(
+    ts: &mut crate::virtual_ts::TextBuf,
+    content: &str,
+) -> std::ops::Range<usize> {
+    let start = ts.len();
+    ts.push_str(content);
+    let end = ts.len();
+    if crate::virtual_ts::expressions::ends_in_line_comment(content) {
+        ts.push('\n');
+    }
+    start..end
 }
 
 /// The authored range of the event name inside an `@event` / `v-on:event`

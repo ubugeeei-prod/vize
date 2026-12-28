@@ -35,9 +35,7 @@ pub(super) fn emit(
     ts.push_str("__vize_listener");
     let context_key = context_key_start..ts.len();
     ts.push_str(": (");
-    let expression_start = ts.len();
-    ts.push_str(content);
-    let expression = expression_start..ts.len();
+    let expression = super::append_handler_content(ts, content);
     append!(
         *ts,
         ") }} satisfies {{ __vize_listener: {contextless} extends true ? unknown : ({annotation} | null | undefined) }}).__vize_listener;\n"
