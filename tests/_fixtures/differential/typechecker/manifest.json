@@ -79200,6 +79200,46 @@
       }
     },
     {
+      "id": "typechecker/style-v-bind-block-comments/diagnostic-ownership",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::style_v_bind_checks::style_v_bind_block_comments_keep_diagnostic_ownership",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "style-v-bind-block-comments/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "style-v-bind-block-comments/App.vue.txt",
+          "sha256": "a8975073ba31a85f79383331909c6755f1868e4d31e3a07a82cd88b3baa240df"
+        },
+        {
+          "file": "tsconfig.mapper.json",
+          "path": "style-v-bind-block-comments/tsconfig.mapper.json.txt",
+          "sha256": "22fdde981a21b2accaff359884535b071a9cb4decd1178ff531080e75ce72387"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::style_v_bind_checks::style_v_bind_block_comments_keep_diagnostic_ownership; CSS block comments including directive-like text retain authored diagnostic columns in VDOM and Vapor. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/style-v-bind-checks/options-api-surface",
       "state": "active",
       "targets": [

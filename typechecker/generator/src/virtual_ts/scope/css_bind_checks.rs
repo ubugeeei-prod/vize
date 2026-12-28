@@ -15,6 +15,8 @@
 //! unknown name where the template does not read unknown names off the public
 //! instance (Vue 2, strict instance globals).
 
+use std::borrow::Cow;
+
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
@@ -35,7 +37,7 @@ const INSTANCE: &str = "__vize_css_instance";
 /// One argument ready to emit: its source, file offset and the byte offsets
 /// (inside the argument) of the free names read off the public instance.
 struct Planned<'a> {
-    expression: &'a str,
+    expression: Cow<'a, str>,
     start: u32,
     instance_reads: Vec<(usize, &'a str)>,
 }
@@ -96,18 +98,22 @@ fn emit(
     let mut planned = Vec::new();
     for css in expressions {
         let expression = css.expression.as_str();
-        let Some(free) = free_names(expression) else {
+        let Some(plan) = plan_expression(expression) else {
             continue;
         };
         if rewrite_reserved_template_binding(expression, template_binding_access).is_some() {
             continue;
         }
-        let instance_reads: Vec<_> = free.into_iter().filter(|(_, name)| !known(name)).collect();
+        let instance_reads: Vec<_> = plan
+            .free
+            .into_iter()
+            .filter(|(_, name)| !known(name))
+            .collect();
         if !instance_reads.is_empty() && (!public_instance || script_names.is_none()) {
             continue;
         }
         planned.push(Planned {
-            expression,
+            expression: plan.emitted,
             start: css.start,
             instance_reads,
         });
@@ -158,10 +164,15 @@ fn emit(
     ts.push_str("  }\n");
 }
 
-/// The free names of one argument with their byte offsets in it, in source
-/// order, or `None` when the argument is not exactly one clean expression.
-fn free_names(expression: &str) -> Option<Vec<(usize, &str)>> {
-    if expression.trim().is_empty() || expression.contains("//") || expression.contains("/*") {
+struct ExpressionPlan<'a> {
+    free: Vec<(usize, &'a str)>,
+    emitted: Cow<'a, str>,
+}
+
+/// The free names and emitted text of one exactly parsed CSS argument.
+/// Leave line-comment arguments unchecked, as before.
+fn plan_expression(expression: &str) -> Option<ExpressionPlan<'_>> {
+    if expression.trim().is_empty() || expression.contains("//") {
         return None;
     }
     let allocator = Allocator::default();
@@ -191,12 +202,33 @@ fn free_names(expression: &str) -> Option<Vec<(usize, &str)>> {
         })
         .collect();
     names.sort_unstable_by_key(|(offset, _)| *offset);
-    Some(names)
+    // CSS comments do not opt into TypeScript diagnostic suppression. Neutralize
+    // directive marker bytes only inside parser-proven comments, preserving
+    // the authored byte and UTF-16 widths, line structure and literal values.
+    let mut emitted = Cow::Borrowed(expression);
+    for comment in &parsed.program.comments {
+        let start = (comment.span.start as usize).checked_sub(1)?;
+        let end = (comment.span.end as usize).checked_sub(1)?;
+        let text = expression.get(start..end)?;
+        if text.contains('@') {
+            emitted
+                .to_mut()
+                .replace_range(start..end, &text.replace('@', " "));
+        }
+    }
+    Some(ExpressionPlan {
+        free: names,
+        emitted,
+    })
 }
 
 #[cfg(test)]
 mod tests {
-    use super::free_names;
+    use super::plan_expression;
+
+    fn free_names(expression: &str) -> Option<Vec<(usize, &str)>> {
+        Some(plan_expression(expression)?.free)
+    }
 
     #[test]
     fn free_names_skip_members_locals_and_unparsable_arguments() {
@@ -207,6 +239,24 @@ mod tests {
         assert_eq!(free_names("list.map((x) => x.id)").unwrap(), [(0, "list")]);
         assert!(free_names("a +").is_none());
         assert!(free_names("a; b").is_none());
-        assert!(free_names("a /* note */").is_none());
+        assert_eq!(free_names("a /* note */").unwrap(), [(0, "a")]);
+        assert!(free_names("a /* unterminated").is_none());
+        assert!(free_names("a // line").is_none());
+    }
+
+    #[test]
+    fn block_comments_preserve_width_and_literal_markers() {
+        let input = "/* 雪 @ts-ignore */ theme.missing + '/* @ts-ignore */'";
+        let plan = plan_expression(input).unwrap();
+        assert_eq!(plan.free, [(input.find("theme").unwrap(), "theme")]);
+        assert_eq!(
+            plan.emitted,
+            "/* 雪  ts-ignore */ theme.missing + '/* @ts-ignore */'"
+        );
+        assert_eq!(input.len(), plan.emitted.len());
+        assert_eq!(
+            input.encode_utf16().count(),
+            plan.emitted.encode_utf16().count()
+        );
     }
 }
