@@ -71735,6 +71735,50 @@
       }
     },
     {
+      "id": "typechecker/regression/generic-emit-sequence-values",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "generic-emit-sequence-values/App.vue.txt",
+          "sha256": "5d3d189a1cf0610e8eae297970d15d6bb3118b8bd01fe2a1534367856e4990f1",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "generic-emit-sequence-values/Child.vue.txt",
+          "sha256": "ed0ede46b7657ec234f91f25e690358a3cdc1d22de1a2f754ca34d79d4c86140",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "generic-emit-sequence-values/Local.vue.txt",
+          "sha256": "a56b9678917f501bb64b5b59b6ddf86d2e3849eac7297720dbda479dd41707d5",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "generic-emit-sequence-values/tsconfig.json.txt",
+          "sha256": "7d5c30963188b5e3e3cdb71a4673d87d32f831e6e6257bc31bc0af1bcbe21047",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::generic_component_listener_payload::sequence_values::listener_inference_uses_the_last_sequence_operand; verifies a generic SFC and local overloaded constructor keep the authored sequence payload, and both wrong-member controls report TS2551 at their authored positions. Input-only registration, no diagnostic pack."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/generic-forwarded-default-14943",
       "state": "active",
       "targets": [

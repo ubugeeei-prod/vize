@@ -11,10 +11,10 @@ use crate::virtual_ts::{
 };
 
 use crate::virtual_ts::expressions::{
-    CallbackParameterRewrite, ComponentPropSource, PropSpan, append_props_literal,
-    append_spread_value, callback_parameters_on_ignored_line_with_ranges, generated_prop_span,
-    map_rewritten_template_binding, prop_entry_sub_spans_with_synthetic_value_gaps,
-    prop_value_source_range,
+    CallbackParameterRewrite, ComponentPropSource, PropSpan, append_prop_value,
+    append_props_literal, append_spread_value, callback_parameters_on_ignored_line_with_ranges,
+    generated_prop_span, map_rewritten_template_binding,
+    prop_entry_sub_spans_with_synthetic_value_gaps, prop_value_source_range,
 };
 use crate::virtual_ts::types::VizeMapping;
 
@@ -312,12 +312,12 @@ pub(super) fn generate_inferred_emit_args(
                 append!(*ts, "\"{}\"", entry.name);
                 let key_end = ts.len();
                 ts.push_str(": ");
-                let value_start = ts.len();
-                ts.push_str(entry.value());
+                let value_range = append_prop_value(ts, entry.value());
+                let value_start = value_range.start;
                 let entry_end = if entry.generated.omits_tail() {
                     entry.generated.mapped_limit(value_start)
                 } else {
-                    ts.len()
+                    value_range.end
                 };
                 ts.push_str(",\n");
                 mappings.push(VizeMapping {
@@ -348,7 +348,7 @@ pub(super) fn generate_inferred_emit_args(
                     && let Some(source) = prop_value_source_range(ctx.source_context, prop)
                 {
                     map_rewritten_template_binding(
-                        ts,
+                        ts.get(..entry_end).unwrap_or_default(),
                         mappings,
                         value_start,
                         source.start,

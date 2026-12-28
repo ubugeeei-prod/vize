@@ -132,7 +132,9 @@ pub(super) fn append_instance(
         ),
     }
     for entry in entries {
-        append!(*ts, "\"{}\": {}, ", entry.name, entry.value());
+        append!(*ts, "\"{}\": ", entry.name);
+        crate::virtual_ts::expressions::append_prop_value(ts, entry.value());
+        ts.push_str(", ");
     }
     ts.push_str("});\n");
     if guard.is_some() {

@@ -1,0 +1,9 @@
+<script setup lang="ts">
+import Child from './Child.vue'
+const label = 'text'
+const onSave = (value: string) => value
+</script>
+<template>
+  <Child :value="void 0, label" @save="onSave" />
+  <Child :value="void 0, label" @save="value => value.toUpperCase()" />
+</template>

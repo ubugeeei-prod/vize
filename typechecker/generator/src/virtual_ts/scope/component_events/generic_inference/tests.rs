@@ -14,24 +14,27 @@ const onSave = (value: number) => value
 const save = (row: unknown, value: unknown) => value
 "#;
 
-fn generate(template: &str) -> vize_carton::String {
+fn generate_output(script: &str, template: &str) -> crate::virtual_ts::VirtualTsOutput {
     let allocator = vize_carton::Allocator::new();
     let (root, errors) = vize_parser::parse(&allocator, template);
     assert!(errors.is_empty(), "{errors:?}");
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
-    analyzer.analyze_script_setup(SCRIPT);
+    analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
     let summary = analyzer.finish();
     generate_virtual_ts_with_offsets_and_checks(
         &summary,
-        Some(SCRIPT),
+        Some(script),
         Some(&root),
         0,
         0,
         &VirtualTsOptions::default(),
         VirtualTsGenerationOptions::default(),
     )
-    .code
+}
+
+fn generate(template: &str) -> vize_carton::String {
+    generate_output(SCRIPT, template).code
 }
 
 #[test]
@@ -127,4 +130,76 @@ fn listeners_sharing_a_visible_declaration_do_not_redeclare_it() {
         );
         assert_eq!(emit_props_declarations(&code), 1, "{template}\n{code}");
     }
+}
+
+#[test]
+fn sequence_values_in_listener_inference_stay_single_expressions() {
+    let template = "<!-- 日本語 -->\r\n<Child :value=\"void 0, value\" @save=\"onSave\" />";
+    let output = generate_output(SCRIPT, template);
+    let expression = "void 0, value";
+    let key = output.code.find("const __vize_emit_props_").unwrap();
+    let generated = key + output.code.get(key..).unwrap().find(expression).unwrap();
+    let source = template.find(expression).unwrap();
+    let mapped_value = generated..generated + expression.len();
+    assert!(output.code.contains(r#""value": (void 0, value),"#));
+    assert_eq!(output.code.as_bytes().get(generated - 1), Some(&b'('));
+    assert_eq!(output.code.as_bytes().get(mapped_value.end), Some(&b')'));
+    let row = output
+        .mapping
+        .rows()
+        .find(|row| {
+            row.span.sub_spans.iter().any(|span| {
+                span.gen_range == mapped_value
+                    && span.src_range == (source..source + expression.len())
+            })
+        })
+        .expect("only authored expression bytes belong to the inference value map");
+    assert_eq!(
+        row.meta.features,
+        crate::virtual_ts::ProjectionFeatures::DIAGNOSTICS
+    );
+    assert_eq!(
+        output
+            .mapping
+            .diagnostic_range_to_authored(generated + 8, mapped_value.end),
+        Some((source + 8, source + expression.len()))
+    );
+    let spread =
+        generate(r#"<Child v-bind="{ other: 1 }" :value="void 0, value" @save="onSave" />"#);
+    assert!(spread.contains(r#""value": (void 0, value),"#), "{spread}");
+    let static_value = generate(r#"<Child value="hello, world" @save="onSave" />"#);
+    assert!(
+        static_value.contains(r#""value": "hello, world","#),
+        "{static_value}"
+    );
+    let commented = generate(r#"<Child :value="void 0, /* note */ value" @save="onSave" />"#);
+    assert!(
+        commented
+            .lines()
+            .any(|line| line.trim().starts_with(r#""value": (void 0,"#)),
+        "{commented}"
+    );
+    for expression in ["(void 0, value)", "String(value, value)", "value"] {
+        let template = vize_carton::cstr!("<Child :value=\"{expression}\" @save=\"onSave\" />");
+        let code = generate(&template);
+        assert!(
+            code.contains(vize_carton::cstr!("\"value\": {expression},").as_str()),
+            "{code}"
+        );
+    }
+}
+
+#[test]
+fn bound_instance_inference_groups_sequences_too() {
+    let script = "const Local = {} as (new () => {}) & (new <T>(props: { value:T }) => { $props: { value:T; onSave?: (value:T) => void } }); const label = 'text';";
+    let code = generate_output(
+        script,
+        r#"<Local :value="void 0, label" @save="item => item.toUpperCase()" />"#,
+    )
+    .code;
+    let line = code
+        .lines()
+        .find(|line| line.contains("const __vize_emit_instance_"))
+        .unwrap_or_else(|| panic!("{code}"));
+    assert!(line.contains(r#""value": (void 0, label),"#), "{line}");
 }
