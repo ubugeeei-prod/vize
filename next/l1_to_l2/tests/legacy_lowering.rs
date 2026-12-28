@@ -320,6 +320,12 @@ fn historical_empty_bind_getters_are_not_modern_missing_bindings() {
         VueVersion::V4,
     ] {
         for (source, vue2_exception) in [
+            (r#"<input v-model="x" :type=" ">"#, true),
+            (r#"<input v-bind:type=" " v-model="x">"#, true),
+            (r#"<input v-model="x" :type="">"#, false),
+            (r#"<input :type=" ">"#, false),
+            (r#"<input v-model.trim="x" :type=" ">"#, false),
+            (r#"<input v-model="x" :type.prop=" ">"#, false),
             (r#"<div :class=""></div>"#, true),
             (r#"<div v-bind:style="  "></div>"#, true),
             (r#"<div :key=""></div>"#, true),

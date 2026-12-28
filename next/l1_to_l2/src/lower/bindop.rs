@@ -94,8 +94,7 @@ pub(crate) fn lower_bind<'a>(
     cx: &mut Cx<'a, impl ProvenanceSink>,
     attr: &Attribute<'a>,
     directive: &Directive<'a>,
-    owner_tag: &str,
-    slot_template: bool,
+    owner: &super::binding::Owner<'_>,
 ) -> BindingOp<'a> {
     let span = attr_span(cx, attr);
     let node = cx.mint_op();
@@ -140,8 +139,8 @@ pub(crate) fn lower_bind<'a>(
     // do not rescan every successful expression in the lint hot path.
     if !matches!(value, Some(ExprRef::Js(_) | ExprRef::Filter(_))) {
         validate_dynamic_shorthand(cx, attr, directive);
-        if !slot_template {
-            validate_bind_value(cx, attr, directive, owner_tag, static_arg, span);
+        if !owner.slot_template {
+            validate_bind_value(cx, attr, directive, owner, static_arg, span);
         }
     }
 
@@ -276,7 +275,7 @@ fn validate_bind_value(
     cx: &mut Cx<'_, impl ProvenanceSink>,
     attr: &Attribute<'_>,
     directive: &Directive<'_>,
-    owner_tag: &str,
+    owner: &super::binding::Owner<'_>,
     static_arg: Option<&str>,
     span: vize_shared_lib::Span,
 ) {
@@ -286,7 +285,7 @@ fn validate_bind_value(
         return;
     }
     if matches!(
-        (owner_tag, directive.arg),
+        (owner.tag, directive.arg),
         ("component" | "Component", Some(Arg::Static("is"))) | ("slot", Some(Arg::Static("name")))
     ) {
         return;
@@ -308,6 +307,14 @@ fn validate_bind_value(
         _ => false,
     };
     if invalid {
+        if owner.vue2_model_input
+            && matches!(attr.name.text, ":type" | "v-bind:type")
+            && attr_text(attr).is_some_and(|value| {
+                !value.is_empty() && value.chars().all(is_ecmascript_whitespace)
+            })
+        {
+            return;
+        }
         // Historical special-attribute transforms consume exact unmodified names
         // and omit authored whitespace-only values. Vue 2 does not decode
         // arbitrary numerical references in these attributes.

@@ -331,6 +331,12 @@ pub(crate) fn element_core<'a>(
         tag,
         component,
         slot_template: tag == "template" && analyzed.has_slot_spelling(),
+        vue2_model_input: cx.caps.scoped_slot_attrs
+            && tag == "input"
+            && element.open.attrs.iter().any(|attr| {
+                attr.name.text == "v-model"
+                    && attr_text(attr).is_some_and(|value| !value.is_empty())
+            }),
     };
     let mut attributes: Vec<'a, Attribute<'a>> = Vec::new_in(&cx.allocator);
     let mut bindings: Vec<'a, BindingOp<'a>> = Vec::new_in(&cx.allocator);
