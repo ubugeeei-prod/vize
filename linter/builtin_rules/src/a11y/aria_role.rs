@@ -12,6 +12,7 @@
 //! Based on eslint-plugin-jsx-a11y aria-role rule.
 
 mod module_roles;
+mod similar;
 
 use vize_ast::{ElementNode, PropNode, SourceLocation};
 use vize_linter_rule::context::LintContext;
@@ -23,6 +24,7 @@ use vize_linter_rule::markup::{
 use vize_linter_rule::rule::{Rule, RuleCategory, RuleMeta};
 
 use module_roles::is_module_role;
+use similar::find_similar;
 use vize_linter_rule::a11y_helpers::string_literal_value;
 
 static META: RuleMeta = RuleMeta {
@@ -185,51 +187,6 @@ impl AriaRole {
         let first_char = tag.chars().next().unwrap_or('a');
         first_char.is_ascii_lowercase() && !tag.contains('-')
     }
-
-    /// Find a similar valid role for suggestions
-    fn find_similar(invalid: &str) -> Option<&'static str> {
-        // Common mistakes mapping
-        let typo_fixes: &[(&str, &str)] = &[
-            ("date", "textbox"),
-            ("datepicker", "textbox"),
-            ("dropdown", "listbox"),
-            ("input", "textbox"),
-            ("item", "listitem"),
-            ("listitem", "listitem"), // Already valid but catch typos
-            ("modal", "dialog"),
-            ("popup", "dialog"),
-            ("text", "textbox"),
-            ("titlebar", "heading"),
-        ];
-
-        // Check direct typo mapping first
-        let invalid_lower = invalid.to_ascii_lowercase();
-        for (typo, fix) in typo_fixes {
-            if *typo == invalid_lower {
-                return Some(fix);
-            }
-        }
-
-        // Levenshtein-like similarity check for other cases
-        VALID_ARIA_ROLES
-            .iter()
-            .find(|valid| {
-                let valid_lower = valid.to_ascii_lowercase();
-                // Simple similarity: same length +/- 2 and most chars match
-                let len_diff = (invalid_lower.len() as i32 - valid_lower.len() as i32).abs();
-                if len_diff > 2 {
-                    return false;
-                }
-                // Count matching chars
-                let matches = invalid_lower
-                    .chars()
-                    .zip(valid_lower.chars())
-                    .filter(|(a, b)| a == b)
-                    .count();
-                matches >= invalid_lower.len().saturating_sub(2)
-            })
-            .copied()
-    }
 }
 
 impl MarkupRule for AriaRole {
@@ -331,7 +288,7 @@ impl AriaRole {
             if !Self::is_valid_role(&role_lower) {
                 let message = ctx.t_fmt("a11y/aria-role.message", &[("role", single_role)]);
 
-                if let Some(suggestion) = Self::find_similar(&role_lower) {
+                if let Some(suggestion) = find_similar(&role_lower) {
                     let help = ctx.t_fmt(
                         "a11y/aria-role.help_suggestion",
                         &[("invalid", single_role), ("valid", suggestion)],
@@ -486,8 +443,8 @@ mod tests {
 
     #[test]
     fn test_find_similar() {
-        assert_eq!(AriaRole::find_similar("modal"), Some("dialog"));
-        assert_eq!(AriaRole::find_similar("datepicker"), Some("textbox"));
-        assert_eq!(AriaRole::find_similar("dropdown"), Some("listbox"));
+        assert_eq!(super::find_similar("modal"), Some("dialog"));
+        assert_eq!(super::find_similar("datepicker"), Some("textbox"));
+        assert_eq!(super::find_similar("dropdown"), Some("listbox"));
     }
 }
