@@ -149,3 +149,211 @@ defineSlots<{default(props:{label:string}):unknown}>()
     assert_eq!(snapshot_project_diagnostics(&root).unwrap(), []);
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn computed_slot_vnode_key_matches_the_pinned_vue_comparator() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let app = r#"<script setup lang="ts">
+const key = 'key' as const
+const other = 'other' as const
+defineSlots<{default(p:{label:string}):unknown,required(p:{key:number}):unknown}>()
+</script>
+<template>
+  <slot :[key]="1" label="ok" />
+  <slot :[other]="1" label="ok" />
+  <slot name="required" :[key]="1" />
+  <slot name="required" :[key]="'wrong'" />
+</template>
+"#;
+    for vapor in [false, true] {
+        let app = if vapor {
+            app.replace("<script setup ", "<script setup vapor ")
+        } else {
+            app.to_owned()
+        };
+        let clean = app
+            .replace(":[key]=\"1\" label", ":key=\"1\" label")
+            .replace(":[other]=\"1\" label", ":key=\"1\" label")
+            .replace("'wrong'", "1");
+        let root = create_project_case(
+            "computed-slot-vnode-key",
+            &[("tsconfig.json", CONFIG), ("src/App.vue", &clean)],
+        );
+        assert_eq!(snapshot_project_diagnostics(&root).unwrap(), []);
+        std::fs::write(root.join("src/App.vue"), &app).unwrap();
+        let diagnostics = snapshot_project_diagnostics(&root).unwrap();
+        assert_eq!(
+            diagnostics
+                .iter()
+                .map(|(_, code, _)| *code)
+                .collect::<Vec<_>>(),
+            [Some(2353), Some(2353), Some(2418)]
+        );
+        std::fs::write(root.join("src/App.vue"), &clean).unwrap();
+        assert_eq!(snapshot_project_diagnostics(&root).unwrap(), []);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+}
+
+#[test]
+fn computed_slot_incomplete_editor_value_does_not_hide_sibling_errors() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let app = r#"<script setup lang="ts">
+const key = 'label' as const
+const state = { label: 'ok' }
+defineSlots<{default(p:{label:unknown}):unknown}>()
+</script>
+<template>
+  <slot :[key]="() => {" />
+  <slot :[key]="state.missing" />
+</template>
+"#;
+    for vapor in [false, true] {
+        let app = if vapor {
+            app.replace("<script setup ", "<script setup vapor ")
+        } else {
+            app.to_owned()
+        };
+        let root = create_project_case(
+            "computed-slot-incomplete",
+            &[("tsconfig.json", CONFIG), ("src/App.vue", &app)],
+        );
+        let diagnostics = snapshot_project_diagnostics(&root).unwrap();
+        assert_eq!(
+            diagnostics,
+            [
+                (
+                    "src/App.vue".into(),
+                    None,
+                    "7:17:error Error parsing JavaScript expression: Expected `}` but found `EOF`"
+                        .into()
+                ),
+                (
+                    "src/App.vue".into(),
+                    Some(2339),
+                    "8:23:error Property 'missing' does not exist on type '{ label: string; }'."
+                        .into()
+                ),
+            ],
+        );
+        let clean = app
+            .replace("() => {", "() => {}")
+            .replace("state.missing", "state.label");
+        std::fs::write(root.join("src/App.vue"), &clean).unwrap();
+        assert_eq!(snapshot_project_diagnostics(&root).unwrap(), []);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+}
+
+#[test]
+fn unfinished_computed_slot_and_model_inputs_preserve_project_semantic_checks() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let child = "<script setup lang=\"ts\">defineProps<{label:unknown}>()</script>";
+    let other = "<script setup lang=\"ts\">const bad: number = 'wrong'</script>";
+    let script = r#"<script setup lang="ts">
+import Child from './Child.vue'
+const key = 'label' as const
+const state = { label: 'ok' }
+defineSlots<{default(p:{label:unknown}):unknown}>()
+</script>
+"#;
+    for vapor in [false, true] {
+        let script = if vapor {
+            script.replace("<script setup ", "<script setup vapor ")
+        } else {
+            script.to_owned()
+        };
+        for (tag, directive) in [("slot", ":"), ("Child", "v-model:")] {
+            for (name, value) in [
+                ("key", "(state.label"),
+                ("key", "state."),
+                ("key", "state.label +"),
+                ("key", "() => {"),
+                ("state.", "state.label"),
+                ("(key", "state.label"),
+            ] {
+                let app = format!(
+                    "{script}<template><{tag} {directive}[{name}]=\"{value}\" /></template>"
+                );
+                let root = create_project_case(
+                    "unfinished-computed-project",
+                    &[
+                        ("tsconfig.json", CONFIG),
+                        ("src/App.vue", &app),
+                        ("src/Child.vue", child),
+                        ("src/Other.vue", other),
+                    ],
+                );
+                let diagnostics = snapshot_project_diagnostics(&root).unwrap();
+                let mut expected: Vec<(
+                    vize_carton::CompactString,
+                    Option<u32>,
+                    vize_carton::CompactString,
+                )> = Vec::new();
+                let (column, error) = match (name, value) {
+                    ("key", "(state.label") => (25, "Expected `)` but found `EOF`"),
+                    ("key", "() => {") => (25, "Expected `}` but found `EOF`"),
+                    ("state.", _) => (19, "Unexpected token"),
+                    ("(key", _) => (19, "Expected `,` or `)` but found `]`"),
+                    _ => (25, "Unexpected token"),
+                };
+                let offset = if tag == "Child" { 8 } else { 0 };
+                expected.push((
+                    "src/App.vue".into(),
+                    None,
+                    format!(
+                        "7:{}:error Error parsing JavaScript expression: {error}",
+                        column + offset
+                    )
+                    .into(),
+                ));
+                if name == "(key" {
+                    expected.push(("src/App.vue".into(), None, format!("7:{}:error Template parse error: Dynamic directive argument is missing its closing `]`; inferred the argument end at the next tag boundary.", 24 + offset).into()));
+                }
+                if name != "key" {
+                    let (code, message) = if tag == "slot" {
+                        (
+                            2741,
+                            "7:12:error Property 'label' is missing in type '{ [x: number]: string; }' but required in type '{ label: unknown; }'.",
+                        )
+                    } else {
+                        (
+                            2345,
+                            "7:12:error Argument of type '{ [x: number]: string; }' is not assignable to parameter of type '{ readonly label: unknown; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { [x: string]: unknown; } & { [x: `data${Capitalize<string>}`]: unknown; [x: `data-${string}`]: unknown; }'.\nProperty 'label' is missing in type '{ [x: number]: string; }' but required in type '{ readonly label: unknown; }'.",
+                        )
+                    };
+                    expected.push(("src/App.vue".into(), Some(code), message.into()));
+                }
+                expected.push((
+                    "src/Other.vue".into(),
+                    Some(2322),
+                    "1:31:error Type 'string' is not assignable to type 'number'.".into(),
+                ));
+                assert_eq!(
+                    diagnostics, expected,
+                    "{tag} [{name}]={value}, vapor={vapor}"
+                );
+                std::fs::write(
+                    root.join("src/App.vue"),
+                    format!(
+                        "{script}<template><{tag} {directive}[key]=\"state.label\" /></template>"
+                    ),
+                )
+                .unwrap();
+                std::fs::write(root.join("src/Other.vue"), other.replace("'wrong'", "1")).unwrap();
+                assert_eq!(
+                    snapshot_project_diagnostics(&root).unwrap(),
+                    [],
+                    "{tag} [{name}]={value}, vapor={vapor}"
+                );
+                std::fs::remove_dir_all(root).unwrap();
+            }
+        }
+    }
+}

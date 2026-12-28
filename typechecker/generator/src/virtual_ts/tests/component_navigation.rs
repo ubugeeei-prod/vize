@@ -276,3 +276,55 @@ fn dynamic_prop_name_and_trimmed_value_keep_exact_authored_ranges() {
         }
     }
 }
+
+#[test]
+fn computed_slot_value_mapping_owns_the_authored_value_not_the_key() {
+    use crate::virtual_ts::mapping::map_generated_range_to_source;
+    let script = "const state = { label: 'ok' }";
+    for template in [
+        "<slot :[state.missing]=\"state.missin&#103;\" />",
+        "<slot v-bind:[state.missing]='state.missin&#103;' />",
+    ] {
+        let output = generate(script, template, true);
+        let marker = "[state.missing]: state.missing";
+        let start = output.code.find(marker).expect("computed slot payload");
+        for (generated, authored) in [
+            (start + 1, template.find("state.missing").unwrap()),
+            (
+                start + "[state.missing]: ".len(),
+                template.find("state.missin&#103;").unwrap(),
+            ),
+        ] {
+            assert_eq!(
+                map_generated_range_to_source(
+                    output.mapping.spans(),
+                    generated + 1,
+                    generated + "state".len()
+                ),
+                Some((authored + 1, authored + "state".len())),
+                "{template}",
+            );
+        }
+        assert_eq!(output.code.matches(marker).count(), 1);
+    }
+}
+
+#[test]
+fn computed_slot_incomplete_value_keeps_standalone_recovery() {
+    let script = "const key = 'label' as const; const state = { label: 'ok' }; defineSlots<{default(props:{label:()=>void}):unknown}>()";
+    let template = "<slot :[key]=\"() => {\" /><slot :[key]=\"state.missing\" />";
+    let output = generate(script, template, true);
+    assert_eq!(
+        output
+            .code
+            .lines()
+            .map(str::trim)
+            .filter(|line| line.split_once(": ").map(|(key, _)| key) == Some("[key]"))
+            .collect::<Vec<_>>(),
+        ["[key]: undefined as any,", "[key]: state.missing,"],
+    );
+    let allocator = oxc_allocator::Allocator::default();
+    let parsed =
+        oxc_parser::Parser::new(&allocator, &output.code, oxc_span::SourceType::ts()).parse();
+    assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
+}

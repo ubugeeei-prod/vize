@@ -74,21 +74,60 @@ pub(crate) fn append_computed_prop_entry(
     let Some(value) = prop.value.as_deref() else {
         return;
     };
+    let source = (!source_context.is_inference_only())
+        .then(|| model_value_range(source_context, prop))
+        .flatten();
+    append_mapped_computed_prop_entry(
+        ts,
+        mappings,
+        scope_id,
+        prop,
+        (template_binding_access, source_context),
+        (value.trim(), source),
+        expr_indent,
+    );
+}
+
+/// Slot values carry the parser's actual authored value span; an incomplete
+/// editor expression stays with the standalone repair owner.
+pub(crate) fn append_mapped_computed_prop_entry(
+    ts: &mut crate::virtual_ts::TextBuf,
+    mappings: &mut Vec<VizeMapping>,
+    scope_id: ScopeId,
+    prop: &PassedProp,
+    (template_binding_access, source_context): (&TemplateBindingAccess, ComponentPropSource<'_>),
+    (trimmed, value_source): (&str, Option<std::ops::Range<usize>>),
+    expr_indent: &str,
+) {
+    use crate::virtual_ts::expressions::needs_expression_repair;
+    // A malformed authored expression must not poison the generated program.
+    // Its standalone statement owns the existing editor repair and diagnostics.
+    let name = prop.name.trim();
+    let repair_name = needs_expression_repair(name);
+    let (trimmed, value_source) = if needs_expression_repair(trimmed) {
+        ("undefined as any", None)
+    } else {
+        (trimmed, value_source)
+    };
     append!(*ts, "{expr_indent}  ");
     let bracket_start = ts.len();
     ts.push('[');
-    let name_source = (!source_context.is_inference_only())
+    let name_source = (!repair_name && !source_context.is_inference_only())
         .then(|| name_source_range(source_context, prop))
         .flatten();
     let (name_range, mut sub_spans) = append_spread_value(
         ts,
-        prop.name.as_str().trim(),
+        if repair_name {
+            "undefined as any"
+        } else {
+            name
+        },
         name_source.clone(),
         template_binding_access,
         source_context.scopes,
         scope_id,
     );
-    if crate::virtual_ts::expressions::prop_sources::ends_in_line_comment(prop.name.trim()) {
+    if !repair_name && crate::virtual_ts::expressions::prop_sources::ends_in_line_comment(name) {
         ts.push('\n');
     }
     let bracket_end = ts.len();
@@ -115,10 +154,6 @@ pub(crate) fn append_computed_prop_entry(
         });
     }
     ts.push_str(": ");
-    let trimmed = value.trim();
-    let value_source = (!source_context.is_inference_only())
-        .then(|| model_value_range(source_context, prop))
-        .flatten();
     let before = mappings.len();
     append_mapped(
         ts,

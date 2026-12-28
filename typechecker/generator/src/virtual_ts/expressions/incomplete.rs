@@ -78,10 +78,16 @@ impl<'a> IsolatedExpression<'a> {
 
 pub(crate) fn isolate_incomplete_expression(source: &str) -> IsolatedExpression<'_> {
     let trimmed = source.trim();
-    if trimmed.is_empty() || !looks_incomplete(trimmed) || expression_parses(trimmed) {
+    if !needs_expression_repair(trimmed) {
         return IsolatedExpression::Borrowed(source);
     }
     repaired_expression(source)
+}
+
+/// True only for the editor expression shapes the standalone emitter repairs.
+pub(crate) fn needs_expression_repair(source: &str) -> bool {
+    let trimmed = source.trim();
+    !trimmed.is_empty() && looks_incomplete(trimmed) && !expression_parses(trimmed)
 }
 
 /// [`isolate_incomplete_expression`] for a value written as a statement,

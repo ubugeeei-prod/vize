@@ -4,8 +4,8 @@ use super::SlotOutlet;
 use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 use crate::virtual_ts::{
     expressions::{
-        ComponentPropSource, append_computed_prop_entry, append_prop_value, append_spread_value,
-        generated_prop_span, prop_name_source_range, prop_value_source_range,
+        ComponentPropSource, append_mapped_computed_prop_entry, append_prop_value,
+        append_spread_value, generated_prop_span, prop_name_source_range, prop_value_source_range,
     },
     helpers::to_camel_case,
     types::{VizeMapping, VizeSubSpan},
@@ -64,9 +64,18 @@ pub(super) fn append_slot_outlet_literal(
         match entry {
             SlotOutletLiteralEntry::Prop(prop) => {
                 if prop.name_is_dynamic {
-                    append_computed_prop_entry(
+                    let Some(value) = prop.value.as_deref() else { continue; };
+                    let Some(plan) = outlet.computed_values.get(&prop.start) else { continue; };
+                    let value = if plan.repair {
+                        // Keep this key present, but let the existing standalone
+                        // emitter repair and map the unfinished authored value.
+                        ("undefined as any", None)
+                    } else {
+                        (value.trim(), plan.mapped_range(source_context.offset))
+                    };
+                    append_mapped_computed_prop_entry(
                         ts, mappings, ScopeId::new(outlet.scope_id), prop,
-                        template_binding_access, source_context, expr_indent,
+                        (template_binding_access, source_context), value, expr_indent,
                     );
                     continue;
                 }
