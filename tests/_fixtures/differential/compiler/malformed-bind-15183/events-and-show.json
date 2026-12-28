@@ -1,0 +1,324 @@
+{
+  "version": "3.5.35",
+  "cases": [
+    {
+      "source": "<div v-on></div>",
+      "dom": [
+        {
+          "code": 35,
+          "start": 5,
+          "end": 9,
+          "message": "v-on is missing expression."
+        }
+      ],
+      "ssr": []
+    },
+    {
+      "source": "<div v-on.stop></div>",
+      "dom": [
+        {
+          "code": 35,
+          "start": 5,
+          "end": 14,
+          "message": "v-on is missing expression."
+        }
+      ],
+      "ssr": []
+    },
+    {
+      "source": "<button @click></button>",
+      "dom": [
+        {
+          "code": 35,
+          "start": 8,
+          "end": 14,
+          "message": "v-on is missing expression."
+        }
+      ],
+      "ssr": []
+    },
+    {
+      "source": "<button v-on:click></button>",
+      "dom": [
+        {
+          "code": 35,
+          "start": 8,
+          "end": 18,
+          "message": "v-on is missing expression."
+        }
+      ],
+      "ssr": []
+    },
+    {
+      "source": "<button @[evt]></button>",
+      "dom": [
+        {
+          "code": 35,
+          "start": 8,
+          "end": 14,
+          "message": "v-on is missing expression."
+        }
+      ],
+      "ssr": []
+    },
+    {
+      "source": "<button @click.stop></button>",
+      "dom": [],
+      "ssr": []
+    },
+    {
+      "source": "<button v-on:click.prevent></button>",
+      "dom": [],
+      "ssr": []
+    },
+    {
+      "source": "<button @click=\"\"></button>",
+      "dom": [],
+      "ssr": []
+    },
+    {
+      "source": "<button @click=\"   \"></button>",
+      "dom": [],
+      "ssr": []
+    },
+    {
+      "source": "<button @click=\"run\"></button>",
+      "dom": [],
+      "ssr": []
+    },
+    {
+      "source": "<div v-on=\"\"></div>",
+      "dom": [],
+      "ssr": []
+    },
+    {
+      "source": "<div v-on=\"handlers\"></div>",
+      "dom": [],
+      "ssr": []
+    },
+    {
+      "source": "<Child @click />",
+      "dom": [
+        {
+          "code": 35,
+          "start": 7,
+          "end": 13,
+          "message": "v-on is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 35,
+          "start": 7,
+          "end": 13,
+          "message": "v-on is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<Child @update:focused />",
+      "dom": [
+        {
+          "code": 35,
+          "start": 7,
+          "end": 22,
+          "message": "v-on is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 35,
+          "start": 7,
+          "end": 22,
+          "message": "v-on is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<Child v-on />",
+      "dom": [
+        {
+          "code": 35,
+          "start": 7,
+          "end": 11,
+          "message": "v-on is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 35,
+          "start": 7,
+          "end": 11,
+          "message": "v-on is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<Child @click=\"\" />",
+      "dom": [],
+      "ssr": []
+    },
+    {
+      "source": "<Child @click.stop />",
+      "dom": [],
+      "ssr": []
+    },
+    {
+      "source": "<slot @click />",
+      "dom": [
+        {
+          "code": 35,
+          "start": 6,
+          "end": 12,
+          "message": "v-on is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 35,
+          "start": 6,
+          "end": 12,
+          "message": "v-on is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<component :is=\"C\" @click />",
+      "dom": [
+        {
+          "code": 35,
+          "start": 19,
+          "end": 25,
+          "message": "v-on is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 35,
+          "start": 19,
+          "end": 25,
+          "message": "v-on is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<div v-show></div>",
+      "dom": [
+        {
+          "code": 62,
+          "start": 5,
+          "end": 11,
+          "message": "v-show is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 62,
+          "start": null,
+          "end": null,
+          "message": "v-show is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<Child v-show />",
+      "dom": [
+        {
+          "code": 62,
+          "start": 7,
+          "end": 13,
+          "message": "v-show is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 62,
+          "start": null,
+          "end": null,
+          "message": "v-show is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<div v-show=\"\"></div>",
+      "dom": [],
+      "ssr": []
+    },
+    {
+      "source": "<div v-show=\"ok\"></div>",
+      "dom": [],
+      "ssr": []
+    },
+    {
+      "source": "<template v-if=\"ok\" @click v-show><div></div></template>",
+      "dom": [],
+      "ssr": []
+    },
+    {
+      "source": "<Transition @click v-show><span></span></Transition>",
+      "dom": [
+        {
+          "code": 35,
+          "start": 12,
+          "end": 18,
+          "message": "v-on is missing expression."
+        },
+        {
+          "code": 62,
+          "start": 19,
+          "end": 25,
+          "message": "v-show is missing expression."
+        }
+      ],
+      "ssr": []
+    },
+    {
+      "source": "<div v-pre @click v-show></div>",
+      "dom": [],
+      "ssr": []
+    },
+    {
+      "source": "<div v-on @click v-show></div>",
+      "dom": [
+        {
+          "code": 35,
+          "start": 5,
+          "end": 9,
+          "message": "v-on is missing expression."
+        },
+        {
+          "code": 35,
+          "start": 10,
+          "end": 16,
+          "message": "v-on is missing expression."
+        },
+        {
+          "code": 62,
+          "start": 17,
+          "end": 23,
+          "message": "v-show is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 62,
+          "start": null,
+          "end": null,
+          "message": "v-show is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<button\n  @click></button>",
+      "dom": [
+        {
+          "code": 35,
+          "start": 10,
+          "end": 16,
+          "message": "v-on is missing expression."
+        }
+      ],
+      "ssr": []
+    }
+  ]
+}

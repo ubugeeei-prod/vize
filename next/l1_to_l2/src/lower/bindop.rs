@@ -205,6 +205,13 @@ pub(crate) fn lower_on<'a>(
     directive: &Directive<'a>,
 ) -> BindingOp<'a> {
     let span = attr_span(cx, attr);
+    if attr.value.is_none()
+        && !cx.caps.attr_value_interpolation
+        && !cx.caps.scoped_slot_attrs
+        && (directive.arg.is_none() || directive.modifiers.is_empty())
+    {
+        cx.error(span, String::from("v-on is missing expression."));
+    }
     let node = cx.mint_op();
     let name = lower_name(cx, directive.arg);
     let mut modifiers: Vec<'a, &'a str> = Vec::new_in(&cx.allocator);

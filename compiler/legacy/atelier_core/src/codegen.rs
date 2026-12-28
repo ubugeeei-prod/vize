@@ -66,4 +66,4 @@ pub use entry::{
 };
 #[cfg(feature = "legacy")]
 pub use helpers::filter_identifier;
-pub(crate) use helpers::{escape_js_string, is_valid_js_identifier};
+pub(crate) use helpers::{escape_js_string, is_builtin_component, is_valid_js_identifier};

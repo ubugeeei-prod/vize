@@ -8,7 +8,7 @@ use crate::{
     errors::ErrorCode,
 };
 
-pub(super) fn validate_bind_values(ctx: &mut TransformContext<'_>, el: &ElementNode<'_>) {
+pub(super) fn validate_directive_values(ctx: &mut TransformContext<'_>, el: &ElementNode<'_>) {
     if matches!(
         ctx.options.dialect,
         VueVersion::V0_10 | VueVersion::V0_11 | VueVersion::V1
@@ -19,7 +19,33 @@ pub(super) fn validate_bind_values(ctx: &mut TransformContext<'_>, el: &ElementN
         let PropNode::Directive(dir) = prop else {
             continue;
         };
-        validate_bind_value(ctx, el, dir);
+        match dir.name {
+            "bind" => validate_bind_value(ctx, el, dir),
+            "on" | "show"
+                if dir.raw_name.is_some()
+                    && dir.exp.is_none()
+                    && el.tag_type != ElementType::Template
+                    && ctx.options.dialect.uses_vue3_behavior() =>
+            {
+                // SSR skips DOM listeners and handles built-ins without the
+                // ordinary component props transform. Slots still pass props.
+                if ctx.options.ssr && crate::codegen::is_builtin_component(el.tag).is_some() {
+                    continue;
+                }
+                let code = if dir.name == "show" {
+                    ErrorCode::VShowNoExpression
+                } else if (dir.arg.is_none() || dir.modifiers.is_empty())
+                    && (!ctx.options.ssr
+                        || matches!(el.tag_type, ElementType::Component | ElementType::Slot))
+                {
+                    ErrorCode::VOnNoExpression
+                } else {
+                    continue;
+                };
+                ctx.on_error(code, Some(dir.loc.clone()));
+            }
+            _ => {}
+        }
     }
 }
 
