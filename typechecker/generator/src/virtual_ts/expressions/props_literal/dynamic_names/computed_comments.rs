@@ -1,7 +1,7 @@
 //! Keep authored compiler directives from crossing a contextual property boundary.
 use std::borrow::Cow;
 
-pub(super) fn mask_suppression_directives(expression: &str, retain_leading: bool) -> Cow<'_, str> {
+pub(super) fn mask_suppression_directives(expression: &str, retain_authored: bool) -> Cow<'_, str> {
     if !expression.contains("@ts-") {
         return Cow::Borrowed(expression);
     }
@@ -10,10 +10,12 @@ pub(super) fn mask_suppression_directives(expression: &str, retain_leading: bool
     // literals, and the newline keeps the synthetic suffix outside comments.
     const PREFIX: &str = "void (";
     let wrapped = vize_carton::cstr!("{PREFIX}{expression}\n);");
-    let parsed =
-        oxc_parser::Parser::new(&allocator, wrapped.as_str(), oxc_span::SourceType::ts()).parse();
+    let parsed = oxc_parser::Parser::new(&allocator, wrapped.as_str(), oxc_span::SourceType::ts())
+        .with_config(oxc_parser::config::TokensParserConfig)
+        .parse();
     let mut masked = None;
     let mut leading_end = Some(0usize);
+    let mut retains_authored_comments = false;
     for comment in &parsed.program.comments {
         let span = comment.content_span();
         let Some(start) = (span.start as usize).checked_sub(PREFIX.len()) else {
@@ -33,11 +35,27 @@ pub(super) fn mask_suppression_directives(expression: &str, retain_leading: bool
                 .is_some_and(|gap| gap.trim().is_empty())
         });
         leading_end = is_leading.then_some(comment_end);
+        let is_suppression = ["@ts-ignore", "@ts-expect-error"]
+            .into_iter()
+            .any(|token| content.trim_start().starts_with(token));
+        // The existing expression owner retains the whole comment stream
+        // only when a leading suppression opts into that behavior.
+        retains_authored_comments |= retain_authored && is_leading && is_suppression;
+        // Require a real token on a later authored line, never the synthetic
+        // expression wrapper or the next contextual property. In particular,
+        // a terminal directive cannot apply to a line outside this binding.
         let has_following_code = expression.get(comment_end..).is_some_and(|tail| {
-            !vize_semantic::drawer::strip_js_comments(tail)
-                .trim()
-                .is_empty()
-                && tail.contains(['\n', '\r', '\u{2028}', '\u{2029}'])
+            let Some(newline) = tail.find(['\n', '\r', '\u{2028}', '\u{2029}']) else {
+                return false;
+            };
+            let after = PREFIX.len() + comment_end + newline;
+            let next = parsed
+                .tokens
+                .partition_point(|token| (token.start() as usize) <= after);
+            parsed.tokens.get(next).is_some_and(|token| {
+                token.start() < token.end()
+                    && (token.end() as usize) <= PREFIX.len() + expression.len()
+            })
         });
         // Mask actual directive tokens only. Retain all comment delimiters,
         // line breaks, non-ASCII and unrelated trivia, with identical bytes.
@@ -51,12 +69,11 @@ pub(super) fn mask_suppression_directives(expression: &str, retain_leading: bool
             else {
                 continue;
             };
-            // A genuine leading suppression remains on its authored line
-            // with a following executable line in the same binding. Retain
-            // it only for the diagnostic-owning copy; file directives and
-            // later/trailing directives cannot affect another property.
-            if retain_leading
-                && is_leading
+            // Preserve binding-local suppressions in the diagnostic owner
+            // with the same leading opt-in used by the standalone emitter.
+            // Inference-only copies, file directives and escaping terminal
+            // directives are always masked.
+            if retains_authored_comments
                 && has_following_code
                 && matches!(token, "@ts-ignore" | "@ts-expect-error")
                 && content.trim_start().starts_with(token)
@@ -76,6 +93,31 @@ pub(super) fn mask_suppression_directives(expression: &str, retain_leading: bool
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn retains_only_contained_suppressions_after_leading_opt_in() {
+        let value = "/* @ts-ignore */\n() => {\n // @ts-ignore\n return missing\n}";
+        assert_eq!(mask_suppression_directives(value, true).as_ref(), value);
+        let masked = "/*            */\n() => {\n //           \n return missing\n}";
+        assert_eq!(mask_suppression_directives(value, false).as_ref(), masked);
+        let source = "() => {\n // @ts-ignore\n return missing\n}";
+        let expected = "() => {\n //           \n return missing\n}";
+        assert_eq!(mask_suppression_directives(source, true).as_ref(), expected);
+        let terminal =
+            "/* @ts-ignore */\n() => {\n // @ts-expect-error\n return missing\n} /* @ts-ignore */";
+        let expected =
+            "/* @ts-ignore */\n() => {\n // @ts-expect-error\n return missing\n} /*            */";
+        assert_eq!(
+            mask_suppression_directives(terminal, true).as_ref(),
+            expected
+        );
+        let terminal = "/* @ts-ignore */\nstate.label /* @ts-ignore */\n";
+        let expected = "/* @ts-ignore */\nstate.label /*            */\n";
+        assert_eq!(
+            mask_suppression_directives(terminal, true).as_ref(),
+            expected
+        );
+    }
+
     #[test]
     fn masks_only_parser_proven_comment_tokens_and_retains_byte_geometry() {
         for (source, expected) in [

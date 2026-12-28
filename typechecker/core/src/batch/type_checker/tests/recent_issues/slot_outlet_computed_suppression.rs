@@ -205,3 +205,85 @@ import Child from './Child.vue'
         std::fs::remove_dir_all(root).unwrap();
     }
 }
+
+#[test]
+fn computed_leading_opt_in_keeps_callback_local_suppressions() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let other = "<script setup lang=\"ts\">const bad:number = 'wrong'</script>";
+    let app = r#"<script setup lang="ts">
+const key = 'label' as const
+const state = {label:'ok'}
+</script>
+<template>
+  <slot :[key]="/* @ts-ignore */
+() => {
+  // @ts-ignore
+  return state.missing
+}" :count="state.missing" />
+  <slot :[key]="/* @ts-ignore */
+() => {
+  // @ts-expect-error
+  return state.missing
+} /* @ts-ignore */" :count="state.missing" />
+  <slot :[key]="/* @ts-ignore */
+() => {
+  // @ts-expect-error
+  return state.label
+}" :count="state.label" />
+  <slot :[key]="() => {
+  // @ts-ignore
+  return state.missing
+}" :count="state.label" />
+</template>"#;
+    for vapor in [false, true] {
+        let app = if vapor {
+            app.replace("<script setup ", "<script setup vapor ")
+        } else {
+            app.to_owned()
+        };
+        let root = create_project_case(
+            "computed-local-suppression",
+            &[
+                ("tsconfig.json", CONFIG),
+                ("src/App.vue", &app),
+                ("src/Other.vue", other),
+            ],
+        );
+        assert_eq!(
+            snapshot_project_diagnostics(&root).unwrap(),
+            [
+                (
+                    "src/App.vue".into(),
+                    Some(2339),
+                    "10:18:error Property 'missing' does not exist on type '{ label: string; }'."
+                        .into()
+                ),
+                (
+                    "src/App.vue".into(),
+                    Some(2339),
+                    "15:35:error Property 'missing' does not exist on type '{ label: string; }'."
+                        .into()
+                ),
+                (
+                    "src/App.vue".into(),
+                    Some(2339),
+                    "23:16:error Property 'missing' does not exist on type '{ label: string; }'."
+                        .into()
+                ),
+                (
+                    "src/App.vue".into(),
+                    Some(2578),
+                    "18:3:error Unused '@ts-expect-error' directive.".into()
+                ),
+                (
+                    "src/Other.vue".into(),
+                    Some(2322),
+                    "1:31:error Type 'string' is not assignable to type 'number'.".into()
+                ),
+            ]
+        );
+        std::fs::remove_dir_all(root).unwrap();
+    }
+}
