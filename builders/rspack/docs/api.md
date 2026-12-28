@@ -100,7 +100,9 @@ production. `filename` and `scopeId` are derived internally.
 
 The SFC loader resolves package and alias requests in `<script src>` and
 `<template src>` through Rspack. Relative paths are read next to the SFC.
-The resolved files are tracked as build dependencies.
+The resolved files are tracked as build dependencies. Relative ES module
+imports in an external script and static asset URLs in an external template
+resolve from the block's own directory.
 
 The SFC loader passes native source maps to Rspack after accounting for generated
 imports, export rewrites, component metadata, and template asset replacements.

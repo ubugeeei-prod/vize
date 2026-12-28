@@ -68,6 +68,7 @@ async function build(
     resolveLoader: { alias: packageLoaderAliases },
     module: {
       rules: [
+        { test: /\.svg$/, type: "asset/source" },
         {
           test: /\.vue$/,
           loader: "@vizejs/rspack-plugin/loader",
@@ -209,7 +210,45 @@ void test("script and template src use Rspack aliases and package exports", asyn
     column: offset - prefix.lastIndexOf("\n") - 1,
   });
   assert.ok(original.source?.endsWith("/blocks/script.js"));
+  assert.equal(original.line, 1);
   assert.equal(original.column, script.indexOf("name:"));
+  assert.ok(map.sourcesContent?.includes(script));
+});
+
+void test("src blocks resolve imports and template assets beside their own files", async (t) => {
+  const script = `// 🚀
+import message from "./value.js";
+export default { name: "NestedBlock", data() { return { message, literal: "./value.js" }; } };`;
+  const { component, dependencies, root, code, map } = await build(t, {
+    files: {
+      "App.vue": '<script src="@blocks/script.js" /><template src="block-kit/view" />',
+      "blocks/script.js": script,
+      "blocks/value.js": 'export default "script sibling";',
+      "value.js": 'export default "wrong script";',
+      "node_modules/block-kit/package.json": JSON.stringify({
+        exports: { "./view": { import: "./view.html" } },
+      }),
+      "node_modules/block-kit/view.html":
+        '<div>{{ message }} {{ literal }}<img src="./icon.svg"></div>',
+      "node_modules/block-kit/icon.svg": "template-sibling",
+      "icon.svg": "wrong-asset",
+    },
+  });
+  const html = await renderToString(createSSRApp(component));
+  assert.match(html, /script sibling \.\/value\.js/);
+  assert.match(html, /src="template-sibling"/);
+  assert.ok(dependencies.has(path.join(root, "blocks/value.js")));
+  assert.ok(dependencies.has(path.join(root, "node_modules/block-kit/icon.svg")));
+  const offset = code.indexOf('name: "NestedBlock"');
+  assert.notEqual(offset, -1);
+  const prefix = code.slice(0, offset);
+  const original = originalPositionFor(new TraceMap(JSON.stringify(map)), {
+    line: prefix.split("\n").length,
+    column: offset - prefix.lastIndexOf("\n") - 1,
+  });
+  assert.ok(original.source?.endsWith("/blocks/script.js"));
+  assert.equal(original.line, 3);
+  assert.equal(original.column, "export default { ".length);
   assert.ok(map.sourcesContent?.includes(script));
 });
 
