@@ -358,19 +358,24 @@ const wrapped = readonly(ref('value'));
 const shallow = freeze(ref('value'));
 const plain = readonly({ text: 'value' });"#;
     let template = "<input :value=\"wrapped\" /> {{ shallow }} {{ plain.text }}";
-    for code in [
-        generate_template_code(script, template, true),
-        generate_template_code(script, template, false),
+    for (hoist, unwrap, narrowed) in [
+        (
+            true,
+            "__vize_shared.$TemplateRefUnwrap",
+            "__vize_shared.$TemplateRefUnwrapNarrowed",
+        ),
+        (false, "__U", "__UN"),
     ] {
-        for name in ["wrapped", "shallow", "plain"] {
-            assert!(
-                code.contains(&format!("type __R_{name} = typeof {name};")),
-                "{code}"
-            );
-            assert!(
-                code.contains(&format!("<__R_{name}> = (void 0) as any;")),
-                "{code}"
-            );
+        let code = generate_template_code(script, template, hoist);
+        for (name, helper) in [
+            ("wrapped", unwrap),
+            ("shallow", unwrap),
+            ("plain", narrowed),
+        ] {
+            let capture = format!("  type __R_{name} = typeof {name};");
+            let shadow = format!("    var {name}: {helper}<__R_{name}> = (void 0) as any;");
+            assert_eq!(exact_line_count(&code, &capture), 1, "{code}");
+            assert_eq!(exact_line_count(&code, &shadow), 1, "{code}");
         }
     }
 }

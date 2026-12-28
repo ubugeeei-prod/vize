@@ -330,6 +330,9 @@ fn legacy_readonly_objects_do_not_adopt_vue3_ref_shadows() {
         "{{ wrapped.value }} {{ shallow.value }}",
         &VirtualTsOptions::default(),
     );
-    assert!(!code.contains("type __R_wrapped"), "{code}");
-    assert!(!code.contains("type __R_shallow"), "{code}");
+    let captures: Vec<_> = code
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("type __R_"))
+        .collect();
+    assert_eq!(captures, Vec::<&str>::new(), "{code}");
 }
