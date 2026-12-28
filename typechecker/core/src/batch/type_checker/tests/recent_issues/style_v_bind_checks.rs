@@ -87,3 +87,71 @@ fn style_v_bind_arguments_are_checked_in_the_template_scope() {
         }
     }
 }
+
+/// CSS block comments are expression trivia, not TypeScript suppression directives.
+#[test]
+fn style_v_bind_block_comments_keep_diagnostic_ownership() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let authored = include_str!(
+        "../../../../../../../tests/_fixtures/differential/typechecker/style-v-bind-block-comments/App.vue.txt"
+    );
+    let mut expected = [
+        (7, 38),
+        (8, 24),
+        (9, 24),
+        (10, 32),
+        (11, 32),
+        (12, 35),
+        (20, 24),
+        (21, 41),
+        (22, 24),
+        (23, 24),
+        (25, 24),
+    ]
+    .map(|(line, column)| {
+        (
+            "src/App.vue".into(),
+            Some(2339),
+            cstr!(
+                "{}:{}:error Property 'missing' does not exist on type '{{ color: string; }}'.",
+                line,
+                column
+            ),
+        )
+    });
+    expected.sort();
+    for vapor in [false, true] {
+        for newline in ["\n", "\r\n"] {
+            let app = if vapor {
+                authored.replace("<script setup ", "<script setup vapor ")
+            } else {
+                authored.to_owned()
+            }
+            .replace('\n', newline);
+            let repaired = app.replace("theme.missing", "theme.color");
+            let root = create_project_case(
+                "style-v-bind-block-comments",
+                &[
+                    (
+                        "tsconfig.json",
+                        include_str!(
+                            "../../../../../../../tests/_fixtures/differential/typechecker/style-v-bind-block-comments/tsconfig.json.txt"
+                        ),
+                    ),
+                    ("src/App.vue", repaired.as_str()),
+                ],
+            );
+            assert_eq!(super::snapshot_project_diagnostics(&root).unwrap(), []);
+            std::fs::write(root.join("src/App.vue"), &app).unwrap();
+            assert_eq!(
+                super::snapshot_project_diagnostics(&root).unwrap(),
+                expected
+            );
+            std::fs::write(root.join("src/App.vue"), &repaired).unwrap();
+            assert_eq!(super::snapshot_project_diagnostics(&root).unwrap(), []);
+            std::fs::remove_dir_all(root).unwrap();
+        }
+    }
+}

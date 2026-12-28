@@ -1,0 +1,27 @@
+<script setup lang="ts">
+const theme = { color: 'red' }
+</script>
+<template><div class="card" /></template>
+<style scoped>
+.card {
+  color: v-bind('/* leading */ theme.missing');
+  color: v-bind('theme.missing /* trailing */');
+  color: v-bind('theme.missing + "/* literal */"');
+  color: v-bind('/* 雪 */ theme.missing');
+  color: v-bind('/* a */ theme.missing');
+  color: v-bind('/* note */ theme.missing');
+  color: v-bind('theme.color /* valid */');
+}
+</style>
+
+<style>
+.other {
+  color: v-bind('theme.color');
+  color: v-bind('theme.missing /* @ts-ignore */');
+  color: v-bind('/* @ts-ignore */ theme.missing');
+  color: v-bind('theme.missing /* @ts-expect-error */');
+  color: v-bind('theme.missing');
+  color: v-bind('theme.color + "/* @ts-ignore */"');
+  color: v-bind('theme.missing + "/* @ts-ignore */"');
+}
+</style>
