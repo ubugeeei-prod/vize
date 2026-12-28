@@ -5,6 +5,7 @@ compiler/legacy/atelier_core/src/codegen/tests.rs	@click.capture
 compiler/legacy/atelier_core/tests/davinci_l2_transform_vue2.rs	@click.native
 compiler/legacy/atelier_core/tests/davinci_l2_transform_vue2.rs	@keyup.13
 compiler/legacy/atelier_core/tests/l2_support/battery.rs	@click.stop.prevent
+compiler/legacy/atelier_core/tests/l2_support/battery.rs	@press.stop
 compiler/legacy/atelier_core/tests/legacy_event_modifiers.rs	@keyup.13
 compiler/legacy/atelier_core/tests/legacy_event_modifiers.rs	@keyup.enter
 compiler/legacy/atelier_core/tests/legacy_event_modifiers.rs	@keyup.{code}
