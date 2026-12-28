@@ -131,6 +131,8 @@ export default defineComponent({data(){return {count:1}}})
 <template>
   <p>{{[missing,(missing=0),(0 as missing)]}}</p>
   <p v-for="value in [missing &amp;&amp; missing]">{{value}}</p>
+  <p v-for="value in [miss\u0069ng, miss\u0069ng]">{{value}}</p>
+  <p v-for="value in [missing, missing.]">{{value}}</p>
 </template>"#,
             ),
         ],
@@ -142,5 +144,9 @@ export default defineComponent({data(){return {count:1}}})
         .filter(|(_, code, _)| *code == Some(2339))
         .map(|(_, _, text)| text.split_once(":error ").unwrap().0)
         .collect::<Vec<_>>();
-    assert_eq!(positions, ["6:9", "6:18", "7:23"], "{diagnostics:?}");
+    assert_eq!(
+        positions,
+        ["6:9", "6:18", "7:23", "8:23", "8:37", "9:23"],
+        "{diagnostics:?}"
+    );
 }

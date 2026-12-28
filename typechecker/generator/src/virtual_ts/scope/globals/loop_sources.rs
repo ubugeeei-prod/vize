@@ -5,6 +5,7 @@
 //! Canon needs each authored read to own a separate diagnostic and mapping.
 
 use vize_carton::FxHashSet;
+use vize_semantic::drawer::extract_identifier_refs_with_witness;
 use vize_semantic::{Croquis, ScopeData, UndefinedRef, analyzer::extract_identifier_refs_oxc};
 
 pub(super) fn authored_references(
@@ -45,9 +46,12 @@ pub(super) fn authored_references(
             .collect();
         let reads = extract_identifier_refs_oxc(source);
         // A refused or partial parse must preserve the original diagnostics.
-        if unresolved
-            .iter()
-            .any(|name| !reads.iter().any(|read| read.name.as_str() == *name))
+        // Escaped identifiers have decoded names. Their widths are
+        // recovered at emission after the complete parse succeeds.
+        if extract_identifier_refs_with_witness(source).is_none()
+            || unresolved
+                .iter()
+                .any(|name| !reads.iter().any(|read| read.name.as_str() == *name))
         {
             result.extend(
                 references

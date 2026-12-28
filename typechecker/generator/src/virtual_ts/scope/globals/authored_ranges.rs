@@ -44,3 +44,62 @@ pub(super) fn contains(spans: &[Range<usize>], offset: usize) -> bool {
         .get(spans.partition_point(|span| span.end <= offset))
         .is_some_and(|span| span.contains(&offset))
 }
+
+/// Same-name shorthand (`:aria-labelledby`) stores the camelized binding while
+/// the authored token is longer. A prefix range overlaps the attribute and is
+/// dropped, so the instance read is reported in unmapped virtual code.
+pub(super) fn authored_binding_len(template: Option<&str>, offset: u32, name: &str) -> usize {
+    let Some(rest) = template.and_then(|source| source.get(offset as usize..)) else {
+        return name.len();
+    };
+    if rest.starts_with(name) {
+        return name.len();
+    }
+    if let Some(width) = escaped_binding_len(rest, name) {
+        return width;
+    }
+    let token_len = rest
+        .find(|ch: char| !ch.is_ascii_alphanumeric() && ch != '-' && ch != '_')
+        .unwrap_or(rest.len());
+    let token = rest.get(..token_len).unwrap_or("");
+    if crate::virtual_ts::helpers::to_camel_case(token).as_str() == name {
+        token_len
+    } else {
+        name.len()
+    }
+}
+
+/// Walk only the identifier already resolved by the expression parser.
+fn escaped_binding_len(source: &str, name: &str) -> Option<usize> {
+    let mut rest = source;
+    for expected in name.chars() {
+        if let Some(after) = rest.strip_prefix(expected) {
+            rest = after;
+            continue;
+        }
+        let escape = rest.strip_prefix("\\u")?;
+        let (digits, after) = if let Some(braced) = escape.strip_prefix('{') {
+            braced.split_once('}')?
+        } else {
+            escape.split_at_checked(4)?
+        };
+        if u32::from_str_radix(digits, 16).ok()? != u32::from(expected) {
+            return None;
+        }
+        rest = after;
+    }
+    Some(source.len() - rest.len())
+}
+
+#[cfg(test)]
+mod escaped_binding_tests {
+    #[test]
+    fn width_uses_the_full_authored_identifier() {
+        for token in [r"miss\u0069ng", r"miss\u{69}ng", r"\u006dissing"] {
+            assert_eq!(
+                super::authored_binding_len(Some(token), 0, "missing"),
+                token.len()
+            );
+        }
+    }
+}
