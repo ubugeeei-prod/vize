@@ -8,7 +8,7 @@ use super::super::types::VizeMapping;
 use super::binding_mapping::BindingSource;
 use super::component_ref_callbacks::generate_component_ref_callback_statement;
 use super::directive_values::{DirectiveValueProjection, generate_directive_value_statement};
-use super::native_props::generate_native_prop_statement;
+use super::native_props::{NativePropStatement, generate_native_prop_statement};
 use super::reserved_props::{map_rewritten_binding_source, rewrite_reserved_template_binding};
 use super::statement_guard::{generate_vif_guard_expression, guarded_callback_reads};
 use super::ts_suppression_comments::{
@@ -344,16 +344,23 @@ fn emit_expression_statement(
             mappings,
             expr,
             native_prop,
-            (
+            NativePropStatement {
                 generated_expression,
-                mapped_bounds.0,
-                mapped_bounds.1,
+                mapped_start: mapped_bounds.0,
+                mapped_len: mapped_bounds.1,
                 map_recovery_terminator,
-                checks.compact_native_reads,
-                checks.share_dom_prop_types,
-                checks.native_literal_target,
+                compact_read: checks.compact_native_reads,
+                share_dom_type: checks.share_dom_prop_types,
+                literal_target: checks.native_literal_target,
                 component_reference,
-            ),
+                comments_elided: matches!(expression, Cow::Owned(_))
+                    && rewritten_expression.is_none()
+                    && !isolated_expression.is_owned()
+                    && checks.template_source.is_some_and(|source| {
+                        source.get(expr.start as usize..expr.end as usize)
+                            == Some(expr.content.as_str())
+                    }),
+            },
             template_offset,
             indent,
         );

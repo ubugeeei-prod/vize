@@ -161,12 +161,24 @@ pub(crate) fn push_dom_element_lookup(
     output.push_str(": infer __E } ? ");
 }
 
+pub(super) struct NativePropStatement<'a> {
+    pub(super) generated_expression: &'a str,
+    pub(super) mapped_start: usize,
+    pub(super) mapped_len: usize,
+    pub(super) map_recovery_terminator: bool,
+    pub(super) compact_read: bool,
+    pub(super) share_dom_type: bool,
+    pub(super) literal_target: Option<u32>,
+    pub(super) component_reference: Option<&'a str>,
+    pub(super) comments_elided: bool,
+}
+
 pub(super) fn generate_native_prop_statement(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
     expr: &TemplateExpression,
     native_prop: &NativePropBinding,
-    (
+    NativePropStatement {
         generated_expression,
         mapped_start,
         mapped_len,
@@ -175,16 +187,8 @@ pub(super) fn generate_native_prop_statement(
         share_dom_type,
         literal_target,
         component_reference,
-    ): (
-        &str,
-        usize,
-        usize,
-        bool,
-        bool,
-        bool,
-        Option<u32>,
-        Option<&str>,
-    ),
+        comments_elided,
+    }: NativePropStatement<'_>,
     template_offset: u32,
     indent: &str,
 ) {
@@ -353,6 +357,20 @@ pub(super) fn generate_native_prop_statement(
             src_range: name_src_start..name_src_end,
         },
     ];
+    if comments_elided {
+        // The precise fragments win point diagnostics, but the complete
+        // value remains available for type-aware lint probes.
+        sub_spans.splice(
+            1..1,
+            super::comment_spans::stripped_comment_sub_spans(
+                expr.content.as_str(),
+                value_src_start,
+                generated_expression,
+                value_gen_start,
+                true,
+            ),
+        );
+    }
     for gen_range in argument_anchor.into_iter().chain(key_anchor) {
         sub_spans.push(VizeSubSpan {
             gen_range,
