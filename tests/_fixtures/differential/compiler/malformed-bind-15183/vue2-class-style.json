@@ -125,6 +125,61 @@
         }
       ],
       "render": "with(this){return _c('div',{ref:&#xfeff;})}"
+    },
+    {
+      "source": "<input v-model=\"x\" :type=\" \">",
+      "errors": [],
+      "render": "with(this){return _c('input',{directives:[{name:\"model\",rawName:\"v-model\",value:(x),expression:\"x\"}],domProps:{\"value\":(x)},on:{\"input\":function($event){if($event.target.composing)return;x=$event.target.value}}})}"
+    },
+    {
+      "source": "<input v-model=\"x\" :type=\"\">",
+      "errors": [
+        {
+          "msg": "The value for a v-bind expression cannot be empty. Found in \"v-bind:type\""
+        }
+      ],
+      "render": "with(this){return _c('input',{directives:[{name:\"model\",rawName:\"v-model\",value:(x),expression:\"x\"}],attrs:{\"type\":},domProps:{\"value\":(x)},on:{\"input\":function($event){if($event.target.composing)return;x=$event.target.value}}})}"
+    },
+    {
+      "source": "<input :type=\" \">",
+      "errors": [
+        {
+          "msg": "The value for a v-bind expression cannot be empty. Found in \"v-bind:type\""
+        }
+      ],
+      "render": "with(this){return _c('input',{attrs:{\"type\":}})}"
+    },
+    {
+      "source": "<input v-model.trim=\"x\" :type=\" \">",
+      "errors": [
+        {
+          "msg": "The value for a v-bind expression cannot be empty. Found in \"v-bind:type\""
+        }
+      ],
+      "render": "with(this){return _c('input',{directives:[{name:\"model\",rawName:\"v-model.trim\",value:(x),expression:\"x\",modifiers:{\"trim\":true}}],attrs:{\"type\":},domProps:{\"value\":(x)},on:{\"input\":function($event){if($event.target.composing)return;x=$event.target.value.trim()},\"blur\":function($event){return $forceUpdate()}}})}"
+    },
+    {
+      "source": "<input v-model=\"x\" :type.prop=\" \">",
+      "errors": [
+        {
+          "msg": "The value for a v-bind expression cannot be empty. Found in \"v-bind:type\""
+        }
+      ],
+      "render": "with(this){return _c('input',{directives:[{name:\"model\",rawName:\"v-model\",value:(x),expression:\"x\"}],domProps:{\"type\":,\"value\":(x)},on:{\"input\":function($event){if($event.target.composing)return;x=$event.target.value}}})}"
+    },
+    {
+      "source": "<input v-bind:type=\" \" v-model=\"x\">",
+      "errors": [],
+      "render": "with(this){return _c('input',{directives:[{name:\"model\",rawName:\"v-model\",value:(x),expression:\"x\"}],domProps:{\"value\":(x)},on:{\"input\":function($event){if($event.target.composing)return;x=$event.target.value}}})}"
+    },
+    {
+      "source": "<div v-model=\"x\" :type=\" \"></div>",
+      "errors": [
+        {
+          "msg": "The value for a v-bind expression cannot be empty. Found in \"v-bind:type\""
+        }
+      ],
+      "render": "with(this){return _c('div',{attrs:{\"type\":},model:{value:(x),callback:function ($$v) {x=$$v},expression:\"x\"}})}"
     }
   ]
 }

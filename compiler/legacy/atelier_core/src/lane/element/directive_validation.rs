@@ -54,6 +54,30 @@ pub(in crate::lane) fn validate_bind_value(
     if !missing {
         return;
     }
+    // Vue 2 consumes a nonempty :type before trimming on a v-model input.
+    // An empty string, modified directive or ordinary input still gets checked.
+    if matches!(ctx.options.dialect, VueVersion::V2 | VueVersion::V2_7)
+        && el.tag == "input"
+        && matches!(dir.raw_name, Some(":" | "v-bind" | ":type" | "v-bind:type"))
+        && matches!(&dir.arg, Some(ExpressionNode::Simple(arg)) if arg.is_static && arg.content == "type")
+        && dir.modifiers.is_empty()
+        && let Some(ExpressionNode::Simple(value)) = &dir.exp
+        && !value.loc.span.slice(ctx.source).is_empty()
+        && value
+            .loc
+            .span
+            .slice(ctx.source)
+            .chars()
+            .all(is_ecmascript_whitespace)
+        && el.props.iter().any(|prop| {
+            matches!(prop, PropNode::Directive(model)
+            if model.name == "model" && model.arg.is_none() && model.modifiers.is_empty()
+                && model.exp.as_ref().is_some_and(|exp| matches!(exp,
+                    ExpressionNode::Simple(value) if !value.content.is_empty())))
+        })
+    {
+        return;
+    }
     // Vue 2's special-attribute transforms consume these unmodified
     // names and omit empty values before generic v-bind checking.
     if matches!(ctx.options.dialect, VueVersion::V2 | VueVersion::V2_7)

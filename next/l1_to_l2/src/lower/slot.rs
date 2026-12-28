@@ -94,7 +94,17 @@ pub(crate) fn lower_slot<'a>(
                         }
                     }
                 }
-                Head::Bind => bindings.push(lower_bind(cx, attr, directive, "slot", false)),
+                Head::Bind => bindings.push(lower_bind(
+                    cx,
+                    attr,
+                    directive,
+                    &super::binding::Owner {
+                        tag: "slot",
+                        component: false,
+                        slot_template: false,
+                        vue2_model_input: false,
+                    },
+                )),
                 Head::On => bindings.push(lower_on(cx, attr, directive)),
                 Head::Html => {
                     if let Some(op) = super::html::lower_html(cx, attr, directive) {
