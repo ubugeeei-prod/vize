@@ -261,6 +261,9 @@ pub(super) fn append_dynamic_name_entry(
         value_source,
         (template_binding_access, source_context, usage.scope_id),
     );
+    if crate::virtual_ts::expressions::prop_sources::ends_in_line_comment(trimmed) {
+        ts.push('\n');
+    }
     ts.push_str(" },\n");
 }
 

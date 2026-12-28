@@ -70267,6 +70267,45 @@
       }
     },
     {
+      "id": "typechecker/regression/component-dynamic-prop-comments",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "component-dynamic-prop-comments/App.vue.txt",
+          "sha256": "eae25b6d7781359372fd24e4cfc828e0e623c02daf415ca3bd707afaf6d8b1e0",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "component-dynamic-prop-comments/Child.vue.txt",
+          "sha256": "4a1e76fee632a3e7c9ca9a86fc5236cc04d627ff3dbba01fd92f98f9c1f4f308",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "component-dynamic-prop-comments/tsconfig.json.txt",
+          "sha256": "4af63b3a4f3f98d32d9f3a8c0260c549789b11b6c4fc274e176f2f79d75fcae8",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "recent_issues::component_dynamic_prop_comments::dynamic_prop_terminal_comments_preserve_semantic_diagnostics; pinned Vue and native checker clean/broken/repaired VDOM and Vapor with source-range and synthetic delimiter controls."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/component-dynamic-prop-whitespace-range",
       "state": "active",
       "targets": [

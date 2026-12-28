@@ -382,3 +382,53 @@ fn computed_keyword_payloads_keep_existing_reserved_binding_normalization() {
         oxc_parser::Parser::new(&allocator, &output.code, oxc_span::SourceType::ts()).parse();
     assert_eq!(parsed.diagnostics.len(), 0);
 }
+
+#[test]
+fn dynamic_prop_terminal_comments_keep_exact_ranges_and_delimiters() {
+    use crate::virtual_ts::mapping::map_generated_range_to_source;
+    let script = "import Child from './Child.vue'\nconst names = { key: 'value' }\nconst state = { label: 'ready' }";
+    for (value, suffix) in [
+        ("state.missing // comment", "\n },"),
+        ("{ value: state.missing }.value // 雪", "\n },"),
+        ("state.missing // crlf\r\n  ", "\n },"),
+        ("state.label, state.missing // sequence", "\n)\n },"),
+        ("state.missing + 'https://example.com'", " },"),
+    ] {
+        let template = vize_carton::cstr!("<Child :[names.key]=\"{value}\" />");
+        let output = generate(script, &template, true);
+        let check = ")(names.key)]: ";
+        let value_start = output.code.find(check).expect("computed prop literal") + check.len();
+        let value_at = value_start + usize::from(value.contains(", state.missing"));
+        let value = value.trim();
+        let value_end = value_at + value.len();
+        assert_eq!(&output.code[value_at..value_end], value);
+        assert_eq!(
+            &output.code[value_end..value_end + suffix.len()],
+            suffix,
+            "{value:?}: {}",
+            output.code
+        );
+        let authored = template.find("missing").unwrap();
+        let generated = value_at + value.find("missing").unwrap();
+        assert_eq!(
+            map_generated_range_to_source(
+                output.mapping.spans(),
+                generated,
+                generated + "missing".len()
+            ),
+            Some((authored, authored + "missing".len())),
+        );
+        let value_source = template.find(value).unwrap();
+        assert!(
+            output
+                .mapping
+                .spans()
+                .iter()
+                .flat_map(|map| &map.sub_spans)
+                .any(
+                    |span| span.src_range == (value_source..value_source + value.len())
+                        && span.gen_range == (value_at..value_end)
+                )
+        );
+    }
+}
