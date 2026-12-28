@@ -1,0 +1,15 @@
+<script setup lang="ts">
+defineProps<{ text: string }>();
+</script>
+
+<template>
+  <div>
+    <div role="navigation">{{ text }}</div>
+    <div data-suggest="navigation" role="nav">Nav</div>
+    <div data-suggest="complementary" role="aside">Aside</div>
+    <div data-suggest="tab" role="tap">Tab</div>
+    <div data-suggest="listbox" role="lisbox">Listbox</div>
+    <div data-suggest="button" role="buton">Button</div>
+    <div data-suggest="" role="card">Card</div>
+  </div>
+</template>
