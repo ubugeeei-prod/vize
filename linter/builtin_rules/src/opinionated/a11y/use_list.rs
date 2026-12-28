@@ -58,7 +58,10 @@ const BULLET_CHARS: &[&str] = &[
 ];
 
 /// Elements that are already list-related
-const LIST_CONTEXT_TAGS: &[&str] = &["ul", "ol", "li", "pre", "code", "script", "style"];
+/// Lists, verbatim text, and elements whose content model is text only.
+const LIST_CONTEXT_TAGS: &[&str] = &[
+    "ul", "ol", "li", "pre", "code", "kbd", "samp", "option", "textarea", "script", "style",
+];
 
 #[derive(Default)]
 /// Implements the `opinionated/a11y/use-list` lint rule.
@@ -294,5 +297,25 @@ mod tests {
         let linter = create_linter();
         let result = linter.lint_template(r#"<span>- item</span>"#, "test.vue");
         assert_eq!(result.warning_count, 1);
+    }
+
+    #[test]
+    fn elements_that_cannot_hold_a_list_are_not_reported() {
+        let linter = create_linter();
+        for (template, expected) in [
+            (
+                r##"<select><option value="">- Select -</option></select>"##,
+                0,
+            ),
+            (r##"<textarea>- one</textarea>"##, 0),
+            (r##"<kbd>- key</kbd>"##, 0),
+            (r##"<samp>* output</samp>"##, 0),
+            (r##"<div>- one</div>"##, 1),
+            (r##"<div><kbd>a</kbd></div><p>* one</p>"##, 1),
+        ] {
+            let source = vize_shared_lib::cstr!("<template>{template}</template>");
+            let result = linter.lint_sfc(&source, "test.vue");
+            assert_eq!(result.warning_count, expected, "{template}");
+        }
     }
 }
