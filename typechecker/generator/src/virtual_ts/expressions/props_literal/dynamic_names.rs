@@ -30,7 +30,10 @@ use crate::virtual_ts::expressions::prop_sources::prop_value_source_range;
 use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 use crate::virtual_ts::types::{VizeMapping, VizeSubSpan};
 use vize_carton::append;
-use vize_semantic::croquis::{ComponentUsage, PassedProp};
+use vize_semantic::{
+    ScopeId,
+    croquis::{ComponentUsage, PassedProp},
+};
 
 /// The block-local camelize alias of the props call `$CamelizedPropKey_{idx}`.
 const CAMELIZED_KEY_ALIAS: &str = "$CamelizedPropKey_";
@@ -59,10 +62,10 @@ pub(crate) fn is_dynamic_model_binding(template: Option<&str>, prop: &PassedProp
 /// Emit the actual contextual property instead of a spread: TypeScript
 /// reports a mismatched value as TS2418 on its computed key, not TS2345 on
 /// the entire component. The pinned Vue checker also keeps this key raw.
-pub(super) fn append_dynamic_model_entry(
+pub(crate) fn append_computed_prop_entry(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
-    usage: &ComponentUsage,
+    scope_id: ScopeId,
     prop: &PassedProp,
     template_binding_access: &TemplateBindingAccess,
     source_context: ComponentPropSource<'_>,
@@ -83,7 +86,7 @@ pub(super) fn append_dynamic_model_entry(
         name_source.clone(),
         template_binding_access,
         source_context.scopes,
-        usage.scope_id,
+        scope_id,
     );
     if crate::virtual_ts::expressions::prop_sources::ends_in_line_comment(prop.name.trim()) {
         ts.push('\n');
@@ -122,7 +125,7 @@ pub(super) fn append_dynamic_model_entry(
         mappings,
         trimmed,
         value_source,
-        (template_binding_access, source_context, usage),
+        (template_binding_access, source_context, scope_id),
     );
     if let Some(mapping) = mappings.get_mut(before)
         && let Some(template) = source_context.template
@@ -162,7 +165,7 @@ pub(super) fn append_dynamic_name_entry(
         mappings,
         prop.name.as_str().trim(),
         name_source_range(source_context, prop),
-        (template_binding_access, source_context, usage),
+        (template_binding_access, source_context, usage.scope_id),
     );
     ts.push_str(")]: ");
     let trimmed = value.trim();
@@ -177,7 +180,7 @@ pub(super) fn append_dynamic_name_entry(
         mappings,
         trimmed,
         value_source,
-        (template_binding_access, source_context, usage),
+        (template_binding_access, source_context, usage.scope_id),
     );
     ts.push_str(" },\n");
 }
@@ -210,10 +213,10 @@ fn append_mapped(
     mappings: &mut Vec<VizeMapping>,
     expression: &str,
     source: Option<std::ops::Range<usize>>,
-    (template_binding_access, source_context, usage): (
+    (template_binding_access, source_context, scope_id): (
         &TemplateBindingAccess,
         ComponentPropSource<'_>,
-        &ComponentUsage,
+        ScopeId,
     ),
 ) {
     let (gen_range, sub_spans) = append_spread_value(
@@ -222,7 +225,7 @@ fn append_mapped(
         source.clone(),
         template_binding_access,
         source_context.scopes,
-        usage.scope_id,
+        scope_id,
     );
     if let Some(src_range) = source {
         mappings.push(VizeMapping {

@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler"
+  },
+  "vueCompilerOptions": { "strictTemplates": true },
+  "include": ["**/*.vue"],
+  "contentMappers": [{ "package": "vize", "extensions": [".vue"] }]
+}

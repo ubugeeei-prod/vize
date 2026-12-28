@@ -1,0 +1,18 @@
+<script setup lang="ts">
+const key = 'label' as const
+const otherKey = 'wrong' as const
+const keyBad = {}
+const broadKey: string = 'label'
+const state = { label: 'ok', count: 1, 雪: 'snow' }
+defineSlots<{default(props:{label:string}):unknown}>()
+</script>
+<template>
+  <slot :[key]="state.label" />
+  <slot v-bind:[key]="state.count" />
+  <slot :[otherKey]="state.label" />
+  <slot :[broadKey]="state.label" />
+  <slot :[keyBad]="state.label" />
+  <slot :[key]="  state.雪 + state.missing" />
+  <slot :[key]="state.label" :label="state.label" />
+  <slot :label="state.count" />
+</template>

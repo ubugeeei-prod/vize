@@ -27,8 +27,8 @@ pub(super) mod binding_read;
 pub(crate) use binding_read::{flush as flush_binding_reads, reset as reset_binding_reads};
 mod dynamic_names;
 pub(crate) use dynamic_names::{
-    append_camelized_key_alias, is_dynamic_model_binding, is_dynamic_name_binding,
-    model_value_range, name_source_range,
+    append_camelized_key_alias, append_computed_prop_entry, is_dynamic_model_binding,
+    is_dynamic_name_binding, model_value_range, name_source_range,
 };
 mod entry_marks;
 mod prop_entry;
@@ -155,10 +155,10 @@ pub(crate) fn append_props_literal(
             continue;
         }
         if dynamic_model {
-            dynamic_names::append_dynamic_model_entry(
+            dynamic_names::append_computed_prop_entry(
                 ts,
                 mappings,
-                usage,
+                usage.scope_id,
                 prop,
                 template_binding_access,
                 source_context,
