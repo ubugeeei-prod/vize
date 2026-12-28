@@ -70358,6 +70358,45 @@
       }
     },
     {
+      "id": "typechecker/regression/commented-component-prop-range-15197",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "commented-component-prop-range-15197/App.vue.txt",
+          "sha256": "d651394116f2e37b1dcd2debbeec9a9db6424eb9ff3a31526a97c7a258b70a18",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "commented-component-prop-range-15197/Child.vue.txt",
+          "sha256": "fb9623dc403fd8fe7f56d8caded5c7cbbbbb823d63ce8be038f411aaa9a30948",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "commented-component-prop-range-15197/tsconfig.json.txt",
+          "sha256": "8b2c95d95331863b8b9b707a4b717a99fdb42c714409fe4021f8ebd0b11c7454",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "commented_prop_checks_map_members_to_their_authored_bytes checks the authored member after an elided comment in both generated prop checks."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/content-mapper-commented-binding-12582",
       "state": "active",
       "targets": [

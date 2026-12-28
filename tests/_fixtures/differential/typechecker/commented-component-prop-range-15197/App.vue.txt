@@ -1,0 +1,8 @@
+<script setup lang="ts">
+import Child from "./Child.vue";
+const state = { height: 100 };
+</script>
+<template>
+  <Child :min-height="state.height - 30 /* padding-top 雪 */ -
+  state.missing" />
+</template>
