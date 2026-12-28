@@ -1,0 +1,18 @@
+<script setup lang="ts">
+defineProps<{ title: string }>();
+</script>
+
+<template>
+  <div>
+    <header data-unlabeled>{{ title }}</header>
+    <main>
+      <article><header>First</header><p>Text</p><footer>One</footer></article>
+      <article><header>Second</header><p>Text</p><footer>Two</footer></article>
+      <section><div><header>Part</header></div></section>
+    </main>
+    <aside><footer>Aside</footer></aside>
+    <footer>Page</footer>
+    <header data-unlabeled>Again</header>
+    <article><div data-unlabeled role="banner">Explicit</div></article>
+  </div>
+</template>
