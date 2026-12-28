@@ -64,7 +64,13 @@ async function build(
       "@vue/server-renderer": `commonjs ${require.resolve("vue/server-renderer")}`,
     },
     infrastructureLogging: { level: "error" },
-    resolve: { alias: { "@blocks": path.join(root, "blocks") } },
+    resolve: {
+      alias: {
+        "@blocks": path.join(root, "blocks"),
+        "@script": path.join(root, "blocks/script.js") + "?variant=a#data",
+        "@view": path.join(root, "blocks/view.html") + "#view",
+      },
+    },
     resolveLoader: { alias: packageLoaderAliases },
     module: {
       rules: [
@@ -257,4 +263,18 @@ void test("an unresolved module src identifies the block and its owner", async (
     build(t, { files: { "App.vue": '<template src="@blocks/missing.html" />' } }),
     /<template src=.*@blocks\/missing\.html.*not found.*App\.vue/,
   );
+});
+
+void test("src aliases can resolve to files with resource queries and fragments", async (t) => {
+  const { component, dependencies, root } = await build(t, {
+    files: {
+      "App.vue": '<script src="@script" /><template src="@view" />',
+      "blocks/script.js": 'export default { data() { return { msg: "From alias" }; } };',
+      "blocks/view.html": "<p>{{ msg }}</p>",
+    },
+  });
+  assert.equal(await renderToString(createSSRApp(component)), "<p>From alias</p>");
+  for (const file of ["script.js", "view.html"]) {
+    assert.ok(dependencies.has(path.join(root, "blocks", file)));
+  }
 });

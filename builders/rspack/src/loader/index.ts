@@ -9,6 +9,7 @@ import { compileFile, generateOutputWithMap } from "../shared/compiler.ts";
 import { matchesPattern, extractSrcInfo, extractCustomBlocks } from "../shared/utils.ts";
 import { resolveNativeCss as resolveNativeCssMode } from "../shared/nativeCss.ts";
 import { inlineSrcBlock, MappedModule } from "../shared/source-map.ts";
+import { resolvedSrcFilename, srcRequestPath } from "../shared/src-request.ts";
 import type { VizeSfcLoaderOptions as VizeLoaderOptions } from "../types/index.ts";
 
 // getResolve forwards its options to the normal resolver's withOptions.
@@ -113,7 +114,7 @@ export default function vizeLoader(this: LoaderContext<VizeLoaderOptions>, sourc
     let templateFilename: string | undefined;
     for (const [tag, src] of blocks) {
       if (!src) continue;
-      const request = src.replace(/(?!^)[?#].*$/, "");
+      const request = srcRequestPath(src);
       let filename: string;
       if (isRelativeSfcSrc(request) || path.isAbsolute(request)) {
         filename = path.resolve(directory, request);
@@ -128,7 +129,7 @@ export default function vizeLoader(this: LoaderContext<VizeLoaderOptions>, sourc
         if (!id || !path.isAbsolute(id)) {
           throw new Error(`[vize] <${tag} src="${src}"> not found by Rspack in ${resourcePath}`);
         }
-        filename = id;
+        filename = resolvedSrcFilename(id);
       }
       this.addDependency(filename);
       let content: string;
