@@ -201,7 +201,7 @@ pub const BATTERY: &[(&str, &str)] = &[
     ),
     (
         "on-forms",
-        r#"<button @click.stop.prevent="go()" @[evt]="run" v-on="handlers" @press>x</button>"#,
+        r#"<button @click.stop.prevent="go()" @[evt]="run" v-on="handlers" @press.stop>x</button>"#,
     ),
     ("model-native", r#"<input v-model.lazy.trim="draft.note">"#),
     ("model-component", r#"<Field v-model="doc.title"></Field>"#),

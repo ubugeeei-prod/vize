@@ -119,7 +119,13 @@ fn authored_empty_handlers_keep_whole_no_value_output_and_cache_policy() {
                     ("Child", "@update:focused", "onUpdate:focused", "() => {}"),
                 ] {
                     let baseline =
-                        compile(&cstr!("<{tag} {event}></{tag}>"), prefix, cached, is_ts);
+                        compile(&cstr!("<{tag} {event}=''></{tag}>"), prefix, cached, is_ts);
+                    if event == "@click.stop" {
+                        assert_eq!(
+                            compile(&cstr!("<{tag} {event}></{tag}>"), prefix, cached, is_ts),
+                            baseline
+                        );
+                    }
                     assert_eq!(
                         runtime_values(&baseline).handlers,
                         [(String::new(key), String::new(expected))]
