@@ -324,6 +324,26 @@ fn commas_inside_a_destructured_alias_do_not_hide_the_index() {
             r##"<li v-for="({ a, b }, key, index) in map" :key="index">{{ a }}{{ b }}{{ key }}</li>"##,
             1,
         ),
+        (
+            r##"<li v-for="({ id = 'a in b', name }, index) in items" :key="index">{{ id }}{{ name }}</li>"##,
+            1,
+        ),
+        (
+            r##"<li v-for="({ label = 'a\'b' }, index) in items" :key="index">{{ label }}</li>"##,
+            1,
+        ),
+        (
+            r##"<li v-for="({ label = `${'`'}` }, index) in items" :key="index">{{ label }}</li>"##,
+            1,
+        ),
+        (
+            r##"<li v-for="({ label /* ' */ }, index) in items" :key="index">{{ label }}</li>"##,
+            1,
+        ),
+        (
+            r##"<li v-for="({ pattern = /{/ }, index) in items" :key="index">{{ pattern }}</li>"##,
+            1,
+        ),
     ] {
         let source = vize_shared_lib::cstr!("<template>{template}</template>");
         let result = linter.lint_sfc(&source, "test.vue");
