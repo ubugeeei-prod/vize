@@ -8,6 +8,8 @@ use crate::support::corsa_requirement;
 use serde_json::Value;
 use std::{path::Path, process::Command};
 
+mod module_extensions;
+
 fn workspace_root() -> &'static Path {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
@@ -100,6 +102,18 @@ fn check(root: &Path, corsa: &str, share: bool) -> Vec<(String, u64, String)> {
 
 /// The diagnostics, and how many programs emitted declarations for the others.
 fn run(root: &Path, corsa: &str, share: bool) -> (Vec<(String, u64, String)>, usize) {
+    let (diagnostics, emits, _) = run_with_report(root, corsa, share, 1);
+    (diagnostics, emits)
+}
+
+type DiagnosticVector = Vec<(String, u64, String)>;
+
+fn run_with_report(
+    root: &Path,
+    corsa: &str,
+    share: bool,
+    exit: i32,
+) -> (DiagnosticVector, usize, Value) {
     let output = Command::new(env!("CARGO_BIN_EXE_vize"))
         .current_dir(root)
         .env("CORSA_PATH", corsa)
@@ -120,7 +134,7 @@ fn run(root: &Path, corsa: &str, share: bool) -> (Vec<(String, u64, String)>, us
         .unwrap();
     let stdout = std::str::from_utf8(&output.stdout).unwrap();
     let stderr = std::str::from_utf8(&output.stderr).unwrap();
-    assert_eq!(output.status.code(), Some(1), "{stdout}\n{stderr}");
+    assert_eq!(output.status.code(), Some(exit), "{stdout}\n{stderr}");
     let report: Value =
         serde_json::from_str(stdout).unwrap_or_else(|error| panic!("{error}: {stdout}\n{stderr}"));
     let emits = stderr
@@ -155,7 +169,7 @@ fn run(root: &Path, corsa: &str, share: bool) -> (Vec<(String, u64, String)>, us
         })
         .collect();
     diagnostics.sort();
-    (diagnostics, emits)
+    (diagnostics, emits, report)
 }
 
 #[test]
