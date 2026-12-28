@@ -126,7 +126,7 @@ macro_rules! shared_answers {
             texts: Answers<TypeHandle, Vec<CompactString>>,
             default_type_text: Answers<TypeHandle, CompactString>,
             properties: Answers<TypeHandle, PropertySummary>,
-            symbol_types: Answers<SymbolHandle, Option<TypeResponse>>,
+            symbol_types: Answers<SymbolHandle, TypeResponse>,
             sources: Answers<CompactString, SourceSlot>,
             tuple_types: Answers<TypeHandle, bool>,
             no_tuple_query: AtomicBool,
@@ -170,7 +170,6 @@ shared_answers! {
     get_target_of_type_in_project(ty: TypeHandle) -> Option<TypeResponse>;
     get_this_parameter_of_signature(signature: SignatureHandle) -> Option<SymbolResponse>;
     get_type_arguments(ty: TypeHandle) -> Vec<TypeResponse>;
-    get_type_of_symbol(symbol: SymbolHandle) -> Option<TypeResponse>;
     get_types_of_type_in_project(ty: TypeHandle) -> Vec<TypeResponse>;
     is_array_like_type(ty: TypeHandle) -> bool;
     is_array_type(ty: TypeHandle) -> bool;
@@ -197,6 +196,20 @@ impl Deref for CheckerClient<'_> {
 impl<'a> CheckerClient<'a> {
     pub(in crate::linter) fn new(client: &'a ApiClient, answers: &'a SnapshotAnswers) -> Self {
         Self { client, answers }
+    }
+
+    /// The same apparent type as the batched symbol endpoint. The cache uses
+    /// the full checker symbol handle and belongs to this snapshot.
+    pub(in crate::linter) async fn get_type_of_symbol(
+        &self,
+        snapshot: SnapshotHandle,
+        project: ProjectHandle,
+        symbol: SymbolHandle,
+    ) -> corsa::Result<Option<TypeResponse>> {
+        let ask = self
+            .client
+            .get_type_of_symbol(snapshot, project, symbol.clone());
+        self.answers.type_of_symbol(&symbol, ask).await
     }
 
     pub(in crate::linter) async fn get_property_of_type(
@@ -261,6 +274,23 @@ impl SnapshotAnswers {
         self.properties.answer(ty.clone(), summary).await
     }
 
+    /// An apparent symbol type from either endpoint. Absence is returned to
+    /// this caller but cannot hide an answer from the other endpoint.
+    async fn type_of_symbol(
+        &self,
+        symbol: &SymbolHandle,
+        ask: impl Future<Output = corsa::Result<Option<TypeResponse>>>,
+    ) -> corsa::Result<Option<TypeResponse>> {
+        if let Some(known) = self.symbol_types.get(symbol) {
+            return Ok(Some(known));
+        }
+        let found = ask.await?;
+        if let Some(ty) = &found {
+            self.symbol_types.lock().insert(symbol.clone(), ty.clone());
+        }
+        Ok(found)
+    }
+
     /// Types of `symbols`, asking in one request for those not known yet.
     pub(in crate::linter) async fn types_of_symbols<F>(
         &self,
@@ -279,19 +309,31 @@ impl SnapshotAnswers {
                 }
             }
         }
-        if !missing.is_empty() {
+        let found = if missing.is_empty() {
+            Vec::new()
+        } else {
             let found = ask(missing.clone()).await?;
             if found.len() != missing.len() {
                 return Err(CorsaError::Protocol("Incomplete symbol type batch".into()));
             }
-            self.symbol_types
-                .lock()
-                .extend(missing.into_iter().zip(found));
-        }
+            let mut known = self.symbol_types.lock();
+            for (symbol, ty) in missing.iter().zip(&found) {
+                if let Some(ty) = ty {
+                    known.insert(symbol.clone(), ty.clone());
+                }
+            }
+            found
+        };
+        let fresh = missing.iter().zip(found).collect::<FxHashMap<_, _>>();
         let known = self.symbol_types.lock();
         Ok(symbols
             .iter()
-            .map(|symbol| known.get(symbol).cloned().flatten())
+            .map(|symbol| {
+                fresh
+                    .get(symbol)
+                    .cloned()
+                    .unwrap_or_else(|| known.get(symbol).cloned())
+            })
             .collect())
     }
 
@@ -319,7 +361,12 @@ impl SnapshotAnswers {
 #[cfg(test)]
 mod tests {
     use super::{Answers, SnapshotAnswers};
-    use corsa::{CorsaError, api::EncodedPayload, runtime::block_on};
+    use corsa::{
+        CorsaError,
+        api::{EncodedPayload, SymbolHandle, TypeResponse},
+        fast::ToCompactString as _,
+        runtime::block_on,
+    };
     use std::cell::Cell;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -357,6 +404,10 @@ mod tests {
         assert_eq!(fetched.load(Ordering::Relaxed), 1);
     }
 
+    fn symbol_type(id: &str) -> TypeResponse {
+        serde_json::from_value(serde_json::json!({"id":id,"flags":32})).unwrap()
+    }
+
     #[test]
     fn symbol_type_batches_ask_only_for_unknown_symbols() {
         let answers = SnapshotAnswers::default();
@@ -365,11 +416,82 @@ mod tests {
         for batch in [ids(&["1", "2", "1"]), ids(&["2", "3"]), ids(&["3", "1"])] {
             let types = block_on(answers.types_of_symbols(&batch, |missing| {
                 asked.push(missing.clone());
-                async move { Ok(vec![None; missing.len()]) }
+                async move {
+                    Ok(missing
+                        .iter()
+                        .map(|id| Some(symbol_type(id.as_str())))
+                        .collect())
+                }
             }))
             .unwrap();
-            assert_eq!(types.len(), batch.len());
+            assert_eq!(
+                types,
+                batch
+                    .iter()
+                    .map(|id| Some(symbol_type(id.as_str())))
+                    .collect::<Vec<_>>()
+            );
         }
         assert_eq!(asked, [ids(&["1", "2"]), ids(&["3"])]);
+    }
+
+    #[test]
+    fn single_and_batch_symbol_types_share_only_complete_answers() {
+        let answers = SnapshotAnswers::default();
+        let single = SymbolHandle::from("1");
+        let other = SymbolHandle::from("2");
+        let first = symbol_type("10");
+        let second = symbol_type("20");
+        assert_eq!(
+            block_on(answers.type_of_symbol(&single, async {
+                Err(CorsaError::Protocol("unavailable".into()))
+            }))
+            .unwrap_err()
+            .to_compact_string(),
+            "protocol error: unavailable"
+        );
+        assert_eq!(
+            block_on(answers.type_of_symbol(&single, async { Ok(None) })).unwrap(),
+            None
+        );
+        assert_eq!(
+            block_on(answers.type_of_symbol(&single, async { Ok(Some(first.clone())) })).unwrap(),
+            Some(first.clone())
+        );
+        let batch = vec![other.clone(), single.clone(), other.clone()];
+        assert_eq!(
+            block_on(answers.types_of_symbols(&batch, |missing| {
+                assert_eq!(missing, [other.clone()]);
+                async { Ok(Vec::new()) }
+            }))
+            .unwrap_err()
+            .to_compact_string(),
+            "protocol error: Incomplete symbol type batch"
+        );
+        assert_eq!(
+            block_on(answers.types_of_symbols(&batch, |missing| {
+                assert_eq!(missing, [other.clone()]);
+                async { Ok(vec![None]) }
+            }))
+            .unwrap(),
+            vec![None, Some(first.clone()), None]
+        );
+        assert_eq!(
+            block_on(answers.types_of_symbols(&batch, |missing| {
+                assert_eq!(missing, [other.clone()]);
+                async { Ok(vec![Some(second.clone())]) }
+            }))
+            .unwrap(),
+            vec![Some(second.clone()), Some(first), Some(second.clone())]
+        );
+        assert_eq!(
+            block_on(answers.type_of_symbol(&other, async {
+                Err(CorsaError::Protocol(
+                    "cached type should not be queried".into(),
+                ))
+            }))
+            .unwrap(),
+            Some(second)
+        );
     }
 }
