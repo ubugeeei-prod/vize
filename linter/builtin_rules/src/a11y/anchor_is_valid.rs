@@ -21,6 +21,7 @@
 //! ```
 
 use vize_ast::ElementNode;
+use vize_linter_rule::a11y_helpers::string_literal_value;
 use vize_linter_rule::context::LintContext;
 use vize_linter_rule::diagnostic::Severity;
 use vize_linter_rule::markup::{
@@ -76,6 +77,8 @@ impl AnchorIsValid {
             return;
         }
 
+        // Vue renders `:href="'#'"` as `href="#"`. JSX keeps expressions apart.
+        let literal_bind = ctx.filename.ends_with(".vue");
         let mut saw_href = false;
         element.walk_bindings(&mut |binding| {
             if saw_href {
@@ -89,6 +92,11 @@ impl AnchorIsValid {
                 }
                 MarkupBindingKind::Bind if binding.is_static_unqualified_arg_exact("href") => {
                     saw_href = true;
+                    if literal_bind
+                        && let Some(value) = binding.expression().and_then(string_literal_value)
+                    {
+                        Self::check_static_href(ctx, binding, value);
+                    }
                 }
                 MarkupBindingKind::On | MarkupBindingKind::Model | MarkupBindingKind::Custom => {}
                 MarkupBindingKind::Attribute => {}
@@ -235,5 +243,24 @@ mod tests {
     #[test]
     fn test_invalid_jsx_spread_does_not_prove_href() {
         assert_jsx_warnings(r#"const Link = () => <a {...props}>Link</a>;"#, 1);
+    }
+
+    #[test]
+    fn a_bound_literal_href_reads_as_the_attribute() {
+        let linter = create_linter();
+        for (template, expected) in [
+            (r##"<a :href="'/about'">a</a>"##, 0),
+            (r##"<a :href="'#top'">a</a>"##, 0),
+            (r##"<a :href="`#${id}`">a</a>"##, 0),
+            (r##"<a :href="url || '#'">a</a>"##, 0),
+            (r##"<a :href="'#'">a</a>"##, 1),
+            (r##"<a :href="''">a</a>"##, 1),
+            (r##"<a v-bind:href="'javascript:void(0)'">a</a>"##, 1),
+            (r##"<a :href="`#`">a</a>"##, 1),
+        ] {
+            let source = vize_shared_lib::cstr!("<template>{template}</template>");
+            let result = linter.lint_sfc(&source, "test.vue");
+            assert_eq!(result.warning_count, expected, "{template}");
+        }
     }
 }
