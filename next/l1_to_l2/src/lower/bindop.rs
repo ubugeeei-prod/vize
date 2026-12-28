@@ -139,9 +139,8 @@ pub(crate) fn lower_bind<'a>(
     // Only missing or opaque values need to examine the authored text;
     // do not rescan every successful expression in the lint hot path.
     if !matches!(value, Some(ExprRef::Js(_) | ExprRef::Filter(_))) {
-        if slot_template {
-            validate_template_shorthand(cx, attr, directive);
-        } else {
+        validate_dynamic_shorthand(cx, attr, directive);
+        if !slot_template {
             validate_bind_value(cx, attr, directive, owner_tag, static_arg, span);
         }
     }
@@ -248,7 +247,7 @@ pub(crate) fn lower_on<'a>(
 
 /// Structural templates keep the argument diagnostic even when the
 /// wrapper disappears and no ordinary binding operation is emitted.
-pub(crate) fn validate_template_shorthand(
+pub(crate) fn validate_dynamic_shorthand(
     cx: &mut Cx<'_, impl ProvenanceSink>,
     attr: &Attribute<'_>,
     directive: &Directive<'_>,

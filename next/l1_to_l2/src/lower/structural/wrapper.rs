@@ -235,7 +235,7 @@ pub(crate) fn record_template_drops_except<'a>(
         if let Some(AttrForm::Directive(directive)) = analyzed.forms.get(index)
             && directive.head == Head::Bind
         {
-            super::super::bindop::validate_template_shorthand(cx, attr, directive);
+            super::super::bindop::validate_dynamic_shorthand(cx, attr, directive);
         }
         cx.info(
             attr_span(cx, attr),
