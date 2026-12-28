@@ -118,13 +118,23 @@ pub fn is_focusable_markup_element(element: &MarkupElement<'_>) -> bool {
         return true;
     }
 
-    if let Some(val) = get_static_markup_attribute_value(element, "contenteditable")
-        && val != "false"
-    {
-        return true;
-    }
+    is_static_editing_host(element)
+}
 
-    false
+/// A static `contenteditable` other than `false`. Without a value it is `true`.
+fn is_static_editing_host(element: &MarkupElement<'_>) -> bool {
+    let mut seen = false;
+    let mut editable = false;
+    element.walk_bindings_named("contenteditable", &mut |binding| {
+        if !seen
+            && binding.kind() == MarkupBindingKind::Attribute
+            && binding.is_unqualified_arg_exact("contenteditable")
+        {
+            seen = true;
+            editable = binding.static_value() != Some("false");
+        }
+    });
+    editable
 }
 
 fn has_named_markup_prop(element: &MarkupElement<'_>, name: &str) -> bool {
