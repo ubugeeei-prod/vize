@@ -163,3 +163,20 @@ fn dynamic_model_is_a_contextual_computed_input_with_authored_ranges() {
         assert!(spans.iter().any(|span| span.src_range == range && &output.code[span.gen_range.clone()] == text), "{text}: {spans:?}");
     }
 }
+
+#[test]
+fn dynamic_models_and_binds_keep_both_source_orders() {
+    let script = "import Child from './Child.vue'; const field = 'count' as const; const count = 1; const text = 'x';";
+    for (template, model_first) in [
+        (r#"<Child v-model:[field]="count" :[field]="text" />"#, true),
+        (
+            r#"<Child :[field]="text" v-model:[field]="count" />"#,
+            false,
+        ),
+    ] {
+        let code = generate(script, template);
+        let model = code.find("[field]: count,").unwrap();
+        let bind = code.find("(field)]: text },").unwrap();
+        assert_eq!(model < bind, model_first, "{code}");
+    }
+}

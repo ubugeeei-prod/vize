@@ -114,12 +114,9 @@ pub(super) fn append_dynamic_model_entry(
     ts.push_str(": ");
     let trimmed = value.trim();
     let value_source = (!source_context.is_inference_only())
-        .then(|| prop_value_source_range(source_context, prop))
-        .flatten()
-        .map(|source| {
-            let start = source.start + (value.len() - value.trim_start().len());
-            start..start + trimmed.len()
-        });
+        .then(|| model_value_range(source_context, prop))
+        .flatten();
+    let before = mappings.len();
     append_mapped(
         ts,
         mappings,
@@ -127,6 +124,11 @@ pub(super) fn append_dynamic_model_entry(
         value_source,
         (template_binding_access, source_context, usage),
     );
+    if let Some(mapping) = mappings.get_mut(before)
+        && let Some(template) = source_context.template
+    {
+        rebase_entities(mapping, trimmed, template, source_context.offset as usize);
+    }
     if crate::virtual_ts::expressions::prop_sources::ends_in_line_comment(trimmed) {
         ts.push('\n');
     }
@@ -134,10 +136,11 @@ pub(super) fn append_dynamic_model_entry(
 }
 
 /// Append one spread entry per `v-bind:[name]="value"` of `usage`.
-pub(super) fn append_dynamic_name_entries(
+pub(super) fn append_dynamic_name_entry(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
     usage: &ComponentUsage,
+    prop: &PassedProp,
     template_binding_access: &TemplateBindingAccess,
     source_context: ComponentPropSource<'_>,
     expr_indent: &str,
@@ -147,41 +150,36 @@ pub(super) fn append_dynamic_name_entries(
     };
     let property_key = crate::virtual_ts::generated_names::lib("PropertyKey");
     let component = crate::virtual_ts::helpers::to_safe_identifier_fragment(usage.name.as_str());
-    for prop in &usage.props {
-        if !is_dynamic_name_binding(source_context.template, prop) {
-            continue;
-        }
-        let Some(value) = prop.value.as_deref() else {
-            continue;
-        };
-        append!(
-            *ts,
-            "{expr_indent}  ...{{ [(undefined as unknown as <S extends {property_key}>(name: S) => S extends string ? {CAMELIZED_KEY_ALIAS}{idx}<S> extends keyof __{component}_Props_{idx} ? {CAMELIZED_KEY_ALIAS}{idx}<S> : S : S)("
-        );
-        append_mapped(
-            ts,
-            mappings,
-            prop.name.as_str().trim(),
-            name_source_range(source_context, prop),
-            (template_binding_access, source_context, usage),
-        );
-        ts.push_str(")]: ");
-        let trimmed = value.trim();
-        let value_source = prop_value_source_range(source_context, prop).map(|source| {
-            // The generated value omits surrounding whitespace. Anchor both
-            // ordinary and rewritten fragments at the retained UTF-8 bytes.
-            let start = source.start + (value.len() - value.trim_start().len());
-            start..start + trimmed.len()
-        });
-        append_mapped(
-            ts,
-            mappings,
-            trimmed,
-            value_source,
-            (template_binding_access, source_context, usage),
-        );
-        ts.push_str(" },\n");
-    }
+    let Some(value) = prop.value.as_deref() else {
+        return;
+    };
+    append!(
+        *ts,
+        "{expr_indent}  ...{{ [(undefined as unknown as <S extends {property_key}>(name: S) => S extends string ? {CAMELIZED_KEY_ALIAS}{idx}<S> extends keyof __{component}_Props_{idx} ? {CAMELIZED_KEY_ALIAS}{idx}<S> : S : S)("
+    );
+    append_mapped(
+        ts,
+        mappings,
+        prop.name.as_str().trim(),
+        name_source_range(source_context, prop),
+        (template_binding_access, source_context, usage),
+    );
+    ts.push_str(")]: ");
+    let trimmed = value.trim();
+    let value_source = prop_value_source_range(source_context, prop).map(|source| {
+        // The generated value omits surrounding whitespace. Anchor both
+        // ordinary and rewritten fragments at the retained UTF-8 bytes.
+        let start = source.start + (value.len() - value.trim_start().len());
+        start..start + trimmed.len()
+    });
+    append_mapped(
+        ts,
+        mappings,
+        trimmed,
+        value_source,
+        (template_binding_access, source_context, usage),
+    );
+    ts.push_str(" },\n");
 }
 
 /// Declare the camelize alias the dynamic keys of props call `idx` read, when
@@ -236,7 +234,7 @@ fn append_mapped(
 }
 
 /// The authored bytes of the `[name]` argument expression.
-fn name_source_range(
+pub(crate) fn name_source_range(
     source_context: ComponentPropSource<'_>,
     prop: &PassedProp,
 ) -> Option<std::ops::Range<usize>> {
@@ -244,18 +242,98 @@ fn name_source_range(
         .template?
         .get(prop.start as usize..prop.end as usize)?;
     let open = raw.find('[')? + 1;
-    let mut depth = 1_usize;
-    let close = raw.get(open..)?.char_indices().find_map(|(index, ch)| {
-        match ch {
-            '[' => depth += 1,
-            ']' => depth -= 1,
-            _ => {}
-        }
-        (depth == 0).then_some(open + index)
-    })?;
-    let argument = raw.get(open..close)?;
+    // The parser already found the closing bracket. Match its argument
+    // directly so a quoted ']' inside the expression cannot end it early.
+    let argument = raw.get(open..)?;
+    let trimmed = argument.trim_start();
     let name = prop.name.as_str().trim();
-    let relative = argument.find(name)?;
-    let start = source_context.offset as usize + prop.start as usize + open + relative;
+    if !trimmed.strip_prefix(name)?.trim_start().starts_with(']') {
+        return None;
+    }
+    let start = source_context.offset as usize
+        + prop.start as usize
+        + open
+        + (argument.len() - trimmed.len());
     Some(start..start + name.len())
+}
+
+/// Keep the exact attribute bytes even when the parser decoded an entity.
+pub(crate) fn model_value_range(
+    context: ComponentPropSource<'_>,
+    prop: &PassedProp,
+) -> Option<std::ops::Range<usize>> {
+    let value = prop.value.as_deref()?;
+    let leading = value.len() - value.trim_start().len();
+    let end = leading + value.trim().len();
+    if let Some(range) = prop_value_source_range(context, prop) {
+        return Some(range.start + leading..range.start + end);
+    }
+    let raw = context
+        .template?
+        .get(prop.start as usize..prop.end as usize)?;
+    let quote = raw
+        .chars()
+        .next_back()
+        .filter(|c| matches!(c, '"' | '\''))?;
+    let (_, authored) = raw.strip_suffix(quote)?.rsplit_once(quote)?;
+    let span = vize_parser::patterns::attribute_source_span(
+        authored,
+        value,
+        oxc_span::Span::new(leading as u32, end as u32),
+    )?;
+    let base = context.offset as usize + prop.end as usize - 1 - authored.len();
+    Some(base + span.start as usize..base + span.end as usize)
+}
+
+/// Split unchanged runs around entities. Rewritten bindings already have
+/// their own generated ranges and need only their authored endpoints rebased.
+fn rebase_entities(mapping: &mut VizeMapping, decoded: &str, template: &str, offset: usize) {
+    let base = mapping.src_range.start;
+    let Some(raw) = template.get(base - offset..mapping.src_range.end - offset) else {
+        return;
+    };
+    if raw == decoded {
+        return;
+    }
+    let offsets = vize_semantic::drawer::AuthoredSourceOffsets::attribute(raw);
+    let authored = |at: usize| base + offsets.offset(at as u32) as usize;
+    let mut spans = Vec::new();
+    for span in &mapping.sub_spans {
+        let start = span.src_range.start - base;
+        let end = if span.src_range == mapping.src_range {
+            decoded.len()
+        } else {
+            span.src_range.end - base
+        };
+        let Some(text) = decoded.get(start..end) else {
+            continue;
+        };
+        let mut run = start;
+        if span.gen_range.len() == text.len() {
+            for (index, ch) in text.char_indices() {
+                let at = start + index;
+                let after = at + ch.len_utf8();
+                if authored(after) - authored(at) == ch.len_utf8() {
+                    continue;
+                }
+                for part in [run..at, at..after] {
+                    if !part.is_empty() {
+                        let generated = span.gen_range.start + (part.start - start);
+                        spans.push(VizeSubSpan {
+                            gen_range: generated..generated + part.len(),
+                            src_range: authored(part.start)..authored(part.end),
+                        });
+                    }
+                }
+                run = after;
+            }
+        }
+        if run < end {
+            spans.push(VizeSubSpan {
+                gen_range: span.gen_range.start + (run - start)..span.gen_range.end,
+                src_range: authored(run)..authored(end),
+            });
+        }
+    }
+    mapping.sub_spans = spans;
 }
