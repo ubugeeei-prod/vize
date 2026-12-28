@@ -28,6 +28,8 @@ use vize_ast::{DirectiveNode, ElementNode, ExpressionNode, PropNode, TemplateChi
 use vize_linter_rule::context::LintContext;
 use vize_linter_rule::diagnostic::Severity;
 use vize_linter_rule::rule::{Rule, RuleCategory, RuleMeta};
+use vize_semantic::drawer::parse_v_for_scope_expression;
+use vize_shared_lib::CompactString;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-array-index-key",
@@ -53,7 +55,7 @@ impl Rule for NoArrayIndexKey {
     fn enter_element<'a>(&self, ctx: &mut LintContext<'a>, element: &ElementNode<'a>) {
         // Find the `v-for` index alias and the `:key` expression on this same
         // element. Both must be present for the anti-pattern to apply.
-        let mut index_alias: Option<&str> = None;
+        let mut index_alias = None;
 
         for prop in element.props.iter() {
             let PropNode::Directive(dir) = prop else {
@@ -67,7 +69,7 @@ impl Rule for NoArrayIndexKey {
         }
 
         if let (Some(index), Some((key_exp, key_loc))) = (index_alias, key_binding(element))
-            && expression_is_only_identifier(key_exp, index)
+            && expression_is_only_identifier(key_exp, &index)
         {
             report_index_key(ctx, key_loc);
         }
@@ -98,7 +100,7 @@ impl Rule for NoArrayIndexKey {
                 continue;
             }
             if let Some((key_exp, key_loc)) = key_binding(child_element)
-                && expression_is_only_identifier(key_exp, index)
+                && expression_is_only_identifier(key_exp, &index)
             {
                 report_index_key(ctx, key_loc);
             }
@@ -152,67 +154,21 @@ fn report_index_key(ctx: &mut LintContext<'_>, loc: &vize_ast::SourceLocation) {
 /// key. Report it by default so unconventionally named array indices remain
 /// covered. Exempt object-key names when the source's type is not available;
 /// an array or range source still makes any second alias an index.
-fn v_for_index_alias<'s>(ctx: &LintContext<'_>, raw: &'s str) -> Option<&'s str> {
-    let (alias_part, source) = split_for_parts(raw)?;
-    let alias_part = alias_part.trim();
-
+fn v_for_index_alias(ctx: &LintContext<'_>, raw: &str) -> Option<CompactString> {
     // Only the parenthesized tuple form exposes a positional index.
-    if !(alias_part.starts_with('(') && alias_part.ends_with(')')) {
+    if !raw.trim_start().starts_with('(') {
         return None;
     }
-
-    let inner = alias_part.get(1..alias_part.len() - 1).unwrap_or_default();
-    let parts: Vec<&str> = split_aliases(inner)
-        .into_iter()
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .collect();
-
-    let index = match parts.as_slice() {
-        [_, _, index] => *index,
-        [_, _] if is_known_object_source(source) || script_binds_object(ctx, source) => {
-            return None;
-        }
-        [_, second] if is_known_array_source(source) || !is_object_key_name(second) => *second,
-        _ => return None,
-    };
-
-    is_plain_identifier(index).then_some(index)
-}
-
-/// Split a `v-for` expression on the ` in ` / ` of ` separator.
-/// Split the aliases at the commas outside of a destructuring pattern.
-fn split_aliases(aliases: &str) -> Vec<&str> {
-    let mut parts = Vec::new();
-    let mut depth = 0usize;
-    let mut quote = None;
-    let mut start = 0;
-    for (offset, byte) in aliases.bytes().enumerate() {
-        match (quote, byte) {
-            (Some(open), _) if open == byte => quote = None,
-            (Some(_), _) => {}
-            (None, b'\'' | b'"' | b'`') => quote = Some(byte),
-            (None, b'(' | b'[' | b'{') => depth += 1,
-            (None, b')' | b']' | b'}') => depth = depth.saturating_sub(1),
-            (None, b',') if depth == 0 => {
-                parts.extend(aliases.get(start..offset));
-                start = offset + 1;
-            }
-            _ => {}
-        }
+    let aliases = parse_v_for_scope_expression(raw)?;
+    if aliases.index_alias.is_some() {
+        return aliases.index_alias;
     }
-    parts.extend(aliases.get(start..));
-    parts
-}
-
-fn split_for_parts(content: &str) -> Option<(&str, &str)> {
-    let bytes = content.as_bytes();
-    if let Some(idx) = find_pattern(bytes, b" in ") {
-        Some((content.get(..idx)?, content.get(idx + 4..)?.trim()))
-    } else {
-        let idx = find_pattern(bytes, b" of ")?;
-        Some((content.get(..idx)?, content.get(idx + 4..)?.trim()))
+    let second = aliases.key_alias?;
+    let source = aliases.source.as_str();
+    if is_known_object_source(source) || script_binds_object(ctx, source) {
+        return None;
     }
+    (is_known_array_source(source) || !is_object_key_name(&second)).then_some(second)
 }
 
 /// Literal sources can be classified without guessing from variable names.
@@ -304,16 +260,6 @@ fn is_plain_identifier(s: &str) -> bool {
         _ => return false,
     }
     chars.all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '$')
-}
-
-/// Fast byte pattern search.
-fn find_pattern(haystack: &[u8], needle: &[u8]) -> Option<usize> {
-    if needle.is_empty() || haystack.len() < needle.len() {
-        return None;
-    }
-    haystack
-        .windows(needle.len())
-        .position(|window| window == needle)
 }
 
 #[cfg(test)]
