@@ -490,3 +490,35 @@ fn vue2_branch_consumed_keys_preserve_modifier_diagnostics() {
         }
     }
 }
+
+#[test]
+fn slot_template_carriers_do_not_validate_unapplied_listeners_or_show() {
+    for (source, expected) in [
+        (
+            "<Child><template #default @click v-show><div /></template></Child>",
+            &[][..],
+        ),
+        (
+            "<Child @click v-show />",
+            &[
+                "v-on is missing expression.",
+                "v-show is missing expression.",
+            ][..],
+        ),
+        ("<slot @click />", &["v-on is missing expression."][..]),
+    ] {
+        let result = artifact(source);
+        let messages = result
+            .diagnostics
+            .iter()
+            .map(|d| d.message.as_str())
+            .filter(|message| {
+                matches!(
+                    *message,
+                    "v-on is missing expression." | "v-show is missing expression."
+                )
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(messages, expected, "{source}");
+    }
+}
