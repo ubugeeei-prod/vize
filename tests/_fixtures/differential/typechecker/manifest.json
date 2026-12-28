@@ -75104,6 +75104,50 @@
       }
     },
     {
+      "id": "typechecker/regression/readonly-ref-model",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "readonly-ref-model/App.vue.txt",
+          "sha256": "fd671e197869cd84bd7f2bf55e4149e02158a37d8df5af511f7b645ebff59b55",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "readonly-ref-model/Child.vue.txt",
+          "sha256": "4dd33e4f94af3ac428279c692d8e2eee4d3ff5a51f089c2a109b12fa8d85d012",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "readonly-ref-model/ObjectChild.vue.txt",
+          "sha256": "a3faa1012e561af1d27ad93e982a6bd2842fae3239f1db8ed75c26a1137144a6",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "readonly-ref-model/tsconfig.json.txt",
+          "sha256": "029123fff7396b57e513da91378a99f1cc731e0c5d684056b00f5f82ee9cbab6",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "define_model_template_unwrap::readonly_ref_model_preserves_read_and_write_types checks actual readonly and shallowReadonly ref writebacks and plain readonly and writable controls, clean/broken/repaired in VDOM and Vapor. Input-only registration; no full dialect coverage claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/recovered-attribute-boundary-11731",
       "state": "active",
       "targets": [

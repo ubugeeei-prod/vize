@@ -105,9 +105,12 @@ pub(super) fn append_model_update_check(
         );
     let mut captured_name = None;
     if capture {
+        // A readonly wrapper's branded ref may not extend mutable Ref<unknown>.
+        // Preserve the original type, including the assignment restriction.
+        let readonly = crate::virtual_ts::generated_names::lib("Readonly");
         append!(
             *ts,
-            "(undefined as unknown as (__R_{binding} extends import(\"vue\").WritableComputedRef<unknown> ? __R_{binding} : __R_{binding} extends import(\"vue\").ComputedRef<unknown> ? __R_{binding} : __R_{binding} extends import(\"vue\").Ref<unknown> ? __R_{binding} : {{ value: typeof {binding}"
+            "(undefined as unknown as (__R_{binding} extends {readonly}<import(\"vue\").Ref<unknown>> ? __R_{binding} : __R_{binding} extends import(\"vue\").WritableComputedRef<unknown> ? __R_{binding} : __R_{binding} extends import(\"vue\").ComputedRef<unknown> ? __R_{binding} : __R_{binding} extends import(\"vue\").Ref<unknown> ? __R_{binding} : {{ value: typeof {binding}"
         );
         captured_name = Some(ts.len() - binding.len()..ts.len());
         ts.push_str(" })).value");

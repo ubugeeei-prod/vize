@@ -1,0 +1,28 @@
+<script setup lang="ts">
+import Child from './Child.vue'
+import ObjectChild from './ObjectChild.vue'
+import { ref, readonly, shallowReadonly as freeze } from 'vue'
+const ro = readonly(ref('valid'))
+const shallow = freeze(ref('valid'))
+const writable = ref('valid')
+const obj = readonly({ text: 'valid' })
+const shallowObj = freeze({ text: 'valid' })
+const wrapped = readonly(ref({ text: 'valid' }))
+const member = { value: 'valid' } as const
+const field = 'count' as const
+const maybe = readonly(ref<string | undefined>('valid'))
+</script>
+<template>
+  <Child v-model:count="ro" />
+  <Child v-model:count="   shallow" />
+  <Child v-model:count="writable" />
+  <ObjectChild v-model="obj" />
+  <ObjectChild v-model="shallowObj" />
+  <ObjectChild v-model="wrapped" />
+  <Child v-model:count="member.value" />
+  <Child v-model:[field]="ro" />
+  <p>{{ ro.toUpperCase() }} {{ obj.text }} {{ wrapped.text }}</p>
+  <p v-if="maybe">{{ maybe.toUpperCase() }}</p>
+  <button @click="obj.text = 'changed'">Write</button>
+  <button @click="wrapped.text = 'changed'">Write wrapped</button>
+</template>

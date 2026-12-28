@@ -2,6 +2,7 @@ mod auto_imports;
 mod binding_access;
 mod deferred_bindings;
 mod narrowed_bindings;
+mod readonly_wrapper;
 mod static_runtime_reads;
 mod template_uses;
 
@@ -252,6 +253,7 @@ impl TemplateRefUnwraps {
                     .filter(|(name, binding_type)| {
                         summary.reactivity.needs_value_access(name)
                             || matches!(binding_type, BindingType::SetupMaybeRef)
+                            || (!legacy_helpers && readonly_wrapper::matches(summary, name))
                     })
                     .map(|(name, _)| String::from(name))
                     .collect()
