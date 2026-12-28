@@ -28,7 +28,7 @@ use vize_linter_rule::context::LintContext;
 use vize_linter_rule::diagnostic::{LintDiagnostic, Severity};
 use vize_linter_rule::ir::{ByteRange, TemplateSyntax};
 use vize_linter_rule::markup::{
-    MarkupContext, MarkupDocument, MarkupElement, MarkupRule, MarkupTraversal,
+    MarkupBranch, MarkupContext, MarkupDocument, MarkupElement, MarkupRule, MarkupTraversal,
 };
 use vize_linter_rule::rule::{Rule, RuleCategory, RuleMeta};
 use vize_shared_lib::cstr;
@@ -48,6 +48,7 @@ pub struct HeadingLevels;
 struct HeadingInfo {
     level: u8,
     range: ByteRange,
+    branches: Vec<MarkupBranch>,
 }
 
 fn heading_level(element: &MarkupElement<'_>) -> Option<u8> {
@@ -72,11 +73,12 @@ impl HeadingLevels {
     fn check_document(ctx: &mut LintContext<'_>, document: &MarkupDocument<'_>) {
         let mut headings: Vec<HeadingInfo> = Vec::new();
 
-        document.walk_elements(&mut |element| {
+        document.walk_branched_elements(&mut |element, branches| {
             if let Some(level) = heading_level(&element) {
                 headings.push(HeadingInfo {
                     level,
                     range: element.range(),
+                    branches: branches.to_vec(),
                 });
             }
         });
@@ -84,8 +86,14 @@ impl HeadingLevels {
         // Sort by document order (source offset)
         headings.sort_by_key(|h| h.range.start);
 
-        let mut prev_level: u8 = 0;
-        for heading in &headings {
+        for (index, heading) in headings.iter().enumerate() {
+            // A heading of another `v-if` branch never comes before this one.
+            let prev_level = headings
+                .iter()
+                .take(index)
+                .rev()
+                .find(|prior| MarkupBranch::can_coexist(&prior.branches, &heading.branches))
+                .map_or(0, |prior| prior.level);
             if prev_level > 0 && heading.level > prev_level + 1 {
                 let message = ctx.t_fmt(
                     "a11y/heading-levels.message",
@@ -104,7 +112,6 @@ impl HeadingLevels {
                 .with_help(help.into_owned());
                 ctx.report(diag);
             }
-            prev_level = heading.level;
         }
     }
 }
@@ -222,5 +229,28 @@ mod tests {
         let result = linter.lint_template(r#"<h1>T</h1><h3>S</h3><h6>D</h6>"#, "test.vue");
         // h1→h3 skip, h3→h6 skip
         assert_eq!(result.warning_count, 2);
+    }
+
+    #[test]
+    fn headings_of_exclusive_branches_do_not_follow_each_other() {
+        let linter = create_linter();
+        for (template, expected) in [
+            (r##"<h1 v-if="a">A</h1><h3 v-else>B</h3>"##, 0),
+            (
+                r##"<h2>S</h2><div v-if="a"><h2>A</h2></div><div v-else><h3>B</h3></div>"##,
+                0,
+            ),
+            (r##"<h3>S</h3><h2 v-if="a">A</h2><h4 v-else>B</h4>"##, 0),
+            (r##"<h1 v-if="a">A</h1><h3 v-if="b">B</h3>"##, 1),
+            (
+                r##"<div v-if="a"><h1>A</h1><h3>B</h3></div><p v-else>C</p>"##,
+                1,
+            ),
+            (r##"<h1>T</h1><h2 v-if="a">A</h2><h4 v-else>B</h4>"##, 1),
+        ] {
+            let source = vize_shared_lib::cstr!("<template>{template}</template>");
+            let result = linter.lint_sfc(&source, "test.vue");
+            assert_eq!(result.warning_count, expected, "{template}");
+        }
     }
 }
