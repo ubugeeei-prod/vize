@@ -1,6 +1,7 @@
 /** Style Loader — extracts a style block by index from .vue source. Chain: [scope-loader] ← (preprocessor) ← [vizeStyleLoader] */
 
 import type { LoaderContext } from "@rspack/core";
+import { transformViteCssVarsForPipeline } from "@vizejs/native";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { extractStyleBlocks } from "../shared/utils.ts";
@@ -27,9 +28,21 @@ export default function vizeStyleLoader(
     return;
   }
 
+  // Resolve Vue expressions before a preprocessor or CSS minimizer parses them.
+  const styleCss = (css: string) => {
+    const id = params.get("vars") ?? params.get("scoped");
+    return id && css.includes("v-bind(")
+      ? transformViteCssVarsForPipeline(
+          css,
+          `data-v-${id}`,
+          params.has("prod") ? resourcePath : undefined,
+        )
+      : css;
+  };
+
   // A `<style src>` request's resource is the src file itself.
   if (params.has("src")) {
-    callback(null, source);
+    callback(null, styleCss(source));
     return;
   }
 
@@ -59,7 +72,7 @@ export default function vizeStyleLoader(
 
     fs.readFile(resolvedStylePath, "utf-8")
       .then((externalCss) => {
-        callback(null, externalCss);
+        callback(null, styleCss(externalCss));
       })
       .catch(() => {
         this.emitWarning(
@@ -72,5 +85,5 @@ export default function vizeStyleLoader(
     return;
   }
 
-  callback(null, style.content);
+  callback(null, styleCss(style.content));
 }
