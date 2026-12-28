@@ -29,15 +29,13 @@
 
 use std::cell::Cell;
 use vize_ast::RootNode;
-use vize_linter_rule::a11y_markup::{
-    get_static_markup_attribute_value, get_static_or_bound_literal_markup_value,
-};
+use vize_linter_rule::a11y_markup::get_static_or_bound_literal_markup_value;
 use vize_linter_rule::context::LintContext;
 use vize_linter_rule::diagnostic::{LintDiagnostic, Severity};
 use vize_linter_rule::ir::TemplateSyntax;
 use vize_linter_rule::markup::{
-    MarkupBindingKind, MarkupBranch, MarkupContext, MarkupDocument, MarkupElement, MarkupRule,
-    MarkupTraversal,
+    MarkupBindingKind, MarkupBranch, MarkupContext, MarkupDocument, MarkupElement,
+    MarkupElementKind, MarkupRule, MarkupTraversal,
 };
 use vize_linter_rule::rule::{Rule, RuleCategory, RuleMeta};
 use vize_shared_lib::FxHashMap;
@@ -116,12 +114,13 @@ fn get_landmark_role(element: &MarkupElement<'_>) -> Option<&'static str> {
 
 /// Whether a `<header>` or `<footer>` inside `element` is no page landmark.
 fn scopes_header_and_footer(element: &MarkupElement<'_>) -> bool {
-    !element.is_component()
+    // A component, `<template>` or `<slot>` renders no element of its own.
+    element.kind() == MarkupElementKind::Element
         && (matches!(
             element.tag(),
             "article" | "aside" | "main" | "nav" | "section"
         ) || matches!(
-            get_static_markup_attribute_value(element, "role"),
+            get_static_or_bound_literal_markup_value(element, "role"),
             Some("article" | "complementary" | "main" | "navigation" | "region")
         ))
 }
@@ -137,7 +136,8 @@ fn scoped_headers_and_footers(document: &MarkupDocument<'_>) -> FxHashSet<u32> {
         &mut |element| {
             if depth.get() > 0
                 && matches!(element.tag(), "header" | "footer")
-                && get_static_markup_attribute_value(&element, "role").is_none()
+                && !get_static_or_bound_literal_markup_value(&element, "role")
+                    .is_some_and(|role| EXPLICIT_LANDMARK_ROLES.contains(&role))
             {
                 scoped.insert(element.range().start);
             }
