@@ -1,6 +1,6 @@
 //! Visibility of template-scope bindings at a template-relative offset.
 
-use vize_semantic::{Croquis, Scope, ScopeId, ScopeKind};
+use vize_semantic::{Croquis, Scope, ScopeData, ScopeId, ScopeKind};
 
 /// Whether `name` is already bound where a template expression uses it.
 ///
@@ -79,12 +79,30 @@ pub(super) fn is_inside_template_scope(summary: &Croquis, template_offset: u32) 
 fn binds_in_enclosing_template_scope(summary: &Croquis, name: &str, template_offset: u32) -> bool {
     // An iterable is evaluated before its own aliases exist. Resolve its
     // references from the actual parent rather than the enclosing element span.
-    if let Some(parent) = summary.scopes.iter().find_map(|scope| {
-        let span = summary.scopes.v_for_source_span(scope.id)?;
-        span.contains(&template_offset)
-            .then(|| scope.parent())
-            .flatten()
-    }) {
+    let mut decoded_parent = None;
+    for scope in summary.scopes.iter() {
+        let Some(span) = summary.scopes.v_for_source_span(scope.id) else {
+            continue;
+        };
+        if span.contains(&template_offset) {
+            return scope
+                .parent()
+                .is_some_and(|parent| is_visible_template_binding_in_scope(summary, name, parent));
+        }
+        // Unrecovered facts remain in decoded coordinates. Require the
+        // original spelling at that offset and prefer any authored owner.
+        if template_offset >= span.end
+            && scope.span.contains(template_offset)
+            && let ScopeData::VFor(data) = scope.data()
+            && data
+                .source
+                .get((template_offset - span.start) as usize..)
+                .is_some_and(|rest| rest.starts_with(name))
+        {
+            decoded_parent = scope.parent();
+        }
+    }
+    if let Some(parent) = decoded_parent {
         return is_visible_template_binding_in_scope(summary, name, parent);
     }
     summary.scopes.iter().any(|scope| {

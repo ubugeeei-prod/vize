@@ -264,3 +264,44 @@ fn nested_loop_sources_keep_the_outer_alias_visible() {
         );
     }
 }
+
+#[test]
+fn expanding_entities_do_not_capture_the_next_iterable() {
+    let prefix = "&nGt;".repeat(64);
+    let template = vize_carton::cstr!(
+        r#"<p v-for="row in ['{prefix}']"/><p v-for="value in [missing, missing]"/>"#
+    );
+    let (code, spans) = setup_output("", &template, &VirtualTsOptions::default());
+    let actual: Vec<_> = spans
+        .iter()
+        .filter(|row| {
+            code.get(..row.gen_range.start)
+                .is_some_and(|s| s.ends_with("__vize_public_instance."))
+        })
+        .map(|row| row.src_range.start)
+        .collect();
+    assert_eq!(
+        actual,
+        [
+            template.find("missing").unwrap(),
+            template.rfind("missing").unwrap()
+        ]
+    );
+}
+
+#[test]
+fn expanding_entities_keep_unrecovered_iterables_in_the_parent_scope() {
+    for (count, expression) in [(24, "&#109;issing"), (32, r"missing, \u0063ount")] {
+        let prefix = "&nGt;".repeat(count);
+        let body = " ".repeat(100);
+        let template = vize_carton::cstr!(
+            r#"<div v-for="missing in ['{prefix}', {expression}]">a{body}b</div>"#
+        );
+        let (code, _) = setup_output("const count = 1", &template, &VirtualTsOptions::default());
+        assert_eq!(
+            count_lines(&code, "  void (__vize_public_instance.missing);"),
+            1,
+            "{template}"
+        );
+    }
+}
