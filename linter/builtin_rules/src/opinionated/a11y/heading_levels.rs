@@ -87,6 +87,14 @@ impl HeadingLevels {
         headings.sort_by_key(|h| h.range.start);
 
         for (index, heading) in headings.iter().enumerate() {
+            // Each skip is reported once, where the source shows it.
+            let skips_in_source = index
+                .checked_sub(1)
+                .and_then(|prior| headings.get(prior))
+                .is_some_and(|prior| heading.level > prior.level + 1);
+            if !skips_in_source {
+                continue;
+            }
             // A heading of another `v-if` branch never comes before this one.
             let prev_level = headings
                 .iter()
@@ -241,6 +249,7 @@ mod tests {
                 0,
             ),
             (r##"<h3>S</h3><h2 v-if="a">A</h2><h4 v-else>B</h4>"##, 0),
+            (r##"<h1>T</h1><h3 v-if="a">A</h3><h3 v-else>B</h3>"##, 1),
             (r##"<h1 v-if="a">A</h1><h3 v-if="b">B</h3>"##, 1),
             (
                 r##"<div v-if="a"><h1>A</h1><h3>B</h3></div><p v-else>C</p>"##,
