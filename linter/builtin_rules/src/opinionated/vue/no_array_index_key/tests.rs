@@ -345,6 +345,22 @@ fn commas_inside_a_destructured_alias_do_not_hide_the_index() {
             1,
         ),
         (
+            r##"<li v-for="({ a, b }, , index) in { row: { a: 1, b: 2 } }" :key="index">{{ a }}{{ b }}</li>"##,
+            1,
+        ),
+        (
+            r##"<li v-for="(value /* a, b */, name) in { a: 1 }" :key="name">{{ value }}</li>"##,
+            0,
+        ),
+        (
+            r##"<li v-for="({ a } = { a: 1, b: 2 }, index) in items" :key="index">{{ a }}</li>"##,
+            1,
+        ),
+        (
+            r##"<li v-for="(value, label, {}) in records" :key="label">{{ value }}</li>"##,
+            0,
+        ),
+        (
             r##"<li v-for="([], index) in items" :key="index"></li>"##,
             1,
         ),
