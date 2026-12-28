@@ -176,3 +176,57 @@ const _ = { item: 1 }
     });
     assert_eq!(diagnostics, expected);
 }
+
+#[test]
+fn annotated_slot_type_query_cannot_capture_escaped_script_binding() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let broken = r#"<script setup lang="ts">
+import Numeric from './Number.vue'
+const _ = { item: 1 }
+const __ = { item: 2 }
+</script>
+<template>
+  <Numeric v-slot="props: typeof \u005f">{{ props.item.toUpperCase() }} {{ props.item.toFixed() }}</Numeric>
+  <Numeric v-slot="props: typeof \u005f_">{{ props.item.toUpperCase() }} {{ props.item.toFixed() }}</Numeric>
+</template>"#;
+    let repaired = broken.replace("toUpperCase", "toFixed");
+    let root = super::real_vue::create_project_case(
+        "annotated-slot-escaped-query",
+        &[
+            (
+                "tsconfig.json",
+                include_str!(
+                    "../../../../../../../tests/_fixtures/differential/typechecker/annotated-slot-body-fallback/tsconfig.json.txt"
+                ),
+            ),
+            ("src/Parent.vue", &repaired),
+            (
+                "src/Number.vue",
+                r#"<script setup lang="ts">
+defineSlots<{default(props: {item:number}): any}>()
+</script><template><slot :item="1" /></template>"#,
+            ),
+        ],
+    );
+    assert_eq!(snapshot_project_diagnostics(&root).unwrap(), []);
+    std::fs::write(root.join("src/Parent.vue"), broken).unwrap();
+    let diagnostics = snapshot_project_diagnostics(&root).unwrap();
+    std::fs::write(root.join("src/Parent.vue"), repaired).unwrap();
+    assert_eq!(snapshot_project_diagnostics(&root).unwrap(), []);
+    std::fs::remove_dir_all(root).unwrap();
+
+    let expected = [
+        "7:56:error Property 'toUpperCase' does not exist on type 'number'.",
+        "8:57:error Property 'toUpperCase' does not exist on type 'number'.",
+    ]
+    .map(|message| {
+        (
+            vize_carton::String::from("src/Parent.vue"),
+            Some(2339),
+            vize_carton::String::from(message),
+        )
+    });
+    assert_eq!(diagnostics, expected);
+}
