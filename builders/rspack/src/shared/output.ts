@@ -106,6 +106,10 @@ export function generateOutputWithMap(
           "type=style",
           `index=${style.index}`,
           `lang=${style.lang || "css"}`,
+          // Global styles need the component id for v-bind(), without selector scoping.
+          ...(!style.scoped && style.content.includes("v-bind(")
+            ? [`vars=${compiled.scopeId}`]
+            : []),
           ...(style.scoped ? [`scoped=${compiled.scopeId}`] : []),
           ...(style.module
             ? [`module=${typeof style.module === "string" ? style.module : "true"}`]

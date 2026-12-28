@@ -7,6 +7,7 @@ import path from "node:path";
 import { compileFile, generateOutputWithMap } from "../shared/compiler.ts";
 import { matchesPattern, extractSrcInfo, extractCustomBlocks } from "../shared/utils.ts";
 import { resolveNativeCss as resolveNativeCssMode } from "../shared/nativeCss.ts";
+import { collectStyleBindings } from "./style-bindings.ts";
 import { inlineSrcBlock, MappedModule } from "../shared/source-map.ts";
 import type { VizeSfcLoaderOptions as VizeLoaderOptions } from "../types/index.ts";
 
@@ -89,7 +90,7 @@ export default function vizeLoader(this: LoaderContext<VizeLoaderOptions>, sourc
     return;
   }
 
-  try {
+  const compile = async () => {
     const isCustomElement = resolveCustomElement(resourcePath, options.customElement);
 
     // Resolve external src references
@@ -142,6 +143,9 @@ export default function vizeLoader(this: LoaderContext<VizeLoaderOptions>, sourc
     const rootContext = options.root
       ? path.resolve(this.rootContext, options.root)
       : this.rootContext;
+    if (/<style\b[^>]*\ssrc\s*=/i.test(source)) {
+      await collectStyleBindings(this, resolvedSource, sourceMap);
+    }
     const compiled = compileFile(resourcePath, resolvedSource.code, {
       sourceMap,
       ssr: isSsr,
@@ -188,9 +192,8 @@ export default function vizeLoader(this: LoaderContext<VizeLoaderOptions>, sourc
           ).map({ columns: true })
         : output.map;
     callback(null, output.code, map ? JSON.stringify(map) : undefined);
-  } catch (error) {
-    callback(error as Error);
-  }
+  };
+  void compile().catch((error: Error) => callback(error));
 }
 
 function shouldCompileFile(file: string, options: VizeLoaderOptions): boolean {
