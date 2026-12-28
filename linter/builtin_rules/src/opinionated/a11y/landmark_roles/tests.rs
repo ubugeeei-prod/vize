@@ -165,6 +165,22 @@ fn header_and_footer_in_sectioning_content_are_not_landmarks() {
             r##"<article><div role="banner">A</div></article><header>B</header>"##,
             2,
         ),
+        (
+            r##"<article><header :role="'banner'">A</header></article><header>B</header>"##,
+            2,
+        ),
+        (
+            r##"<article><footer :role="'contentinfo'">A</footer></article><footer>B</footer>"##,
+            2,
+        ),
+        (
+            r##"<div :role="'region'"><header>A</header></div><header>B</header>"##,
+            0,
+        ),
+        (
+            r##"<template v-if="ok" role="region"><header>A</header></template><header>B</header>"##,
+            2,
+        ),
     ] {
         let source = vize_shared_lib::cstr!("<template>{template}</template>");
         let result = linter.lint_sfc(&source, "test.vue");
