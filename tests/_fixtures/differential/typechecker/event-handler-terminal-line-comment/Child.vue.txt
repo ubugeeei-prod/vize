@@ -1,0 +1,4 @@
+<script setup lang="ts">
+const emit = defineEmits<{ save: [value: string]; change: [value: number] }>()
+</script>
+<template><button @click="emit('save', 'ok')" /></template>

@@ -261,7 +261,7 @@ fn generated_prop_span_with_comment_policy<'a>(
     Some(span)
 }
 
-fn ends_in_line_comment(value: &str) -> bool {
+pub(crate) fn ends_in_line_comment(value: &str) -> bool {
     if !value.contains("//") {
         return false;
     }

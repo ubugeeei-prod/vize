@@ -184,12 +184,15 @@ export function compileFile(
 
   const scopeId = generateScopeId(filePath, options.rootContext, options.isProduction, source);
 
-  const napiOptions: SfcCompileOptionsNapi = {
+  const napiOptions: native.SfcCompileOptionsNapi = {
     ...options.compilerOptions,
     filename: filePath,
     sourceMap: options.sourceMap ?? options.compilerOptions?.sourceMap ?? true,
     ssr,
     vapor,
+    // Production clients can close over setup bindings. SSR needs ssrRender.
+    isProd,
+    inlineTemplate: isProd && !ssr,
     isTs: autoIsTs,
     scopeId: `data-v-${scopeId}`,
   };

@@ -1,0 +1,15 @@
+<script setup lang="ts">
+const props = defineProps<{ user: { name: string }; flag: boolean }>();
+</script>
+<template>
+  <section v-if="props.flag">
+    <p v-if="/* 雪 */ props.user.title">A</p>
+    <p v-else-if="props.user.name + /* 🚀 */ props.user.title">B</p>
+    <p v-else>C</p>
+  </section>
+  <section v-else>
+    <p v-if="props.user.name + // note
+props.user.title">D</p>
+    <p v-else>E</p>
+  </section>
+</template>
