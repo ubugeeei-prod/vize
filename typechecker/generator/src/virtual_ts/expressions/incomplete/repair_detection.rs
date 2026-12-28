@@ -1,9 +1,13 @@
 //! Classify incomplete editor values without mistaking comment punctuation for code.
 
-use super::{expression_parses, looks_incomplete};
+use super::looks_incomplete;
+use oxc_allocator::Allocator;
+use oxc_parser::Parser;
+use oxc_span::SourceType;
+use vize_carton::cstr;
 
-/// True only for the editor expression shapes the standalone emitter repairs.
-pub(crate) fn needs_expression_repair(source: &str) -> bool {
+/// Classifier for computed entries whose emitted delimiters are comment-safe.
+pub(crate) fn computed_expression_needs_repair(source: &str) -> bool {
     let trimmed = source.trim();
     if trimmed.is_empty() {
         return false;
@@ -17,5 +21,12 @@ pub(crate) fn needs_expression_repair(source: &str) -> bool {
         std::borrow::Cow::Borrowed(trimmed)
     };
     (looks_incomplete(trimmed) || candidate.trim().is_empty() || looks_incomplete(candidate.trim()))
-        && !expression_parses(trimmed)
+        && !expression_parses_with_newline(trimmed)
+}
+
+fn expression_parses_with_newline(expr: &str) -> bool {
+    let allocator = Allocator::default();
+    let wrapped = cstr!("void ({expr}\n);\n");
+    let parsed = Parser::new(&allocator, wrapped.as_str(), SourceType::ts()).parse();
+    !parsed.panicked && parsed.diagnostics.is_empty()
 }

@@ -155,3 +155,59 @@ defineSlots<{default(p:{label:unknown}):unknown}>()
         }
     }
 }
+
+#[test]
+fn computed_reserved_values_with_comments_and_legacy_loops_keep_project_diagnostics() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let child = "<script setup lang=\"ts\">defineProps<{label:string}>()</script>";
+    let other = "<script setup lang=\"ts\">const bad: number = 'wrong'</script>";
+    let script = r#"<script setup lang="ts">
+import Child from './Child.vue'
+defineProps<{from:string; count:number}>()
+const key = 'label' as const
+const rows = [{ label: 'ok' }]
+defineSlots<{default(p:{label:string}):unknown}>()
+</script>
+"#;
+    for vapor in [false, true] {
+        let script = if vapor {
+            script.replace("<script setup ", "<script setup vapor ")
+        } else {
+            script.to_owned()
+        };
+        for (tag, directive) in [("slot", ":"), ("Child", "v-model:")] {
+            let app = format!(
+                "{script}<template>\n  <{tag} {directive}[key]=\"from // note\" />\n  <{tag} {directive}[key]=\"count // note\" />\n  <div v-for=\"row in rows // TODO.\">{{{{ row.label }}}}</div>\n</template>"
+            );
+            let root = create_project_case(
+                "computed-reserved-comments-loop",
+                &[
+                    ("tsconfig.json", CONFIG),
+                    ("src/App.vue", &app),
+                    ("src/Child.vue", child),
+                    ("src/Other.vue", other),
+                ],
+            );
+            let diagnostics = snapshot_project_diagnostics(&root).unwrap();
+            let column = if tag == "slot" { 9 } else { 10 };
+            // The legacy loop parser already reports the terminal-comment
+            // source; preserving that authored diagnostic is intentional.
+            assert_eq!(diagnostics, [
+                ("src/App.vue".into(), None, "11:22:error Error parsing JavaScript expression: Unexpected token".into()),
+                ("src/App.vue".into(), Some(2418), format!("10:{column}:error Type of computed property's value is 'number', which is not assignable to type 'string'.").into()),
+                ("src/Other.vue".into(), Some(2322), "1:31:error Type 'string' is not assignable to type 'number'.".into()),
+            ], "{tag}, vapor={vapor}");
+            std::fs::write(
+                root.join("src/App.vue"),
+                app.replace("count // note", "from // note")
+                    .replace("rows // TODO.", "rows"),
+            )
+            .unwrap();
+            std::fs::write(root.join("src/Other.vue"), other.replace("'wrong'", "1")).unwrap();
+            assert_eq!(snapshot_project_diagnostics(&root).unwrap(), []);
+            std::fs::remove_dir_all(root).unwrap();
+        }
+    }
+}

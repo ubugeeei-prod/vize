@@ -134,11 +134,11 @@ pub(super) fn collect_component_prop_expression_ranges(
                 let value = prop.value.as_deref().unwrap_or_default().trim();
                 let mapped_value = dynamic_model
                     && !value.is_empty()
-                    && !crate::virtual_ts::expressions::needs_expression_repair(value)
+                    && !crate::virtual_ts::expressions::computed_expression_needs_repair(value)
                     && crate::virtual_ts::expressions::model_value_range(source, prop).is_some();
                 let mapped_key = !dynamic_model
                     || (!prop.name.trim().is_empty()
-                        && !crate::virtual_ts::expressions::needs_expression_repair(
+                        && !crate::virtual_ts::expressions::computed_expression_needs_repair(
                             prop.name.trim(),
                         )
                         && crate::virtual_ts::expressions::name_source_range(source, prop)
