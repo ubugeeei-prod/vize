@@ -71,16 +71,23 @@ pub(super) fn append_dynamic_name_entries(
         append_mapped(
             ts,
             mappings,
-            prop.name.as_str(),
+            prop.name.as_str().trim(),
             name_source_range(source_context, prop),
             (template_binding_access, source_context, usage),
         );
         ts.push_str(")]: ");
+        let trimmed = value.trim();
+        let value_source = prop_value_source_range(source_context, prop).map(|source| {
+            // The generated value omits surrounding whitespace. Anchor both
+            // ordinary and rewritten fragments at the retained UTF-8 bytes.
+            let start = source.start + (value.len() - value.trim_start().len());
+            start..start + trimmed.len()
+        });
         append_mapped(
             ts,
             mappings,
-            value,
-            prop_value_source_range(source_context, prop),
+            trimmed,
+            value_source,
             (template_binding_access, source_context, usage),
         );
         ts.push_str(" },\n");
@@ -123,7 +130,7 @@ fn append_mapped(
 ) {
     let (gen_range, sub_spans) = append_spread_value(
         ts,
-        expression.trim(),
+        expression,
         source.clone(),
         template_binding_access,
         source_context.scopes,

@@ -1,0 +1,16 @@
+<script setup lang="ts">
+import Child from './Child.vue'
+const key = 'value' as const
+const state = { label: 'ready', 雪: 'snow' }
+</script>
+<template>
+  <Child :[key]="   state.missing" />
+  <Child :[key]="
+   state.missing" />
+  <Child :[key]="state.missing   " />
+  <Child v-bind:[key]="
+   /* 雪 */ state.missing" />
+  <Child :[key]="　state.missing" />
+  <Child :[key]="   state.雪 + state.missing" />
+  <Child :[key]="state.label" />
+</template>

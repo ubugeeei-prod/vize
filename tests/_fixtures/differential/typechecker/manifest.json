@@ -70061,6 +70061,45 @@
       }
     },
     {
+      "id": "typechecker/regression/component-dynamic-prop-whitespace-range",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "component-dynamic-prop-whitespace-range/App.vue.txt",
+          "sha256": "71691c7160b99baa64921dd579bceb84793cd30ec76efed571aee5871333ab10",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "component-dynamic-prop-whitespace-range/Child.vue.txt",
+          "sha256": "faa57be57026a708029dbf757d6226e0d78d336d235ce829fb93dea2d4971aea",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "component-dynamic-prop-whitespace-range/tsconfig.json.txt",
+          "sha256": "8b2c95d95331863b8b9b707a4b717a99fdb42c714409fe4021f8ebd0b11c7454",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "recent_issues::component_dynamic_prop_whitespace::dynamic_prop_value_ranges_follow_authored_whitespace; complete diagnostics with real Vue and the required native checker, clean/broken/repaired; generator byte-range control for dynamic name and value. Includes the same controlled project in Vapor mode."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/component-export-navigation-features",
       "state": "active",
       "targets": [
