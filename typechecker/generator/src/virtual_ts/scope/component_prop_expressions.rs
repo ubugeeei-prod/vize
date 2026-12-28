@@ -132,33 +132,35 @@ pub(super) fn collect_component_prop_expression_ranges(
                 }
                 // A legacy external callback can exclude this component
                 // from the props call. Keep both standalone checks then.
-                if dynamic_model && !has_checkable_binding {
+                if !has_checkable_binding {
                     continue;
                 }
                 let value = prop.value.as_deref().unwrap_or_default().trim();
-                let mapped_value = dynamic_model
-                    && !value.is_empty()
-                    && !crate::virtual_ts::expressions::computed_payload_needs_repair(
-                        value,
-                        template_binding_access,
-                        source.scopes,
-                        usage.scope_id,
-                    )
-                    && crate::virtual_ts::expressions::model_value_range(source, prop).is_some();
-                let mapped_key = !dynamic_model
+                let mapped_value = if dynamic_model {
+                    !value.is_empty()
+                        && !crate::virtual_ts::expressions::computed_payload_needs_repair(
+                            value,
+                            template_binding_access,
+                            source.scopes,
+                            usage.scope_id,
+                        )
+                        && crate::virtual_ts::expressions::model_value_range(source, prop).is_some()
+                } else {
+                    crate::virtual_ts::expressions::dynamic_bind_value_range(source, prop).is_some()
+                };
+                let mapped_key = (!dynamic_model
                     || (!prop.name.trim().is_empty()
                         && !crate::virtual_ts::expressions::computed_payload_needs_repair(
                             prop.name.trim(),
                             template_binding_access,
                             source.scopes,
                             usage.scope_id,
-                        )
-                        && crate::virtual_ts::expressions::name_source_range(source, prop)
-                            .is_some());
+                        )))
+                    && crate::virtual_ts::expressions::name_source_range(source, prop).is_some();
                 for expr in &summary.template_expressions {
                     let owned = match expr.kind {
-                        TemplateExpressionKind::VBind if !dynamic_model => value,
-                        TemplateExpressionKind::VModel if mapped_value => value,
+                        TemplateExpressionKind::VBind if !dynamic_model && mapped_value => value,
+                        TemplateExpressionKind::VModel if dynamic_model && mapped_value => value,
                         TemplateExpressionKind::DynamicDirectiveArgument if mapped_key => {
                             prop.name.trim()
                         }

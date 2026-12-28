@@ -46,8 +46,8 @@ pub(crate) use props_literal::{
     prop_entry_sub_spans_with_synthetic_value_gaps, reset_binding_reads,
 };
 pub(crate) use props_literal::{
-    append_mapped_computed_prop_entry, is_dynamic_model_binding, is_dynamic_name_binding,
-    model_value_range, name_source_range,
+    append_mapped_computed_prop_entry, dynamic_bind_value_range, is_dynamic_model_binding,
+    is_dynamic_name_binding, model_value_range, name_source_range,
 };
 mod instance_rewrite;
 pub(crate) use instance_rewrite::{

@@ -70306,6 +70306,45 @@
       }
     },
     {
+      "id": "typechecker/regression/component-dynamic-prop-entities",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "component-dynamic-prop-entities/App.vue.txt",
+          "sha256": "53ee49573cbcec605d6eb0f7848a174ba2c8a02b690c7a45a04dc4c818ea7031",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "component-dynamic-prop-entities/Child.vue.txt",
+          "sha256": "9957c750a8cec644b144f75f4e1778275b823f5813565d192f7a7c756f809bdb",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "component-dynamic-prop-entities/tsconfig.json.txt",
+          "sha256": "f61f22b7726466f2200e86b623a86fe5967c36c3bbf878027487684efecfd487",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "recent_issues::component_dynamic_prop_entities; clean/broken/repaired encoded block comments and authored diagnostics in ordinary computed bindings, VDOM and Vapor. Input-only registration."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/component-dynamic-prop-whitespace-range",
       "state": "active",
       "targets": [
