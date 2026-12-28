@@ -140,3 +140,73 @@ let __Child_2_model_modelValue_value = 'b'
     let _ = std::fs::remove_dir_all(project);
     assert_eq!(diagnostics.expect("native diagnostics"), Vec::new());
 }
+
+/// A computed getter is not a valid model writeback, even if its read type
+/// exactly matches the child. The separately writable computed and plain ref
+/// must continue to accept the same payload.
+#[test]
+fn readonly_computed_model_preserves_write_diagnostics() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let authored = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/typechecker/readonly-computed-model/App.vue.txt"
+    ));
+    let child = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/typechecker/readonly-computed-model/Child.vue.txt"
+    ));
+
+    let config = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/typechecker/readonly-computed-model/tsconfig.json.txt"
+    ));
+
+    for vapor in [false, true] {
+        let app = if vapor {
+            authored.replace("<script setup ", "<script setup vapor ")
+        } else {
+            authored.into()
+        };
+        let child = if vapor {
+            child.replace("<script setup ", "<script setup vapor ")
+        } else {
+            child.into()
+        };
+        let repaired = app
+            .replace(
+                "computed(() => state.value)",
+                "computed({ get: () => state.value, set: (v: string) => state.value = v })",
+            )
+            .replace("{ value: 'valid' } as const", "{ value: 'valid' }");
+        let project = create_project_case(
+            "readonly-computed-model-writeback",
+            &[
+                ("tsconfig.json", config),
+                ("src/App.vue", &repaired),
+                ("src/Child.vue", &child),
+            ],
+        );
+        assert_eq!(snapshot_project_diagnostics(&project), Some(Vec::new()));
+        std::fs::write(project.join("src/App.vue"), app.as_str()).unwrap();
+        let expected = ["11:19", "12:22", "13:27", "14:19", "18:23"]
+            .into_iter()
+            .map(|position| {
+                (
+                    vize_shared_lib::String::from("src/App.vue"),
+                    Some(2540),
+                    vize_shared_lib::cstr!("{position}:error Cannot assign to 'value' because it is a read-only property."),
+                )
+            })
+            .collect();
+        assert_eq!(
+            snapshot_project_diagnostics(&project),
+            Some(expected),
+            "vapor={vapor}"
+        );
+        std::fs::write(project.join("src/App.vue"), repaired.as_str()).unwrap();
+        assert_eq!(snapshot_project_diagnostics(&project), Some(Vec::new()));
+        let _ = std::fs::remove_dir_all(project);
+    }
+}

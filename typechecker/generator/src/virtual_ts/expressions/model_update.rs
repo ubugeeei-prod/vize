@@ -90,20 +90,23 @@ pub(super) fn append_model_update_check(
     let target_start = ts.len();
     // The template variable carries the narrowed read type. Assign through
     // the pre-guard capture so a ref keeps its declared write type and a
-    // computed setter keeps its wider input. Readonly computeds stay open.
-    if template_binding_access
+    // computed setter keeps its wider input and readonly computed properties
+    // remain readonly. Whitespace around a bare binding is not part of its
+    // identity.
+    let binding = target.trim();
+    let capture = template_binding_access
         .setup_ref_captures
         .iter()
-        .any(|name| name == target)
+        .any(|name| name == binding)
         && !super::props_literal::binding_read::bound_in_template(
             source_context.scopes,
             template_binding_access.scope_id(),
-            target,
-        )
-    {
+            binding,
+        );
+    if capture {
         append!(
             *ts,
-            "(undefined as unknown as (__R_{target} extends import(\"vue\").WritableComputedRef<unknown> ? __R_{target} : __R_{target} extends import(\"vue\").ComputedRef<unknown> ? {{ value: typeof {target} }} : __R_{target} extends import(\"vue\").Ref<unknown> ? __R_{target} : {{ value: typeof {target} }})).value"
+            "(undefined as unknown as (__R_{binding} extends import(\"vue\").WritableComputedRef<unknown> ? __R_{binding} : __R_{binding} extends import(\"vue\").ComputedRef<unknown> ? __R_{binding} : __R_{binding} extends import(\"vue\").Ref<unknown> ? __R_{binding} : {{ value: typeof {binding} }})).value"
         );
     } else {
         ts.push_str(target);
@@ -111,14 +114,46 @@ pub(super) fn append_model_update_check(
     let target_end = ts.len();
     append!(*ts, " = {value_name}; throw 0; }}\n");
     source_context.record_model_write_back(usage, prop, target_start..target_end);
+    let mut sub_spans = Vec::new();
+    if capture
+        && let Some(authored) = prop.value.as_deref()
+        && let Some(source) = bare_binding_source(authored, binding)
+    {
+        // A readonly assignment diagnostic points at the synthetic `value`
+        // property rather than the cast. Link it to the authored binding.
+        sub_spans.push(VizeSubSpan {
+            gen_range: (target_end - "value".len())..target_end,
+            src_range: target_source.start + source.start..target_source.start + source.end,
+        });
+    }
+    sub_spans.push(VizeSubSpan {
+        gen_range: target_start..target_end,
+        src_range: target_source.clone(),
+    });
     mappings.push(VizeMapping {
         gen_range: statement_start..ts.len(),
-        src_range: target_source.clone(),
-        sub_spans: vec![VizeSubSpan {
-            gen_range: target_start..target_end,
-            src_range: target_source,
-        }],
+        src_range: target_source,
+        sub_spans,
     });
+}
+
+/// Find the authored bytes of a bare captured binding, after comment elision.
+fn bare_binding_source(authored: &str, binding: &str) -> Option<Range<usize>> {
+    let (stripped, offsets) = vize_semantic::drawer::strip_js_comments_with_offsets(authored);
+    if stripped.trim() != binding {
+        return None;
+    }
+    let start = stripped.len() - stripped.trim_start().len();
+    let end = start + binding.len();
+    if let Some(offsets) = offsets {
+        let first = *offsets.get(start)? as usize;
+        let last = *offsets.get(end.checked_sub(1)?)? as usize;
+        if authored.get(first..last.checked_add(1)?)? != binding {
+            return None;
+        }
+        return Some(first..last + 1);
+    }
+    Some(start..end)
 }
 
 /// The callee type of the inference call, open before its component argument.
@@ -144,6 +179,27 @@ mod tests {
         generator::generate_virtual_ts_with_offsets_and_checks,
         types::{VirtualTsCheckOptions, VirtualTsGenerationOptions, VirtualTsOptions},
     };
+
+    #[test]
+    fn bare_binding_source_preserves_authored_token_after_comments() {
+        for value in [
+            "ro",
+            "   ro ",
+            "/* 雪 */ ro",
+            "ro /* tail */",
+            "/* ro */\n  ro",
+        ] {
+            let range = super::bare_binding_source(value, "ro").expect("bare binding");
+            assert_eq!(&value[range.clone()], "ro");
+            assert_eq!(range.start, value.rfind("ro").unwrap());
+        }
+        let unicode = "/* 雪 */  値";
+        assert_eq!(
+            &unicode[super::bare_binding_source(unicode, "値").expect("Unicode binding")],
+            "値"
+        );
+        assert!(super::bare_binding_source("ro.value", "ro").is_none());
+    }
 
     fn model_projection(hoisted: bool, generic: Option<&str>) -> vize_carton::String {
         let script = "import Child from './Child.vue'; let value = 'a';";

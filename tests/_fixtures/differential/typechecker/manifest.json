@@ -74752,6 +74752,45 @@
       }
     },
     {
+      "id": "typechecker/regression/readonly-computed-model",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "readonly-computed-model/App.vue.txt",
+          "sha256": "f9fce824ef50e6e9a70e5ed71ba80f535bee31447b448b191ec06db4f6261132",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "readonly-computed-model/Child.vue.txt",
+          "sha256": "fae81a502e787e5aee5c8badf1e48e923325630ef768c045d1a6a37a0c85de01",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "readonly-computed-model/tsconfig.json.txt",
+          "sha256": "029123fff7396b57e513da91378a99f1cc731e0c5d684056b00f5f82ee9cbab6",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "define_model_template_unwrap::readonly_computed_model_preserves_write_diagnostics checks exact readonly model writeback anchors, and clean/broken/repaired VDOM and Vapor inputs with real Vue. Input-only registration; no full dialect coverage claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/recovered-attribute-boundary-11731",
       "state": "active",
       "targets": [
