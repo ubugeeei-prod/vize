@@ -162,18 +162,40 @@ fn v_for_index_alias(ctx: &LintContext<'_>, raw: &str) -> Option<CompactString> 
     }
     let allocator = Allocator::default();
     let (aliases, source) = retain_v_for_binding_parameters_with_source(&allocator, raw)?;
-    let alias = |position: usize| match &aliases.parameters.items.get(position)?.pattern {
-        BindingPattern::BindingIdentifier(name) => Some(CompactString::new(name.name.as_str())),
-        _ => None,
-    };
-    if let Some(index) = alias(2) {
-        return Some(index);
+    let mut second = None;
+    let mut position = 0;
+    let mut end = 0;
+    for item in &aliases.parameters.items {
+        // `(item, , index)` leaves a position out, but the parser keeps no hole.
+        position += count_commas(aliases.raw.get(end..item.span.start as usize)?);
+        end = item.span.end as usize;
+        let name = match &item.pattern {
+            BindingPattern::BindingIdentifier(name) => Some(CompactString::new(name.name.as_str())),
+            _ => None,
+        };
+        match position {
+            1 => second = name,
+            2 => return name,
+            _ => {}
+        }
     }
-    let second = alias(1)?;
+    let second = second?;
     if is_known_object_source(source) || script_binds_object(ctx, source) {
         return None;
     }
     (is_known_array_source(source) || !is_object_key_name(&second)).then_some(second)
+}
+
+/// Count the commas between two aliases, outside of block comments.
+fn count_commas(gap: &str) -> usize {
+    gap.split("/*")
+        .enumerate()
+        .map(|(part, text)| match text.split_once("*/") {
+            Some((_, after)) if part > 0 => after,
+            _ => text,
+        })
+        .map(|text| text.matches(',').count())
+        .sum()
 }
 
 /// Literal sources can be classified without guessing from variable names.
