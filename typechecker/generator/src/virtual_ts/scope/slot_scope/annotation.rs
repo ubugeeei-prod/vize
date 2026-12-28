@@ -39,15 +39,15 @@ pub(super) fn slot_parameter_projection(
     (cstr!("typeof {binding}[0]"), Some(start))
 }
 
-/// The non-nullable slot member `name` (a type) selects from the host
-/// `binding`, under the payload helper's rules for `any` hosts and
+/// The non-nullable slot member `name` (a type) selects from the same host
+/// as the payload, under the payload helper's rules for `any` hosts and
 /// `string`-typed names; a missing member is `any`, as the payload is.
-pub(super) fn slot_member_type(binding: &str, name: &str) -> String {
+pub(super) fn slot_member_type(host: &str, name: &str) -> String {
     let non_nullable = crate::virtual_ts::generated_names::lib("NonNullable");
     let member = cstr!(
         "({{ [__K in keyof __H & {name}]-?: {non_nullable}<__H[__K]> }}[keyof __H & {name}] extends infer __M ? [__M] extends [never] ? any : __M : any)"
     );
     cstr!(
-        "typeof {binding} extends infer __H ? 0 extends (1 & __H) ? any : string extends {name} ? (string extends keyof __H ? {member} : any) : {member} : never"
+        "({host}) extends infer __H ? 0 extends (1 & __H) ? any : string extends {name} ? (string extends keyof __H ? {member} : any) : {member} : never"
     )
 }

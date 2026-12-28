@@ -107,7 +107,20 @@ pub(super) fn emit_slot_annotation_parameter(
             sub_spans: Vec::new(),
         });
     }
-    ts.push_str("(_: ");
+    // A callback parameter named _ shadows a script binding in an
+    // authored type query such as `props: typeof _`. Use an underscore
+    // run longer than any in the annotation, even for untracked globals.
+    ts.push_str("(_");
+    let longest = annotation
+        .as_bytes()
+        .split(|byte| *byte != b'_')
+        .map(<[u8]>::len)
+        .max()
+        .unwrap_or(0);
+    for _ in 0..longest {
+        ts.push('_');
+    }
+    ts.push_str(": ");
     let annotation_start = ts.len();
     append!(*ts, "{annotation}) => [] as any);\n");
     annotation_start
