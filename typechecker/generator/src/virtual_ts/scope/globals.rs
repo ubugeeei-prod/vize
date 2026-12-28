@@ -84,7 +84,11 @@ pub(super) fn generate_undefined_refs(
         && !options.legacy_vue2
         && !options.virtual_ts_options.strict_instance_globals;
     let undefined_refs = if resolve_on_public_instance || resolve_on_instance {
-        loop_sources::authored_references(summary, undefined_refs)
+        loop_sources::authored_references(
+            summary,
+            undefined_refs,
+            options.template_ast.map(|root| root.source),
+        )
     } else {
         undefined_refs
     };

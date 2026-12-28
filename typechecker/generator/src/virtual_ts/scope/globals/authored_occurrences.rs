@@ -1,7 +1,7 @@
 //! Recover distinct authored offsets from repeated historical undefined facts.
 
 use vize_carton::{FxHashMap, FxHashSet};
-use vize_semantic::drawer::extract_identifier_refs_checked;
+use vize_semantic::drawer::{extract_identifier_refs_oxc, extract_identifier_uses_checked};
 use vize_semantic::{Croquis, UndefinedRef};
 
 /// Croquis retains one row per unresolved read but may anchor every occurrence
@@ -42,9 +42,17 @@ pub(super) fn expand(
             {
                 return None;
             }
-            let mut offsets = extract_identifier_refs_checked(source)?
+            // The original walker includes assignment targets and excludes
+            // type-only references. Require a witnessed use at each offset.
+            let uses = extract_identifier_uses_checked(source)?
+                .into_iter()
+                .filter(|item| item.name == reference.name)
+                .map(|item| item.offset)
+                .collect::<FxHashSet<_>>();
+            let mut offsets = extract_identifier_refs_oxc(source)
                 .into_iter()
                 .filter(|read| read.name == reference.name)
+                .filter(|read| uses.contains(&read.offset))
                 .filter_map(|read| {
                     let start = read.offset as usize;
                     let end = start.checked_add(read.name.len())?;
