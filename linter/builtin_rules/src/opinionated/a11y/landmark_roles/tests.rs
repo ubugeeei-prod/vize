@@ -190,6 +190,26 @@ fn header_and_footer_in_sectioning_content_are_not_landmarks() {
             0,
         ),
         (
+            r##"<main><Teleport to="body" @disabled="true"><header>A</header></Teleport></main><header>B</header>"##,
+            2,
+        ),
+        (
+            r##"<main><Shell><header>A</header></Shell></main><header>B</header>"##,
+            2,
+        ),
+        (
+            r##"<main><Shell><p>S</p></Shell><header>A</header></main><header>B</header>"##,
+            0,
+        ),
+        (
+            r##"<main><Transition><header>A</header></Transition></main><header>B</header>"##,
+            0,
+        ),
+        (
+            r##"<main><Teleport to="body" :disabled="true"><header>A</header></Teleport></main><header>B</header>"##,
+            0,
+        ),
+        (
             r##"<main><Teleport to="body" disabled><header>A</header></Teleport></main><header>B</header>"##,
             0,
         ),
