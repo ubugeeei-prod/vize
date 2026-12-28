@@ -1,0 +1,15 @@
+<script setup lang="ts">
+defineProps<{ src: string }>();
+</script>
+
+<template>
+  <div>
+    <iframe title="Map" :src="src" width="10" height="10" allowfullscreen></iframe>
+    <iframe data-obsolete title="Map" :src="src" frameborder="0" scrolling="no" marginwidth="0" marginheight="0"></iframe>
+    <table data-obsolete width="10" rules="all">
+      <colgroup><col data-obsolete width="10"></colgroup>
+      <tbody data-obsolete valign="top"><tr data-obsolete valign="top"><td>One</td></tr></tbody>
+    </table>
+    <ul data-obsolete compact><li>One</li></ul>
+  </div>
+</template>
