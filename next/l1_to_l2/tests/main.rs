@@ -58,6 +58,7 @@ mod hoist_pass_snapshot;
 mod if_facts_aliases;
 mod ir_contract_spans;
 mod legacy_lowering;
+mod legacy_missing_values;
 mod legacy_pass;
 mod lowering_battery;
 mod lowering_elements;
