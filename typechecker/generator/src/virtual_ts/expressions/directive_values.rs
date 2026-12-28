@@ -187,12 +187,63 @@ fn directive_binding_name(name: &str) -> CompactString {
     CompactString::new(resolved.as_str())
 }
 
+/// The typed directive check owns its original value, including an exact
+/// fragment map when the caller has authenticated ordinary comment elision.
+pub(super) struct DirectiveValueProjection<'a> {
+    pub(super) text: &'a str,
+    pub(super) mapped_start: usize,
+    pub(super) mapped_len: usize,
+    comment_source: Option<&'a str>,
+}
+
+impl<'a> DirectiveValueProjection<'a> {
+    pub(super) fn new(
+        text: &'a str,
+        (mapped_start, mapped_len): (usize, usize),
+        expr: &TemplateExpression,
+        template_source: Option<&'a str>,
+        exact_comment_elision: bool,
+    ) -> Self {
+        let comment_source = exact_comment_elision
+            .then(|| template_source?.get(expr.start as usize..expr.end as usize))
+            .flatten()
+            .filter(|source| *source == expr.content.as_str());
+        Self {
+            text,
+            mapped_start,
+            mapped_len,
+            comment_source,
+        }
+    }
+
+    pub(super) fn mapping(
+        &self,
+        generated: std::ops::Range<usize>,
+        source: std::ops::Range<usize>,
+    ) -> VizeMapping {
+        let sub_spans = self.comment_source.map_or_else(Vec::new, |authored| {
+            super::comment_spans::stripped_comment_sub_spans(
+                authored,
+                source.start,
+                self.text,
+                generated.start,
+                true,
+            )
+        });
+        VizeMapping {
+            gen_range: generated,
+            src_range: source,
+            sub_spans,
+        }
+    }
+}
+
 pub(super) fn generate_directive_value_statement(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
     expr: &TemplateExpression,
     binding: &DirectiveValueBinding,
-    (generated_expression, mapped_start, mapped_len): (&str, usize, usize),
+    projection: DirectiveValueProjection<'_>,
     template_offset: u32,
     (indent, check_unknown_directives): (&str, bool),
 ) {
@@ -211,12 +262,7 @@ pub(super) fn generate_directive_value_statement(
         super::vapor_directive::generate(
             ts,
             mappings,
-            (
-                name.as_str(),
-                generated_expression,
-                (mapped_start, mapped_len),
-                source,
-            ),
+            (name.as_str(), projection, source),
             binding,
             template_offset,
             indent,
@@ -283,13 +329,9 @@ pub(super) fn generate_directive_value_statement(
     });
     ts.push_str(": (");
     let value_start = ts.len();
-    ts.push_str(generated_expression);
-    let value_end = value_start + mapped_start + mapped_len;
-    mappings.push(VizeMapping {
-        gen_range: value_start..value_end,
-        src_range: source,
-        sub_spans: Vec::new(),
-    });
+    ts.push_str(projection.text);
+    let value_end = value_start + projection.mapped_start + projection.mapped_len;
+    mappings.push(projection.mapping(value_start..value_end, source));
     append!(
         *ts,
         ") }}, ...__vizeDirectiveTail({name})); // CustomDirective\n"

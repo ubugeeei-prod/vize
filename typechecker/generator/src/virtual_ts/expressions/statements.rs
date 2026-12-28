@@ -7,7 +7,7 @@
 use super::super::types::VizeMapping;
 use super::binding_mapping::BindingSource;
 use super::component_ref_callbacks::generate_component_ref_callback_statement;
-use super::directive_values::generate_directive_value_statement;
+use super::directive_values::{DirectiveValueProjection, generate_directive_value_statement};
 use super::native_props::generate_native_prop_statement;
 use super::reserved_props::{map_rewritten_binding_source, rewrite_reserved_template_binding};
 use super::statement_guard::{generate_vif_guard_expression, guarded_callback_reads};
@@ -381,7 +381,15 @@ fn emit_expression_statement(
             mappings,
             expr,
             directive_value,
-            (generated_expression, mapped_bounds.0, mapped_bounds.1),
+            DirectiveValueProjection::new(
+                generated_expression,
+                mapped_bounds,
+                expr,
+                checks.template_source,
+                matches!(expression, Cow::Owned(_))
+                    && rewritten_expression.is_none()
+                    && !isolated_expression.is_owned(),
+            ),
             template_offset,
             (indent, checks.check_unknown_directives),
         );

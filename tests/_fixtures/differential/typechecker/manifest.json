@@ -69900,6 +69900,45 @@
       }
     },
     {
+      "id": "typechecker/regression/commented-custom-directive-value-ranges",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "commented-custom-directive-value-ranges/App.vue.txt",
+          "sha256": "54e44a53dac8234921d0fe8feaa48da9d245e0b41ff3de3c6c96b7d3d96b897e",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "commented-custom-directive-value-ranges/Vapor.vue.txt",
+          "sha256": "79ec6c109895698676422cca075089ce26b70246a160e518391585ed0bb60072",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "commented-custom-directive-value-ranges/tsconfig.json.txt",
+          "sha256": "28067022496dde113e783d91e791a5073b4e3be2a1367bd848cebfa2441bf079",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "directive_values::commented_custom_directives_preserve_authored_member_ranges checks clean, broken and repaired VDOM and Vapor directive values; pinned inputs tested through native batch with Vue runtime; no claim of full dialect coverage"
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/component-class-later-static-13044",
       "state": "active",
       "targets": [

@@ -178,6 +178,87 @@ fn directive_helpers_preserve_hooks_without_a_vue_type_dependency() {
     }
 }
 
+#[test]
+fn directive_values_map_members_after_comments_in_both_dialects() {
+    use crate::virtual_ts::{
+        VirtualTsCheckOptions, VirtualTsGenerationOptions, VirtualTsOptions,
+        generate_virtual_ts_with_offsets_and_checks, mapping::map_generated_range_to_source,
+    };
+    let offset = 100;
+    for vapor in [false, true] {
+        for value in [
+            "/* 雪 */ user.missing",
+            "user.name + /* 🚀 */ user.missing",
+            "user.name + // note\nuser.missing",
+            "user.name + // note\r\nuser.missing",
+            "user.name + user.missing",
+            "'/* literal */' + user.missing",
+            "user.missing /* trailing */",
+        ] {
+            let script = "const user = { name: 'a' }; const vTooltip = () => {}";
+            let template = vize_carton::cstr!("<div v-tooltip:arg.mod=\"{value}\" />");
+            let allocator = vize_carton::Allocator::new();
+            let (root, summary) = analyze(&allocator, script, template.as_str());
+            let output = generate_virtual_ts_with_offsets_and_checks(
+                &summary,
+                Some(script),
+                Some(&root),
+                0,
+                offset,
+                &VirtualTsOptions::default(),
+                VirtualTsGenerationOptions {
+                    check_options: VirtualTsCheckOptions {
+                        vapor,
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                },
+            );
+            let source = offset as usize + template.find("missing").unwrap();
+            let range = source..source + "missing".len();
+            let source_value = offset as usize + template.find(value).unwrap();
+            let row = output
+                .mapping
+                .spans()
+                .iter()
+                .find(|row| {
+                    row.src_range == (source_value..source_value + value.len())
+                        && output
+                            .code
+                            .get(row.gen_range.clone())
+                            .is_some_and(|value| value.contains("user.missing"))
+                })
+                .expect("typed value mapping");
+            let prefix = output.code.get(..row.gen_range.start).unwrap();
+            let wrapper = if vapor { "() => (" } else { "value: (" };
+            assert_eq!(
+                prefix.get(prefix.len().saturating_sub(wrapper.len())..),
+                Some(wrapper),
+                "expected typed directive value, vapor={vapor}: {}",
+                output.code,
+            );
+            let generated = row.gen_range.start
+                + output
+                    .code
+                    .get(row.gen_range.clone())
+                    .unwrap()
+                    .find("user.missing")
+                    .unwrap()
+                + "user.".len();
+            assert_eq!(
+                map_generated_range_to_source(
+                    output.mapping.spans(),
+                    generated,
+                    generated + "missing".len()
+                ),
+                Some((range.start, range.end)),
+                "vapor={vapor}, value={value:?}: {}",
+                output.code,
+            );
+        }
+    }
+}
+
 fn analyze<'a>(
     allocator: &'a vize_carton::Allocator,
     script: &str,

@@ -148,3 +148,64 @@ const user = { name: 'a' }
         )]
     );
 }
+
+/// The native and Vapor directive hooks both elide comments before checking
+/// the value. The authored positions must still match the reference diagnostic.
+#[test]
+fn commented_custom_directives_preserve_authored_member_ranges() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let original = include_str!(
+        "../../../../../../../tests/_fixtures/differential/typechecker/commented-custom-directive-value-ranges/App.vue.txt"
+    );
+    let vapor = include_str!(
+        "../../../../../../../tests/_fixtures/differential/typechecker/commented-custom-directive-value-ranges/Vapor.vue.txt"
+    );
+    let config = include_str!(
+        "../../../../../../../tests/_fixtures/differential/typechecker/commented-custom-directive-value-ranges/tsconfig.json.txt"
+    );
+    let root = super::real_vue::create_project_case(
+        "commented-custom-directive-value-ranges",
+        &[
+            ("tsconfig.json", config),
+            ("App.vue", original),
+            ("Vapor.vue", vapor),
+        ],
+    );
+    let message = "error Property 'title' does not exist on type '{ name: string; }'.";
+    let expected = [
+        ("App.vue", "7:32"),
+        ("App.vue", "8:45"),
+        ("App.vue", "10:6"),
+        ("Vapor.vue", "6:32"),
+        ("Vapor.vue", "7:45"),
+        ("Vapor.vue", "9:6"),
+    ];
+    let mut expected: Vec<_> = expected
+        .into_iter()
+        .map(|(path, position)| {
+            (
+                String::from(path),
+                Some(2339),
+                vize_carton::cstr!("{position}:{message}"),
+            )
+        })
+        .collect();
+    expected.sort();
+    for (name, broken) in [("clean", false), ("broken", true), ("repaired", false)] {
+        for (file, source) in [("App.vue", original), ("Vapor.vue", vapor)] {
+            let source = if broken {
+                String::from(source)
+            } else {
+                String::from(source.replace("user.title", "user.name"))
+            };
+            std::fs::write(root.join(file), source).unwrap();
+        }
+        let diagnostics =
+            snapshot_project_diagnostics(&root).expect("type-check actual Vue directive fixture");
+        let expectation: &[_] = if broken { &expected } else { &[] };
+        assert_eq!(diagnostics, expectation, "{name}");
+    }
+    std::fs::remove_dir_all(root).unwrap();
+}
