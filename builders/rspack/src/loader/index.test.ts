@@ -166,3 +166,21 @@ void test("the real loader preserves src decoys while compiling both external bl
     assert.equal(actual.code, control.code);
   }
 });
+
+void test("production inlines client setup renders and strips development prop metadata", () => {
+  const source = `<script setup lang="ts">defineProps<{ label: string }>();</script>
+<template><button>{{ label }}</button></template>`;
+  const client = compileModule({ sourceMap: true }, "production", { source });
+  assert.match(client.code, /setup\(__props[^)]*\) \{\s*return \(_ctx[^)]*\) =>/);
+  assert.match(client.code, /props: \{\s*label: \{\}\s*\}/);
+  assert.match(client.code, /toDisplayString\(__props\.label\)/);
+  assert.doesNotMatch(client.code, /_sfc_render|__expose|required: true|render:/);
+
+  const dev = compileModule({ isProduction: false }, "production", { source });
+  assert.match(dev.code, /render: _sfc_render/);
+  assert.match(dev.code, /label: \{ type: String, required: true \}/);
+
+  const ssr = compileModule({ ssr: true, isProduction: true }, "development", { source });
+  assert.match(ssr.code, /ssrRender/);
+  assert.doesNotMatch(ssr.code, /required: true|return \(_ctx[^)]*\) =>|module\.hot/);
+});

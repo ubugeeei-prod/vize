@@ -3,6 +3,7 @@ import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { test } from "node:test";
+import { beforeInstanceSpreadProbe } from "../../.x/support/compat/content-mapper/instance-spread-probe-transition.ts";
 import { emitGateOracle } from "./support/emit-props-gate-oracle.ts";
 
 const read = (path: string) => fs.readFileSync(recordedSource(path), "utf8");
@@ -55,5 +56,19 @@ void test("the current resolver source successor preserves frozen proof and refu
         /selected emit gate producer/u,
       );
     }
+  }
+});
+
+void test("only the reviewed grouped listener emitter replays the old spread probe", () => {
+  const path = "crates/vize_canon/src/virtual_ts/scope/component_events/generic_inference.rs";
+  const source = read(path);
+  const frozen = read(`tests/_fixtures/byte-custody/${path}`);
+  assert.equal(beforeInstanceSpreadProbe(path, source), frozen);
+  assert.equal(beforeInstanceSpreadProbe(path, frozen), frozen);
+  assert.equal(beforeInstanceSpreadProbe("unrelated.rs", source), source);
+  const changed = source.replace("value_range.end", "value_range.start");
+  assert.notEqual(changed, source);
+  for (const unknown of [changed, source + "\n"]) {
+    assert.equal(beforeInstanceSpreadProbe(path, unknown), unknown);
   }
 });

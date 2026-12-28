@@ -122,3 +122,67 @@ fn guarded_listener_projection_does_not_own_nested_parameter_diagnostics() {
         output.code
     );
 }
+
+#[test]
+fn nested_vif_conditions_keep_authored_comment_geometry() {
+    use crate::virtual_ts::{
+        VirtualTsCheckOptions, VirtualTsGenerationOptions, VirtualTsOptions,
+        generate_virtual_ts_with_offsets_and_checks, mapping::map_generated_range_to_source,
+    };
+    let script = "const state = { name: 'ready' }; const flag = true";
+    let offset = 37;
+    for vapor in [false, true] {
+        for condition in [
+            "/* 雪 */ state.missing",
+            "state.name + /* 🚀 */ state.missing",
+            "state.name + // note\nstate.missing",
+            "state.name + // note\r\nstate.missing",
+            "state./*雪*/missing",
+            "state.name + state.missing",
+            "'/* literal */' + state.missing",
+        ] {
+            let template = vize_carton::cstr!(
+                "<section v-if=\"flag\"><p v-if=\"{condition}\">body</p></section>"
+            );
+            let allocator = vize_shared_lib::Allocator::new();
+            let (root, _) = vize_parser::parse(&allocator, template.as_str());
+            let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
+            analyzer.analyze_script_setup(script);
+            analyzer.analyze_template(&root);
+            let summary = analyzer.finish();
+            let output = generate_virtual_ts_with_offsets_and_checks(
+                &summary,
+                Some(script),
+                Some(&root),
+                0,
+                offset,
+                &VirtualTsOptions::default(),
+                VirtualTsGenerationOptions {
+                    check_options: VirtualTsCheckOptions {
+                        vapor,
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                },
+            );
+            let marker = vize_carton::cstr!("if (({condition})) {{\n");
+            let generated = output
+                .code
+                .find(marker.as_str())
+                .expect("authored condition")
+                + "if ((".len()
+                + condition.find("missing").unwrap();
+            let source = offset as usize + template.find("missing").unwrap();
+            assert_eq!(
+                map_generated_range_to_source(
+                    output.mapping.spans(),
+                    generated,
+                    generated + "missing".len()
+                ),
+                Some((source, source + "missing".len())),
+                "vapor={vapor}, condition={condition:?}: {}",
+                output.code
+            );
+        }
+    }
+}

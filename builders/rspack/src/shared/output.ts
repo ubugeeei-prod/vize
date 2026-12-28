@@ -112,6 +112,8 @@ export function generateOutputWithMap(
           ...(style.module
             ? [`module=${typeof style.module === "string" ? style.module : "true"}`]
             : []),
+          // Follow the SFC loader override even when it differs from Rspack's mode.
+          ...(options.isProduction && style.content.includes("v-bind(") ? ["prod"] : []),
           ...(isCustomElement ? ["inline"] : []),
           // A `<style src>` block's module is the src file itself, as in
           // vue-loader, so its relative references resolve from its directory.
