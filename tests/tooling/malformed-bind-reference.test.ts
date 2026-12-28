@@ -25,6 +25,8 @@ const vue = createRequire(ui.resolve("vue/package.json"));
 
 test("official Vue DOM and SSR malformed-bind diagnostics retain the pinned vectors", () => {
   assert.equal(vue("vue/package.json").version, fixture.version);
+  assert.equal(vue("@vue/compiler-dom/package.json").version, fixture.version);
+  assert.equal(vue("@vue/compiler-ssr/package.json").version, fixture.version);
   for (const [target, compiler] of [
     ["dom", vue("@vue/compiler-dom")],
     ["ssr", vue("@vue/compiler-ssr")],

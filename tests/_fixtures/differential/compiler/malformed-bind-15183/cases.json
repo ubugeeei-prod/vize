@@ -567,6 +567,128 @@
       "source": "<template v-if=\"a\" :key=\"\"><p></p></template>",
       "dom": [],
       "ssr": []
+    },
+    {
+      "source": "<template v-if=\"a\" :[key]><p></p></template>",
+      "dom": [
+        {
+          "code": 53,
+          "start": 20,
+          "end": 25,
+          "message": "v-bind with same-name shorthand only allows static argument."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 53,
+          "start": 20,
+          "end": 25,
+          "message": "v-bind with same-name shorthand only allows static argument."
+        }
+      ]
+    },
+    {
+      "source": "<template v-if=\"a\" :[k]=\"\"><p></p></template>",
+      "dom": [],
+      "ssr": []
+    },
+    {
+      "source": "<template v-if=\"a\" :[k]=\"v\"><p></p></template>",
+      "dom": [],
+      "ssr": []
+    },
+    {
+      "source": "<template v-if=\"a\" v-pre :[k]><p></p></template>",
+      "dom": [],
+      "ssr": []
+    },
+    {
+      "source": "<template v-if=\"a\" v-bind:[k].prop><p></p></template>",
+      "dom": [
+        {
+          "code": 53,
+          "start": 26,
+          "end": 29,
+          "message": "v-bind with same-name shorthand only allows static argument."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 53,
+          "start": 26,
+          "end": 29,
+          "message": "v-bind with same-name shorthand only allows static argument."
+        }
+      ]
+    },
+    {
+      "source": "<template v-if=\"a\" :[k]><p></p></template><template v-else :[j]><p></p></template>",
+      "dom": [
+        {
+          "code": 53,
+          "start": 20,
+          "end": 23,
+          "message": "v-bind with same-name shorthand only allows static argument."
+        },
+        {
+          "code": 53,
+          "start": 60,
+          "end": 63,
+          "message": "v-bind with same-name shorthand only allows static argument."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 53,
+          "start": 20,
+          "end": 23,
+          "message": "v-bind with same-name shorthand only allows static argument."
+        },
+        {
+          "code": 53,
+          "start": 60,
+          "end": 63,
+          "message": "v-bind with same-name shorthand only allows static argument."
+        }
+      ]
+    },
+    {
+      "source": "<template v-if=\"a\"><p></p></template><template v-else :[key]><p></p></template>",
+      "dom": [
+        {
+          "code": 53,
+          "start": 55,
+          "end": 60,
+          "message": "v-bind with same-name shorthand only allows static argument."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 53,
+          "start": 55,
+          "end": 60,
+          "message": "v-bind with same-name shorthand only allows static argument."
+        }
+      ]
+    },
+    {
+      "source": "<template v-for=\"x in xs\" :[key]><p></p></template>",
+      "dom": [
+        {
+          "code": 53,
+          "start": 27,
+          "end": 32,
+          "message": "v-bind with same-name shorthand only allows static argument."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 53,
+          "start": 27,
+          "end": 32,
+          "message": "v-bind with same-name shorthand only allows static argument."
+        }
+      ]
     }
   ]
 }

@@ -18,7 +18,7 @@ use super::{ExitFns, TransformContext};
 
 mod custom_directive;
 mod directive_expressions;
-mod directive_validation;
+pub(in crate::lane) mod directive_validation;
 mod frozen;
 mod vapor_runtime_props;
 mod vapor_static_style;
