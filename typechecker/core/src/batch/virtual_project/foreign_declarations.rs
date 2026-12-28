@@ -8,16 +8,28 @@ use super::{VirtualProject, build::mirrored_canonical_virtual_path};
 use crate::batch::CorsaResult;
 
 /// The declaration file TypeScript emits for one mirrored source: an SFC
-/// projection `X.vue.ts` or `X.vue.js` becomes `X.vue.d.ts`, a script `X.ts` becomes
-/// `X.d.ts`. Declaration inputs have no emitted twin.
+/// projection `X.vue.ts` or `X.vue.js` becomes `X.vue.d.ts`. The explicit
+/// ESM and CommonJS source/runtime extensions retain their module kind in the
+/// emitted declaration. Declaration inputs have no emitted twin.
 fn emitted_declaration_name(name: &str) -> Option<vize_carton::String> {
     if name.ends_with(".d.ts") || name.ends_with(".d.mts") || name.ends_with(".d.cts") {
         return None;
     }
-    let stem = [".tsx", ".ts", ".jsx", ".js"]
-        .into_iter()
-        .find_map(|extension| name.strip_suffix(extension))?;
-    Some(vize_carton::cstr!("{stem}.d.ts"))
+    let (stem, declaration_extension) = [
+        (".mts", ".d.mts"),
+        (".mjs", ".d.mts"),
+        (".cts", ".d.cts"),
+        (".cjs", ".d.cts"),
+        (".tsx", ".d.ts"),
+        (".ts", ".d.ts"),
+        (".jsx", ".d.ts"),
+        (".js", ".d.ts"),
+    ]
+    .into_iter()
+    .find_map(|(extension, declaration)| {
+        name.strip_suffix(extension).map(|stem| (stem, declaration))
+    })?;
+    Some(vize_carton::cstr!("{stem}{declaration_extension}"))
 }
 
 /// The mirror path an importer gives one foreign source's declaration.
@@ -183,7 +195,20 @@ mod tests {
             emitted_declaration_name("model.ts").as_deref(),
             Some("model.d.ts")
         );
+        for (source, declaration) in [
+            ("module.mts", "module.d.mts"),
+            ("module.mjs", "module.d.mts"),
+            ("module.cts", "module.d.cts"),
+            ("module.cjs", "module.d.cts"),
+        ] {
+            assert_eq!(
+                emitted_declaration_name(source).as_deref(),
+                Some(declaration)
+            );
+        }
         assert_eq!(emitted_declaration_name("components.d.ts"), None);
+        assert_eq!(emitted_declaration_name("components.d.mts"), None);
+        assert_eq!(emitted_declaration_name("components.d.cts"), None);
         assert_eq!(emitted_declaration_name("styles.css"), None);
     }
 }
