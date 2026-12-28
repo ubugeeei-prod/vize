@@ -1,0 +1,13 @@
+<script setup lang="ts">
+defineProps<{ text: string }>();
+</script>
+
+<template>
+  <div>
+    <div contenteditable>{{ text }}</div>
+    <div aria-hidden="true" contenteditable="false">Read only</div>
+    <div data-focusable aria-hidden="true" contenteditable>Valueless</div>
+    <div data-focusable aria-hidden="true" contenteditable="">Empty</div>
+    <div data-focusable aria-hidden="true" contenteditable="true">True</div>
+  </div>
+</template>
