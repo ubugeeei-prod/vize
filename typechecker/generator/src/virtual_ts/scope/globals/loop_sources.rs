@@ -10,6 +10,7 @@ use vize_semantic::{Croquis, ScopeData, UndefinedRef, analyzer::extract_identifi
 pub(super) fn authored_references(
     summary: &Croquis,
     references: Vec<UndefinedRef>,
+    template: Option<&str>,
 ) -> Vec<UndefinedRef> {
     let mut result = Vec::with_capacity(references.len());
     let mut expanded = FxHashSet::default();
@@ -20,12 +21,15 @@ pub(super) fn authored_references(
             };
             let start = summary.scopes.v_for_source_offset(scope.id)?;
             let end = start + data.source.len() as u32;
-            (start <= reference.offset && reference.offset < end).then_some((
-                scope.id,
-                start,
-                end,
-                data.source.as_str(),
-            ))
+            if reference.offset < start || reference.offset >= end {
+                return None;
+            }
+            // The parser decodes entities. Only identical bytes support
+            // translating expression offsets by adding the source start.
+            if template?.get(start as usize..end as usize)? != data.source.as_str() {
+                return None;
+            }
+            Some((scope.id, start, end, data.source.as_str()))
         });
         let Some((scope, start, end, source)) = source else {
             result.push(reference.clone());

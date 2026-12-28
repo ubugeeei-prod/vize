@@ -107,3 +107,40 @@ fn portable_instance_wording(message: &str) -> &str {
         _ => message,
     }
 }
+
+#[test]
+fn options_api_recovered_positions_use_only_authored_value_tokens() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let root = super::real_vue::create_project_case(
+        "options-api-repeated-instance-roles",
+        &[
+            (
+                "tsconfig.json",
+                include_str!(
+                    "../../../../../../../tests/_fixtures/differential/typechecker/options-api-repeated-instance-reads/tsconfig.json.txt"
+                ),
+            ),
+            (
+                "src/App.vue",
+                r#"<script lang="ts">
+import { defineComponent } from 'vue'
+export default defineComponent({data(){return {count:1}}})
+</script>
+<template>
+  <p>{{[missing,(missing=0),(0 as missing)]}}</p>
+  <p v-for="value in [missing &amp;&amp; missing]">{{value}}</p>
+</template>"#,
+            ),
+        ],
+    );
+    let diagnostics = snapshot(&root);
+    std::fs::remove_dir_all(root).unwrap();
+    let positions = diagnostics
+        .iter()
+        .filter(|(_, code, _)| *code == Some(2339))
+        .map(|(_, _, text)| text.split_once(":error ").unwrap().0)
+        .collect::<Vec<_>>();
+    assert_eq!(positions, ["6:9", "6:18", "7:23"], "{diagnostics:?}");
+}
