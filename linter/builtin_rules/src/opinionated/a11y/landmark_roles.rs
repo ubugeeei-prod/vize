@@ -27,8 +27,11 @@
 //! </template>
 //! ```
 
+use std::cell::Cell;
 use vize_ast::RootNode;
-use vize_linter_rule::a11y_markup::get_static_or_bound_literal_markup_value;
+use vize_linter_rule::a11y_markup::{
+    get_static_markup_attribute_value, get_static_or_bound_literal_markup_value,
+};
 use vize_linter_rule::context::LintContext;
 use vize_linter_rule::diagnostic::{LintDiagnostic, Severity};
 use vize_linter_rule::ir::TemplateSyntax;
@@ -38,6 +41,7 @@ use vize_linter_rule::markup::{
 };
 use vize_linter_rule::rule::{Rule, RuleCategory, RuleMeta};
 use vize_shared_lib::FxHashMap;
+use vize_shared_lib::FxHashSet;
 use vize_shared_lib::String;
 use vize_shared_lib::ToCompactString;
 
@@ -110,6 +114,46 @@ fn get_landmark_role(element: &MarkupElement<'_>) -> Option<&'static str> {
     }
 }
 
+/// Whether a `<header>` or `<footer>` inside `element` is no page landmark.
+fn scopes_header_and_footer(element: &MarkupElement<'_>) -> bool {
+    !element.is_component()
+        && (matches!(
+            element.tag(),
+            "article" | "aside" | "main" | "nav" | "section"
+        ) || matches!(
+            get_static_markup_attribute_value(element, "role"),
+            Some("article" | "complementary" | "main" | "navigation" | "region")
+        ))
+}
+
+/// Start offsets of each `<header>` and `<footer>` without a landmark role.
+///
+/// HTML-AAM maps them to `banner` and `contentinfo` only outside of
+/// sectioning content and `<main>`.
+fn scoped_headers_and_footers(document: &MarkupDocument<'_>) -> FxHashSet<u32> {
+    let depth = Cell::new(0usize);
+    let mut scoped = FxHashSet::default();
+    document.walk_tree(
+        &mut |element| {
+            if depth.get() > 0
+                && matches!(element.tag(), "header" | "footer")
+                && get_static_markup_attribute_value(&element, "role").is_none()
+            {
+                scoped.insert(element.range().start);
+            }
+            if scopes_header_and_footer(&element) {
+                depth.set(depth.get() + 1);
+            }
+        },
+        &mut |element| {
+            if scopes_header_and_footer(&element) {
+                depth.set(depth.get().saturating_sub(1));
+            }
+        },
+    );
+    scoped
+}
+
 fn has_bound_attribute(element: &MarkupElement<'_>, name: &str) -> bool {
     let mut found = false;
     element.walk_bindings(&mut |binding| {
@@ -136,9 +180,11 @@ fn get_label(element: &MarkupElement<'_>) -> Option<LandmarkLabel> {
 }
 
 fn collect_landmarks(document: &MarkupDocument<'_>) -> Vec<LandmarkInfo> {
+    let scoped = scoped_headers_and_footers(document);
     let mut landmarks = Vec::new();
     document.walk_branched_elements(&mut |element, branches| {
         if !element.is_component()
+            && !scoped.contains(&element.range().start)
             && let Some(role) = get_landmark_role(&element)
         {
             let range = element.range();
