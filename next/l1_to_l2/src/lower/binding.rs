@@ -41,6 +41,7 @@ pub(crate) struct Owner<'a> {
     pub tag: &'a str,
     /// Whether the owner is a `ui.component`.
     pub component: bool,
+    pub slot_template: bool,
 }
 
 /// Lower one non-structural directive attribute of an element or
@@ -53,7 +54,13 @@ pub(crate) fn lower_attr<'a>(
     bindings: &mut Vec<'a, BindingOp<'a>>,
 ) {
     match directive.head {
-        Head::Bind => bindings.push(super::bindop::lower_bind(cx, attr, directive, owner.tag)),
+        Head::Bind => bindings.push(super::bindop::lower_bind(
+            cx,
+            attr,
+            directive,
+            owner.tag,
+            owner.slot_template,
+        )),
         Head::On => bindings.push(super::bindop::lower_on(cx, attr, directive)),
         Head::Model => {
             if let Some(op) = lower_model(cx, attr, directive, owner) {

@@ -20,7 +20,7 @@ pub(super) fn validate_bind_values(ctx: &mut TransformContext<'_>, el: &ElementN
         let PropNode::Directive(dir) = prop else {
             continue;
         };
-        if dir.name != "bind" || dir.raw_name.is_none() || el.tag_type == ElementType::Template {
+        if dir.name != "bind" || dir.raw_name.is_none() {
             continue;
         }
         // These selectors are consumed by Vue's special outlet and dynamic
@@ -78,6 +78,10 @@ pub(super) fn validate_bind_values(ctx: &mut TransformContext<'_>, el: &ElementN
                 )),
             );
         }
-        ctx.on_error(ErrorCode::VBindNoExpression, Some(dir.loc.clone()));
+        // Vue checks shorthand while parsing, but skips the ordinary
+        // missing-expression check on structural templates.
+        if el.tag_type != ElementType::Template {
+            ctx.on_error(ErrorCode::VBindNoExpression, Some(dir.loc.clone()));
+        }
     }
 }
