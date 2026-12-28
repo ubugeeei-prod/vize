@@ -24,6 +24,7 @@
 //! </template>
 //! ```
 
+use cssparser::{CowRcStr, Delimiter, ParseError, Parser, ParserInput};
 use vize_ast::ElementNode;
 use vize_linter_rule::context::LintContext;
 use vize_linter_rule::diagnostic::Severity;
@@ -50,19 +51,8 @@ pub struct NoDupeStyleProperties;
 impl NoDupeStyleProperties {
     fn check_style_value(ctx: &mut LintContext<'_>, value: &str, range: ByteRange) {
         let mut seen: FxHashSet<String> = FxHashSet::default();
-        for declaration in value.split(';') {
-            // A declaration is `property: value`; the property name is the
-            // text before the first colon.
-            let property = match declaration.split_once(':') {
-                Some((name, _)) => name,
-                None => continue,
-            };
-            let normalized = property.trim().to_lowercase();
-            if normalized.is_empty() {
-                continue;
-            }
-            let normalized = normalized.to_compact_string();
-
+        for property in declared_properties(value) {
+            let normalized = property.to_lowercase().to_compact_string();
             if !seen.insert(normalized.clone()) {
                 let message = ctx.t_fmt(
                     "html/no-dupe-style-properties.message",
@@ -92,6 +82,25 @@ impl NoDupeStyleProperties {
             Self::check_binding(ctx, &binding);
         });
     }
+}
+
+/// The property name of every declaration, in source order.
+///
+/// A `;` inside a string, a comment, `url(...)` or a block does not end one.
+fn declared_properties(value: &str) -> Vec<CowRcStr<'_>> {
+    let mut input = ParserInput::new(value);
+    let mut parser = Parser::new(&mut input);
+    let mut properties = Vec::new();
+    while !parser.is_exhausted() {
+        let _: Result<(), ParseError<'_, ()>> =
+            parser.parse_until_after(Delimiter::Semicolon, |declaration| {
+                let name = declaration.expect_ident_cloned()?;
+                declaration.expect_colon()?;
+                properties.push(name);
+                Ok(())
+            });
+    }
+    properties
 }
 
 impl MarkupRule for NoDupeStyleProperties {
@@ -248,5 +257,48 @@ mod tests {
             "test.vue",
         );
         assert_eq!(result.warning_count, 2);
+    }
+
+    #[test]
+    fn semicolons_inside_values_do_not_start_a_declaration() {
+        let linter = create_linter();
+        for (template, expected) in [
+            (
+                r##"<div style="background: url(data:image/png;color:a); color: red">x</div>"##,
+                0,
+            ),
+            (
+                r##"<div style="color: red; background: url('data:image/svg+xml;color:b')">x</div>"##,
+                0,
+            ),
+            (
+                r##"<div style="color: red; content: 'a;color:b'">x</div>"##,
+                0,
+            ),
+            (
+                r##"<div style="color: red; /* a; color: b; */ margin: 0">x</div>"##,
+                0,
+            ),
+            (
+                r##"<div style="color: red; content: 'it\'s;color:b'">x</div>"##,
+                0,
+            ),
+            (
+                r##"<div style="background: url(data:image/png;base64,AA); color: red; color: blue">x</div>"##,
+                1,
+            ),
+            (
+                r##"<div style="color: red; /* note */ color: blue">x</div>"##,
+                1,
+            ),
+            (
+                r##"<div style="width: calc(1px + (2px)); width: 3px">x</div>"##,
+                1,
+            ),
+        ] {
+            let source = vize_shared_lib::cstr!("<template>{template}</template>");
+            let result = linter.lint_sfc(&source, "test.vue");
+            assert_eq!(result.warning_count, expected, "{template}");
+        }
     }
 }
