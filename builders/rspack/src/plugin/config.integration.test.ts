@@ -199,17 +199,24 @@ for (const isProduction of [true, false]) {
       { test: /\.vue$/, loader, options: { isProduction } },
       {
         files: {
-          "src/App.vue": `<script setup>const accent = "red"</script>
+          "src/App.vue": `<script setup>const accent = "red"; const frame = "blue"</script>
 <template><p>text</p></template>
-<style scoped>p { color: v-bind(accent); }</style>`,
+<style scoped>p { color: v-bind(accent); }</style>
+<style src="./frame.css"></style>`,
+          "src/frame.css": "p { border-color: v-bind(frame); }",
         },
       },
     );
-    const name = /color:\s*var\(--([\w-]+)\)/.exec(result.css)?.[1];
+    const name = /(?:^|[\s{])color:\s*var\(--([\w-]+)\)/.exec(result.css)?.[1];
     assert.ok(name, result.css);
     const code = String(result.modules.find((module) => module.name === "./src/App.vue")?.source);
     assert.match(code, /useCssVars/);
     assert.ok(code.includes(`"${name}"`), code);
     assert.equal(name.endsWith("-accent"), !isProduction);
+    const external = /border-color:\s*var\(--([\w-]+)\)/.exec(result.css)?.[1];
+    assert.ok(external, result.css);
+    assert.notEqual(external, name);
+    assert.ok(code.includes(`"${external}"`), code);
+    assert.equal(external.endsWith("-frame"), !isProduction);
   });
 }
