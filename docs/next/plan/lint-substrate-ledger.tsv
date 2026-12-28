@@ -239,7 +239,7 @@ vue/max-template-depth	L1 syntax	markup-relief	legacy-rule	ast	-	vue/configured/
 vue/multi-word-component-names	L1 syntax	relief-visitor+sfc-descriptor	legacy-rule	ast	-	opinionated/vue/multi_word_component_names.rs
 vue/mustache-interpolation-spacing	L1 syntax	relief-visitor	legacy-rule	ast	-	vue/mustache_interpolation_spacing.rs
 vue/next-tick-style	L1 syntax	sfc-descriptor	legacy-engine	-	-	vue/compatibility_sfc/next_tick_style.rs
-vue/no-array-index-key	L1 syntax	relief-visitor	legacy-rule	ast	-	opinionated/vue/no_array_index_key.rs
+vue/no-array-index-key	L2 semantic	relief-visitor	legacy-rule	ast,semantic	-	opinionated/vue/no_array_index_key.rs
 vue/no-bare-strings-in-template	L1 syntax	markup-l2	legacy-rule	ast	-	vue/no_bare_strings_in_template.rs
 vue/no-boolean-attr-value	L1 syntax	markup-l2	legacy-rule	ast	-	opinionated/vue/no_boolean_attr_value.rs
 vue/no-child-content	L1 syntax	relief-visitor	legacy-rule	ast	-	vue/no_child_content.rs
