@@ -1,8 +1,8 @@
 /** Main .vue SFC loader. Compiles SFC → JS; must be used with `oneOf` (mutual exclusion with style-loader). */
 
-import { sources, type LoaderContext } from "@rspack/core";
+import { sources, type Compiler, type LoaderContext } from "@rspack/core";
 import { parseSfc } from "@vizejs/native";
-import { isRelativeSfcSrc, resolveSfcSrcRequests } from "../../../shared/sfc-src.ts";
+import { isRelativeSfcSrc } from "../../../shared/sfc-src.ts";
 import fs from "node:fs";
 import path from "node:path";
 import { compileFile, generateOutputWithMap } from "../shared/compiler.ts";
@@ -11,6 +11,9 @@ import { resolveNativeCss as resolveNativeCssMode } from "../shared/nativeCss.ts
 import { collectStyleBindings } from "./style-bindings.ts";
 import { inlineSrcBlock, MappedModule } from "../shared/source-map.ts";
 import type { VizeSfcLoaderOptions as VizeLoaderOptions } from "../types/index.ts";
+
+// getResolve forwards its options to the normal resolver's withOptions.
+const ESM_RESOLVE: Parameters<Compiler["resolverFactory"]["get"]>[1] = { dependencyType: "esm" };
 
 /** .ce.vue → custom element */
 const DEFAULT_CE_PATTERN = /\.ce\.vue$/;
@@ -108,30 +111,25 @@ export default function vizeLoader(this: LoaderContext<VizeLoaderOptions>, sourc
       ["template", srcInfo.templateSrc],
     ] as const;
     const directory = path.dirname(resourcePath);
+    let templateFilename: string | undefined;
     for (const [tag, src] of blocks) {
       if (!src) continue;
+      const request = src.replace(/(?!^)[?#].*$/, "");
       let filename: string;
-      if (isRelativeSfcSrc(src) || path.isAbsolute(src)) {
-        filename = path.resolve(directory, src);
+      if (isRelativeSfcSrc(request) || path.isAbsolute(request)) {
+        filename = path.resolve(directory, request);
       } else {
-        // Keep Rspack's aliases, package exports and resolution dependencies.
-        const resolve = this.getResolve();
-        const resolutions = await resolveSfcSrcRequests(resourcePath, [src], async (request) => {
-          try {
-            const id = await resolve(directory, request);
-            return id ? { id } : null;
-          } catch (cause) {
-            throw new Error(
-              `[vize] <${tag} src="${src}"> not found by Rspack in ${resourcePath}: ${String(cause)}`,
-              { cause },
-            );
-          }
+        const resolve = this.getResolve(ESM_RESOLVE);
+        const id = await resolve(directory, request).catch((cause: unknown) => {
+          throw new Error(
+            `[vize] <${tag} src="${src}"> not found by Rspack in ${resourcePath}: ${String(cause)}`,
+            { cause },
+          );
         });
-        const target = resolutions.get(src);
-        if (!target || !("file" in target)) {
+        if (!id || !path.isAbsolute(id)) {
           throw new Error(`[vize] <${tag} src="${src}"> not found by Rspack in ${resourcePath}`);
         }
-        filename = target.file;
+        filename = id;
       }
       this.addDependency(filename);
       let content: string;
@@ -147,6 +145,11 @@ export default function vizeLoader(this: LoaderContext<VizeLoaderOptions>, sourc
         filename,
         sourceFilename: resourcePath,
       });
+      if (tag === "template") templateFilename = filename;
+      else if (path.dirname(filename) !== directory) {
+        const { rebaseScriptImports } = await import("./script-imports.ts");
+        rebaseScriptImports(resolvedSource, filename, resourcePath);
+      }
     }
 
     const rootContext = options.root
@@ -179,15 +182,19 @@ export default function vizeLoader(this: LoaderContext<VizeLoaderOptions>, sourc
       return;
     }
 
-    const output = generateOutputWithMap(compiled, {
-      requestPath,
-      hmr: needsHotReload,
-      filePath: resourcePath,
-      isProduction,
-      rootContext,
-      nativeCss,
-      inlineMatchResource: options.inlineMatchResource === true,
-    });
+    const output = generateOutputWithMap(
+      compiled,
+      {
+        requestPath,
+        hmr: needsHotReload,
+        filePath: resourcePath,
+        isProduction,
+        rootContext,
+        nativeCss,
+        inlineMatchResource: options.inlineMatchResource === true,
+      },
+      templateFilename,
+    );
 
     const map =
       output.map && resolvedSource.map

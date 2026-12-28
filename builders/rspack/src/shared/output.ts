@@ -3,6 +3,7 @@
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { rewriteSfcTemplateAssetReferences } from "@vizejs/native";
+import { rebaseSrcRequest } from "./src-request.ts";
 import type { CompiledModule } from "../types/index.ts";
 import { splitStyleSrc } from "./style-src.ts";
 import { genHotReloadCode, genCSSModuleHotReloadCode } from "./hotReload.ts";
@@ -36,6 +37,7 @@ export function generateOutput(compiled: CompiledModule, options: GenerateOutput
 export function generateOutputWithMap(
   compiled: CompiledModule,
   options: GenerateOutputOptions,
+  templateFilename?: string,
 ): { code: string; map: SourceMapV3 | null } {
   const emitted = new MappedModule(compiled.code, parseSourceMap(compiled.map));
   const hmrImports: ModuleImportInfo[] = [];
@@ -232,6 +234,9 @@ export function generateOutputWithMap(
         let importPath = url.startsWith("~") ? url.slice(1) : url;
         const hashIdx = importPath.indexOf("#");
         if (hashIdx >= 0) importPath = importPath.slice(0, hashIdx);
+        if (templateFilename && options.filePath) {
+          importPath = rebaseSrcRequest(importPath, templateFilename, options.filePath);
+        }
         hmrImports.push({ source: importPath, local: varName, namespace: false });
         return `import ${varName} from ${JSON.stringify(importPath)};`;
       })

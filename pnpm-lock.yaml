@@ -824,6 +824,9 @@ importers:
       diff:
         specifier: 9.0.0
         version: 9.0.0
+      oxc-parser:
+        specifier: catalog:oxc
+        version: 0.157.0
       oxc-transform:
         specifier: catalog:oxc
         version: 0.157.0
@@ -861,9 +864,6 @@ importers:
       happy-dom:
         specifier: catalog:testing
         version: 21.0.4
-      oxc-parser:
-        specifier: catalog:oxc
-        version: 0.157.0
       rstack:
         specifier: catalog:bundlers
         version: 0.10.0(core-js@3.51.0)(happy-dom@21.0.4)(jiti@2.7.0)(typescript@6.0.3)
