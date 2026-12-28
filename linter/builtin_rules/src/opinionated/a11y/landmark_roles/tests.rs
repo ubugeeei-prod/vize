@@ -178,6 +178,22 @@ fn header_and_footer_in_sectioning_content_are_not_landmarks() {
             0,
         ),
         (
+            r##"<main is="vue:Shell"><header>A</header></main><header>B</header>"##,
+            2,
+        ),
+        (
+            r##"<main><Teleport to="body"><header>A</header></Teleport></main><header>B</header>"##,
+            2,
+        ),
+        (
+            r##"<main><Teleport to="body"><article><header>A</header></article></Teleport><header>C</header></main><header>B</header>"##,
+            0,
+        ),
+        (
+            r##"<main><Teleport to="body" disabled><header>A</header></Teleport></main><header>B</header>"##,
+            0,
+        ),
+        (
             r##"<template v-if="ok" role="region"><header>A</header></template><header>B</header>"##,
             2,
         ),
