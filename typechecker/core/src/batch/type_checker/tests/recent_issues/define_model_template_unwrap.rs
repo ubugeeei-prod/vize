@@ -282,71 +282,63 @@ fn readonly_ref_model_preserves_read_and_write_types() {
 }
 
 #[test]
-fn readonly_ref_event_preserves_write_targets() {
+fn readonly_mixed_write_retains_original_binding() {
     if resolve_test_tsgo_binary().is_none() {
         return;
     }
     let app = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../tests/_fixtures/differential/typechecker/readonly-ref-event/App.vue.txt"
+        "/../../tests/_fixtures/differential/typechecker/readonly-ref-mixed-write/App.vue.txt"
     ));
     let child = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../tests/_fixtures/differential/typechecker/readonly-ref-event/Child.vue.txt"
+        "/../../tests/_fixtures/differential/typechecker/readonly-ref-mixed-write/Child.vue.txt"
     ));
     let config = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../tests/_fixtures/differential/typechecker/readonly-ref-event/tsconfig.json.txt"
+        "/../../tests/_fixtures/differential/typechecker/readonly-ref-mixed-write/tsconfig.json.txt"
     ));
-    for vapor in [false, true] {
-        let app = if vapor {
-            app.replace("<script setup ", "<script setup vapor ")
-        } else {
-            app.to_owned()
-        };
-        let child = if vapor {
-            child.replace("<script setup ", "<script setup vapor ")
-        } else {
-            child.to_owned()
-        };
-        let repaired = app
-            .replace("readonly(ref(0))", "ref(0)")
-            .replace("freeze(ref(0))", "ref(0)")
-            .replace(
-                "readonly(ref<number | undefined>(0))",
-                "ref<number | undefined>(0)",
-            )
-            .replace("readonly({ value: 0 })", "{ value: 0 }");
-        let project = create_project_case(
-            "readonly-ref-event",
-            &[
-                ("tsconfig.json", config),
-                ("src/App.vue", &repaired),
-                ("src/Child.vue", &child),
-            ],
-        );
-        assert_eq!(snapshot_project_diagnostics(&project), Some(Vec::new()));
-        std::fs::write(project.join("src/App.vue"), &app).unwrap();
-        let expected = [
-            "14:19", "15:19", "16:21", "17:19", "20:25", "21:46", "24:22", "25:21", "26:20",
-            "27:19", "29:27", "30:25", "32:35", "33:27", "34:21", "35:19", "36:25", "37:21",
-        ]
+    let mut expected = ["11:6", "12:25", "13:48", "15:24"]
         .map(|position| {
             (
                 vize_shared_lib::String::from("src/App.vue"),
-                Some(2540),
+                Some(2588),
                 vize_shared_lib::cstr!(
-                    "{position}:error Cannot assign to 'value' because it is a read-only property."
+                    "{position}:error Cannot assign to 'ro' because it is a constant."
                 ),
             )
-        });
+        })
+        .to_vec();
+    expected.push((
+        "src/App.vue".into(),
+        Some(2588),
+        "14:19:error Cannot assign to 'plain' because it is a constant.".into(),
+    ));
+    expected.push(("src/App.vue".into(), Some(2339), r#"14:54:error Property 'b' does not exist on type '{ readonly kind: "a"; readonly a: number; } | { readonly kind: "b"; readonly b: number; }'.
+Property 'b' does not exist on type '{ readonly kind: "a"; readonly a: number; }'."#.into()));
+    expected.sort();
+    for vapor in [false, true] {
+        let dialect = |source: &str| {
+            if vapor {
+                source.replace("<script setup ", "<script setup vapor ")
+            } else {
+                source.to_owned()
+            }
+        };
+        let app = dialect(app);
+        let project = create_project_case(
+            "readonly-mixed-write",
+            &[
+                ("tsconfig.json", config),
+                ("src/App.vue", &app),
+                ("src/Child.vue", &dialect(child)),
+            ],
+        );
         assert_eq!(
             snapshot_project_diagnostics(&project).unwrap(),
             expected,
             "vapor={vapor}"
         );
-        std::fs::write(project.join("src/App.vue"), &repaired).unwrap();
-        assert_eq!(snapshot_project_diagnostics(&project), Some(Vec::new()));
         std::fs::remove_dir_all(project).unwrap();
     }
 }

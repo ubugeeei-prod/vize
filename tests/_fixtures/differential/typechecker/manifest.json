@@ -75104,24 +75104,24 @@
       }
     },
     {
-      "id": "typechecker/regression/readonly-ref-event",
+      "id": "typechecker/regression/readonly-ref-mixed-write",
       "state": "active",
       "targets": [
         "batch"
       ],
       "inputs": [
         {
-          "path": "readonly-ref-event/App.vue.txt",
-          "sha256": "ee5e48f1c8b64b65b481f38d78edfbabd442430e0a054d070cb64af18549ecf8",
+          "path": "readonly-ref-mixed-write/App.vue.txt",
+          "sha256": "e80ef0fa47af93702fd707fdd2e604e547d1dc24d14987dd1041cfb8e8814312",
           "role": "regression-reproduction"
         },
         {
-          "path": "readonly-ref-event/Child.vue.txt",
-          "sha256": "97214d234b86a7d651b2f7c0d4fdfba5aa9250c82e0b015cee7f17714bb9cfdb",
+          "path": "readonly-ref-mixed-write/Child.vue.txt",
+          "sha256": "a6b683ede56e22ab1c4b96f5b86aa80706bc7e8d59f108551fa4138f2488d051",
           "role": "regression-reproduction"
         },
         {
-          "path": "readonly-ref-event/tsconfig.json.txt",
+          "path": "readonly-ref-mixed-write/tsconfig.json.txt",
           "sha256": "029123fff7396b57e513da91378a99f1cc731e0c5d684056b00f5f82ee9cbab6",
           "role": "regression-reproduction"
         }
@@ -75137,7 +75137,7 @@
               "html-template",
               "ts"
             ],
-            "selector": "define_model_template_unwrap::readonly_ref_event_preserves_write_targets checks readonly wrapper event assignments, compound/update/destructured writes, guarded reads and scope shadowing in VDOM and Vapor, before/after repair. Input-only registration."
+            "selector": "define_model_template_unwrap::readonly_mixed_write_retains_original_binding proves direct writes preserve the existing original-binding diagnostics, while safe readonly reads still unwrap. This is a no-regression witness, not full Vue oracle equality."
           }
         ]
       }

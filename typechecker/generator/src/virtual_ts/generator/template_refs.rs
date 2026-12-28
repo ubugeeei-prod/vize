@@ -237,6 +237,7 @@ impl TemplateRefUnwraps {
             .map(|name| name.as_str())
             .collect();
 
+        let readonly_reads = readonly_wrapper::read_only(summary, legacy_helpers);
         let mut setup_bindings: Vec<String> =
             crate::virtual_ts::script_facts::with_bindings(summary, |bindings| {
                 bindings
@@ -253,7 +254,7 @@ impl TemplateRefUnwraps {
                     .filter(|(name, binding_type)| {
                         summary.reactivity.needs_value_access(name)
                             || matches!(binding_type, BindingType::SetupMaybeRef)
-                            || (!legacy_helpers && readonly_wrapper::matches(summary, name))
+                            || readonly_reads.contains(*name)
                     })
                     .map(|(name, _)| String::from(name))
                     .collect()

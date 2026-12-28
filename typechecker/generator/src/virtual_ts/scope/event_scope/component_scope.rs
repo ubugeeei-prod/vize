@@ -197,7 +197,6 @@ pub(super) fn generate_component_handler_scope(
                 return_single_expression: inline_statement_handler,
                 enclosing_vif_guard: vif_guards.handler,
                 template_binding_access: ctx.template_binding_access,
-                template_source: ctx.template_source,
                 template_offset: ctx.template_offset,
                 indent: inner_indent,
             },
