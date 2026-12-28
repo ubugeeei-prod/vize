@@ -121,6 +121,11 @@ Compilation errors fail the loader immediately.
 Configure these on the JSX rule. `jsxCompat: "babel"` selects native compiler
 compatibility semantics; it does not install a Babel loader.
 
+JSX and TSX `<style scoped>` blocks use Rspack's CSS pipeline. The compiler
+scopes selectors once, and the host handles extraction, URLs and CSS loading.
+With CSS disabled and no CSS rule, the loader retains inline style injection.
+The standalone `compileJsxModule` helper also keeps its inline output.
+
 The existing `VizeLoaderOptions` type remains exported for compatibility.
 
 #### TypeScript

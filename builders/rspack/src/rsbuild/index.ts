@@ -3,6 +3,7 @@
  * Rstest and Rspress accept Rsbuild plugins, so it covers the Rstack family.
  */
 
+import { JSX_STYLE_QUERY } from "../shared/jsx-style.ts";
 import { createRequire } from "node:module";
 import type { RsbuildPlugin, Rspack } from "@rsbuild/core";
 import type {
@@ -134,6 +135,7 @@ export function pluginVize(options: PluginVizeOptions = {}): RsbuildPlugin {
           .loader(resolveLoader("style-loader"));
 
         if (jsx) {
+          chain.module.rule("vize-jsx-style").resourceQuery(JSX_STYLE_QUERY).sideEffects(true);
           const { test: jsxTest = /\.[jt]sx$/, ...jsxOptions } = jsx;
           chain.module
             .rule("vize-jsx")
