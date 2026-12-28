@@ -45,3 +45,57 @@ fn dynamic_prop_entity_comments_keep_authored_diagnostics() {
         assert_eq!(diagnostics, [(11,24),(12,44),(7,24),(8,40),(9,46)].map(|(line,column)| ("src/App.vue".into(),Some(2339),vize_carton::cstr!("{line}:{column}:error Property 'missing' does not exist on type '{{ label: string; 雪: string; }}'."))), "vapor={vapor}");
     }
 }
+
+/// Numeric entities in an authored expression are decoded by the native
+/// projection. The Vue 3.3.14 checker emits syntax errors for this spelling,
+/// so this is a native source-geometry regression rather than oracle parity.
+#[test]
+fn dynamic_prop_entity_boundaries_keep_authored_member_ranges() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let app = r#"<script setup lang="ts">
+import Child from './Child.vue'
+const key = 'value' as const
+const state = { label: 'ok', 雪: 'snow' }
+</script>
+<template>
+  <Child :[key]="state&#46;missing" />
+  <Child :[key]="state&#x2e;missing" />
+  <Child v-bind:[key]="state&#46;missing /* &quot;雪&quot; */" />
+  <Child :[key]="state&#46;label" />
+</template>
+"#;
+    let child = include_str!(
+        "../../../../../../../tests/_fixtures/differential/typechecker/component-dynamic-prop-entities/Child.vue.txt"
+    );
+    let config = include_str!(
+        "../../../../../../../tests/_fixtures/differential/typechecker/component-dynamic-prop-entities/tsconfig.json.txt"
+    );
+    for vapor in [false, true] {
+        for newline in ["\n", "\r\n"] {
+            let source = if vapor {
+                app.replace("<script setup ", "<script setup vapor ")
+            } else {
+                app.to_owned()
+            }
+            .replace('\n', newline);
+            let repaired = source.replace("missing", "label");
+            let root = create_project_case(
+                "component-dynamic-prop-entity-boundaries",
+                &[
+                    ("tsconfig.json", config),
+                    ("src/App.vue", &repaired),
+                    ("src/Child.vue", child),
+                ],
+            );
+            assert_eq!(snapshot_project_diagnostics(&root).unwrap(), []);
+            std::fs::write(root.join("src/App.vue"), &source).unwrap();
+            let diagnostics = snapshot_project_diagnostics(&root).unwrap();
+            std::fs::write(root.join("src/App.vue"), &repaired).unwrap();
+            assert_eq!(snapshot_project_diagnostics(&root).unwrap(), []);
+            std::fs::remove_dir_all(root).unwrap();
+            assert_eq!(diagnostics, [(7,28),(8,29),(9,34)].map(|(line,column)| ("src/App.vue".into(),Some(2339),vize_carton::cstr!("{line}:{column}:error Property 'missing' does not exist on type '{{ label: string; 雪: string; }}'."))), "vapor={vapor}, newline={newline:?}");
+        }
+    }
+}
