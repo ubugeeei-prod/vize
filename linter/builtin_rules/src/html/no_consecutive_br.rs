@@ -68,7 +68,7 @@ impl BreakBranch {
 struct BreakRun {
     /// A `<br>` can render right before the current node.
     after_break: bool,
-    /// The same, before the `v-if` chain of the last `<br>`.
+    /// The same, before the last `v-if` chain.
     before_chain: bool,
 }
 
@@ -88,6 +88,17 @@ impl BreakRun {
         }
         self.after_break = true;
         consecutive
+    }
+
+    /// Pass an element that is no `<br>`. It ends the run, but the later
+    /// branches of its chain still follow what stands before the chain.
+    fn pass(&mut self, branch: BreakBranch) {
+        self.before_chain = match branch {
+            BreakBranch::None => false,
+            BreakBranch::First => self.after_break,
+            BreakBranch::Later => self.before_chain,
+        };
+        self.after_break = false;
     }
 
     fn reset(&mut self) {
@@ -111,6 +122,7 @@ impl NoConsecutiveBr {
                     ctx.lint().warn_at_with_help(message, child.range(), help);
                 }
             }
+            MarkupNode::Element(child) => run.pass(BreakBranch::of(&child)),
             MarkupNode::Text(text) => {
                 if text.is_significant() {
                     run.reset();
@@ -166,6 +178,9 @@ impl Rule for NoConsecutiveBr {
                         let help = ctx.t("html/no-consecutive-br.help");
                         ctx.warn_with_help(message, &el.loc, help);
                     }
+                }
+                TemplateChildNode::Element(el) => {
+                    run.pass(BreakBranch::of(&MarkupElement::new(el)));
                 }
                 TemplateChildNode::Text(text) => {
                     // Only whitespace text between <br> tags doesn't reset
@@ -251,6 +266,16 @@ mod tests {
             (r##"<p>a<br v-if="x"><br v-if="y">b</p>"##, 1),
             (r##"<p>a<br><br v-if="x"><br v-else>b</p>"##, 2),
             (r##"<p>a<br v-if="x"><br v-else><br>b</p>"##, 1),
+            (
+                r##"<p><br><span v-if="x"></span><br v-else-if="y"><br v-else></p>"##,
+                2,
+            ),
+            (
+                r##"<p><br><br v-if="x"><span v-else-if="y"></span><br v-else></p>"##,
+                2,
+            ),
+            (r##"<p>a<span v-if="x"></span><br v-else>b</p>"##, 0),
+            (r##"<p><br><span v-if="x"></span><br v-if="y"></p>"##, 0),
         ] {
             let source = vize_shared_lib::cstr!("<template>{template}</template>");
             let result = linter.lint_sfc(&source, "test.vue");
