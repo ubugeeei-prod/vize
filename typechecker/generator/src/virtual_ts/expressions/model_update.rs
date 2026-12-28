@@ -212,6 +212,51 @@ mod tests {
         assert!(super::bare_binding_source("ro.value", "ro").is_none());
     }
 
+    #[test]
+    fn synthetic_value_diagnostics_span_the_entire_readonly_model_name() {
+        let script = "import Child from './Child.vue'; import { computed } from 'vue'; const readonlyCounter = computed(() => 1); const 値値 = computed(() => 2)";
+        for binding in ["readonlyCounter", "値値"] {
+            let template =
+                vize_carton::cstr!(r#"<Child v-model=" /* 雪 */ {binding} /* tail */" />"#);
+            let allocator = vize_carton::Allocator::new();
+            let (root, errors) = vize_parser::parse(&allocator, &template);
+            assert!(errors.is_empty(), "{errors:?}");
+            let mut analyzer =
+                vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full());
+            analyzer.analyze_script_setup(script);
+            analyzer.analyze_template(&root);
+            let output = generate_virtual_ts_with_offsets_and_checks(
+                &analyzer.finish(),
+                Some(script),
+                Some(&root),
+                0,
+                0,
+                &VirtualTsOptions::default(),
+                VirtualTsGenerationOptions {
+                    check_options: VirtualTsCheckOptions {
+                        strict_v_model: true,
+                        check_emits: true,
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                },
+            );
+            let start = output
+                .code
+                .find(".value = __Child_0_model_modelValue_value;")
+                .unwrap()
+                + 1;
+            let authored = template.find(binding).unwrap();
+            assert_eq!(
+                output
+                    .mapping
+                    .diagnostic_range_to_authored(start, start + "value".len()),
+                Some((authored, authored + binding.len())),
+                "{binding}"
+            );
+        }
+    }
+
     fn model_projection(hoisted: bool, generic: Option<&str>) -> vize_carton::String {
         let script = "import Child from './Child.vue'; let value = 'a';";
         let allocator = vize_carton::Allocator::new();

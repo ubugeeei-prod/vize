@@ -63,15 +63,47 @@ fn model_write_diagnostics_cover_the_authored_binding_without_widening_carets() 
         let mappings = [VizeMapping {
             gen_range: 0..100,
             src_range: 30..end + 5,
-            sub_spans: vec![VizeSubSpan {
-                gen_range: 75..80, // synthetic .value property
-                src_range: 32..end,
-            }],
+            sub_spans: vec![
+                VizeSubSpan {
+                    gen_range: 40..40 + binding.len(),
+                    src_range: 32..end,
+                },
+                VizeSubSpan {
+                    gen_range: 75..80, // synthetic .value property
+                    src_range: 32..end,
+                },
+            ],
         }];
         let range = |start, stop| super::map_generated_range_to_source(&mappings, start, stop);
         assert_eq!(range(75, 80), Some((32, end)), "{binding}");
         assert_eq!(range(75, 76), Some((32, 33)));
+        assert_eq!(range(79, 80), Some((end.min(36), end.min(36) + 1)));
         let caret = end.min(37);
         assert_eq!(range(80, 80), Some((caret, caret + 1)));
     }
+}
+
+#[test]
+fn jsx_props_object_keeps_byte_offsets_on_the_enclosing_tag() {
+    let mappings = [VizeMapping::new(40..42, 120..126)];
+    assert_eq!(
+        super::map_generated_range_to_source(&mappings, 40, 42),
+        Some((120, 122))
+    );
+}
+
+#[test]
+fn a_single_camelized_token_retains_byte_offsets() {
+    let mappings = [VizeMapping {
+        gen_range: 0..100,
+        src_range: 5..110,
+        sub_spans: vec![VizeSubSpan {
+            gen_range: 10..26,
+            src_range: 19..36,
+        }],
+    }];
+    assert_eq!(
+        super::map_generated_range_to_source(&mappings, 10, 26),
+        Some((19, 35))
+    );
 }
