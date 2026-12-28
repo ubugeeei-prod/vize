@@ -31076,6 +31076,38 @@
       }
     },
     {
+      "id": "linter/use-list-text-only-elements",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "use-list-text-only-elements",
+        "files": [
+          {
+            "path": "Case.vue.txt",
+            "role": "authored-regression",
+            "sha256": "6c4ea5f9953ccb3e82a6da8e697e2cfda0ab400d8a0c32295f012dda221613d0"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/use-template-ref-lint-gaps",
       "state": "active",
       "targets": [
