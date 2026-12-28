@@ -505,6 +505,68 @@
       "source": "<section><div ref=\"\"></div></section>",
       "dom": [],
       "ssr": []
+    },
+    {
+      "source": "<template v-if=\"a\" :[k]><p></p></template>",
+      "dom": [
+        {
+          "code": 53,
+          "start": 20,
+          "end": 23,
+          "message": "v-bind with same-name shorthand only allows static argument."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 53,
+          "start": 20,
+          "end": 23,
+          "message": "v-bind with same-name shorthand only allows static argument."
+        }
+      ]
+    },
+    {
+      "source": "<template v-for=\"x in xs\" :[k]><p></p></template>",
+      "dom": [
+        {
+          "code": 53,
+          "start": 27,
+          "end": 30,
+          "message": "v-bind with same-name shorthand only allows static argument."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 53,
+          "start": 27,
+          "end": 30,
+          "message": "v-bind with same-name shorthand only allows static argument."
+        }
+      ]
+    },
+    {
+      "source": "<C><template #a :[k]>x</template></C>",
+      "dom": [
+        {
+          "code": 53,
+          "start": 17,
+          "end": 20,
+          "message": "v-bind with same-name shorthand only allows static argument."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 53,
+          "start": 17,
+          "end": 20,
+          "message": "v-bind with same-name shorthand only allows static argument."
+        }
+      ]
+    },
+    {
+      "source": "<template v-if=\"a\" :key=\"\"><p></p></template>",
+      "dom": [],
+      "ssr": []
     }
   ]
 }

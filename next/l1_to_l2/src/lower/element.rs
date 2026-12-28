@@ -327,6 +327,11 @@ pub(crate) fn element_core<'a>(
         .then(|| super::sugar::companion_slot_index(element, analyzed))
         .flatten();
 
+    let owner = Owner {
+        tag,
+        component,
+        slot_template: tag == "template" && analyzed.has_slot_spelling(),
+    };
     let mut attributes: Vec<'a, Attribute<'a>> = Vec::new_in(&cx.allocator);
     let mut bindings: Vec<'a, BindingOp<'a>> = Vec::new_in(&cx.allocator);
     for (index, (attr, form)) in element.open.attrs.iter().zip(&analyzed.forms).enumerate() {
@@ -390,7 +395,6 @@ pub(crate) fn element_core<'a>(
                 });
             }
             AttrForm::Directive(directive) => {
-                let owner = Owner { tag, component };
                 lower_attr(cx, attr, directive, &owner, &mut bindings);
             }
         }

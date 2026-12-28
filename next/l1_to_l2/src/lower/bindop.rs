@@ -95,6 +95,7 @@ pub(crate) fn lower_bind<'a>(
     attr: &Attribute<'a>,
     directive: &Directive<'a>,
     owner_tag: &str,
+    slot_template: bool,
 ) -> BindingOp<'a> {
     let span = attr_span(cx, attr);
     let node = cx.mint_op();
@@ -138,7 +139,11 @@ pub(crate) fn lower_bind<'a>(
     // Only missing or opaque values need to examine the authored text;
     // do not rescan every successful expression in the lint hot path.
     if !matches!(value, Some(ExprRef::Js(_) | ExprRef::Filter(_))) {
-        validate_bind_value(cx, attr, directive, owner_tag, static_arg, span);
+        if slot_template {
+            validate_template_shorthand(cx, attr, directive);
+        } else {
+            validate_bind_value(cx, attr, directive, owner_tag, static_arg, span);
+        }
     }
 
     // Vue 2's bounded `.sync` subset: static name, a value, the
@@ -239,6 +244,29 @@ pub(crate) fn lower_on<'a>(
         },
         &cx.allocator,
     ))
+}
+
+/// Structural templates keep the argument diagnostic even when the
+/// wrapper disappears and no ordinary binding operation is emitted.
+pub(crate) fn validate_template_shorthand(
+    cx: &mut Cx<'_, impl ProvenanceSink>,
+    attr: &Attribute<'_>,
+    directive: &Directive<'_>,
+) {
+    if !cx.caps.attr_value_interpolation
+        && attr.value.is_none()
+        && let Some(Arg::Dynamic(inner)) = directive.arg
+    {
+        let mut span = cx.span_of(inner);
+        span.start = span.start.saturating_sub(1);
+        if cx.source.as_bytes().get(span.end as usize) == Some(&b']') {
+            span.end += 1;
+        }
+        cx.error(
+            span,
+            String::from("v-bind with same-name shorthand only allows static argument."),
+        );
+    }
 }
 
 /// Diagnose absence, preserving special selectors consumed by the compiler.

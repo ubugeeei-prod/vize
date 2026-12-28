@@ -355,3 +355,30 @@ fn historical_empty_bind_getters_are_not_modern_missing_bindings() {
         }
     }
 }
+
+#[test]
+fn structural_templates_check_dynamic_shorthand_before_unwrapping() {
+    for source in [
+        r#"<template v-if="a" :[k]><p></p></template>"#,
+        r#"<template v-for="x in xs" :[k]><p></p></template>"#,
+        r#"<C><template #a :[k]>x</template></C>"#,
+    ] {
+        let result = artifact(source);
+        let mut errors = result.diagnostics.iter().filter(|diagnostic| {
+            diagnostic.message.as_str()
+                == "v-bind with same-name shorthand only allows static argument."
+        });
+        let error = errors.next().expect(source);
+        assert_eq!(
+            &source[error.span.start as usize..error.span.end as usize],
+            "[k]"
+        );
+        assert!(errors.next().is_none());
+        assert!(
+            !result
+                .diagnostics
+                .iter()
+                .any(|d| d.message.as_str() == "v-bind is missing expression.")
+        );
+    }
+}
