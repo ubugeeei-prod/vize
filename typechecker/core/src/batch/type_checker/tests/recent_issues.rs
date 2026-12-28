@@ -12,6 +12,7 @@ mod commented_merged_class_style;
 mod component_display_names;
 mod component_dynamic_model_values;
 mod component_dynamic_prop_comments;
+mod component_dynamic_prop_entities;
 mod component_dynamic_prop_whitespace;
 mod component_event_assignment_scope;
 mod component_function_ref_contract;

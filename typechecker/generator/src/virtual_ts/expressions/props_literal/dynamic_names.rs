@@ -248,12 +248,11 @@ pub(super) fn append_dynamic_name_entry(
     );
     ts.push_str(")]: ");
     let trimmed = value.trim();
-    let value_source = prop_value_source_range(source_context, prop).map(|source| {
-        // The generated value omits surrounding whitespace. Anchor both
-        // ordinary and rewritten fragments at the retained UTF-8 bytes.
-        let start = source.start + (value.len() - value.trim_start().len());
-        start..start + trimmed.len()
-    });
+    // The AST's decoded value may contain characters that are HTML entities
+    // in the authored attribute. Use the same authenticated source window as
+    // the computed model input, then rebase each projected expression fragment.
+    let value_source = dynamic_bind_value_range(source_context, prop);
+    let before = mappings.len();
     append_mapped(
         ts,
         mappings,
@@ -261,6 +260,11 @@ pub(super) fn append_dynamic_name_entry(
         value_source,
         (template_binding_access, source_context, usage.scope_id),
     );
+    if let Some(mapping) = mappings.get_mut(before)
+        && let Some(template) = source_context.template
+    {
+        rebase_entities(mapping, trimmed, template, source_context.offset as usize);
+    }
     if crate::virtual_ts::expressions::prop_sources::ends_in_line_comment(trimmed) {
         ts.push('\n');
     }
@@ -340,6 +344,45 @@ pub(crate) fn name_source_range(
         + open
         + (argument.len() - trimmed.len());
     Some(start..start + name.len())
+}
+
+/// Authenticate the actual ordinary computed binding value before suppressing
+/// its standalone diagnostic owner. A decoded value may also occur verbatim
+/// in the dynamic key; a search across the whole directive is not proof that
+/// the match is the value.
+pub(crate) fn dynamic_bind_value_range(
+    context: ComponentPropSource<'_>,
+    prop: &PassedProp,
+) -> Option<std::ops::Range<usize>> {
+    let value = prop.value.as_deref()?;
+    let raw = context
+        .template?
+        .get(prop.start as usize..prop.end as usize)?;
+    let key = name_source_range(context, prop)?;
+    let key_end = key
+        .end
+        .checked_sub(context.offset as usize + prop.start as usize)?;
+    let suffix = raw.get(key_end..)?.trim_start().strip_prefix(']')?;
+    // Modifiers are part of the argument tail, not the value. Any explicit
+    // assignment starts after the parser-authenticated closing bracket.
+    let (_, assigned) = suffix.split_once('=')?;
+    let assigned = assigned.trim_start();
+    let value_base = context.offset as usize + prop.end as usize - assigned.len();
+    let (authored, base) = match assigned.chars().next()? {
+        quote @ ('\"' | '\'') => (
+            assigned.strip_prefix(quote)?.strip_suffix(quote)?,
+            value_base + 1,
+        ),
+        _ => (assigned, value_base),
+    };
+    let leading = value.len() - value.trim_start().len();
+    let end = leading + value.trim().len();
+    let span = vize_parser::patterns::attribute_source_span(
+        authored,
+        value,
+        oxc_span::Span::new(leading as u32, end as u32),
+    )?;
+    Some(base + span.start as usize..base + span.end as usize)
 }
 
 /// Keep the exact attribute bytes even when the parser decoded an entity.

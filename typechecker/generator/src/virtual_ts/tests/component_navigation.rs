@@ -241,6 +241,9 @@ fn dynamic_prop_name_and_trimmed_value_keep_exact_authored_ranges() {
         "　state.missing",
         " /* 雪 */ state.missing ",
         " state.missing + state.label ",
+        "state.missing /* &quot;q&quot; */",
+        "  /* &quot;雪&quot; */ state.missing",
+        "/* &quot;a&quot; */ state.missing /* &quot;b&quot; */",
     ] {
         let template = vize_carton::cstr!("<Child :[names.key]=\"{value}\" />");
         let output = generate(script, &template, true);
@@ -429,6 +432,36 @@ fn dynamic_prop_terminal_comments_keep_exact_ranges_and_delimiters() {
                     |span| span.src_range == (value_source..value_source + value.len())
                         && span.gen_range == (value_at..value_end)
                 )
+        );
+    }
+}
+
+#[test]
+fn dynamic_prop_entity_value_does_not_reuse_identical_key_bytes() {
+    use crate::virtual_ts::mapping::map_generated_range_to_source;
+    let script = "import Child from './Child.vue'\nconst holder = { label:'value' }";
+    for template in [
+        "<Child :[holder.missing]=\"holder.miss&#105;ng\" />",
+        "<Child v-bind:[holder.missing]='holder.miss&#105;ng' />",
+    ] {
+        let output = generate(script, template, true);
+        let check = ")(holder.missing)]: ";
+        let start = output.code.find(check).unwrap();
+        let key = start + 2;
+        let value = start + check.len();
+        let key_src = template.find("holder.missing").unwrap();
+        let value_src = template.find("holder.miss&#105;ng").unwrap();
+        assert_eq!(
+            map_generated_range_to_source(
+                output.mapping.spans(),
+                key,
+                key + "holder.missing".len()
+            ),
+            Some((key_src, key_src + "holder.missing".len()))
+        );
+        assert_eq!(
+            map_generated_range_to_source(output.mapping.spans(), value, value + "holder".len()),
+            Some((value_src, value_src + "holder".len()))
         );
     }
 }
