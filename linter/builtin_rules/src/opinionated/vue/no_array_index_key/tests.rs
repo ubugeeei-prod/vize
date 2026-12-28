@@ -295,3 +295,38 @@ fn still_reports_second_alias_of_a_script_declared_array_or_other_binding() {
         );
     }
 }
+
+#[test]
+fn commas_inside_a_destructured_alias_do_not_hide_the_index() {
+    let linter = create_linter();
+    for (template, expected) in [
+        (
+            r##"<li v-for="({ id, name, tag }, index) in items" :key="id">{{ name }}{{ tag }}{{ index }}</li>"##,
+            0,
+        ),
+        (
+            r##"<li v-for="({ id, name, tag }, index) in items" :key="index">{{ id }}{{ name }}{{ tag }}</li>"##,
+            1,
+        ),
+        (
+            r##"<li v-for="([a, b, c], index) in items" :key="index">{{ a }}{{ b }}{{ c }}</li>"##,
+            1,
+        ),
+        (
+            r##"<li v-for="({ id, meta: { a, b } }, index) of items" :key="index">{{ id }}{{ a }}{{ b }}</li>"##,
+            1,
+        ),
+        (
+            r##"<li v-for="({ id = f(1, 2), name }, index) in items" :key="index">{{ id }}{{ name }}</li>"##,
+            1,
+        ),
+        (
+            r##"<li v-for="({ a, b }, key, index) in map" :key="index">{{ a }}{{ b }}{{ key }}</li>"##,
+            1,
+        ),
+    ] {
+        let source = vize_shared_lib::cstr!("<template>{template}</template>");
+        let result = linter.lint_sfc(&source, "test.vue");
+        assert_eq!(result.warning_count, expected, "{template}");
+    }
+}
