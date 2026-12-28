@@ -128,20 +128,32 @@ fn scopes_header_and_footer(element: &MarkupElement<'_>) -> bool {
         ))
 }
 
-/// Whether `element` is a `<Teleport>` that can render its children elsewhere.
-fn moves_children(element: &MarkupElement<'_>) -> bool {
-    if !matches!(element.tag(), "Teleport" | "teleport") {
-        return false;
+/// Whether `element` can render its children outside of its own place.
+///
+/// A component can teleport its slots. Vue's other built-in components and a
+/// disabled `<Teleport>` keep them in place.
+fn can_move_children(element: &MarkupElement<'_>) -> bool {
+    match element.tag() {
+        "Teleport" | "teleport" => !is_disabled(element),
+        "Transition" | "transition" | "TransitionGroup" | "transition-group" | "KeepAlive"
+        | "keep-alive" | "Suspense" | "suspense" => false,
+        _ => element.is_component() || is_vue_is_component(element),
     }
+}
+
+fn is_disabled(element: &MarkupElement<'_>) -> bool {
     let mut disabled = false;
     element.walk_bindings(&mut |binding| {
         disabled |= binding.is_unqualified_arg_exact("disabled")
-            && (binding.kind() == MarkupBindingKind::Attribute
-                || binding
+            && match binding.kind() {
+                MarkupBindingKind::Attribute => true,
+                MarkupBindingKind::Bind => binding
                     .expression()
-                    .is_some_and(|value| value.trim() == "true"));
+                    .is_some_and(|value| value.trim() == "true"),
+                _ => false,
+            };
     });
-    !disabled
+    disabled
 }
 
 /// Start offsets of each `<header>` and `<footer>` without a landmark role.
@@ -163,7 +175,9 @@ fn scoped_headers_and_footers(document: &MarkupDocument<'_>) -> FxHashSet<u32> {
             {
                 scoped.insert(element.range().start);
             }
-            open.push(!moves_children(&element) && (inside || scopes_header_and_footer(&element)));
+            open.push(
+                !can_move_children(&element) && (inside || scopes_header_and_footer(&element)),
+            );
         },
         &mut |_| {
             open.borrow_mut().pop();
