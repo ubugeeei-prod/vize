@@ -43,6 +43,12 @@ pub(crate) fn lower_slot<'a>(
     let mut name: Option<DynamicName<'a>> = None;
     let mut attributes: Vec<'a, Attribute<'a>> = Vec::new_in(&cx.allocator);
     let mut bindings: Vec<'a, BindingOp<'a>> = Vec::new_in(&cx.allocator);
+    let outlet = super::binding::Owner {
+        tag: "slot",
+        component: false,
+        slot_template: false,
+        vue2_consumed_type: [None, None],
+    };
     for (index, (attr, form)) in element.open.attrs.iter().zip(&analyzed.forms).enumerate() {
         if Some(index) == analyzed.branch.map(|(idx, _)| idx) || Some(index) == analyzed.vfor {
             continue;
@@ -77,12 +83,7 @@ pub(crate) fn lower_slot<'a>(
                             cx,
                             attr,
                             directive,
-                            &super::binding::Owner {
-                                tag: "slot",
-                                component: false,
-                                slot_template: false,
-                                vue2_consumed_type: [None, None],
-                            },
+                            &outlet,
                             Some("name"),
                             attr_span(cx, attr),
                         );
@@ -113,18 +114,8 @@ pub(crate) fn lower_slot<'a>(
                         }
                     }
                 }
-                Head::Bind => bindings.push(lower_bind(
-                    cx,
-                    attr,
-                    directive,
-                    &super::binding::Owner {
-                        tag: "slot",
-                        component: false,
-                        slot_template: false,
-                        vue2_consumed_type: [None, None],
-                    },
-                )),
-                Head::On => bindings.push(lower_on(cx, attr, directive)),
+                Head::Bind => bindings.push(lower_bind(cx, attr, directive, &outlet)),
+                Head::On => bindings.push(lower_on(cx, attr, directive, &outlet)),
                 Head::Html => {
                     if let Some(op) = super::html::lower_html(cx, attr, directive) {
                         bindings.push(op);

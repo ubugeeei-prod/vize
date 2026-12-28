@@ -5,7 +5,7 @@ use vize_ir_l2::op::{BindingOp, VueShowOp};
 use vize_ir_l2::provenance::ProvenanceSink;
 use vize_shared_lib::{Box, String};
 
-use super::binding::defer;
+use super::binding::{Owner, defer};
 use super::cx::{Cx, attr_slice, attr_span};
 use super::directive::Directive;
 use super::element::attr_text;
@@ -15,9 +15,15 @@ pub(crate) fn lower_show<'a>(
     cx: &mut Cx<'a, impl ProvenanceSink>,
     attr: &Attribute<'a>,
     directive: &Directive<'a>,
+    owner: &Owner<'a>,
 ) -> Option<BindingOp<'a>> {
     let span = attr_span(cx, attr);
-    if attr.value.is_none() && !cx.caps.attr_value_interpolation && !cx.caps.scoped_slot_attrs {
+    // Slot-template carriers do not apply `v-show`.
+    if attr.value.is_none()
+        && !owner.slot_template
+        && !cx.caps.attr_value_interpolation
+        && !cx.caps.scoped_slot_attrs
+    {
         cx.error(span, String::from("v-show is missing expression."));
     }
     let text = attr_text(attr)

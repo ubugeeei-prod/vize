@@ -56,7 +56,7 @@ pub(crate) fn lower_attr<'a>(
 ) {
     match directive.head {
         Head::Bind => bindings.push(super::bindop::lower_bind(cx, attr, directive, owner)),
-        Head::On => bindings.push(super::bindop::lower_on(cx, attr, directive)),
+        Head::On => bindings.push(super::bindop::lower_on(cx, attr, directive, owner)),
         Head::Model => {
             if let Some(op) = lower_model(cx, attr, directive, owner) {
                 bindings.push(op);
@@ -84,7 +84,7 @@ pub(crate) fn lower_attr<'a>(
             ),
         ),
         Head::Show => {
-            if let Some(op) = super::show::lower_show(cx, attr, directive) {
+            if let Some(op) = super::show::lower_show(cx, attr, directive, owner) {
                 bindings.push(op);
             }
         }
