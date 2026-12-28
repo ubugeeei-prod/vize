@@ -6,7 +6,7 @@
 //! `TS2322`. Both oracles below are vue-tsc 3.3.4 on byte-identical workspaces.
 
 use super::super::{create_project_case, resolve_test_tsgo_binary, snapshot_project_diagnostics};
-use vize_shared_lib::String;
+use vize_shared_lib::{String, cstr};
 
 /// vue-tsc 3.3.4:
 ///
@@ -188,7 +188,7 @@ fn commented_custom_directives_preserve_authored_member_ranges() {
             (
                 String::from(path),
                 Some(2339),
-                vize_carton::cstr!("{position}:{message}"),
+                cstr!("{position}:{message}"),
             )
         })
         .collect();
