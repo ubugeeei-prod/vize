@@ -1,0 +1,11 @@
+<script setup lang="ts">
+const state = { label: 'ready' }
+</script>
+<template>
+  <div :title="state.label + /* 雪 */ state.missing" />
+  <div :class="state.label + /* 🧭 */
+    state.missing" />
+  <div v-bind="{ title: /* 雪 */ state.missing }" />
+  <div :title.prop="state.label + // note
+state.missing" />
+</template>

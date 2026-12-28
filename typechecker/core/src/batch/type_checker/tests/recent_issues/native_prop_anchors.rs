@@ -169,3 +169,40 @@ fn giant_native_literal_chunks_keep_the_complete_value_diagnostics() {
         ]
     );
 }
+
+#[test]
+fn commented_native_bindings_keep_authored_diagnostic_ranges() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let source = include_str!(
+        "../../../../../../../tests/_fixtures/differential/typechecker/native-commented-binding-range/App.vue.txt"
+    );
+    let repaired = source.replace("state.missing", "state.label");
+    let root = super::real_vue::create_project_case(
+        "native-commented-binding-range",
+        &[
+            (
+                "tsconfig.json",
+                include_str!(
+                    "../../../../../../../tests/_fixtures/differential/typechecker/native-commented-binding-range/tsconfig.json.txt"
+                ),
+            ),
+            ("src/App.vue", &repaired),
+        ],
+    );
+    assert_eq!(snapshot_project_diagnostics(&root).unwrap(), []);
+    std::fs::write(root.join("src/App.vue"), source).unwrap();
+    let diagnostics = snapshot_project_diagnostics(&root).unwrap();
+    std::fs::write(root.join("src/App.vue"), &repaired).unwrap();
+    assert_eq!(snapshot_project_diagnostics(&root).unwrap(), []);
+    std::fs::remove_dir_all(root).unwrap();
+    assert_eq!(
+        diagnostics,
+        [(10, 7), (5, 44), (7, 11), (8, 39)].map(|(line, column)| (
+            "src/App.vue".into(),
+            Some(2339),
+            vize_carton::cstr!("{line}:{column}:error Property 'missing' does not exist on type '{{ label: string; }}'."),
+        )),
+    );
+}
