@@ -23558,6 +23558,38 @@
       }
     },
     {
+      "id": "linter/no-aria-hidden-on-focusable-contenteditable",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "no-aria-hidden-on-focusable-contenteditable",
+        "files": [
+          {
+            "path": "Case.vue.txt",
+            "role": "authored-regression",
+            "sha256": "3fe55325b71667849aa2e7dad6e02a15a7fb049217d585a05d219c798568ba61"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/no-bare-strings-target-options-14662",
       "state": "active",
       "targets": [
