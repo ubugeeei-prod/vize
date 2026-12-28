@@ -9,7 +9,7 @@ use vize_semantic::{
 use super::super::handler_shape::{inline_callback_event_argument, is_callable_handler_reference};
 use super::{ComputedSlotValue, SlotOutlet};
 use crate::virtual_ts::expressions::{
-    ComponentPropSource, computed_expression_needs_repair, name_source_range,
+    ComponentPropSource, computed_payload_needs_repair, name_source_range,
 };
 
 pub(super) fn collect_slot_outlets_by_scope(
@@ -39,6 +39,7 @@ pub(super) fn slot_outlet_expression_ranges(
     by_scope: &FxHashMap<u32, Vec<SlotOutlet>>,
     source: ComponentPropSource<'_>,
     computed_checks_enabled: bool,
+    bindings: &crate::virtual_ts::template_binding_access::TemplateBindingAccess,
 ) -> FxHashSet<(u32, u32)> {
     if by_scope.is_empty() {
         return FxHashSet::default();
@@ -85,7 +86,12 @@ pub(super) fn slot_outlet_expression_ranges(
             }
             if prop.name_is_dynamic
                 && !prop.name.trim().is_empty()
-                && !computed_expression_needs_repair(prop.name.trim())
+                && !computed_payload_needs_repair(
+                    prop.name.trim(),
+                    bindings,
+                    source.scopes,
+                    ScopeId::new(outlet.scope_id),
+                )
                 && name_source_range(source, prop).is_some()
                 && let Some(range) = nested_expression(
                     prop.start,
@@ -101,7 +107,15 @@ pub(super) fn slot_outlet_expression_ranges(
                     || outlet
                         .computed_values
                         .get(&prop.start)
-                        .is_some_and(|value| !value.repair && value.source.is_some()))
+                        .is_some_and(|value| value.source.is_some())
+                        && prop.value.as_deref().is_some_and(|value| {
+                            !computed_payload_needs_repair(
+                                value.trim(),
+                                bindings,
+                                source.scopes,
+                                ScopeId::new(outlet.scope_id),
+                            )
+                        }))
                 && let Some(value) = prop.value.as_ref()
                 && let Some(range) = nested_expression(
                     prop.start,
@@ -258,11 +272,7 @@ fn slot_outlet(summary: &Croquis, element: &ElementNode<'_>, source: &str) -> Op
                             .map(|mapped| span.start + mapped.start..span.start + mapped.end);
                         computed_values.insert(
                             directive.loc.span.start,
-                            ComputedSlotValue {
-                                source: authored,
-                                repair: content.trim().is_empty()
-                                    || computed_expression_needs_repair(content),
-                            },
+                            ComputedSlotValue { source: authored },
                         );
                     } else if !is_payload_prop_name(prop_name.as_str()) {
                         continue;

@@ -23,3 +23,38 @@ impl TemplateBindingAccess<'_> {
         }
     }
 }
+
+/// Scope-aware view for the legacy hard-keyword normalizer. Contextual
+/// keywords are deliberately left to the semantic AST pass.
+impl TemplateBindingAccess<'_> {
+    pub(crate) fn unshadowed_reserved_bindings(
+        &self,
+        scopes: &vize_semantic::ScopeChain,
+    ) -> TemplateBindingAccess<'_> {
+        let mut view = self.for_scope(self.scope_id);
+        view.names.to_mut().retain(|name, _| {
+            let mut current = Some(self.scope_id);
+            while let Some(id) = current {
+                let Some(scope) = scopes.get_scope(id) else {
+                    break;
+                };
+                if matches!(
+                    scope.kind,
+                    vize_semantic::ScopeKind::VFor
+                        | vize_semantic::ScopeKind::VSlot
+                        | vize_semantic::ScopeKind::EventHandler
+                        | vize_semantic::ScopeKind::VWhen
+                ) && scope.has_binding(name.as_str())
+                {
+                    return false;
+                }
+                current = scope.parent();
+            }
+            true
+        });
+        // This view provides only reserved prop names, not inherited callees
+        // or public dollar globals. Those are materialized after normalization.
+        view.instance = None;
+        view
+    }
+}

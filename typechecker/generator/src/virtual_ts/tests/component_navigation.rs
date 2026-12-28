@@ -328,3 +328,49 @@ fn computed_slot_incomplete_value_keeps_standalone_recovery() {
         oxc_parser::Parser::new(&allocator, &output.code, oxc_span::SourceType::ts()).parse();
     assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
 }
+
+#[test]
+fn computed_keyword_payloads_keep_existing_reserved_binding_normalization() {
+    let script = "defineProps<{class:\"label\",new:string,true:number,from:string}>(); const key = 'label' as const; const holder={class:'ok'}";
+    let template = r#"<slot :[key]="class" />
+<slot :[key]="class + true" />
+<slot :[key]="true" />
+<slot :[class]="new" />
+<slot :[key]="new" />
+<slot :[key]="class.missing" />
+<slot :[key]="class // note" />
+<slot :[key]="class { value = 1 }" />
+<slot :[key]="holder.class" />
+<slot :[key]="/class|new/.source" />
+<slot :[key]="((from: number) => from)(1)" />
+<slot v-for="from in [1]" :[key]="from" />"#;
+    let output = generate(script, template, true);
+    let entries: Vec<_> = output
+        .code
+        .lines()
+        .map(str::trim)
+        .filter(|line| line.split_once(": ").map(|(key, _)| key) == Some("[key]"))
+        .collect();
+    assert_eq!(
+        entries,
+        [
+            "[key]: props[\"class\"],",
+            "[key]: props[\"class\"] + true,",
+            "[key]: true,",
+            "[key]: props[\"new\"],",
+            "[key]: props[\"class\"].missing,",
+            "[key]: props[\"class\"] // note",
+            "[key]: class { value = 1 },",
+            "[key]: holder.class,",
+            "[key]: /class|new/.source,",
+            "[key]: ((from: number) => from)(1),",
+            "[key]: from,",
+        ]
+    );
+    let hard_key = "[props[\"class\"]]: props[\"new\"],";
+    assert_eq!(output.code.matches(hard_key).count(), 1);
+    let allocator = oxc_allocator::Allocator::default();
+    let parsed =
+        oxc_parser::Parser::new(&allocator, &output.code, oxc_span::SourceType::ts()).parse();
+    assert_eq!(parsed.diagnostics.len(), 0);
+}

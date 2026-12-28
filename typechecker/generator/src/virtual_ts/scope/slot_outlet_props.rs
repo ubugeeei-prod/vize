@@ -44,7 +44,6 @@ pub(super) struct SlotOutlet {
 struct ComputedSlotValue {
     /// Actual value bytes supplied by the parser, not a whole-attribute search.
     source: Option<Range<u32>>,
-    repair: bool,
 }
 
 impl ComputedSlotValue {
@@ -157,12 +156,14 @@ impl SlotOutletChecks {
         summary: &Croquis,
         source: crate::virtual_ts::expressions::ComponentPropSource<'_>,
         check_slot_outlet_props: bool,
+        bindings: &crate::virtual_ts::template_binding_access::TemplateBindingAccess,
     ) -> FxHashSet<(u32, u32)> {
         collect::slot_outlet_expression_ranges(
             summary,
             &self.by_scope,
             source,
             check_slot_outlet_props || self.infer,
+            bindings,
         )
     }
 
