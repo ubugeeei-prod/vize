@@ -291,7 +291,8 @@ const QUALIFIED_LIB_TYPES: &[(&str, &str, [usize; 2])] = &[
         "type ReturnType<T extends (...args: any) => any> = never",
         [7, 6],
     ),
-    ("Readonly", "type Readonly<T> = never", [5, 5]),
+    // The batch v-model writeback also tests Readonly<Ref<unknown>>.
+    ("Readonly", "type Readonly<T> = never", [5, 6]),
 ];
 const MAPPER: usize = 0;
 const BATCH: usize = 1;

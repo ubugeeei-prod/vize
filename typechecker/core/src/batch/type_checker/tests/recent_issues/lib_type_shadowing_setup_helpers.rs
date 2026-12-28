@@ -21,7 +21,8 @@ const SETUP_LIB_TYPES: &[(&str, &str, [usize; 2])] = &[
         [0, 0],
     ),
     ("NonNullable", "type NonNullable<T> = never", [0, 1]),
-    ("Readonly", "type Readonly<T> = never", [2, 2]),
+    // The batch v-model writeback also tests Readonly<Ref<unknown>>.
+    ("Readonly", "type Readonly<T> = never", [2, 3]),
     (
         "SVGElementTagNameMap",
         "type SVGElementTagNameMap = never",
