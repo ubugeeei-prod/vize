@@ -386,3 +386,25 @@ fn structural_templates_check_dynamic_shorthand_before_unwrapping() {
         );
     }
 }
+
+#[test]
+fn ordinary_dynamic_shorthand_reports_argument_then_missing_value() {
+    let source = "<div :[key]></div>";
+    let result = artifact(source);
+    let diagnostics: Vec<_> = result
+        .diagnostics
+        .iter()
+        .map(|d| (d.message.as_str(), d.span.start, d.span.end))
+        .collect();
+    assert_eq!(
+        diagnostics,
+        [
+            (
+                "v-bind with same-name shorthand only allows static argument.",
+                6,
+                11
+            ),
+            ("v-bind is missing expression.", 5, 11),
+        ]
+    );
+}

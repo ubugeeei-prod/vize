@@ -689,6 +689,99 @@
           "message": "v-bind with same-name shorthand only allows static argument."
         }
       ]
+    },
+    {
+      "source": "<div v-if=\"ok\" :[key]></div>",
+      "dom": [
+        {
+          "code": 53,
+          "start": 16,
+          "end": 21,
+          "message": "v-bind with same-name shorthand only allows static argument."
+        },
+        {
+          "code": 34,
+          "start": 15,
+          "end": 21,
+          "message": "v-bind is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 53,
+          "start": 16,
+          "end": 21,
+          "message": "v-bind with same-name shorthand only allows static argument."
+        },
+        {
+          "code": 34,
+          "start": 15,
+          "end": 21,
+          "message": "v-bind is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<div v-if=\"ok\" :key=\"\"></div>",
+      "dom": [
+        {
+          "code": 34,
+          "start": 15,
+          "end": 22,
+          "message": "v-bind is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 34,
+          "start": 15,
+          "end": 22,
+          "message": "v-bind is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<div v-if=\"ok\" :key></div>",
+      "dom": [],
+      "ssr": []
+    },
+    {
+      "source": "<div v-if=\"ok\" :[key]=\"\"></div>",
+      "dom": [
+        {
+          "code": 34,
+          "start": 15,
+          "end": 24,
+          "message": "v-bind is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 34,
+          "start": 15,
+          "end": 24,
+          "message": "v-bind is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<div v-if=\"ok\"></div><div v-else-if=\"a\" :key=\"  \"></div>",
+      "dom": [
+        {
+          "code": 34,
+          "start": 40,
+          "end": 49,
+          "message": "v-bind is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 34,
+          "start": 40,
+          "end": 49,
+          "message": "v-bind is missing expression."
+        }
+      ]
     }
   ]
 }
