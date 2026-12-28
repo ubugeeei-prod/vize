@@ -41,7 +41,6 @@ pub(super) fn process_user_key<'a>(
     // Check the consumed key before rewriting its expression. Element
     // traversal only sees the bindings that stayed on the branch root.
     if let TemplateChildNode::Element(el) = node
-        && ctx.options.dialect.uses_vue3_behavior()
         && let Some(PropNode::Directive(dir)) = user_key
     {
         super::super::element::directive_validation::validate_bind_value(ctx, el, dir);

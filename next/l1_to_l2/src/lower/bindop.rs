@@ -271,7 +271,7 @@ pub(crate) fn validate_dynamic_shorthand(
 /// Diagnose absence, preserving special selectors consumed by the compiler.
 #[cold]
 #[inline(never)]
-fn validate_bind_value(
+pub(super) fn validate_bind_value(
     cx: &mut Cx<'_, impl ProvenanceSink>,
     attr: &Attribute<'_>,
     directive: &Directive<'_>,
@@ -287,7 +287,12 @@ fn validate_bind_value(
     if matches!(
         (owner.tag, directive.arg),
         ("component" | "Component", Some(Arg::Static("is"))) | ("slot", Some(Arg::Static("name")))
-    ) {
+    ) && (!cx.caps.scoped_slot_attrs
+        || matches!(
+            attr.name.text,
+            ":is" | "v-bind:is" | ":name" | "v-bind:name"
+        ))
+    {
         return;
     }
     // Explicit empty object spreads are accepted by Vue; named bindings
@@ -307,12 +312,7 @@ fn validate_bind_value(
         _ => false,
     };
     if invalid {
-        if owner.vue2_model_input
-            && matches!(attr.name.text, ":type" | "v-bind:type")
-            && attr_text(attr).is_some_and(|value| {
-                !value.is_empty() && value.chars().all(is_ecmascript_whitespace)
-            })
-        {
+        if owner.vue2_consumed_type.contains(&Some(span.start)) {
             return;
         }
         // Historical special-attribute transforms consume exact unmodified names

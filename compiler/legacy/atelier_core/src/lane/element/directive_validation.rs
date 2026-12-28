@@ -9,8 +9,6 @@ use crate::{
 };
 
 pub(super) fn validate_bind_values(ctx: &mut TransformContext<'_>, el: &ElementNode<'_>) {
-    // Vue 1 accepts empty directive getters. This modern missing-binding
-    // diagnostic was not part of the older dialects' binding contract.
     if matches!(
         ctx.options.dialect,
         VueVersion::V0_10 | VueVersion::V0_11 | VueVersion::V1
@@ -30,12 +28,20 @@ pub(in crate::lane) fn validate_bind_value(
     el: &ElementNode<'_>,
     dir: &DirectiveNode<'_>,
 ) {
-    if dir.name != "bind" || dir.raw_name.is_none() {
+    // Early dialects accept empty getters, including consumed branch keys.
+    if matches!(
+        ctx.options.dialect,
+        VueVersion::V0_10 | VueVersion::V0_11 | VueVersion::V1
+    ) || dir.name != "bind"
+        || dir.raw_name.is_none()
+    {
         return;
     }
     // These selectors are consumed by Vue's special outlet and dynamic
     // component transforms rather than the general binding transform.
-    if let Some(ExpressionNode::Simple(arg)) = &dir.arg
+    let vue2 = matches!(ctx.options.dialect, VueVersion::V2 | VueVersion::V2_7);
+    if (!vue2 || dir.modifiers.is_empty())
+        && let Some(ExpressionNode::Simple(arg)) = &dir.arg
         && arg.is_static
         && ((el.tag_type == ElementType::Slot && arg.content == "name")
             || (matches!(el.tag, "component" | "Component") && arg.content == "is"))
@@ -54,33 +60,12 @@ pub(in crate::lane) fn validate_bind_value(
     if !missing {
         return;
     }
-    // Vue 2 consumes a nonempty :type before trimming on a v-model input.
-    // An empty string, modified directive or ordinary input still gets checked.
-    if matches!(ctx.options.dialect, VueVersion::V2 | VueVersion::V2_7)
-        && el.tag == "input"
-        && matches!(dir.raw_name, Some(":" | "v-bind" | ":type" | "v-bind:type"))
-        && matches!(&dir.arg, Some(ExpressionNode::Simple(arg)) if arg.is_static && arg.content == "type")
-        && dir.modifiers.is_empty()
-        && let Some(ExpressionNode::Simple(value)) = &dir.exp
-        && !value.loc.span.slice(ctx.source).is_empty()
-        && value
-            .loc
-            .span
-            .slice(ctx.source)
-            .chars()
-            .all(is_ecmascript_whitespace)
-        && el.props.iter().any(|prop| {
-            matches!(prop, PropNode::Directive(model)
-            if model.name == "model" && model.arg.is_none() && model.modifiers.is_empty()
-                && model.exp.as_ref().is_some_and(|exp| matches!(exp,
-                    ExpressionNode::Simple(value) if !value.content.is_empty())))
-        })
-    {
+    if vue2 && vue2_consumes_input_type(ctx, el, dir) {
         return;
     }
     // Vue 2's special-attribute transforms consume these unmodified
     // names and omit empty values before generic v-bind checking.
-    if matches!(ctx.options.dialect, VueVersion::V2 | VueVersion::V2_7)
+    if vue2
         && matches!(dir.raw_name, Some(":" | "v-bind" | ":class" | "v-bind:class" | ":style" | "v-bind:style" | ":key" | "v-bind:key" | ":ref" | "v-bind:ref" | ":slot" | "v-bind:slot" | ":is" | "v-bind:is"))
         && dir.modifiers.is_empty()
         && matches!(&dir.arg, Some(ExpressionNode::Simple(arg)) if arg.is_static && matches!(arg.content, "class" | "style" | "key" | "ref" | "slot" | "is"))
@@ -98,6 +83,64 @@ pub(in crate::lane) fn validate_bind_value(
     if el.tag_type != ElementType::Template {
         ctx.on_error(ErrorCode::VBindNoExpression, Some(dir.loc.clone()));
     }
+}
+
+/// Vue 2's input model pre-transform calls getBindingAttr only if either
+/// spelling is nonempty. It removes the short spelling first and only
+/// removes the long spelling if the short value was absent or empty.
+fn vue2_consumes_input_type(
+    ctx: &TransformContext<'_>,
+    el: &ElementNode<'_>,
+    dir: &DirectiveNode<'_>,
+) -> bool {
+    if el.tag != "input" {
+        return false;
+    }
+    let Some(alias) = vue2_type_alias(dir) else {
+        return false;
+    };
+    let mut first = [None, None];
+    let mut nonempty = [false, false];
+    let mut model = false;
+    for prop in &el.props {
+        let PropNode::Directive(prop) = prop else {
+            continue;
+        };
+        if prop.name == "model" && prop.arg.is_none() && prop.modifiers.is_empty() {
+            model = authored_nonempty(ctx, prop);
+        }
+        if let Some((first, nonempty)) = vue2_type_alias(prop)
+            .and_then(|alias| first.get_mut(alias).zip(nonempty.get_mut(alias)))
+        {
+            first.get_or_insert(prop.loc.span.start);
+            *nonempty = authored_nonempty(ctx, prop);
+        }
+    }
+    let [short_nonempty, long_nonempty] = nonempty;
+    model
+        && (short_nonempty || long_nonempty)
+        && (alias == 0 || !short_nonempty)
+        && first.get(alias).copied().flatten() == Some(dir.loc.span.start)
+}
+
+fn vue2_type_alias(dir: &DirectiveNode<'_>) -> Option<usize> {
+    if dir.name != "bind"
+        || !dir.modifiers.is_empty()
+        || !matches!(&dir.arg, Some(ExpressionNode::Simple(arg)) if arg.is_static && arg.content == "type")
+    {
+        return None;
+    }
+    match dir.raw_name {
+        Some(":" | ":type") => Some(0),
+        Some("v-bind" | "v-bind:type") => Some(1),
+        _ => None,
+    }
+}
+
+fn authored_nonempty(ctx: &TransformContext<'_>, dir: &DirectiveNode<'_>) -> bool {
+    !dir.shorthand
+        && matches!(&dir.exp, Some(ExpressionNode::Simple(value))
+        if !value.loc.span.slice(ctx.source).is_empty())
 }
 
 /// A static no-value argument already acquired its shorthand expression in

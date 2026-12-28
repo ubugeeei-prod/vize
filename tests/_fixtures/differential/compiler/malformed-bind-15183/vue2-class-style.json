@@ -180,6 +180,103 @@
         }
       ],
       "render": "with(this){return _c('div',{attrs:{\"type\":},model:{value:(x),callback:function ($$v) {x=$$v},expression:\"x\"}})}"
+    },
+    {
+      "source": "<input v-model=\"x\" :type=\" \" v-bind:type=\" \">",
+      "errors": [
+        {
+          "msg": "The value for a v-bind expression cannot be empty. Found in \"v-bind:type\""
+        }
+      ],
+      "render": "with(this){return _c('input',{directives:[{name:\"model\",rawName:\"v-model\",value:(x),expression:\"x\"}],attrs:{\"type\":},domProps:{\"value\":(x)},on:{\"input\":function($event){if($event.target.composing)return;x=$event.target.value}}})}"
+    },
+    {
+      "source": "<input v-model=\"x\" :type=\"\" v-bind:type=\" \">",
+      "errors": [],
+      "render": "with(this){return _c('input',{directives:[{name:\"model\",rawName:\"v-model\",value:(x),expression:\"x\"}],domProps:{\"value\":(x)},on:{\"input\":function($event){if($event.target.composing)return;x=$event.target.value}}})}"
+    },
+    {
+      "source": "<input v-model=\"x\" v-bind:type=\" \" :type=\"\">",
+      "errors": [],
+      "render": "with(this){return _c('input',{directives:[{name:\"model\",rawName:\"v-model\",value:(x),expression:\"x\"}],domProps:{\"value\":(x)},on:{\"input\":function($event){if($event.target.composing)return;x=$event.target.value}}})}"
+    },
+    {
+      "source": "<input v-model=\"x\" v-bind:type=\" \" :type=\" \">",
+      "errors": [
+        {
+          "msg": "The value for a v-bind expression cannot be empty. Found in \"v-bind:type\""
+        }
+      ],
+      "render": "with(this){return _c('input',{directives:[{name:\"model\",rawName:\"v-model\",value:(x),expression:\"x\"}],attrs:{\"type\":},domProps:{\"value\":(x)},on:{\"input\":function($event){if($event.target.composing)return;x=$event.target.value}}})}"
+    },
+    {
+      "source": "<input v-model=\"x\" :type=\" \" v-bind:type=\"\">",
+      "errors": [
+        {
+          "msg": "The value for a v-bind expression cannot be empty. Found in \"v-bind:type\""
+        }
+      ],
+      "render": "with(this){return _c('input',{directives:[{name:\"model\",rawName:\"v-model\",value:(x),expression:\"x\"}],attrs:{\"type\":},domProps:{\"value\":(x)},on:{\"input\":function($event){if($event.target.composing)return;x=$event.target.value}}})}"
+    },
+    {
+      "source": "<component :is.prop=\"\"></component>",
+      "errors": [
+        {
+          "msg": "The value for a v-bind expression cannot be empty. Found in \"v-bind:is\""
+        }
+      ],
+      "render": "with(this){return _c('component',{domProps:{\"is\":}})}"
+    },
+    {
+      "source": "<div><slot :name.prop=\"\"/></div>",
+      "errors": [
+        {
+          "msg": "The value for a v-bind expression cannot be empty. Found in \"v-bind:name\""
+        }
+      ],
+      "render": "with(this){return _c('div',[_t(\"default\")],2)}"
+    },
+    {
+      "source": "<div><slot :name=\"\"/></div>",
+      "errors": [],
+      "render": "with(this){return _c('div',[_t(\"default\")],2)}"
+    },
+    {
+      "source": "<component :is=\"\"></component>",
+      "errors": [],
+      "render": "with(this){return _c('component',{})}"
+    },
+    {
+      "source": "<div v-if=\"ok\" :key.prop=\"\"></div>",
+      "errors": [
+        {
+          "msg": "The value for a v-bind expression cannot be empty. Found in \"v-bind:key\""
+        }
+      ],
+      "render": "with(this){return (ok)?_c('div',{domProps:{\"key\":}}):_e()}"
+    },
+    {
+      "source": "<div v-if=\"ok\" :key=\"\"></div>",
+      "errors": [],
+      "render": "with(this){return (ok)?_c('div'):_e()}"
+    },
+    {
+      "source": "<div v-if=\"ok\" :[key]=\"\"></div>",
+      "errors": [
+        {
+          "msg": "The value for a v-bind expression cannot be empty. Found in \"v-bind:key\""
+        }
+      ],
+      "render": "with(this){return (ok)?_c('div',_b({},\"div\",_d({},[key,]))):_e()}"
+    },
+    {
+      "source": "<div v-if=\"ok\"></div><div v-else :key.prop=\"\"></div>",
+      "errors": [
+        {
+          "msg": "The value for a v-bind expression cannot be empty. Found in \"v-bind:key\""
+        }
+      ],
+      "render": "with(this){return (ok)?_c('div'):_c('div',{domProps:{\"key\":}})}"
     }
   ]
 }

@@ -414,3 +414,79 @@ fn ordinary_dynamic_shorthand_reports_argument_then_missing_value() {
         ]
     );
 }
+
+#[test]
+fn vue2_model_input_consumes_only_the_selected_type_aliases() {
+    for (source, remaining) in [
+        (r#"<input v-model="x" :type=" " v-bind:type=" ">"#, 1),
+        (r#"<input v-model="x" :type="" v-bind:type=" ">"#, 0),
+        (r#"<input v-model="x" v-bind:type=" " :type="">"#, 0),
+        (r#"<input v-model="x" v-bind:type=" " :type=" ">"#, 1),
+        (r#"<input v-model="x" :type=" " v-bind:type="">"#, 1),
+    ] {
+        for dialect in [VueVersion::V2, VueVersion::V2_7, VueVersion::V3] {
+            let result = artifact_caps(source, LegacyCaps::for_version(dialect));
+            let missing = result
+                .diagnostics
+                .iter()
+                .filter(|d| d.message.as_str() == "v-bind is missing expression.")
+                .count();
+            assert_eq!(
+                missing,
+                if dialect == VueVersion::V3 {
+                    2
+                } else {
+                    remaining
+                },
+                "{dialect:?}: {source}"
+            );
+        }
+    }
+}
+
+#[test]
+fn vue2_modified_slot_and_component_selectors_do_not_consume_empty_bindings() {
+    for (source, modified) in [
+        (r#"<component :is.prop=""></component>"#, true),
+        (r#"<div><slot :name.prop=""/></div>"#, true),
+        (r#"<component :is=""></component>"#, false),
+        (r#"<div><slot :name=""/></div>"#, false),
+    ] {
+        for dialect in [VueVersion::V2, VueVersion::V2_7, VueVersion::V3] {
+            let result = artifact_caps(source, LegacyCaps::for_version(dialect));
+            assert_eq!(
+                result
+                    .diagnostics
+                    .iter()
+                    .any(|d| d.message.as_str() == "v-bind is missing expression."),
+                dialect != VueVersion::V3 && modified,
+                "{dialect:?}: {source}"
+            );
+        }
+    }
+}
+
+#[test]
+fn vue2_branch_consumed_keys_preserve_modifier_diagnostics() {
+    for (source, legacy_missing) in [
+        (r#"<div v-if="ok" :key.prop=""></div>"#, true),
+        (r#"<div v-if="ok" :key=""></div>"#, false),
+        (r#"<div v-if="ok" :[key]=""></div>"#, true),
+        (
+            r#"<div v-if="ok"></div><div v-else :key.prop=""></div>"#,
+            true,
+        ),
+    ] {
+        for dialect in [VueVersion::V2, VueVersion::V2_7, VueVersion::V3] {
+            let result = artifact_caps(source, LegacyCaps::for_version(dialect));
+            assert_eq!(
+                result
+                    .diagnostics
+                    .iter()
+                    .any(|d| d.message.as_str() == "v-bind is missing expression."),
+                dialect == VueVersion::V3 || legacy_missing,
+                "{dialect:?}: {source}"
+            );
+        }
+    }
+}
