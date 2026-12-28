@@ -20,6 +20,10 @@
 //! <a :href="url">Dynamic Link</a>
 //! ```
 
+use oxc_allocator::Allocator;
+use oxc_ast::ast::Expression;
+use oxc_parser::Parser;
+use oxc_span::SourceType;
 use vize_ast::ElementNode;
 use vize_linter_rule::a11y_helpers::string_literal_value;
 use vize_linter_rule::context::LintContext;
@@ -92,10 +96,10 @@ impl AnchorIsValid {
                 }
                 MarkupBindingKind::Bind if binding.is_static_unqualified_arg_exact("href") => {
                     saw_href = true;
-                    if literal_bind
-                        && let Some(value) = binding.expression().and_then(string_literal_value)
-                    {
-                        Self::check_static_href(ctx, binding, value);
+                    if literal_bind && let Some(source) = binding.expression() {
+                        with_literal(source, |value| {
+                            Self::check_static_href(ctx, binding, value);
+                        });
                     }
                 }
                 MarkupBindingKind::On | MarkupBindingKind::Model | MarkupBindingKind::Custom => {}
@@ -111,6 +115,28 @@ impl AnchorIsValid {
                 ctx.t("a11y/anchor-is-valid.help"),
             );
         }
+    }
+}
+
+/// Call `check` with the value of a string literal or a template literal
+/// without substitutions. Other expressions are skipped.
+fn with_literal(source: &str, check: impl FnOnce(&str)) {
+    let Some(raw) = string_literal_value(source) else {
+        return;
+    };
+    if !raw.contains('\\') {
+        return check(raw);
+    }
+    // An escape such as `\x23` needs its evaluated value.
+    let allocator = Allocator::default();
+    match Parser::new(&allocator, source, SourceType::ts()).parse_expression() {
+        Ok(Expression::StringLiteral(literal)) => check(literal.value.as_str()),
+        Ok(Expression::TemplateLiteral(literal)) => {
+            if let Some(value) = literal.single_quasi() {
+                check(value.as_str());
+            }
+        }
+        _ => {}
     }
 }
 
@@ -257,6 +283,10 @@ mod tests {
             (r##"<a :href="''">a</a>"##, 1),
             (r##"<a v-bind:href="'javascript:void(0)'">a</a>"##, 1),
             (r##"<a :href="`#`">a</a>"##, 1),
+            (r##"<a :href="'\x23'">a</a>"##, 1),
+            (r##"<a :href="`\x23`">a</a>"##, 1),
+            (r##"<a :href="'\t'">a</a>"##, 1),
+            (r##"<a :href="'\x2Fabout'">a</a>"##, 0),
         ] {
             let source = vize_shared_lib::cstr!("<template>{template}</template>");
             let result = linter.lint_sfc(&source, "test.vue");
