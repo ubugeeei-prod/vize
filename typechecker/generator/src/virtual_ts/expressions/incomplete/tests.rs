@@ -124,3 +124,27 @@ fn authored_bounds_count_trimmed_and_regrouped_whitespace() {
         );
     }
 }
+
+#[test]
+fn executable_tail_not_comment_punctuation_drives_repair() {
+    for valid in [
+        "state.count // TODO.",
+        "state.count // TODO +",
+        "state.count /* TODO */",
+        "({ label: state.count }) // TODO.",
+        "touch(), state.count // TODO.",
+        "state.count + /\\//.source.length",
+    ] {
+        assert_eq!(super::needs_expression_repair(valid), false, "{valid}");
+    }
+    for invalid in [
+        "state. // unfinished",
+        "state.count + // unfinished",
+        "(state.count // unfinished",
+        "() => { // unfinished",
+        "// comment only",
+        "/* comment only */",
+    ] {
+        assert_eq!(super::needs_expression_repair(invalid), true, "{invalid}");
+    }
+}
