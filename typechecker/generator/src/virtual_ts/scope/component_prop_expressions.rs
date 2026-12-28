@@ -21,7 +21,10 @@ pub(super) struct ComponentPropExpressionPlan {
 pub(super) fn collect_component_prop_expression_ranges(
     summary: &Croquis,
     options: &ScopeGenerationOptions<'_, '_>,
-    slot_outlets: &SlotOutletChecks,
+    (slot_outlets, template_binding_access): (
+        &SlotOutletChecks,
+        &crate::virtual_ts::template_binding_access::TemplateBindingAccess,
+    ),
 ) -> ComponentPropExpressionPlan {
     if !options.check_options.check_props {
         return ComponentPropExpressionPlan::default();
@@ -36,6 +39,7 @@ pub(super) fn collect_component_prop_expression_ranges(
                 &summary.scopes,
             ),
             options.check_options.check_slot_outlet_props,
+            template_binding_access,
         ),
         owners: FxHashMap::default(),
     };
@@ -134,12 +138,20 @@ pub(super) fn collect_component_prop_expression_ranges(
                 let value = prop.value.as_deref().unwrap_or_default().trim();
                 let mapped_value = dynamic_model
                     && !value.is_empty()
-                    && !crate::virtual_ts::expressions::computed_expression_needs_repair(value)
+                    && !crate::virtual_ts::expressions::computed_payload_needs_repair(
+                        value,
+                        template_binding_access,
+                        source.scopes,
+                        usage.scope_id,
+                    )
                     && crate::virtual_ts::expressions::model_value_range(source, prop).is_some();
                 let mapped_key = !dynamic_model
                     || (!prop.name.trim().is_empty()
-                        && !crate::virtual_ts::expressions::computed_expression_needs_repair(
+                        && !crate::virtual_ts::expressions::computed_payload_needs_repair(
                             prop.name.trim(),
+                            template_binding_access,
+                            source.scopes,
+                            usage.scope_id,
                         )
                         && crate::virtual_ts::expressions::name_source_range(source, prop)
                             .is_some());

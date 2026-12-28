@@ -72,6 +72,10 @@ pub(crate) fn prepare_instance_rewrite(
     PreparedInstanceRewrite { reserved, instance }
 }
 
+mod computed_keyword;
+pub(crate) use computed_keyword::computed_payload_needs_repair;
+use computed_keyword::normalize_hard_keyword_payload;
+
 /// Computed payloads keep the spread parser's scope-aware reserved binding
 /// authority, then compose the same instance-reference materialization.
 pub(super) fn rewrite_computed_payload(
@@ -80,7 +84,8 @@ pub(super) fn rewrite_computed_payload(
     scopes: &vize_semantic::ScopeChain,
 ) -> Option<BindingRewrite> {
     let reserved =
-        rewrite_reserved_spread_references(expression, bindings, scopes, bindings.scope_id());
+        rewrite_reserved_spread_references(expression, bindings, scopes, bindings.scope_id())
+            .or_else(|| normalize_hard_keyword_payload(expression, bindings, scopes));
     if !bindings.has_instance_globals()
         || (!bindings.has_authored_instance_calls() && !expression.contains('$'))
     {

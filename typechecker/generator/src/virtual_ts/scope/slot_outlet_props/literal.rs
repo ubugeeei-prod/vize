@@ -66,13 +66,7 @@ pub(super) fn append_slot_outlet_literal(
                 if prop.name_is_dynamic {
                     let Some(value) = prop.value.as_deref() else { continue; };
                     let Some(plan) = outlet.computed_values.get(&prop.start) else { continue; };
-                    let value = if plan.repair {
-                        // Keep this key present, but let the existing standalone
-                        // emitter repair and map the unfinished authored value.
-                        ("undefined as any", None)
-                    } else {
-                        (value.trim(), plan.mapped_range(source_context.offset))
-                    };
+                    let value = (value.trim(), plan.mapped_range(source_context.offset));
                     append_mapped_computed_prop_entry(
                         ts, mappings, ScopeId::new(outlet.scope_id), prop,
                         (template_binding_access, source_context), value, expr_indent,

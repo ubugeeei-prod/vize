@@ -59,7 +59,11 @@ pub(super) fn emit_scope_closures(
         SlotOutletChecks::default()
     };
     let expression_plan = profile!("canon.virtual_ts.component_prop_expression_ranges", {
-        collect_component_prop_expression_ranges(summary, &options, &slot_outlets)
+        collect_component_prop_expression_ranges(
+            summary,
+            &options,
+            (&slot_outlets, template_binding_access),
+        )
     });
     let skipped_expression_ranges = expression_plan.skipped;
     let vfor_enclosing_guards: FxHashMap<u32, String> =
