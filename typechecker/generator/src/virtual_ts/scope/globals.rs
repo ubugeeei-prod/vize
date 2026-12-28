@@ -13,6 +13,7 @@ use crate::virtual_ts::types::{VirtualTsOptions, VizeMapping};
 
 use super::context::ScopeGenerationOptions;
 
+mod authored_occurrences;
 mod authored_ranges;
 mod instance;
 mod instance_check;
@@ -82,8 +83,17 @@ pub(super) fn generate_undefined_refs(
     let resolve_on_public_instance = !resolve_on_instance
         && !options.legacy_vue2
         && !options.virtual_ts_options.strict_instance_globals;
-    let undefined_refs = if resolve_on_public_instance {
+    let undefined_refs = if resolve_on_public_instance || resolve_on_instance {
         loop_sources::authored_references(summary, undefined_refs)
+    } else {
+        undefined_refs
+    };
+    let undefined_refs = if resolve_on_instance {
+        authored_occurrences::expand(
+            summary,
+            undefined_refs,
+            options.template_ast.map(|root| root.source),
+        )
     } else {
         undefined_refs
     };
@@ -262,52 +272,45 @@ pub(super) fn generate_undefined_refs(
             );
             continue;
         }
+        if on_instance {
+            // Keep one local declaration per inherited name, but check every
+            // authored occurrence against its actual instance receiver.
+            if !seen_strict_occurrences.insert((undef.name.clone(), src_start)) {
+                continue;
+            }
+            emit_header(ts, &mut emitted_header);
+            if !emitted_instance {
+                ts.push_str(AUTHORED_INSTANCE_PRELUDE);
+                emitted_instance = true;
+            }
+            if seen_names.insert(String::from(name)) {
+                append!(
+                    *ts,
+                    "  var {name}!: $AuthoredInstanceMember<\"{name}\">; void ({name});\n"
+                );
+            }
+            emit_strict_template_context_ref(
+                ts,
+                mappings,
+                ("__vize_template_instance", name),
+                src_start,
+                src_end,
+                true,
+                options.diagnostic_ownership,
+            );
+            continue;
+        }
         if !seen_names.insert(String::from(name)) {
             continue;
         }
 
         emit_header(ts, &mut emitted_header);
-        if on_instance && !emitted_instance {
-            // A value typed as the public instance: the missing key reports
-            // `TS2339` naming the instance type (the code and shape `vue-tsc`
-            // emits for Options API templates), while the declared binding lets
-            // the interpolation expression itself resolve, so the bare `TS2304`
-            // disappears instead of doubling up (#3888). The declaration carries
-            // the member's own type when the instance has it — a `mixins:` /
-            // `extends:` computed, data or method the analyzer cannot list — so
-            // the authored expression is checked against it the way `vue-tsc`
-            // checks `__VLS_ctx.<name>`; only a name the instance lacks stays
-            // `any`, and that name reports exactly once, from the read below.
-            ts.push_str(AUTHORED_INSTANCE_PRELUDE);
-            emitted_instance = true;
-        }
-
-        // Use void expression to reference the name without creating an unused variable
-        let expr_code = if on_instance {
-            cstr!(
-                "  var {}!: $AuthoredInstanceMember<\"{}\">; void ({});\n  void (__vize_template_instance.{});\n",
-                undef.name,
-                undef.name,
-                undef.name,
-                undef.name
-            )
-        } else {
-            cstr!("  void ({});\n", undef.name)
-        };
+        // Use void expression to reference the name without creating an unused variable.
+        let expr_code = cstr!("  void ({});\n", undef.name);
         let gen_start = ts.len();
-        let name_offset = if on_instance {
-            expr_code.rfind(undef.name.as_str()).unwrap_or(0)
-        } else {
-            expr_code.find(undef.name.as_str()).unwrap_or(0)
-        };
+        let name_offset = expr_code.find(undef.name.as_str()).unwrap_or(0);
         let gen_name_start = gen_start + name_offset;
         let gen_name_end = gen_name_start + undef.name.len();
-        if on_instance && let Some(collector) = options.diagnostic_ownership {
-            collector
-                .borrow_mut()
-                .record_diagnostic_primary(gen_name_start..gen_name_end, src_start..src_end);
-        }
-
         ts.push_str(&expr_code);
         mappings.push(VizeMapping {
             gen_range: gen_name_start..gen_name_end,

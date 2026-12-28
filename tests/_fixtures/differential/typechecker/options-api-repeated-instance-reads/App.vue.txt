@@ -1,0 +1,12 @@
+<script lang="ts">
+import { defineComponent } from 'vue'
+export default defineComponent({data(){return {count:1}}})
+</script>
+<template>
+  <div>{{missing + missing}} {{missing.missing}} {{[missing, missing]}} {{'missing' + missing}}</div>
+  <span v-if="missing">{{missing}}</span>
+  <button @click="missing()"/>
+  <p v-for="missing in [1,2]">{{missing.toFixed()}}</p>
+  <div>{{[1].map(missing => missing.toFixed())}} {{({missing: count}).missing}}</div>
+  <p v-for="value in [missing, /* missing */ missing, ...[1].map(missing => missing)]">{{value}}</p>
+</template>

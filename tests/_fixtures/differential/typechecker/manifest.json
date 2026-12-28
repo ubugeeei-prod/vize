@@ -74201,6 +74201,45 @@
       }
     },
     {
+      "id": "typechecker/regression/options-api-repeated-instance-reads",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "options-api-repeated-instance-reads/App.vue.txt",
+          "sha256": "c78e9169ddbd7dfbf38a4174d4382913cce3808adae8781b49e99ead6675e43f",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "options-api-repeated-instance-reads/Repaired.vue.txt",
+          "sha256": "451dc09401002ec5cba43dabc7b4ffff3c0b9f5686651ea469d3c25ed0ae46ce",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "options-api-repeated-instance-reads/tsconfig.json.txt",
+          "sha256": "e9e112b331d5eace62f75421ecc52d79c5d900aaa15ad41d8f18ce744d3d34c0",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "options_api_repeated_instance_reads::options_api_missing_instance_members_report_each_authored_read checks native clean, broken and repaired template reads, including repeat expressions and scoped bindings"
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/options-array-native-root-13113",
       "state": "active",
       "targets": [

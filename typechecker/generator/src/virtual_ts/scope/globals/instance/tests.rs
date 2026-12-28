@@ -327,7 +327,7 @@ fn options_api_lexical_members_do_not_gain_public_instance_reads() {
 /// entry or an `extends:` base — is declared from the authored instance's own
 /// type, so the authored expression is checked against it as `vue-tsc` checks
 /// `__VLS_ctx.<name>`. A name the instance lacks keeps the `any` fallback and
-/// its single mapped instance read.
+/// one mapped instance read per authored occurrence.
 #[test]
 fn options_api_inherited_members_are_declared_from_the_authored_instance() {
     let script = r#"import { defineComponent } from 'vue'
@@ -396,8 +396,8 @@ export default defineComponent({
                 .code
                 .matches(&format!("void (__vize_template_instance.{name});"))
                 .count(),
-            1,
-            "inherited or unknown member {name} keeps one mapped instance read:\n{}",
+            if name == "fromMixin" { 2 } else { 1 },
+            "inherited or unknown member {name} keeps each mapped instance read:\n{}",
             output.code
         );
         assert_eq!(
