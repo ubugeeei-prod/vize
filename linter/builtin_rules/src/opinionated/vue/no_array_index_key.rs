@@ -24,12 +24,13 @@
 //! <li v-for="(value, key) in object" :key="key">{{ value }}</li>
 //! ```
 
+use oxc_ast::ast::BindingPattern;
 use vize_ast::{DirectiveNode, ElementNode, ExpressionNode, PropNode, TemplateChildNode};
 use vize_linter_rule::context::LintContext;
 use vize_linter_rule::diagnostic::Severity;
 use vize_linter_rule::rule::{Rule, RuleCategory, RuleMeta};
-use vize_semantic::drawer::parse_v_for_scope_expression;
-use vize_shared_lib::CompactString;
+use vize_semantic::drawer::retain_v_for_binding_parameters_with_source;
+use vize_shared_lib::{Allocator, CompactString};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-array-index-key",
@@ -159,12 +160,16 @@ fn v_for_index_alias(ctx: &LintContext<'_>, raw: &str) -> Option<CompactString> 
     if !raw.trim_start().starts_with('(') {
         return None;
     }
-    let aliases = parse_v_for_scope_expression(raw)?;
-    if aliases.index_alias.is_some() {
-        return aliases.index_alias;
+    let allocator = Allocator::default();
+    let (aliases, source) = retain_v_for_binding_parameters_with_source(&allocator, raw)?;
+    let alias = |position: usize| match &aliases.parameters.items.get(position)?.pattern {
+        BindingPattern::BindingIdentifier(name) => Some(CompactString::new(name.name.as_str())),
+        _ => None,
+    };
+    if let Some(index) = alias(2) {
+        return Some(index);
     }
-    let second = aliases.key_alias?;
-    let source = aliases.source.as_str();
+    let second = alias(1)?;
     if is_known_object_source(source) || script_binds_object(ctx, source) {
         return None;
     }
