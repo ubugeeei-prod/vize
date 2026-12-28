@@ -6,6 +6,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { originalPositionFor, TraceMap } from "@jridgewell/trace-mapping";
 import { rspack, type Stats } from "@rspack/core";
+import { jsxStyleRequest } from "./shared/jsx-style.ts";
 import { VizePlugin } from "./plugin/index.ts";
 import { packageLoaderAliases } from "./test/helpers.ts";
 
@@ -104,3 +105,33 @@ for (const native of [true, false]) {
     assert.ok(map.sourcesContent?.includes(source));
   });
 }
+
+void test("JSX style requests require a matching CSS pipeline and preserve source transforms", () => {
+  const css = { test: /\.css$/, use: ["css-loader"] };
+  function request(rules: unknown[], resourcePath = "/components/App.jsx") {
+    return jsxStyleRequest({
+      resourcePath,
+      _compiler: { options: { module: { rules } } },
+      loaders: [{ request: "after" }, { request: "jsx??options" }, { request: "before" }],
+      loaderIndex: 1,
+      utils: { contextify: (_context: string, value: string) => value },
+    } as unknown as Parameters<typeof jsxStyleRequest>[0]);
+  }
+  for (const rule of [
+    { test: /./, sideEffects: true },
+    { ...css, include: /styles/ },
+    { ...css, exclude: /components/ },
+    { ...css, resourceQuery: /raw/ },
+    { test: /other/, rules: [css] },
+    { oneOf: [{ test: /./, type: "asset/source" }, css] },
+    { oneOf: [{ test: () => false }, css] },
+  ])
+    assert.equal(request([rule]), undefined);
+  for (const file of ["a!b.tsx", "a#b.tsx", "a?b.tsx"]) {
+    assert.equal(request([css], file), undefined);
+  }
+  assert.equal(
+    request([{ test: /\.css$/, oneOf: [{ resourceQuery: /raw/ }, css] }]),
+    "./App.jsx.css?vize-jsx-style!=!jsx??options!before!./App.jsx?vize-jsx-style",
+  );
+});
