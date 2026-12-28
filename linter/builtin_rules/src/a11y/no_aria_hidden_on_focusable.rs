@@ -213,4 +213,22 @@ mod tests {
             assert_eq!(result.error_count, 1, "{template}");
         }
     }
+
+    #[test]
+    fn contenteditable_without_a_value_is_focusable() {
+        let linter = create_linter();
+        for (template, expected) in [
+            (r#"<div aria-hidden="true" contenteditable>a</div>"#, 1),
+            (r#"<div aria-hidden="true" contenteditable="">a</div>"#, 1),
+            (
+                r#"<div aria-hidden="true" contenteditable="false">a</div>"#,
+                0,
+            ),
+            (r#"<div aria-hidden="true">a</div>"#, 0),
+        ] {
+            let source = vize_shared_lib::cstr!("<template>{template}</template>");
+            let result = linter.lint_sfc(&source, "test.vue");
+            assert_eq!(result.error_count, expected, "{template}");
+        }
+    }
 }
