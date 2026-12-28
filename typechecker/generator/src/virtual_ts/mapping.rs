@@ -146,7 +146,9 @@ pub fn map_generated_range_to_source(
         map_generated_offset_to_source(start_mapping, start_offset)
     };
     let src_end = mapping_for_end_offset(mappings, start_mapping, end_offset)
-        .map(|mapping| map_generated_offset_to_source(mapping, end_offset))
+        // A nonempty diagnostic ending on a synthetic token such as
+        // `value` covers the complete binding. Carets keep start affinity.
+        .map(|mapping| map_generated_position_to_source(mapping, end_offset, start_offset < end_offset))
         .unwrap_or_else(|| {
             let generated_len = end_offset.saturating_sub(start_offset);
             src_start
