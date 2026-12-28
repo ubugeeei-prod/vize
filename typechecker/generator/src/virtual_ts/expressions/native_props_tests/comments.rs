@@ -9,6 +9,9 @@ fn commented_native_prop_maps_members_and_keeps_whole_value() {
         (":class", "state.label + /* 🧭 */\r\n state.missing"),
         ("v-bind", "{ title: /* 雪 */ state.missing }"),
         (":title.prop", "state.label + // note\nstate.missing"),
+        (":title", "state.label + /* c */missing"),
+        (":title", "state./* c */missing"),
+        (":title", "state.// c\nmissing"),
         (":title", "state.missing"),
         (":title", "state.label + '/* literal */' + state.missing"),
     ] {
