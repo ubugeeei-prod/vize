@@ -6,7 +6,7 @@
 //! `TS2322`. Both oracles below are vue-tsc 3.3.4 on byte-identical workspaces.
 
 use super::super::{create_project_case, resolve_test_tsgo_binary, snapshot_project_diagnostics};
-use vize_shared_lib::String;
+use vize_shared_lib::{String, cstr};
 
 /// vue-tsc 3.3.4:
 ///
@@ -55,13 +55,10 @@ const vFocus: Directive<HTMLElement, number> = () => {}
     );
 }
 
-/// The shapes that must stay silent, each of which would be a false positive on
-/// correct code across the ecosystem:
+/// vue-tsc 3.3.11 reports only the two unknown `v-global` names under
+/// strictTemplates. With checkUnknownDirectives off it reports nothing.
+/// In both modes, no value check is possible for these directives:
 ///
-/// * `v-global` is registered through `app.directive`, a plugin, or an Options
-///   API `directives` block, so no `vGlobal` binding exists. Naming it anyway is
-///   `TS2304: Cannot find name` — the single highest-volume risk in this change,
-///   since global registration is how most Vue apps ship directives.
 /// * `vUntyped: Directive` leaves `Value` at its `any` default, so nothing about
 ///   the bound value is knowable.
 /// * `vNotADirective = 42` does not match `Directive<any, infer V>` at all and
@@ -69,14 +66,13 @@ const vFocus: Directive<HTMLElement, number> = () => {}
 /// * An argument and modifiers on any of them (`v-access:code="[…]"`, the
 ///   vue-vben-admin shape) are as unknowable as the value: a binding nobody
 ///   declared must accept `arg` and `modifiers` too, not only `value`.
-///
-/// vue-tsc 3.3.4 and 3.3.11 report nothing on this file.
 #[test]
-fn unresolvable_and_untyped_directives_stay_silent() {
+fn untyped_directive_values_stay_silent_under_both_name_policies() {
     if resolve_test_tsgo_binary().is_none() {
         return;
     }
-    let project_root = create_project_case(
+    // The workspace stub omits GlobalDirectives, so use the real registry.
+    let project_root = super::real_vue::create_project_case(
         "custom-directive-value-no-false-positive",
         &[(
             "src/App.vue",
@@ -98,13 +94,25 @@ const vNotADirective = 42
         )],
     );
 
-    let snapshot = snapshot_project_diagnostics(&project_root);
-    let _ = std::fs::remove_dir_all(&project_root);
-    let Some(snapshot) = snapshot else {
-        return;
-    };
+    let strict = snapshot_project_diagnostics(&project_root).expect("strict directive diagnostics");
+    let config = project_root.join("tsconfig.json");
+    let mut options: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&config).unwrap()).unwrap();
+    options["vueCompilerOptions"]["checkUnknownDirectives"] = false.into();
+    std::fs::write(config, serde_json::to_vec(&options).unwrap()).unwrap();
+    let relaxed =
+        snapshot_project_diagnostics(&project_root).expect("relaxed directive diagnostics");
+    std::fs::remove_dir_all(&project_root).unwrap();
 
-    assert_eq!(snapshot, vec![]);
+    assert_eq!(
+        strict,
+        ["11:8", "8:8"].map(|location| (
+            String::from("src/App.vue"),
+            Some(2339),
+            cstr!("{location}:error Property 'vGlobal' does not exist on type '{{}}'."),
+        ))
+    );
+    assert!(relaxed.is_empty(), "{relaxed:?}");
 }
 
 /// Collecting the directive value is also what makes it reach the checker *at
@@ -147,4 +155,65 @@ const user = { name: 'a' }
             String::from("8:24:error Property 'title' does not exist on type '{ name: string; }'."),
         )]
     );
+}
+
+/// The native and Vapor directive hooks both elide comments before checking
+/// the value. The authored positions must still match the reference diagnostic.
+#[test]
+fn commented_custom_directives_preserve_authored_member_ranges() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let original = include_str!(
+        "../../../../../../../tests/_fixtures/differential/typechecker/commented-custom-directive-value-ranges/App.vue.txt"
+    );
+    let vapor = include_str!(
+        "../../../../../../../tests/_fixtures/differential/typechecker/commented-custom-directive-value-ranges/Vapor.vue.txt"
+    );
+    let config = include_str!(
+        "../../../../../../../tests/_fixtures/differential/typechecker/commented-custom-directive-value-ranges/tsconfig.json.txt"
+    );
+    let root = super::real_vue::create_project_case(
+        "commented-custom-directive-value-ranges",
+        &[
+            ("tsconfig.json", config),
+            ("App.vue", original),
+            ("Vapor.vue", vapor),
+        ],
+    );
+    let message = "error Property 'title' does not exist on type '{ name: string; }'.";
+    let expected = [
+        ("App.vue", "7:32"),
+        ("App.vue", "8:45"),
+        ("App.vue", "10:6"),
+        ("Vapor.vue", "6:32"),
+        ("Vapor.vue", "7:45"),
+        ("Vapor.vue", "9:6"),
+    ];
+    let mut expected: Vec<_> = expected
+        .into_iter()
+        .map(|(path, position)| {
+            (
+                String::from(path),
+                Some(2339),
+                cstr!("{position}:{message}"),
+            )
+        })
+        .collect();
+    expected.sort();
+    for (name, broken) in [("clean", false), ("broken", true), ("repaired", false)] {
+        for (file, source) in [("App.vue", original), ("Vapor.vue", vapor)] {
+            let source = if broken {
+                String::from(source)
+            } else {
+                String::from(source.replace("user.title", "user.name"))
+            };
+            std::fs::write(root.join(file), source).unwrap();
+        }
+        let diagnostics =
+            snapshot_project_diagnostics(&root).expect("type-check actual Vue directive fixture");
+        let expectation: &[_] = if broken { &expected } else { &[] };
+        assert_eq!(diagnostics, expectation, "{name}");
+    }
+    std::fs::remove_dir_all(root).unwrap();
 }

@@ -7,7 +7,7 @@
 use super::super::types::VizeMapping;
 use super::binding_mapping::BindingSource;
 use super::component_ref_callbacks::generate_component_ref_callback_statement;
-use super::directive_values::generate_directive_value_statement;
+use super::directive_values::{DirectiveValueProjection, generate_directive_value_statement};
 use super::native_props::{NativePropStatement, generate_native_prop_statement};
 use super::reserved_props::{map_rewritten_binding_source, rewrite_reserved_template_binding};
 use super::statement_guard::{generate_vif_guard_expression, guarded_callback_reads};
@@ -331,6 +331,19 @@ fn emit_expression_statement(
     let map_recovery_terminator = isolated_expression.has_unrepaired_syntax_error();
     let generated_expression = isolated_expression.as_str();
     let mapped_bounds = isolated_expression.mapped_bounds();
+    let only_comments_elided = matches!(expression, Cow::Owned(_))
+        && rewritten_expression.is_none()
+        && !isolated_expression.is_owned();
+    let comment_source = || {
+        only_comments_elided
+            .then(|| {
+                checks
+                    .template_source?
+                    .get(expr.start as usize..expr.end as usize)
+            })
+            .flatten()
+            .filter(|source| *source == expr.content.as_str())
+    };
 
     if let Some(native_prop) = native_prop {
         // An authored `:is` binding is read the way the template reads it.
@@ -353,13 +366,7 @@ fn emit_expression_statement(
                 share_dom_type: checks.share_dom_prop_types,
                 literal_target: checks.native_literal_target,
                 component_reference,
-                comments_elided: matches!(expression, Cow::Owned(_))
-                    && rewritten_expression.is_none()
-                    && !isolated_expression.is_owned()
-                    && checks.template_source.is_some_and(|source| {
-                        source.get(expr.start as usize..expr.end as usize)
-                            == Some(expr.content.as_str())
-                    }),
+                comments_elided: comment_source().is_some(),
             },
             template_offset,
             indent,
@@ -388,7 +395,7 @@ fn emit_expression_statement(
             mappings,
             expr,
             directive_value,
-            (generated_expression, mapped_bounds.0, mapped_bounds.1),
+            DirectiveValueProjection::new(generated_expression, mapped_bounds, comment_source()),
             template_offset,
             (indent, checks.check_unknown_directives),
         );
@@ -469,10 +476,7 @@ fn emit_expression_statement(
     };
     if let Some(gen_range) = gen_expr_range {
         // Only verbatim stripped text keeps a byte-for-byte authored relation.
-        let sub_spans = if matches!(expression, Cow::Owned(_))
-            && rewritten_expression.is_none()
-            && !isolated_expression.is_owned()
-        {
+        let sub_spans = if only_comments_elided {
             super::comment_spans::stripped_comment_sub_spans(
                 expr.content.as_str(),
                 src_start,

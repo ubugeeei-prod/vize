@@ -5,7 +5,7 @@
 
 use std::ops::Range;
 
-use super::directive_values::DirectiveValueBinding;
+use super::directive_values::{DirectiveValueBinding, DirectiveValueProjection};
 use crate::virtual_ts::helpers::push_ts_string_literal;
 use crate::virtual_ts::types::VizeMapping;
 use vize_carton::append;
@@ -14,12 +14,7 @@ use vize_shared_lib::ts;
 pub(super) fn generate(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
-    (name, generated_expression, (mapped_start, mapped_len), source): (
-        &str,
-        &str,
-        (usize, usize),
-        Range<usize>,
-    ),
+    (name, projection, source): (&str, DirectiveValueProjection<'_>, Range<usize>),
     binding: &DirectiveValueBinding,
     template_offset: u32,
     indent: &str,
@@ -41,6 +36,13 @@ pub(super) fn generate(
             "{indent}const {name} = __vizeVaporDirective(__vizeRegisteredDirective<{registered}, \"{variable}\">());\n",
         );
     }
+    append!(*ts, "{indent}{name}(null!, () => (");
+    let value_start = ts.len();
+    let mapped_len = (projection.mapped_start + projection.mapped_len).min(projection.text.len());
+    ts.push_str(projection.text);
+    mappings.push(projection.mapping(value_start..value_start + mapped_len, source));
+    ts.push_str("), ");
+
     let mut push_mapped =
         |ts: &mut crate::virtual_ts::TextBuf, text: &str, source: Range<usize>| {
             let gen_start = ts.len();
@@ -55,12 +57,6 @@ pub(super) fn generate(
         (template_offset + start) as usize..(template_offset + end) as usize
     };
 
-    append!(*ts, "{indent}{name}(null!, () => (");
-    let mapped_end = mapped_start + mapped_len;
-    let (mapped, tail) = generated_expression.split_at(mapped_end.min(generated_expression.len()));
-    push_mapped(ts, mapped, source);
-    ts.push_str(tail);
-    ts.push_str("), ");
     match &binding.arg {
         Some((arg, range)) => {
             let mut literal = crate::virtual_ts::TextBuf::default();

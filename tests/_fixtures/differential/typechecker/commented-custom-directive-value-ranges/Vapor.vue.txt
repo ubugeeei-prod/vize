@@ -1,0 +1,10 @@
+<script setup vapor lang="ts">
+const vTooltip = (_node: HTMLElement, _value?: () => string) => {}
+const user = { name: 'a' }
+</script>
+<template>
+  <div v-tooltip="/* 雪 */ user.title" />
+  <div v-tooltip="user.name + /* 🚀 */ user.title" />
+  <div v-tooltip="user.name + // note
+user.title" />
+</template>
