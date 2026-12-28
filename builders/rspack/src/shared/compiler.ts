@@ -132,6 +132,18 @@ export function clearCompilationCache(): void {
   compilationCache.clear();
 }
 
+/** Keep equivalent loader configurations in the same order for both the cache and HMR. */
+function resolveNativeOptions(
+  compilerOptions: SfcCompileOptionsNapi | undefined,
+  overrides: native.SfcCompileOptionsNapi,
+): native.SfcCompileOptionsNapi {
+  if (!compilerOptions) return overrides;
+  const forwarded = Object.entries(compilerOptions)
+    .filter(([key]) => !Object.hasOwn(overrides, key))
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return { ...Object.fromEntries(forwarded), ...overrides };
+}
+
 /** Compile a .vue file with content-hash caching. */
 export function compileFile(
   filePath: string,
@@ -148,44 +160,12 @@ export function compileFile(
     transformAssetUrls?: boolean | Record<string, string[]>;
   } = {},
 ): CompiledModule {
-  // Auto-detect TypeScript
-  const autoIsTs = options.compilerOptions?.isTs ?? /<script[^>]*\blang=["']ts["']/.test(source);
-
-  // Composite cache key
   const ssr = options.ssr ?? options.compilerOptions?.ssr ?? false;
   const vapor = options.vapor ?? options.compilerOptions?.vapor ?? false;
-  const sourceMap = options.sourceMap ?? options.compilerOptions?.sourceMap ?? true;
   const isCustomElement = options.isCustomElement ?? false;
-  const rootCtx = options.rootContext ?? "";
   const isProd = options.isProduction ?? false;
-  // Normalize transformAssetUrls for cache key
   const transformAssetUrls = options.transformAssetUrls ?? true;
-  const templateSyntax = options.compilerOptions?.templateSyntax ?? "standard";
-  const experimentalInTagComments = options.compilerOptions?.experimentalInTagComments ?? false;
-  const experimentalPatternedTemplate =
-    options.compilerOptions?.experimentalPatternedTemplate ?? false;
-  const experimentalSelfComponent = options.compilerOptions?.experimentalSelfComponent ?? false;
-  const experimentalStrictSlotChildren =
-    options.compilerOptions?.experimentalStrictSlotChildren ?? false;
-  const experimentalServerScript = options.compilerOptions?.experimentalServerScript ?? false;
-  const tauKey =
-    transformAssetUrls === false
-      ? "tau=false"
-      : transformAssetUrls === true
-        ? "tau=true"
-        : `tau=${JSON.stringify(transformAssetUrls)}`;
-  const cacheKey = `${filePath}:ssr=${ssr}:vapor=${vapor}:ts=${autoIsTs}:map=${sourceMap}:ce=${isCustomElement}:syntax=${templateSyntax}:xic=${experimentalInTagComments}:xpt=${experimentalPatternedTemplate}:xsc=${experimentalSelfComponent}:xslot=${experimentalStrictSlotChildren}:xss=${experimentalServerScript}:root=${rootCtx}:prod=${isProd}:${tauKey}`;
-
-  const contentHash = computeContentHash(source);
-  const cached = compilationCache.get(cacheKey);
-  if (cached && cached.contentHash === contentHash) {
-    return cached.result;
-  }
-
-  const scopeId = generateScopeId(filePath, options.rootContext, options.isProduction, source);
-
-  const napiOptions: native.SfcCompileOptionsNapi = {
-    ...options.compilerOptions,
+  const napiOptions = resolveNativeOptions(options.compilerOptions, {
     filename: filePath,
     sourceMap: options.sourceMap ?? options.compilerOptions?.sourceMap ?? true,
     ssr,
@@ -193,10 +173,27 @@ export function compileFile(
     // Production clients can close over setup bindings. SSR needs ssrRender.
     isProd,
     inlineTemplate: isProd && !ssr,
-    isTs: autoIsTs,
-    scopeId: `data-v-${scopeId}`,
-  };
+    isTs: options.compilerOptions?.isTs ?? /<script[^>]*\blang=["']ts["']/.test(source),
+    // The production scope depends on the source. Derive it only on a miss
+    // so each edit replaces the previous entry for this file and configuration.
+    scopeId: undefined,
+  });
 
+  // Include every forwarded native option and the adapter inputs that affect the result.
+  const cacheKey = JSON.stringify([
+    napiOptions,
+    options.rootContext,
+    isCustomElement,
+    transformAssetUrls,
+  ]);
+  const contentHash = computeContentHash(source);
+  const cached = compilationCache.get(cacheKey);
+  if (cached && cached.contentHash === contentHash) {
+    return cached.result;
+  }
+
+  const scopeId = generateScopeId(filePath, options.rootContext, isProd, source);
+  napiOptions.scopeId = `data-v-${scopeId}`;
   const result = compileSfc(source, napiOptions);
 
   const templateAssetUrls = collectTemplateAssetUrls(source, transformAssetUrls);
