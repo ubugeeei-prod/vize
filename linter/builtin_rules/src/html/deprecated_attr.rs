@@ -220,4 +220,43 @@ mod tests {
         );
         assert_eq!(result.warning_count, 2);
     }
+
+    #[test]
+    fn obsolete_table_and_frame_attributes_are_reported() {
+        let linter = create_linter();
+        for (template, expected) in [
+            (
+                r##"<iframe src="/a" width="1" height="1" allowfullscreen></iframe>"##,
+                0,
+            ),
+            (r##"<col span="2">"##, 0),
+            (r##"<canvas width="1" height="1"></canvas>"##, 0),
+            (
+                r##"<div frameborder="0" valign="top" rules="all"></div>"##,
+                0,
+            ),
+            (r##"<MyFrame frameborder="0" scrolling="no" />"##, 0),
+            (
+                r##"<iframe frameborder="0" scrolling="no" marginwidth="0" marginheight="0"></iframe>"##,
+                4,
+            ),
+            (
+                r##"<iframe allowtransparency="true" hspace="0" vspace="0"></iframe>"##,
+                3,
+            ),
+            (
+                r##"<table width="1" height="1" frame="void" rules="all"></table>"##,
+                4,
+            ),
+            (
+                r##"<table><colgroup><col width="10"></colgroup><tbody valign="top"><tr valign="top"><td>a</td></tr></tbody></table>"##,
+                3,
+            ),
+            (r##"<ul compact><li>a</li></ul>"##, 1),
+        ] {
+            let source = vize_shared_lib::cstr!("<template>{template}</template>");
+            let result = linter.lint_sfc(&source, "test.vue");
+            assert_eq!(result.warning_count, expected, "{template}");
+        }
+    }
 }
