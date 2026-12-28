@@ -286,21 +286,31 @@ fn canonical_forwarder(file: &super::VirtualFile) -> Option<CompactString> {
         .original_path
         .extension()
         .is_some_and(|extension| extension == "vue");
-    let mut forwarder = cstr!("export * from {target};\n");
-    if vue || has_default_export(file) {
-        forwarder.push_str(&cstr!("export {{ default }} from {target};\n"));
+    if vue {
+        return Some(cstr!(
+            "export * from {target};\nexport {{ default }} from {target};\n"
+        ));
     }
-    Some(forwarder)
+    Some(forward_exports(file, &target))
 }
 
-/// Whether a TypeScript module declares a default export. A forwarder may
-/// only name `default` when the target has one.
-fn has_default_export(file: &super::VirtualFile) -> bool {
+/// `export *` cannot re-export a TypeScript export assignment. Preserve the
+/// module's value and type identity via a CommonJS import alias in that case.
+fn forward_exports(file: &super::VirtualFile, target: &str) -> CompactString {
     let allocator = Allocator::default();
     let source_type =
         SourceType::from_path(&file.original_path).unwrap_or_else(|_| SourceType::ts());
     let parsed = Parser::new(&allocator, &file.content, source_type).parse();
-    parsed.program.body.iter().any(|statement| match statement {
+    if parsed
+        .program
+        .body
+        .iter()
+        .any(|stmt| matches!(stmt, Statement::TSExportAssignment(_)))
+    {
+        return cstr!("import entry = require({target});\nexport = entry;\n");
+    }
+    let mut forwarder = cstr!("export * from {target};\n");
+    if parsed.program.body.iter().any(|statement| match statement {
         Statement::ExportDefaultDeclaration(_) => true,
         Statement::ExportNamedDeclaration(export) => export
             .specifiers
@@ -311,7 +321,10 @@ fn has_default_export(file: &super::VirtualFile) -> bool {
             .as_ref()
             .is_some_and(|name| name.name().as_str() == "default"),
         _ => false,
-    })
+    }) {
+        forwarder.push_str(&cstr!("export {{ default }} from {target};\n"));
+    }
+    forwarder
 }
 
 /// The declaration a package names but has not built, answered by its source.
@@ -328,11 +341,7 @@ fn declaration_shadow_forwarder(
         let stem = name.strip_suffix(".d.ts")?;
         cstr!("{stem}.js")
     };
-    let mut forwarder = cstr!("export * from \"./{target}\";\n");
-    if has_default_export(source) {
-        forwarder.push_str(&cstr!("export {{ default }} from \"./{target}\";\n"));
-    }
-    Some(forwarder)
+    Some(forward_exports(source, &cstr!("\"./{target}\"")))
 }
 
 #[cfg(test)]
