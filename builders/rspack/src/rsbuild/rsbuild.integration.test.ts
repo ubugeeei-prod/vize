@@ -163,6 +163,39 @@ void test("renders the component on a client compile with bound $style", async (
   );
 });
 
+for (const ssr of [false, true]) {
+  void test(`loaderOptions.compilerOptions selects the SFC runtime (ssr: ${ssr})`, async (t) => {
+    const html = await render(
+      t,
+      {
+        loaderOptions: {
+          ssr,
+          compilerOptions: {
+            customRenderer: true,
+            customElements: ["x-button"],
+            runtimeModuleName: "./scene-runtime.js",
+          },
+        },
+      },
+      {},
+      {
+        "src/App.vue": `<script setup lang="ts">
+import { ref } from "vue";
+const count = ref<number>(7);
+</script>
+<template><scene><x-button>{{ count }}</x-button></scene></template>`,
+        "src/scene-runtime.js": `export * from "vue";
+export const toDisplayString = value => "scene-" + value;
+export function ref() { throw new Error("authored Vue imports must stay on Vue"); }
+export function resolveComponent(tag) { throw new Error("unexpected component: " + tag); }`,
+      },
+    );
+    // The client render uses our helper. SSR keeps the server renderer's interpolation.
+    assert.match(html, /<scene\b/);
+    assert.ok(html.includes(`<x-button>${ssr ? "7" : "scene-7"}</x-button>`), html);
+  });
+}
+
 void test("compiles for SSR on Node targets by default", async (t) => {
   const html = await render(t);
   assert.match(

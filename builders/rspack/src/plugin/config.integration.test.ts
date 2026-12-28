@@ -6,7 +6,7 @@ import { test, type TestContext } from "node:test";
 import { rspack, type RuleSetRule, type Stats } from "@rspack/core";
 import { VizePlugin } from "./index.ts";
 import { packageLoaderAliases } from "../test/helpers.ts";
-import type { VizeRspackPluginOptions } from "../types/index.ts";
+import type { VizeRspackPluginOptions, VizeSfcLoaderOptions } from "../types/index.ts";
 
 const loader = "@vizejs/rspack-plugin/loader";
 const source = `<script>export default { name: "ConfigProbe" }</script>
@@ -72,6 +72,33 @@ async function build(
     .join("\n");
   return { css, modules: info.modules ?? [] };
 }
+
+void test("SFC compiler options select renderer tags and the generated helper module", async (t) => {
+  const options = {
+    compilerOptions: {
+      customRenderer: true,
+      customElements: ["x-button"],
+      runtimeModuleName: "./scene-runtime.js",
+    },
+  } satisfies VizeSfcLoaderOptions;
+  const { modules } = await build(
+    t,
+    { test: /\.vue$/, loader, options },
+    {
+      files: {
+        "src/scene-runtime.js": 'export * from "vue";',
+        "src/App.vue": `<script setup>import { ref } from "vue"; const count = ref(7)</script>
+<template><scene><x-button>{{ count }}</x-button></scene></template>`,
+      },
+    },
+  );
+  const code = String(modules.find((module) => module.name === "./src/App.vue")?.source);
+  assert.match(code, /import \{[^}]*toDisplayString[^}]*\} from ["']\.\/scene-runtime\.js["']/);
+  assert.match(code, /import \{\s*ref\s*\} from ["']vue["']/);
+  assert.match(code, /createElementBlock\("scene"/);
+  assert.match(code, /createElementVNode\("x-button"/);
+  assert.doesNotMatch(code, /resolveComponent/);
+});
 
 for (const cloneCssRule of [false, true]) {
   void test(`production retains used SFC styles with sideEffects: false (${cloneCssRule ? "cloned" : "fallback"} rules)`, async (t) => {
