@@ -244,6 +244,9 @@ fn dynamic_prop_name_and_trimmed_value_keep_exact_authored_ranges() {
         "state.missing /* &quot;q&quot; */",
         "  /* &quot;雪&quot; */ state.missing",
         "/* &quot;a&quot; */ state.missing /* &quot;b&quot; */",
+        "state&#46;missing",
+        "state&#x2e;missing",
+        "state&#46;missing /* &quot;雪&quot; */",
     ] {
         let template = vize_carton::cstr!("<Child :[names.key]=\"{value}\" />");
         let output = generate(script, &template, true);

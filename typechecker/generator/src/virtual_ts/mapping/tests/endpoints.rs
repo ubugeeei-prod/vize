@@ -107,3 +107,93 @@ fn a_single_camelized_token_retains_byte_offsets() {
         Some((19, 35))
     );
 }
+
+#[test]
+fn contiguous_compressed_fragments_own_the_exact_shared_boundary() {
+    let mapping = VizeMapping {
+        gen_range: 10..24,
+        src_range: 100..118,
+        sub_spans: vec![
+            VizeSubSpan {
+                gen_range: 10..15,
+                src_range: 100..105,
+            },
+            VizeSubSpan {
+                gen_range: 15..16,
+                src_range: 105..110,
+            },
+            VizeSubSpan {
+                gen_range: 16..23,
+                src_range: 110..117,
+            },
+            VizeSubSpan {
+                gen_range: 23..24,
+                src_range: 117..118,
+            },
+        ],
+    };
+    assert_eq!(map_generated_offset_to_source(&mapping, 16), 110);
+    assert_eq!(map_generated_end_offset_to_source(&mapping, 16), 110);
+    let mappings = [mapping];
+    let range = |start, end| super::map_generated_range_to_source(&mappings, start, end);
+    assert_eq!(range(16, 23), Some((110, 117)));
+    assert_eq!(range(15, 16), Some((105, 110)));
+    assert_eq!(range(16, 16), Some((110, 111)));
+    assert_eq!(range(24, 24), Some((117, 118)));
+}
+
+#[test]
+fn noncontiguous_or_overlapping_fragments_keep_existing_affinity() {
+    for next in [
+        VizeSubSpan {
+            gen_range: 16..23,
+            src_range: 120..127,
+        },
+        VizeSubSpan {
+            gen_range: 15..23,
+            src_range: 110..118,
+        },
+        VizeSubSpan {
+            gen_range: 16..16,
+            src_range: 110..110,
+        },
+    ] {
+        let mapping = VizeMapping {
+            gen_range: 10..24,
+            src_range: 100..128,
+            sub_spans: vec![
+                VizeSubSpan {
+                    gen_range: 15..16,
+                    src_range: 105..110,
+                },
+                next,
+            ],
+        };
+        assert_eq!(map_generated_offset_to_source(&mapping, 16), 106);
+        assert_eq!(map_generated_end_offset_to_source(&mapping, 16), 110);
+    }
+}
+
+#[test]
+fn adjacent_multibyte_entity_fragments_retain_source_boundaries() {
+    let mapping = VizeMapping {
+        gen_range: 5..12,
+        src_range: 20..31,
+        sub_spans: vec![
+            VizeSubSpan {
+                gen_range: 5..8,
+                src_range: 20..27,
+            },
+            VizeSubSpan {
+                gen_range: 8..12,
+                src_range: 27..31,
+            },
+        ],
+    };
+    assert_eq!(map_generated_offset_to_source(&mapping, 8), 27);
+    assert_eq!(map_generated_end_offset_to_source(&mapping, 8), 27);
+    assert_eq!(
+        super::map_generated_range_to_source(&[mapping], 8, 12),
+        Some((27, 31))
+    );
+}
