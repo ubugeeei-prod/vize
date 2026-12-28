@@ -139,6 +139,7 @@ mod slot_condition_outlet_read;
 mod slot_key;
 mod slot_outlet_computed_comment_recovery;
 mod slot_outlet_computed_payloads;
+mod slot_outlet_computed_receivers;
 mod slot_outlet_loose_payload;
 mod slots_display_name;
 mod split_script_diagnostic_anchors;

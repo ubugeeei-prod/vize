@@ -6,6 +6,7 @@ use super::reserved_props::rewrite_reserved_with_segments;
 use super::spread_reserved_props::{
     BindingRewrite, ParsedInstanceReferences, SpreadRewriteSegment,
     materialize_instance_references, prepare_instance_references,
+    rewrite_reserved_spread_references,
 };
 use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 
@@ -69,6 +70,27 @@ pub(crate) fn prepare_instance_rewrite(
         prepare_instance_references(intermediate, bindings)
     );
     PreparedInstanceRewrite { reserved, instance }
+}
+
+/// Computed payloads keep the spread parser's scope-aware reserved binding
+/// authority, then compose the same instance-reference materialization.
+pub(super) fn rewrite_computed_payload(
+    expression: &str,
+    bindings: &TemplateBindingAccess,
+    scopes: &vize_semantic::ScopeChain,
+) -> Option<BindingRewrite> {
+    let reserved =
+        rewrite_reserved_spread_references(expression, bindings, scopes, bindings.scope_id());
+    if !bindings.has_instance_globals()
+        || (!bindings.has_authored_instance_calls() && !expression.contains('$'))
+    {
+        return reserved;
+    }
+    let intermediate = reserved
+        .as_ref()
+        .map_or(expression, |row| row.code.as_str());
+    let instance = prepare_instance_references(intermediate, bindings);
+    PreparedInstanceRewrite { reserved, instance }.materialize(expression, bindings)
 }
 
 pub(super) fn rewrite<'a>(
