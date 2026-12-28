@@ -75274,6 +75274,50 @@
       }
     },
     {
+      "id": "typechecker/regression/reported-library-components-15194",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "reported-library-components-15194/src/Menu.vue.d.ts.txt",
+          "sha256": "448e518bfcef34145baa143b9457773f08f34ba810fb37d91252465bcbeba136",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "reported-library-components-15194/src/MenuProbe.vue.txt",
+          "sha256": "af67f04d2c6b8bb44f9e6ad10b04aa3d42f5cd597f46212e2f1c332a6753172c",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "reported-library-components-15194/tsconfig.json.txt",
+          "sha256": "18ed3dffeac68746747332b6cf441a89f34d01c6554eb84857cef70f630b045e",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "reported-library-components-15194/tsconfig.vize.json.txt",
+          "sha256": "e5bda905ff64dd0749939cd494d12137b06d08758139dc114c28a64534992668",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "library_menu_infers_item_from_props; a packaged generic menu infers its item from items and rejects a missing item property through the TypeScript Content Mapper."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/reported-model-props-11359",
       "state": "active",
       "targets": [

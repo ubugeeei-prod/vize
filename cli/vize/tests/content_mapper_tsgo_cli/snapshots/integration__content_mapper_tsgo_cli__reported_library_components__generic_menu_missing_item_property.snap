@@ -1,0 +1,9 @@
+---
+source: cli/vize/tests/content_mapper_tsgo_cli/reported_library_components.rs
+expression: output_text(&wrong)
+---
+status: exit status: 2
+stdout:
+src/MenuProbe.vue(7,49): error TS2339: Property 'missing' does not exist on type '{ id: string; label: string; }'.
+
+stderr:

@@ -2,8 +2,9 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { slotInference } from "./library-slot-inference-transition.ts";
 type Identity = { bytes: number; sha256: string };
-type Entry = {
+export type Entry = {
   path: string;
   before: Identity;
   after: Identity;
@@ -39,9 +40,12 @@ function restore(text: string, entry: Entry): string {
   return text;
 }
 export function beforeSharedUsageContracts(path: string, text: string): string {
+  const inference = slotInference.files.find((entry) => entry.path === path);
+  if (inference) text = restore(text, inference);
   const entry = record.files.find((entry) => entry.path === path);
   return entry ? restore(text, entry) : text;
 }
 export function beforeSharedUsageContractsIn(text: string): string {
+  text = slotInference.compiledPreambles.reduce(restore, text);
   return record.compiledPreambles.reduce((text, entry) => restore(text, entry), text);
 }

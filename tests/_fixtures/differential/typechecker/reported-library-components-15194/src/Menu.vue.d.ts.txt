@@ -1,0 +1,17 @@
+type Item = string | null | { label?: string }
+type Nested<A> = A extends Array<infer I> ? Nested<I> : A
+type Slot<T> = (props: { item: T }) => unknown
+type Trigger<A, M extends boolean, K> = (props: { item: K }) => unknown
+interface Slots<A extends Item[] | Item[][], M extends boolean, K, T extends Nested<A> = Nested<A>> {
+  'item-trailing'?: Slot<T>
+  default?: Trigger<A, M, K>
+}
+declare const Menu: <T extends Item[] | Item[][], M extends boolean = false, K extends string | undefined = undefined>(
+  props: NonNullable<Awaited<typeof setup>>['props'],
+  ctx?: Pick<NonNullable<Awaited<typeof setup>>, 'slots'>,
+  setup?: Promise<{
+    props: { items?: T, multiple?: M, valueKey?: K }
+    slots: Slots<T, M, K, Nested<T>>
+  }>
+) => { __ctx?: NonNullable<Awaited<typeof setup>> }
+export default Menu

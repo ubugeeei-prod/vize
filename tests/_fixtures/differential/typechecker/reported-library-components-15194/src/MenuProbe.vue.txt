@@ -1,0 +1,9 @@
+<script setup lang="ts">
+import USelectMenu from './Menu.vue'
+const items = [{ id: 'a', label: 'A' }];
+</script>
+<template>
+  <USelectMenu :items="items">
+    <template #item-trailing="{ item }">{{ item.id }}</template>
+  </USelectMenu>
+</template>

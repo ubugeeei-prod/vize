@@ -78,3 +78,33 @@ fn augmented_listeners_and_installed_generic_slots_keep_their_contracts() {
         invalid_outputs.join("\n")
     );
 }
+
+/// A library signature can accept the props and expose __ctx even when
+/// TypeScript cannot infer its uninstantiated return type (#15194).
+#[test]
+fn library_menu_infers_item_from_props() {
+    let Some(tsgo) = std::env::var_os(TSGO_ENV).map(PathBuf::from) else {
+        eprintln!("skipping generic menu: {TSGO_ENV} is not set");
+        return;
+    };
+    let cases = workspace_root().join("target/vize-tests/tests");
+    std::fs::create_dir_all(&cases).unwrap();
+    let project = tempfile::tempdir_in(cases).unwrap();
+    let fixture = workspace_root()
+        .join("tests/_fixtures/differential/typechecker/reported-library-components-15194");
+    install_inputs(&fixture, project.path());
+    install_mapper_manifest(project.path());
+    install_vue_package(project.path());
+    let check = || check_project(&tsgo, project.path(), "tsconfig.vize.json");
+    assert_success(&check());
+
+    let probe = project.path().join("src/MenuProbe.vue");
+    let source = std::fs::read_to_string(&probe).unwrap();
+    assert_eq!(source.matches("item.id").count(), 1);
+    std::fs::write(&probe, source.replace("item.id", "item.missing")).unwrap();
+    let wrong = check();
+    assert!(!wrong.status.success());
+    insta::assert_snapshot!("generic_menu_missing_item_property", output_text(&wrong));
+    std::fs::write(probe, source).unwrap();
+    assert_success(&check());
+}
