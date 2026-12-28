@@ -117,3 +117,49 @@ fn dynamic_model_infers_generic_slot_payload() {
         std::fs::remove_dir_all(project).unwrap();
     }
 }
+
+#[test]
+fn dynamic_model_keeps_diagnostics_on_quoted_keys_and_decoded_values() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let root = create_project_case(
+        "computed-model-mapping",
+        &[
+            (
+                "tsconfig.json",
+                include_str!(
+                    "../../../../../../../tests/_fixtures/differential/typechecker/component-dynamic-model-values/tsconfig.json.txt"
+                ),
+            ),
+            (
+                "src/Child.vue",
+                r#"<script setup lang="ts">defineProps<{count?: number}>()</script>"#,
+            ),
+            (
+                "src/App.vue",
+                r#"<script setup lang="ts">
+import Child from './Child.vue'
+const field = 'count' as const
+const holder = {count: 1}
+const keys = { ']': { field } }
+</script>
+<template>
+  <Child v-model:[field]="holder[&quot;count&quot;].missing" />
+  <Child v-model:[keys[']'].missing]="holder.count" />
+</template>"#,
+            ),
+        ],
+    );
+    let diagnostics = snapshot_project_diagnostics(&root).unwrap();
+    std::fs::remove_dir_all(root).unwrap();
+    let actual = diagnostics
+        .iter()
+        .map(|(_, code, text)| (*code, text.split_once(":error ").unwrap().0))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        actual,
+        [(Some(2339), "8:53"), (Some(2339), "9:29")],
+        "{diagnostics:?}"
+    );
+}

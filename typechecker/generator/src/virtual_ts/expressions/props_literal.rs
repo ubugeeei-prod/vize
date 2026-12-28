@@ -28,6 +28,7 @@ pub(crate) use binding_read::{flush as flush_binding_reads, reset as reset_bindi
 mod dynamic_names;
 pub(crate) use dynamic_names::{
     append_camelized_key_alias, is_dynamic_model_binding, is_dynamic_name_binding,
+    model_value_range, name_source_range,
 };
 mod entry_marks;
 mod prop_entry;
@@ -96,14 +97,19 @@ pub(crate) fn append_props_literal(
         }
     }
 
-    dynamic_names::append_dynamic_name_entries(
-        ts,
-        mappings,
-        usage,
-        template_binding_access,
-        source_context,
-        expr_indent,
-    );
+    // Keep the ordinary dynamic-bind prepass for calls without models.
+    // When a model shares this literal, interleave both computed forms.
+    let ordered = source_context.aria_value_contract_index.is_some()
+        && usage.props.iter().any(|prop| dynamic_names::is_dynamic_model_binding(source_context.template, prop));
+    if !ordered && source_context.aria_value_contract_index.is_some() {
+        for prop in &usage.props {
+            if dynamic_names::is_dynamic_name_binding(source_context.template, prop) {
+                dynamic_names::append_dynamic_name_entry(
+                    ts, mappings, usage, prop, template_binding_access, source_context, expr_indent,
+                );
+            }
+        }
+    }
 
     let class_bindings = collect_generated_class_bindings(usage, template_binding_access);
     let merge_class_bindings = class_bindings.len() > 1;
@@ -117,7 +123,9 @@ pub(crate) fn append_props_literal(
         let dynamic_model = (source_context.aria_value_contract_index.is_some()
             || source_context.is_inference_only())
             && dynamic_names::is_dynamic_model_binding(source_context.template, prop);
-        if !dynamic_model
+        let dynamic_bind = ordered
+            && dynamic_names::is_dynamic_name_binding(source_context.template, prop);
+        if !dynamic_model && !dynamic_bind
             && (!is_checkable_prop(prop) || overridden_component_binding(usage, prop))
         {
             continue;
@@ -134,6 +142,18 @@ pub(crate) fn append_props_literal(
             );
         }
 
+        if dynamic_bind {
+            dynamic_names::append_dynamic_name_entry(
+                ts,
+                mappings,
+                usage,
+                prop,
+                template_binding_access,
+                source_context,
+                expr_indent,
+            );
+            continue;
+        }
         if dynamic_model {
             dynamic_names::append_dynamic_model_entry(
                 ts,

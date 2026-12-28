@@ -118,12 +118,23 @@ pub(super) fn collect_component_prop_expression_ranges(
                 {
                     continue;
                 }
+                // A legacy external callback can exclude this component
+                // from the props call. Keep both standalone checks then.
+                if dynamic_model && !has_checkable_binding {
+                    continue;
+                }
                 let value = prop.value.as_deref().unwrap_or_default().trim();
+                let mapped_value = dynamic_model
+                    && crate::virtual_ts::expressions::model_value_range(source, prop).is_some();
+                let mapped_key = !dynamic_model
+                    || crate::virtual_ts::expressions::name_source_range(source, prop).is_some();
                 for expr in &summary.template_expressions {
                     let owned = match expr.kind {
                         TemplateExpressionKind::VBind if !dynamic_model => value,
-                        TemplateExpressionKind::VModel if dynamic_model => value,
-                        TemplateExpressionKind::DynamicDirectiveArgument => prop.name.trim(),
+                        TemplateExpressionKind::VModel if mapped_value => value,
+                        TemplateExpressionKind::DynamicDirectiveArgument if mapped_key => {
+                            prop.name.trim()
+                        }
                         _ => continue,
                     };
                     if expr.scope_id == usage.scope_id

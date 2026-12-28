@@ -309,3 +309,16 @@ fn legacy_local_import_shadow_keeps_the_original_strict_check_tail() {
         legacy
     );
 }
+
+#[test]
+fn legacy_external_callback_keeps_the_standalone_dynamic_model() {
+    let code = legacy_virtual_ts(
+        "const field = 'count'; const state = {}",
+        r#"<ExternalInput v-model:[field]="state.missing" :render="() => 0" />"#,
+        &VirtualTsOptions {
+            external_template_bindings: vec!["ExternalInput".into()].into(),
+            ..Default::default()
+        },
+    );
+    assert_eq!(code.matches("state.missing").count(), 1, "{code}");
+}
