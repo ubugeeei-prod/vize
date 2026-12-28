@@ -134,3 +134,40 @@ fn named_sections_are_region_landmarks() {
     );
     assert_eq!(result.warning_count, 2);
 }
+
+#[test]
+fn header_and_footer_in_sectioning_content_are_not_landmarks() {
+    let linter = create_linter();
+    for (template, expected) in [
+        (
+            r##"<article><header>A</header><footer>a</footer></article><article><header>B</header><footer>b</footer></article>"##,
+            0,
+        ),
+        (
+            r##"<header>Page</header><main><section><div><header>Part</header></div></section></main><footer>Page</footer>"##,
+            0,
+        ),
+        (
+            r##"<div role="region" aria-label="News"><header>A</header></div><header>Page</header>"##,
+            0,
+        ),
+        (
+            r##"<aside><footer>a</footer></aside><nav><footer>b</footer></nav>"##,
+            0,
+        ),
+        (r##"<header>A</header><header>B</header>"##, 2),
+        (r##"<div><footer>A</footer></div><footer>B</footer>"##, 2),
+        (
+            r##"<article>A</article><header>A</header><header>B</header>"##,
+            2,
+        ),
+        (
+            r##"<article><div role="banner">A</div></article><header>B</header>"##,
+            2,
+        ),
+    ] {
+        let source = vize_shared_lib::cstr!("<template>{template}</template>");
+        let result = linter.lint_sfc(&source, "test.vue");
+        assert_eq!(result.warning_count, expected, "{template}");
+    }
+}
