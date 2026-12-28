@@ -460,3 +460,5 @@ fn later_static_class_or_style_replaces_the_bound_value() {
         output.code
     );
 }
+
+mod comments;

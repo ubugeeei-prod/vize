@@ -73547,6 +73547,40 @@
       }
     },
     {
+      "id": "typechecker/regression/native-commented-binding-range",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "native-commented-binding-range/App.vue.txt",
+          "sha256": "75c671b18eaf3196979e488ae42871d05d53c6be5c93912fab7327bf604b4b7f",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "native-commented-binding-range/tsconfig.json.txt",
+          "sha256": "8b0eae8e6525528d766a5be35bb9f4bcc7d378aa20c4c7f220b466f72e72da66",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "commented_native_bindings_keep_authored_diagnostic_ranges; clean, broken and repaired native title/class/spread/DOM property values with Unicode and line comments; expected code and positions from pinned vue-tsc 3.3.14. Input-only registration, no diagnostic pack."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/native-element-type-parameter-14147",
       "state": "active",
       "targets": [
