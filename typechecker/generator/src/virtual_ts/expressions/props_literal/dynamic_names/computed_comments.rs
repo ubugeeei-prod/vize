@@ -1,7 +1,17 @@
 //! Keep authored compiler directives from crossing a contextual property boundary.
 use std::borrow::Cow;
 
-pub(super) fn mask_suppression_directives(expression: &str, retain_authored: bool) -> Cow<'_, str> {
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum SuppressionPolicy {
+    MaskAll,
+    LeadingOptIn,
+    Contained,
+}
+
+pub(super) fn mask_suppression_directives(
+    expression: &str,
+    policy: SuppressionPolicy,
+) -> Cow<'_, str> {
     if !expression.contains("@ts-") {
         return Cow::Borrowed(expression);
     }
@@ -15,7 +25,7 @@ pub(super) fn mask_suppression_directives(expression: &str, retain_authored: boo
         .parse();
     let mut masked = None;
     let mut leading_end = Some(0usize);
-    let mut retains_authored_comments = false;
+    let mut retains_authored_comments = policy == SuppressionPolicy::Contained;
     for comment in &parsed.program.comments {
         let span = comment.content_span();
         let Some(start) = (span.start as usize).checked_sub(PREFIX.len()) else {
@@ -38,9 +48,10 @@ pub(super) fn mask_suppression_directives(expression: &str, retain_authored: boo
         let is_suppression = ["@ts-ignore", "@ts-expect-error"]
             .into_iter()
             .any(|token| content.trim_start().starts_with(token));
-        // The existing expression owner retains the whole comment stream
-        // only when a leading suppression opts into that behavior.
-        retains_authored_comments |= retain_authored && is_leading && is_suppression;
+        // Slot values follow the standalone owner's leading opt-in.
+        // Existing dynamic model inputs retain contained directives.
+        retains_authored_comments |=
+            policy == SuppressionPolicy::LeadingOptIn && is_leading && is_suppression;
         // Require a real token on a later authored line, never the synthetic
         // expression wrapper or the next contextual property. In particular,
         // a terminal directive cannot apply to a line outside this binding.
@@ -70,7 +81,7 @@ pub(super) fn mask_suppression_directives(expression: &str, retain_authored: boo
                 continue;
             };
             // Preserve binding-local suppressions in the diagnostic owner
-            // with the same leading opt-in used by the standalone emitter.
+            // according to the caller's existing comment-retention policy.
             // Inference-only copies, file directives and escaping terminal
             // directives are always masked.
             if retains_authored_comments
@@ -96,24 +107,57 @@ mod tests {
     #[test]
     fn retains_only_contained_suppressions_after_leading_opt_in() {
         let value = "/* @ts-ignore */\n() => {\n // @ts-ignore\n return missing\n}";
-        assert_eq!(mask_suppression_directives(value, true).as_ref(), value);
+        assert_eq!(
+            mask_suppression_directives(value, SuppressionPolicy::LeadingOptIn).as_ref(),
+            value
+        );
         let masked = "/*            */\n() => {\n //           \n return missing\n}";
-        assert_eq!(mask_suppression_directives(value, false).as_ref(), masked);
+        assert_eq!(
+            mask_suppression_directives(value, SuppressionPolicy::MaskAll).as_ref(),
+            masked
+        );
         let source = "() => {\n // @ts-ignore\n return missing\n}";
         let expected = "() => {\n //           \n return missing\n}";
-        assert_eq!(mask_suppression_directives(source, true).as_ref(), expected);
+        assert_eq!(
+            mask_suppression_directives(source, SuppressionPolicy::LeadingOptIn).as_ref(),
+            expected
+        );
         let terminal =
             "/* @ts-ignore */\n() => {\n // @ts-expect-error\n return missing\n} /* @ts-ignore */";
         let expected =
             "/* @ts-ignore */\n() => {\n // @ts-expect-error\n return missing\n} /*            */";
         assert_eq!(
-            mask_suppression_directives(terminal, true).as_ref(),
+            mask_suppression_directives(terminal, SuppressionPolicy::LeadingOptIn).as_ref(),
             expected
         );
         let terminal = "/* @ts-ignore */\nstate.label /* @ts-ignore */\n";
         let expected = "/* @ts-ignore */\nstate.label /*            */\n";
         assert_eq!(
-            mask_suppression_directives(terminal, true).as_ref(),
+            mask_suppression_directives(terminal, SuppressionPolicy::LeadingOptIn).as_ref(),
+            expected
+        );
+    }
+
+    #[test]
+    fn contained_model_suppressions_do_not_require_leading_opt_in() {
+        let source = "items[/* @ts-ignore */\nstate.missing]";
+        assert_eq!(
+            mask_suppression_directives(source, SuppressionPolicy::Contained).as_ref(),
+            source
+        );
+        let masked = "items[/*            */\nstate.missing]";
+        assert_eq!(
+            mask_suppression_directives(source, SuppressionPolicy::LeadingOptIn).as_ref(),
+            masked
+        );
+        assert_eq!(
+            mask_suppression_directives(source, SuppressionPolicy::MaskAll).as_ref(),
+            masked
+        );
+        let source = "items[/* @ts-expect-error */\nstate.missing] /* @ts-ignore */";
+        let expected = "items[/* @ts-expect-error */\nstate.missing] /*            */";
+        assert_eq!(
+            mask_suppression_directives(source, SuppressionPolicy::Contained).as_ref(),
             expected
         );
     }
@@ -141,7 +185,7 @@ mod tests {
                 "state.label /* 雪            */",
             ),
         ] {
-            let masked = mask_suppression_directives(source, true);
+            let masked = mask_suppression_directives(source, SuppressionPolicy::LeadingOptIn);
             assert_eq!(masked.as_ref(), expected);
             assert_eq!(masked.len(), source.len());
         }

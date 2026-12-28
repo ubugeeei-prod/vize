@@ -31,6 +31,7 @@ use crate::virtual_ts::expressions::component_props::ComponentPropSource;
 use crate::virtual_ts::expressions::prop_sources::prop_value_source_range;
 use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 use crate::virtual_ts::types::{VizeMapping, VizeSubSpan};
+use computed_comments::SuppressionPolicy;
 use computed_value::append_computed_value;
 use vize_carton::append;
 use vize_semantic::{
@@ -80,13 +81,13 @@ pub(crate) fn append_computed_prop_entry(
     let source = (!source_context.is_inference_only())
         .then(|| model_value_range(source_context, prop))
         .flatten();
-    append_mapped_computed_prop_entry(
+    append_computed_entry(
         ts,
         mappings,
         scope_id,
         prop,
         (template_binding_access, source_context),
-        (value.trim(), source),
+        (value.trim(), source, SuppressionPolicy::Contained),
         expr_indent,
     );
 }
@@ -100,6 +101,26 @@ pub(crate) fn append_mapped_computed_prop_entry(
     prop: &PassedProp,
     (template_binding_access, source_context): (&TemplateBindingAccess, ComponentPropSource<'_>),
     (trimmed, value_source): (&str, Option<std::ops::Range<usize>>),
+    expr_indent: &str,
+) {
+    append_computed_entry(
+        ts,
+        mappings,
+        scope_id,
+        prop,
+        (template_binding_access, source_context),
+        (trimmed, value_source, SuppressionPolicy::LeadingOptIn),
+        expr_indent,
+    );
+}
+
+fn append_computed_entry(
+    ts: &mut crate::virtual_ts::TextBuf,
+    mappings: &mut Vec<VizeMapping>,
+    scope_id: ScopeId,
+    prop: &PassedProp,
+    (template_binding_access, source_context): (&TemplateBindingAccess, ComponentPropSource<'_>),
+    (trimmed, value_source, policy): (&str, Option<std::ops::Range<usize>>, SuppressionPolicy),
     expr_indent: &str,
 ) {
     use crate::virtual_ts::expressions::computed_payload_needs_repair;
@@ -139,6 +160,7 @@ pub(crate) fn append_mapped_computed_prop_entry(
         template_binding_access,
         source_context,
         scope_id,
+        policy,
     );
     if !repair_name && crate::virtual_ts::expressions::prop_sources::ends_in_line_comment(name) {
         ts.push('\n');
@@ -175,6 +197,7 @@ pub(crate) fn append_mapped_computed_prop_entry(
         template_binding_access,
         source_context,
         scope_id,
+        policy,
     );
     if let Some(src_range) = value_source {
         mappings.push(VizeMapping {
