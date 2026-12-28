@@ -69978,6 +69978,55 @@
       }
     },
     {
+      "id": "typechecker/regression/commented-nested-vif-ranges",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "commented-nested-vif-ranges/App.vue.txt",
+          "sha256": "7249bc5c3d57959d6f4f3e6fa989c891b3b0f9a7ac7e7b10ba52e9837de425a1",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "commented-nested-vif-ranges/Chain.vue.txt",
+          "sha256": "6e3c88212542bf99c38ab9c496fed9b7f761f7d25f98209586e9d0448a97ad66",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "commented-nested-vif-ranges/ChainVapor.vue.txt",
+          "sha256": "1bce92206e4a4b74b670eb7e60fa60e2c986db4aeec53bab3e6896cb18f537c2",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "commented-nested-vif-ranges/Vapor.vue.txt",
+          "sha256": "632b91b054d144ab17475d9d7a8c7e74986e724c497d5b15b0cbb9f8d9722792",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "commented-nested-vif-ranges/tsconfig.json.txt",
+          "sha256": "8b0eae8e6525528d766a5be35bb9f4bcc7d378aa20c4c7f220b466f72e72da66",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "commented_nested_vif_conditions_keep_native_diagnostic_ranges; four authored SFC controls exercise nested standalone and sibling branch conditions, in VDOM and Vapor, with clean/broken/repaired diagnostic anchors."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/component-class-later-static-13044",
       "state": "active",
       "targets": [

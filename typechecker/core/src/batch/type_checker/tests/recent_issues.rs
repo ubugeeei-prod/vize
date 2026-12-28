@@ -94,6 +94,7 @@ mod long_prop_kebab_case;
 mod native_inline_event_handler;
 mod native_prop_anchors;
 mod nested_dynamic_component_loops;
+mod nested_vif_comment_ranges;
 mod normalization;
 mod nuxt_island_props;
 mod nuxt_plugin_injections;
