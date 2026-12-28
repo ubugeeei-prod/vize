@@ -310,6 +310,38 @@
       }
     },
     {
+      "id": "linter/anchor-is-valid-bound-literals",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "anchor-is-valid-bound-literals",
+        "files": [
+          {
+            "path": "Case.vue.txt",
+            "role": "authored-regression",
+            "sha256": "c9ca30c03e7e409c1803d91667f75b12151c5ef7d126c1eb9669d64eb9fe3953"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/aria-role-closest-suggestion",
       "state": "active",
       "targets": [
