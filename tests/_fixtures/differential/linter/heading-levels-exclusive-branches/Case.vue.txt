@@ -1,0 +1,17 @@
+<script setup lang="ts">
+defineProps<{ first: boolean }>();
+</script>
+
+<template>
+  <div>
+    <h2>Section</h2>
+    <h3 v-if="first">First</h3>
+    <h2 v-else>Second</h2>
+    <h3>Part</h3>
+    <h1 v-if="first">Title</h1>
+    <h3 v-else>Subtitle</h3>
+    <h1>Again</h1>
+    <h2 v-if="first">Near</h2>
+    <h4 v-else data-skipped>Far</h4>
+  </div>
+</template>
