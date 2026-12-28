@@ -6,7 +6,7 @@ mod repair_detection;
 mod retained;
 use delimiters::delimiter_imbalance;
 pub(crate) use handler::isolate_incomplete_handler;
-pub(crate) use repair_detection::needs_expression_repair;
+pub(crate) use repair_detection::computed_expression_needs_repair;
 pub(crate) use retained::align_retained_values;
 
 use oxc_allocator::Allocator;
@@ -80,7 +80,7 @@ impl<'a> IsolatedExpression<'a> {
 
 pub(crate) fn isolate_incomplete_expression(source: &str) -> IsolatedExpression<'_> {
     let trimmed = source.trim();
-    if !needs_expression_repair(trimmed) {
+    if trimmed.is_empty() || !looks_incomplete(trimmed) || expression_parses(trimmed) {
         return IsolatedExpression::Borrowed(source);
     }
     repaired_expression(source)
@@ -342,7 +342,7 @@ fn wrapper_covers_all(source: &str, open: char, close: char) -> bool {
 
 fn expression_parses(expr: &str) -> bool {
     let allocator = Allocator::default();
-    let wrapped = cstr!("void ({expr}\n);\n");
+    let wrapped = cstr!("void ({expr});\n");
     let parsed = Parser::new(&allocator, wrapped.as_str(), SourceType::ts()).parse();
     !parsed.panicked && parsed.diagnostics.is_empty()
 }

@@ -122,3 +122,26 @@ fn reserved_property_navigation_maps_only_authored_bytes() {
         }
     }
 }
+
+#[test]
+fn reserved_terminal_comments_keep_original_mapping_segments() {
+    for expression in ["from // note", "from // 雪.", "from // note\r\n"] {
+        let rewritten = rewrite(expression, &props(&["from"])).expect("reserved read");
+        let expected = format!("props[\"from\"]{}", &expression[4..]);
+        assert_eq!(rewritten.code.as_str(), expected);
+        assert_eq!(
+            rewritten
+                .segments
+                .iter()
+                .map(|span| (span.generated.clone(), span.source.clone()))
+                .collect::<Vec<_>>(),
+            [(7..11, 0..4), (13..expected.len(), 4..expression.len())]
+        );
+        for span in rewritten.segments {
+            assert_eq!(
+                rewritten.code.get(span.generated),
+                expression.get(span.source)
+            );
+        }
+    }
+}

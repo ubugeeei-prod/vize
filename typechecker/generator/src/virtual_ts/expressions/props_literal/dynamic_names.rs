@@ -99,12 +99,13 @@ pub(crate) fn append_mapped_computed_prop_entry(
     (trimmed, value_source): (&str, Option<std::ops::Range<usize>>),
     expr_indent: &str,
 ) {
-    use crate::virtual_ts::expressions::needs_expression_repair;
+    use crate::virtual_ts::expressions::computed_expression_needs_repair;
     // A malformed authored expression must not poison the generated program.
     // Its standalone statement owns the existing editor repair and diagnostics.
     let name = prop.name.trim();
-    let repair_name = name.is_empty() || needs_expression_repair(name);
-    let (trimmed, value_source) = if trimmed.is_empty() || needs_expression_repair(trimmed) {
+    let repair_name = name.is_empty() || computed_expression_needs_repair(name);
+    let (trimmed, value_source) = if trimmed.is_empty() || computed_expression_needs_repair(trimmed)
+    {
         ("undefined as any", None)
     } else {
         (trimmed, value_source)

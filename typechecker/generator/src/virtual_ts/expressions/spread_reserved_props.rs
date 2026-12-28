@@ -20,7 +20,8 @@ use vize_carton::{FxHashSet, String, append};
 use vize_semantic::{ScopeChain, ScopeId};
 
 const PARSE_PREFIX: &str = "const __vize_spread = (";
-const PARSE_SUFFIX: &str = ");";
+// A terminal line comment belongs to the authored expression, not the wrapper.
+const PARSE_SUFFIX: &str = "\n);";
 
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) struct BindingRewrite {

@@ -135,7 +135,11 @@ fn executable_tail_not_comment_punctuation_drives_repair() {
         "touch(), state.count // TODO.",
         "state.count + /\\//.source.length",
     ] {
-        assert_eq!(super::needs_expression_repair(valid), false, "{valid}");
+        assert_eq!(
+            super::computed_expression_needs_repair(valid),
+            false,
+            "{valid}"
+        );
     }
     for invalid in [
         "state. // unfinished",
@@ -145,6 +149,17 @@ fn executable_tail_not_comment_punctuation_drives_repair() {
         "// comment only",
         "/* comment only */",
     ] {
-        assert_eq!(super::needs_expression_repair(invalid), true, "{invalid}");
+        assert_eq!(
+            super::computed_expression_needs_repair(invalid),
+            true,
+            "{invalid}"
+        );
     }
+}
+
+#[test]
+fn computed_comment_classifier_does_not_change_inline_repair_contract() {
+    let input = "rows // TODO.";
+    assert_eq!(super::computed_expression_needs_repair(input), false);
+    assert_eq!(super::isolate_incomplete_expression(input).is_owned(), true);
 }

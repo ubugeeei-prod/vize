@@ -9,7 +9,7 @@ use vize_semantic::{
 use super::super::handler_shape::{inline_callback_event_argument, is_callable_handler_reference};
 use super::{ComputedSlotValue, SlotOutlet};
 use crate::virtual_ts::expressions::{
-    ComponentPropSource, name_source_range, needs_expression_repair,
+    ComponentPropSource, computed_expression_needs_repair, name_source_range,
 };
 
 pub(super) fn collect_slot_outlets_by_scope(
@@ -85,7 +85,7 @@ pub(super) fn slot_outlet_expression_ranges(
             }
             if prop.name_is_dynamic
                 && !prop.name.trim().is_empty()
-                && !needs_expression_repair(prop.name.trim())
+                && !computed_expression_needs_repair(prop.name.trim())
                 && name_source_range(source, prop).is_some()
                 && let Some(range) = nested_expression(
                     prop.start,
@@ -261,7 +261,7 @@ fn slot_outlet(summary: &Croquis, element: &ElementNode<'_>, source: &str) -> Op
                             ComputedSlotValue {
                                 source: authored,
                                 repair: content.trim().is_empty()
-                                    || needs_expression_repair(content),
+                                    || computed_expression_needs_repair(content),
                             },
                         );
                     } else if !is_payload_prop_name(prop_name.as_str()) {
