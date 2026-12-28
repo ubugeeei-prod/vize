@@ -1,4 +1,4 @@
 <script setup lang="ts">
-defineEmits<{ change: [] }>()
+defineProps<{action:()=>number}>()
 </script>
 <template><div /></template>

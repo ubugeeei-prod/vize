@@ -1,0 +1,19 @@
+<script setup lang="ts">
+import { readonly, ref } from 'vue'
+import Child from './Child.vue'
+const ro = readonly(ref(0))
+const plain = readonly({ kind: 'a', a: 1 } as {kind:'a';a:number} | {kind:'b';b:number})
+const é = true
+const safe = readonly(ref("read"))
+const shadow = readonly(ref(1))
+</script>
+<template>
+  {{ ro++ }}
+  <Child :action="() => ro++" />
+  <button @click="if ($event.shiftKey) return; ro++" />
+  <button @click="plain = { kind: 'b', b: 1 }; plain.b.toFixed()" />
+  <button @click="é &amp;&amp; ro++" />
+  <p>{{ safe.toUpperCase() }}</p>
+  <button @click="() => { let shadow = 0; shadow++ }" />
+  <p>{{ shadow.toFixed() }}</p>
+</template>
