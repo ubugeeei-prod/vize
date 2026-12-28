@@ -322,3 +322,14 @@ fn legacy_external_callback_keeps_the_standalone_dynamic_model() {
     );
     assert_eq!(code.matches("state.missing").count(), 1, "{code}");
 }
+
+#[test]
+fn legacy_readonly_objects_do_not_adopt_vue3_ref_shadows() {
+    let code = legacy_virtual_ts(
+        "import { readonly, shallowReadonly } from 'vue'; const wrapped = readonly({ value: 1 }); const shallow = shallowReadonly({ value: 2 });",
+        "{{ wrapped.value }} {{ shallow.value }}",
+        &VirtualTsOptions::default(),
+    );
+    assert!(!code.contains("type __R_wrapped"), "{code}");
+    assert!(!code.contains("type __R_shallow"), "{code}");
+}

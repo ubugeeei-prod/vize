@@ -200,6 +200,10 @@ fn authored_setup_bindings_named_props_win_over_template_props_object() {
             "rest",
             "const { seed, ...props } = defineProps<{ seed: number; title: string }>()\n",
         ),
+        (
+            "readonly",
+            "import { readonly, ref } from 'vue'\ndefineProps<{ seed: number }>()\nconst props = readonly(ref('name'))\n",
+        ),
         ("prop", "defineProps<{ props: string; seed: number }>()\n"),
     ] {
         let code = generate_template_code(script, "<p>{{ props }} {{ seed }}</p>", true);
@@ -344,5 +348,29 @@ const probe = useTemplateRef('probe')
             1,
             "ref instance probe:\n{code}",
         );
+    }
+}
+
+#[test]
+fn readonly_wrappers_use_type_aware_vue3_template_unwrap() {
+    let script = r#"import { readonly, shallowReadonly as freeze, ref } from 'vue';
+const wrapped = readonly(ref('value'));
+const shallow = freeze(ref('value'));
+const plain = readonly({ text: 'value' });"#;
+    let template = "<input :value=\"wrapped\" /> {{ shallow }} {{ plain.text }}";
+    for code in [
+        generate_template_code(script, template, true),
+        generate_template_code(script, template, false),
+    ] {
+        for name in ["wrapped", "shallow", "plain"] {
+            assert!(
+                code.contains(&format!("type __R_{name} = typeof {name};")),
+                "{code}"
+            );
+            assert!(
+                code.contains(&format!("<__R_{name}> = (void 0) as any;")),
+                "{code}"
+            );
+        }
     }
 }

@@ -210,3 +210,73 @@ fn readonly_computed_model_preserves_write_diagnostics() {
         let _ = std::fs::remove_dir_all(project);
     }
 }
+
+#[test]
+fn readonly_ref_model_preserves_read_and_write_types() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let fixture = |name| {
+        std::fs::read_to_string(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../tests/_fixtures/differential/typechecker/readonly-ref-model")
+                .join(name),
+        )
+        .unwrap()
+    };
+    let source = fixture("App.vue.txt");
+    let child = fixture("Child.vue.txt");
+    let object_child = fixture("ObjectChild.vue.txt");
+    let config = fixture("tsconfig.json.txt");
+    for vapor in [false, true] {
+        let dialect = |source: &str| {
+            if vapor {
+                source.replace("<script setup ", "<script setup vapor ")
+            } else {
+                source.to_owned()
+            }
+        };
+        let app = dialect(&source);
+        let repaired = app
+            .replace("readonly(ref('valid'))", "ref('valid')")
+            .replace("freeze(ref('valid'))", "ref('valid')")
+            .replace("readonly(ref({ text: 'valid' }))", "ref({ text: 'valid' })")
+            .replace("{ value: 'valid' } as const", "{ value: 'valid' }")
+            .replace(
+                "const obj = readonly({ text: 'valid' })",
+                "let obj = { text: 'valid' }",
+            );
+        let root = create_project_case(
+            "readonly-ref-model-writeback",
+            &[
+                ("tsconfig.json", &config),
+                ("src/App.vue", &repaired),
+                ("src/Child.vue", &dialect(&child)),
+                ("src/ObjectChild.vue", &dialect(&object_child)),
+            ],
+        );
+        assert_eq!(snapshot_project_diagnostics(&root), Some(Vec::new()));
+        std::fs::write(root.join("src/App.vue"), &app).unwrap();
+        let diagnostics = snapshot_project_diagnostics(&root).unwrap();
+        let expected = [
+            ("16:25", "value"),
+            ("17:28", "value"),
+            ("21:25", "value"),
+            ("22:32", "value"),
+            ("26:23", "text"),
+            ("27:27", "text"),
+        ].map(|(position, member)| {
+            (
+                vize_shared_lib::String::from("src/App.vue"),
+                Some(2540),
+                vize_shared_lib::cstr!(
+                    "{position}:error Cannot assign to '{member}' because it is a read-only property."
+                ),
+            )
+        });
+        assert_eq!(diagnostics, expected, "vapor={vapor}");
+        std::fs::write(root.join("src/App.vue"), &repaired).unwrap();
+        assert_eq!(snapshot_project_diagnostics(&root), Some(Vec::new()));
+        std::fs::remove_dir_all(root).unwrap();
+    }
+}
