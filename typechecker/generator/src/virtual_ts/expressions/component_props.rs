@@ -386,10 +386,13 @@ fn generate_component_prop_checks_inner<const LEGACY_SCALARS: bool>(
             {
                 sub_spans.extend(spans);
             } else if let Some(src_range) = value_src_range.clone() {
-                sub_spans.push(VizeSubSpan {
-                    gen_range: value_span.clone(),
+                super::prop_sources::append_prop_value_sub_spans(
+                    &mut sub_spans,
+                    prop,
+                    value_span.clone(),
                     src_range,
-                });
+                    ts.as_str(),
+                );
             }
             mappings.push(VizeMapping {
                 gen_range: gen_stmt_start..gen_stmt_end,

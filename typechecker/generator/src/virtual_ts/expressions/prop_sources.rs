@@ -112,6 +112,37 @@ impl PropSpan<'_> {
     }
 }
 
+/// Exact fragments for an ordinary dynamic prop whose comments were elided.
+pub(super) fn append_prop_value_sub_spans(
+    sub_spans: &mut Vec<crate::virtual_ts::VizeSubSpan>,
+    prop: &PassedProp,
+    generated: Range<usize>,
+    authored: Range<usize>,
+    emitted: &str,
+) {
+    if prop.is_dynamic
+        && generated.len() < authored.len()
+        && let Some(source) = prop.value.as_deref()
+        && let Some(value) = emitted.get(generated.clone())
+    {
+        let spans = super::comment_spans::stripped_comment_sub_spans(
+            source,
+            authored.start,
+            value,
+            generated.start,
+            true,
+        );
+        if !spans.is_empty() {
+            sub_spans.extend(spans);
+            return;
+        }
+    }
+    sub_spans.push(crate::virtual_ts::VizeSubSpan {
+        gen_range: generated,
+        src_range: authored,
+    });
+}
+
 pub(crate) fn generated_prop_value(
     prop: &PassedProp,
     template_binding_access: &TemplateBindingAccess,
