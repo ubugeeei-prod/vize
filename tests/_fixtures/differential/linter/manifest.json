@@ -22512,6 +22512,38 @@
       }
     },
     {
+      "id": "linter/landmark-roles-scoped-header-footer",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "landmark-roles-scoped-header-footer",
+        "files": [
+          {
+            "path": "Case.vue.txt",
+            "role": "authored-regression",
+            "sha256": "8b2b0c2b48f8c22f9d9c10c79786f48365060fddbf993f4f3f68dae9224cfe7b"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/lint-template-lowering-facts-12318",
       "state": "active",
       "targets": [
