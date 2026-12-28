@@ -162,8 +162,8 @@ fn v_for_index_alias<'s>(ctx: &LintContext<'_>, raw: &'s str) -> Option<&'s str>
     }
 
     let inner = alias_part.get(1..alias_part.len() - 1).unwrap_or_default();
-    let parts: Vec<&str> = inner
-        .split(',')
+    let parts: Vec<&str> = split_aliases(inner)
+        .into_iter()
         .map(str::trim)
         .filter(|s| !s.is_empty())
         .collect();
@@ -181,6 +181,30 @@ fn v_for_index_alias<'s>(ctx: &LintContext<'_>, raw: &'s str) -> Option<&'s str>
 }
 
 /// Split a `v-for` expression on the ` in ` / ` of ` separator.
+/// Split the aliases at the commas outside of a destructuring pattern.
+fn split_aliases(aliases: &str) -> Vec<&str> {
+    let mut parts = Vec::new();
+    let mut depth = 0usize;
+    let mut quote = None;
+    let mut start = 0;
+    for (offset, byte) in aliases.bytes().enumerate() {
+        match (quote, byte) {
+            (Some(open), _) if open == byte => quote = None,
+            (Some(_), _) => {}
+            (None, b'\'' | b'"' | b'`') => quote = Some(byte),
+            (None, b'(' | b'[' | b'{') => depth += 1,
+            (None, b')' | b']' | b'}') => depth = depth.saturating_sub(1),
+            (None, b',') if depth == 0 => {
+                parts.extend(aliases.get(start..offset));
+                start = offset + 1;
+            }
+            _ => {}
+        }
+    }
+    parts.extend(aliases.get(start..));
+    parts
+}
+
 fn split_for_parts(content: &str) -> Option<(&str, &str)> {
     let bytes = content.as_bytes();
     if let Some(idx) = find_pattern(bytes, b" in ") {
