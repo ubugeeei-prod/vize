@@ -229,3 +229,50 @@ fn merged_class_style_checks_keep_authored_comment_fragments() {
         );
     }
 }
+
+#[test]
+fn dynamic_prop_name_and_trimmed_value_keep_exact_authored_ranges() {
+    use crate::virtual_ts::mapping::map_generated_range_to_source;
+    let script = "import Child from './Child.vue'\nconst names = { key: 'value' }\nconst state = { label: 'ready' }";
+    for value in [
+        "state.missing",
+        "  state.missing  ",
+        "\n\tstate.missing\r\n",
+        "　state.missing",
+        " /* 雪 */ state.missing ",
+        " state.missing + state.label ",
+    ] {
+        let template = vize_carton::cstr!("<Child :[names.key]=\"{value}\" />");
+        let output = generate(script, &template, true);
+        let check = ")(names.key)]: ";
+        let start = output.code.find(check).expect("dynamic props literal");
+        let name_start = start + 2;
+        let value_start = start + check.len();
+        let generated_member = value_start
+            + output
+                .code
+                .get(value_start..)
+                .unwrap()
+                .find("missing")
+                .unwrap();
+        for (generated, authored) in [
+            (name_start..name_start + "names.key".len(), "names.key"),
+            (
+                generated_member..generated_member + "missing".len(),
+                "missing",
+            ),
+        ] {
+            let authored_start = template.find(authored).unwrap();
+            assert_eq!(
+                map_generated_range_to_source(
+                    output.mapping.spans(),
+                    generated.start,
+                    generated.end
+                ),
+                Some((authored_start, authored_start + authored.len())),
+                "{value:?} {authored}: {}",
+                output.code,
+            );
+        }
+    }
+}
