@@ -305,3 +305,16 @@ fn expanding_entities_keep_unrecovered_iterables_in_the_parent_scope() {
         );
     }
 }
+
+#[test]
+fn an_outer_decoded_read_cannot_be_rebound_by_a_nested_iterable() {
+    let prefix = "&nGt;".repeat(32);
+    let template = vize_carton::cstr!(
+        r#"<div v-for="missing in ['{prefix}', missing]"><i v-for="x in ['abcdefghijklmnopqrst']"/></div>"#
+    );
+    let (code, _) = setup_output("", &template, &VirtualTsOptions::default());
+    assert_eq!(
+        count_lines(&code, "  void (__vize_public_instance.missing);"),
+        1
+    );
+}

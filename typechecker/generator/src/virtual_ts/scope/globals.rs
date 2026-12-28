@@ -83,10 +83,12 @@ pub(super) fn generate_undefined_refs(
     let resolve_on_public_instance = !resolve_on_instance
         && !options.legacy_vue2
         && !options.virtual_ts_options.strict_instance_globals;
+    let decoded = loop_sources::DecodedParents::collect(summary);
     let undefined_refs = if resolve_on_public_instance || resolve_on_instance {
         loop_sources::authored_references(
             summary,
             undefined_refs,
+            &decoded,
             options.template_ast.map(|root| root.source),
         )
     } else {
@@ -150,7 +152,12 @@ pub(super) fn generate_undefined_refs(
             continue;
         }
         if template_binding_access.is_known(name)
-            || is_visible_template_binding(summary, name, undef.offset)
+            || match decoded.get(undef) {
+                Some(parent) => {
+                    template_scope::is_visible_template_binding_in_scope(summary, name, parent)
+                }
+                None => is_visible_template_binding(summary, name, undef.offset),
+            }
         {
             continue;
         }
