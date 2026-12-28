@@ -69367,6 +69367,65 @@
       }
     },
     {
+      "id": "typechecker/regression/annotated-slot-body-fallback",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "annotated-slot-body-fallback/Child.vue.txt",
+          "sha256": "ad9e21af5dc7893628b2a38eb19a7ab391f8f58428e94dbf2d652761426b534c",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "annotated-slot-body-fallback/GenericChild.vue.txt",
+          "sha256": "9671759c84e583061eb5a1e78e17696586ba2feeacdf5da7e710bfd2ef16d845",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "annotated-slot-body-fallback/GenericParent.vue.txt",
+          "sha256": "5e6cb7d5315705b34c67e832c2ef0024d6b37637b987518bc45f0146c3c34c93",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "annotated-slot-body-fallback/GenericVapor.vue.txt",
+          "sha256": "ce184916678ee25b203eb5c820a1ae18a822265e5dca7ec549f51cbd481eb396",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "annotated-slot-body-fallback/Parent.vue.txt",
+          "sha256": "b715db8bc7c204c0fd434940e29c3a17214d1d390456a2086c3f42853bd3a83c",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "annotated-slot-body-fallback/Vapor.vue.txt",
+          "sha256": "06b50376b2b10dd3acad5d2743a7320f14a6dba4b7415aeaf98ed264b73880c0",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "annotated-slot-body-fallback/tsconfig.json.txt",
+          "sha256": "8b0eae8e6525528d766a5be35bb9f4bcc7d378aa20c4c7f220b466f72e72da66",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "annotated_slot_scope_uses_declared_payload_after_rejected_annotation; native declared default and named slots in VDOM/Vapor, including compatible annotations, and clean/broken/repaired controls. Generic parent with compatible annotation remains clean."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/annotated-slot-props",
       "state": "active",
       "targets": [

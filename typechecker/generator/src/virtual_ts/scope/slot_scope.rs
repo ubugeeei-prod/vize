@@ -31,14 +31,13 @@ use super::context::{ScopeGenContext, VForPropsContext};
 use super::explicit_generics::ExplicitGenerics;
 use crate::virtual_ts::component_reference::component_binding_reference_with_provider;
 
-use super::emit::{
-    emit_slot_annotation_check, emit_slot_function_open, slot_parameter,
-    split_slot_pattern_annotation,
-};
+use super::emit::{emit_slot_function_open, slot_parameter};
 use super::slot_outlet_props::generate_scope_slot_outlet_checks;
 
+mod annotation;
 mod keyed;
 mod mapping;
+use annotation::{slot_member_type, slot_parameter_projection};
 mod payload;
 
 use mapping::map_slot_props_pattern;
@@ -79,19 +78,6 @@ impl SlotTypes {
             member: "any".into(),
         }
     }
-}
-
-/// The non-nullable slot member `name` (a type) selects from the host
-/// `binding`, under the payload helper's rules for `any` hosts and
-/// `string`-typed names; a missing member is `any`, as the payload is.
-fn slot_member_type(binding: &str, name: &str) -> String {
-    let non_nullable = crate::virtual_ts::generated_names::lib("NonNullable");
-    let member = cstr!(
-        "({{ [__K in keyof __H & {name}]-?: {non_nullable}<__H[__K]> }}[keyof __H & {name}] extends infer __M ? [__M] extends [never] ? any : __M : any)"
-    );
-    cstr!(
-        "typeof {binding} extends infer __H ? 0 extends (1 & __H) ? any : string extends {name} ? (string extends keyof __H ? {member} : any) : {member} : never"
-    )
 }
 
 /// Emit the host binding when the slot sits on a resolvable child, and return
@@ -271,14 +257,28 @@ pub(super) fn generate_v_slot_scope(
         cstr!("_slot_{safe_slot_name}_{scope_id}")
     };
     let pattern_offset = ctx.summary.scopes.v_slot_pattern_offset(scope.id);
+    let (props_type, annotation_start) = slot_parameter_projection(
+        ts,
+        indent,
+        ctx.summary,
+        &function_name,
+        &slot_types,
+        &props_pattern,
+        pattern_offset.map(|offset| {
+            (
+                &mut *mappings.diagnostics,
+                (ctx.template_offset + offset) as usize,
+            )
+        }),
+    );
     emit_slot_function_open(
         ts,
         indent,
         function_name.as_str(),
         props_pattern.as_str(),
-        &slot_types.payload,
+        &props_type,
         capture_slots,
-        |ts, generated_parts| {
+        (annotation_start, |ts, generated_parts| {
             map_slot_props_pattern(
                 mappings,
                 scope,
@@ -288,20 +288,6 @@ pub(super) fn generate_v_slot_scope(
                 ts,
                 generated_parts,
             );
-            // Only this pass checks the annotation; the props pass replays
-            // the same scope and would report it twice.
-            if let Some((_, annotation)) = split_slot_pattern_annotation(props_pattern.as_str())
-                && let Some(pattern_offset) = pattern_offset
-            {
-                emit_slot_annotation_check(
-                    ts,
-                    mappings.diagnostics,
-                    inner_indent,
-                    slot_types.member.as_str(),
-                    annotation,
-                    (ctx.template_offset + pattern_offset) as usize,
-                );
-            }
             if data.prop_names.is_empty() {
                 // A retained complex pattern can have no extracted names when
                 // its defaults exceed the binding extractor. Re-emitting that
@@ -354,7 +340,7 @@ pub(super) fn generate_v_slot_scope(
                 ctx.slot_outlets
                     .emit_result(ts, ctx.summary, Some(scope.id), inner_indent);
             }
-        },
+        }),
     );
 }
 
@@ -379,8 +365,11 @@ pub(super) fn generate_v_slot_props_scope(
     );
     // Without a slot binding nothing reads the payload, so skip the host
     // inference; the template-scope pass keeps the host other checks use.
-    let props_type = if data.props_pattern.is_none() {
-        String::from("unknown")
+    let slot_types = if data.props_pattern.is_none() {
+        SlotTypes {
+            payload: "unknown".into(),
+            member: "unknown".into(),
+        }
     } else {
         // The template pass declared this slot's host in the block both
         // passes share, unless a closure scope between the slot and the
@@ -409,18 +398,27 @@ pub(super) fn generate_v_slot_props_scope(
             scope,
             data,
         )
-        .payload
     };
     // The pattern stays unmapped: the template pass maps the same pattern,
     // and a second mapped copy would report each of its diagnostics twice.
+    let function_name = cstr!("_slot_props_{safe_slot_name}_{scope_id}");
+    let (props_type, _) = slot_parameter_projection(
+        ts,
+        indent,
+        ctx.summary,
+        &function_name,
+        &slot_types,
+        &props_pattern,
+        None,
+    );
     emit_slot_function_open(
         ts,
         indent,
-        cstr!("_slot_props_{safe_slot_name}_{scope_id}").as_str(),
+        function_name.as_str(),
         props_pattern.as_str(),
         &props_type,
         false,
-        |ts, _| {
+        (None, |ts, _| {
             // Mark slot prop variables as used
             if data.prop_names.is_empty() {
                 if oxc_syntax::identifier::is_identifier_name(binding_pattern) {
@@ -445,7 +443,7 @@ pub(super) fn generate_v_slot_props_scope(
                 scope_id,
                 inner_indent,
             );
-        },
+        }),
     );
 }
 

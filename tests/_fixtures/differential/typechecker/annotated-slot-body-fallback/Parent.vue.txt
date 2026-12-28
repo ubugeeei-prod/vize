@@ -1,0 +1,22 @@
+<script setup lang="ts">
+import Child from './Child.vue'
+const acceptsNumber = (value: number) => value
+const acceptsString = (value: string) => value
+</script>
+<template>
+  <Child v-slot="{ item }: { item: { name: string; count: string } }">
+    {{ item.count.toUpperCase() }}
+    {{ acceptsNumber(item.count) }}
+  </Child>
+  <Child v-slot="{ item }: { item: { name: string } }">
+    {{ item.name.toUpperCase() }}
+  </Child>
+  <Child v-slot="{ item }: { item: { name: string; count: number; extra?: string } }">
+    {{ item.extra?.toUpperCase() }} {{ acceptsNumber(item.count) }}
+  </Child>
+  <Child>
+    <template #named="{index}: {index: string}">
+      {{ index.toUpperCase() }} {{ acceptsNumber(index) }}
+    </template>
+  </Child>
+</template>

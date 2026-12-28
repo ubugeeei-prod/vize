@@ -1,0 +1,5 @@
+<script setup lang="ts" generic="T extends { id: number }">
+defineProps<{items: T[]}>()
+defineSlots<{ default(props: { item: T; index: number }): unknown }>()
+</script>
+<template><slot v-for="(item,index) of items" :item="item" :index="index"/></template>

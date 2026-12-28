@@ -2,7 +2,6 @@
 
 use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 use oxc_syntax::identifier::is_identifier_part;
-use vize_carton::String;
 use vize_carton::append;
 use vize_carton::cstr;
 use vize_semantic::{Scope, ScopeData};
@@ -37,17 +36,18 @@ pub(super) struct SlotParameterGeneratedParts {
     pub(super) default_start: Option<usize>,
 }
 
-/// Emit the opening of a v-slot scope function. The parameter is annotated
-/// with the slot type inferred from the child's `$slots`; an authored
-/// annotation types the bindings instead (see [`emit_slot_annotation_check`]).
+/// Emit a slot scope with the accepted annotation (or inferred slot payload).
 pub(super) fn emit_slot_function_open(
     ts: &mut crate::virtual_ts::TextBuf,
     indent: &str,
     function_name: &str,
     props_pattern: &str,
-    props_type: &String,
+    props_type: &str,
     capture: bool,
-    body: impl FnOnce(&mut crate::virtual_ts::TextBuf, SlotParameterGeneratedParts),
+    (annotation_start, body): (
+        Option<usize>,
+        impl FnOnce(&mut crate::virtual_ts::TextBuf, SlotParameterGeneratedParts),
+    ),
 ) {
     let declaration = if capture {
         cstr!("var {function_name} = function")
@@ -56,23 +56,20 @@ pub(super) fn emit_slot_function_open(
     };
     let parameter = slot_parameter(props_pattern);
     let pattern = parameter.pattern.text;
-    let annotation = parameter
-        .annotation
-        .map_or(props_type.as_str(), |annotation| annotation.text);
     let function_start = ts.len();
     let pattern_start = function_start + indent.len() + declaration.len() + 1;
     let emitted_annotation_start = pattern_start + pattern.len() + 2;
     let generated_parts = SlotParameterGeneratedParts {
         function_start,
         pattern_start,
-        annotation_start: parameter.annotation.map(|_| emitted_annotation_start),
+        annotation_start,
         default_start: parameter
             .default
-            .map(|_| emitted_annotation_start + annotation.len() + 3),
+            .map(|_| emitted_annotation_start + props_type.len() + 3),
     };
     let params = parameter.default.map_or_else(
-        || cstr!("{pattern}: {annotation}"),
-        |default| cstr!("{pattern}: {annotation} = {}", default.text),
+        || cstr!("{pattern}: {props_type}"),
+        |default| cstr!("{pattern}: {props_type} = {}", default.text),
     );
     append!(*ts, "{indent}{declaration}({params})");
     // The `{` and `};` are one tight group, so the closer cannot drift.
@@ -86,30 +83,34 @@ pub(super) fn emit_slot_function_open(
     }
 }
 
-/// vue-tsc's `__VLS_vSlot(slot, (_: Annotation) => [] as any)`: the annotated
-/// callback must be assignable to the declared slot member, so a method slot
-/// compares its parameter bivariantly and an object-declared slot rejects any
-/// annotation. TypeScript reports the callback at its `(`, which maps to the
-/// slot expression's first byte, where vue-tsc reports it. The other bytes
-/// stay unmapped so the authored pattern keeps its own spans.
-pub(super) fn emit_slot_annotation_check(
+/// Infer the scope parameter through Vue's constrained annotated-slot call.
+/// A rejected annotation leaves the declared slot signature as the inferred
+/// constraint, while an accepted annotation remains the actual parameter type.
+/// Map the callback start separately from the annotation's authored bytes;
+/// the replay has no diagnostic ownership for either.
+pub(super) fn emit_slot_annotation_parameter(
     ts: &mut crate::virtual_ts::TextBuf,
-    diagnostics: &mut Vec<VizeMapping>,
     indent: &str,
+    binding: &str,
     slot_member_type: &str,
     annotation: &str,
-    expression_start: usize,
-) {
+    diagnostic: Option<(&mut Vec<VizeMapping>, usize)>,
+) -> usize {
     append!(
         *ts,
-        "{indent}(undefined as unknown as <__S, __D extends __S>(slot: __S, decl: __D) => void)(undefined as unknown as ({slot_member_type}), "
+        "{indent}const {binding} = (undefined as unknown as <__S, __D extends __S>(slot: __S, decl: __D) => __D extends (...args: infer __P) => any ? __P : any[])(undefined as unknown as ({slot_member_type}), "
     );
-    diagnostics.push(VizeMapping {
-        gen_range: ts.len()..ts.len() + 1,
-        src_range: expression_start..expression_start + 1,
-        sub_spans: Vec::new(),
-    });
-    append!(*ts, "(_: {annotation}) => [] as any);\n");
+    if let Some((diagnostics, expression_start)) = diagnostic {
+        diagnostics.push(VizeMapping {
+            gen_range: ts.len()..ts.len() + 1,
+            src_range: expression_start..expression_start + 1,
+            sub_spans: Vec::new(),
+        });
+    }
+    ts.push_str("(_: ");
+    let annotation_start = ts.len();
+    append!(*ts, "{annotation}) => [] as any);\n");
+    annotation_start
 }
 
 pub(super) fn append_v_for_comment(
