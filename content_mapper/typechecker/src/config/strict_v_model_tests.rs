@@ -163,3 +163,60 @@ fn readonly_model_writeback_preserves_the_exact_token_in_both_modes() {
         assert_eq!(spans, [(5, authored, 2)]);
     }
 }
+
+#[test]
+fn synthetic_value_never_owns_editor_features_for_a_binding_named_value() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("tsconfig.json");
+    std::fs::write(&path, r#"{"vueCompilerOptions":{"strictTemplates":true}}"#).unwrap();
+    let configuration = ContentMapperProjectConfiguration::load(&path).unwrap();
+    for binding in ["value", "val", "readonlyCounter"] {
+        let source = vize_shared_lib::cstr!(
+            r#"<script setup lang="ts">
+import Child from './Child.vue'
+import {{ computed }} from 'vue'
+const {binding} = computed(() => 1)
+</script>
+<template><Child v-model="{binding} /* tail */" /></template>"#
+        );
+        let authored = source.find(" /* tail */").unwrap() - binding.len();
+        for check in [true, false] {
+            let result = generate_vue_content_mapper_transform_with_options(
+                Path::new("App.vue"),
+                &source,
+                configuration.transform_options.with_diagnostics_only(check),
+            )
+            .unwrap();
+            let alias = result
+                .text
+                .find(".value = __Child_0_model_modelValue_value;")
+                .unwrap()
+                + 1;
+            let owners = result
+                .mappings
+                .iter()
+                .filter(|span| span.0[0] == alias)
+                .map(|span| span.0)
+                .collect::<Vec<_>>();
+            // Protocol-v1 Atom, with no editor features.
+            assert_eq!(
+                owners,
+                [[alias, 5, authored, binding.len(), 1, 0]],
+                "{binding}"
+            );
+            if !check {
+                assert!(
+                    result.mappings.iter().any(|span| {
+                        let [start, len, original, width, kind, features] = span.0;
+                        original == authored
+                            && width == binding.len()
+                            && kind == 0
+                            && features != 0
+                            && result.text.get(start..start + len) == Some(binding)
+                    }),
+                    "{binding}"
+                );
+            }
+        }
+    }
+}

@@ -90,3 +90,44 @@ fn vue_template_camelize(text: &str) -> CompactString {
     }
     result
 }
+
+/// A captured v-model target has a real binding, a synthetic property
+/// and the enclosing cast. Even if the binding is named `value` (or
+/// `val`), the property belongs to Ref, never to the authored symbol.
+pub(super) fn push_sub_spans(
+    result: &mut Vec<super::SpanCandidate>,
+    source: &str,
+    generated: &str,
+    mapping: &super::VizeMapping,
+    diagnostic_ranges: &mut Vec<std::ops::Range<usize>>,
+) {
+    let property = match mapping.sub_spans.as_slice() {
+        [binding, alias, target]
+            if binding.src_range == alias.src_range
+                && binding.gen_range.end < alias.gen_range.start
+                && target.gen_range.end == alias.gen_range.end
+                && target.gen_range.start < binding.gen_range.start
+                && generated.get(alias.gen_range.clone()) == Some("value") =>
+        {
+            Some(&alias.gen_range)
+        }
+        _ => None,
+    };
+    for span in &mapping.sub_spans {
+        if property == Some(&span.gen_range) {
+            diagnostic_ranges.push(span.gen_range.clone());
+            result.push(super::SpanCandidate {
+                generated: span.gen_range.clone(),
+                original: span.src_range.clone(),
+                kind: super::ContentMapperSpanKind::Atom,
+            });
+        } else {
+            result.extend(super::candidate(
+                source,
+                generated,
+                span.gen_range.clone(),
+                span.src_range.clone(),
+            ));
+        }
+    }
+}

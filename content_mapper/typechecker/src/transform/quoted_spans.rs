@@ -9,6 +9,7 @@ pub(super) fn candidates(
     source: &str,
     generated: &str,
     mappings: &[VizeMapping],
+    diagnostic_ranges: &mut Vec<Range<usize>>,
 ) -> Vec<SpanCandidate> {
     let mut result = Vec::new();
     let model_names: SmallVec<[Range<usize>; 4]> = mappings
@@ -68,14 +69,13 @@ pub(super) fn candidates(
                 mapping.src_range.clone(),
             ));
         } else {
-            result.extend(mapping.sub_spans.iter().filter_map(|span| {
-                candidate(
-                    source,
-                    generated,
-                    span.gen_range.clone(),
-                    span.src_range.clone(),
-                )
-            }));
+            super::alias::push_sub_spans(
+                &mut result,
+                source,
+                generated,
+                mapping,
+                diagnostic_ranges,
+            );
         }
     }
     result

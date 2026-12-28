@@ -335,6 +335,8 @@ fn protocol_spans(
             (meta.features == ProjectionFeatures::DIAGNOSTICS).then_some(row.gen_range.clone())
         })
         .collect::<Vec<_>>();
+    let mut candidates =
+        quoted_spans::candidates(source, generated, mappings, &mut diagnostic_ranges);
     diagnostic_ranges.sort_by_key(|range| range.start);
     let mut diagnostic_regions: Vec<Range<usize>> = Vec::new();
     for range in diagnostic_ranges {
@@ -346,7 +348,6 @@ fn protocol_spans(
             diagnostic_regions.push(range);
         }
     }
-    let mut candidates = quoted_spans::candidates(source, generated, mappings);
 
     masked_spans::expand(&mut candidates, source, generated);
     let mut accepted = span_normalize::normalize(candidates);
