@@ -161,7 +161,8 @@ pub(super) fn generate_undefined_refs(
 
         let src_start = (template_offset + undef.offset) as usize;
         let template = options.template_ast.map(|root| root.source);
-        let src_end = src_start + authored_binding_len(template, undef.offset, name);
+        let src_end =
+            src_start + authored_ranges::authored_binding_len(template, undef.offset, name);
         // A name a configured `globalTypes` entry or a CSS module already
         // declares in this scope keeps the free-name emission too: the `var` the
         // instance form hoists would redeclare it (`TS2451`).
@@ -366,27 +367,6 @@ const PUBLIC_INSTANCE_RECEIVER: &str = "__vize_public_instance";
 /// and receiver out of authored template type expressions. The `var` bindings
 /// remain function-scoped, with their annotations resolved inside this block.
 const AUTHORED_INSTANCE_PRELUDE: &str = "  { // Generated inherited-member declarations only.\n  const __vize_template_instance = undefined as unknown as (typeof __default__ extends abstract new (...args: any) => infer __I ? __I : {});\n  void __vize_template_instance;\n  type $AuthoredInstanceMember<__K extends string> = __K extends keyof typeof __vize_template_instance ? (typeof __vize_template_instance)[__K] : any;\n";
-
-/// Same-name shorthand (`:aria-labelledby`) stores the camelized binding while
-/// the authored token is longer. A prefix range overlaps the attribute and is
-/// dropped, so the instance read is reported in unmapped virtual code.
-fn authored_binding_len(template: Option<&str>, offset: u32, name: &str) -> usize {
-    let Some(rest) = template.and_then(|source| source.get(offset as usize..)) else {
-        return name.len();
-    };
-    if rest.starts_with(name) {
-        return name.len();
-    }
-    let token_len = rest
-        .find(|ch: char| !ch.is_ascii_alphanumeric() && ch != '-' && ch != '_')
-        .unwrap_or(rest.len());
-    let token = rest.get(..token_len).unwrap_or("");
-    if crate::virtual_ts::helpers::to_camel_case(token).as_str() == name {
-        token_len
-    } else {
-        name.len()
-    }
-}
 
 pub(super) fn emit_header(ts: &mut crate::virtual_ts::TextBuf, emitted_header: &mut bool) {
     if !*emitted_header {
