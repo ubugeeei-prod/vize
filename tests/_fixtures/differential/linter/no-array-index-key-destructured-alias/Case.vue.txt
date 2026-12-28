@@ -1,0 +1,12 @@
+<script setup lang="ts">
+defineProps<{ items: { id: number; name: string; tag: string }[] }>();
+</script>
+
+<template>
+  <div>
+    <p v-for="({ id, name, tag }, index) in items" :key="id">{{ index }} {{ name }} {{ tag }}</p>
+    <p v-for="({ id, name, tag }, index) in items" :key="index" data-index-key>{{ id }} {{ name }} {{ tag }}</p>
+    <p v-for="({ id, name = 'a, b' }, index) in items" :key="index" data-index-key>{{ id }} {{ name }}</p>
+    <p v-for="([a, b, c], index) in [[1, 2, 3]]" :key="index" data-index-key>{{ a }} {{ b }} {{ c }}</p>
+  </div>
+</template>
