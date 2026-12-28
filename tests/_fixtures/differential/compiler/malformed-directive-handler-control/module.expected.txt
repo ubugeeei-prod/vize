@@ -1,0 +1,25 @@
+import { ssrRenderAttrs as _ssrRenderAttrs } from "@vue/server-renderer"
+import { mergeProps as _mergeProps } from "vue"
+
+
+function ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {
+  _push(`<section${_ssrRenderAttrs(_mergeProps({ id: $setup.id, [$setup.key || ""]: $setup.value }, _attrs))}><span :id="">literal</span></section>`)
+}
+
+const id = 'control'
+const key = 'title'
+const value = 'bound'
+
+export default {
+  __name: 'Layout',
+  ssrRender: ssrRender,
+  setup(__props, { expose: __expose }) {
+  __expose();
+
+
+const __returned__ = { value, key, id }
+Object.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })
+return __returned__
+}
+
+}
