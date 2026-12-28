@@ -1,0 +1,4 @@
+<script setup lang="ts">
+defineProps<{ value?: string; count?: number }>()
+</script>
+<template><div></div></template>
