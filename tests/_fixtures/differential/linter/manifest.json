@@ -310,6 +310,38 @@
       }
     },
     {
+      "id": "linter/aria-role-closest-suggestion",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "aria-role-closest-suggestion",
+        "files": [
+          {
+            "path": "Case.vue.txt",
+            "role": "authored-regression",
+            "sha256": "95813652c9dea72bd66724cb4df94e7f5618e336e334b77a51e616fdc5335c85"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/aria-role-module-roles",
       "state": "active",
       "targets": [
