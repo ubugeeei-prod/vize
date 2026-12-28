@@ -215,6 +215,12 @@ fn vue2_empty_special_attribute_compatibility_is_dialect_specific() {
             };
             let (_, errors, result) =
                 compile_template_with_options(&allocator, source, opts.clone());
+            if legacy && source.contains(r#" :type=" ""#) && source.contains(r#"v-bind:type=" ""#) {
+                assert_eq!(errors.len(), 1, "{source}: {errors:?}");
+                let error = errors.first().expect("unconsumed binding");
+                let span = error.loc.as_ref().expect("binding span").span;
+                assert_eq!(span.slice(source), r#"v-bind:type=" ""#);
+            }
             if legacy && legacy_valid {
                 assert!(!result.code.is_empty(), "{source}");
             }
