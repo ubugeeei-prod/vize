@@ -1,0 +1,119 @@
+//! A dynamic v-model's computed key supplies and checks the child's input.
+
+use super::super::{resolve_test_tsgo_binary, snapshot_project_diagnostics};
+use super::real_vue::create_project_case;
+
+#[test]
+fn dynamic_model_checks_the_computed_input_prop() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let source = include_str!(
+        "../../../../../../../tests/_fixtures/differential/typechecker/component-dynamic-model-values/App.vue.txt"
+    );
+    let child = include_str!(
+        "../../../../../../../tests/_fixtures/differential/typechecker/component-dynamic-model-values/Child.vue.txt"
+    );
+    for (name, app, child) in [
+        ("normal", source.to_owned(), child.to_owned()),
+        (
+            "vapor",
+            source.replace(
+                "<script setup lang=\"ts\">",
+                "<script setup lang=\"ts\" vapor>",
+            ),
+            child.replace(
+                "<script setup lang=\"ts\">",
+                "<script setup lang=\"ts\" vapor>",
+            ),
+        ),
+    ] {
+        let repaired = app
+            .replace("v-model:[field]=\"text\"", "v-model:[field]=\"count\"")
+            .replace("v-model:[model]=\"count\"", "v-model:[model]=\"text\"")
+            .replace(
+                "v-model:[field]=\"  holder.text\"",
+                "v-model:[field]=\"  holder.count\"",
+            );
+        let root = create_project_case(
+            &vize_carton::cstr!("component-dynamic-model-values-{name}"),
+            &[
+                (
+                    "tsconfig.json",
+                    include_str!(
+                        "../../../../../../../tests/_fixtures/differential/typechecker/component-dynamic-model-values/tsconfig.json.txt"
+                    ),
+                ),
+                ("src/Child.vue", &child),
+                ("src/App.vue", &repaired),
+            ],
+        );
+        assert_eq!(snapshot_project_diagnostics(&root).unwrap(), []);
+        std::fs::write(root.join("src/App.vue"), &app).unwrap();
+        let diagnostics = snapshot_project_diagnostics(&root).unwrap();
+        std::fs::write(root.join("src/App.vue"), &repaired).unwrap();
+        assert_eq!(snapshot_project_diagnostics(&root).unwrap(), []);
+        std::fs::remove_dir_all(root).unwrap();
+        assert_eq!(
+            diagnostics,
+            [(11, "string", "number"), (12, "number", "string"), (16, "string", "number")].map(|(line, from, to)| (
+                "src/App.vue".into(),
+                Some(2418),
+                vize_carton::cstr!("{}:10:error Type of computed property's value is '{}', which is not assignable to type '{}'.", line, from, to),
+            )),
+        );
+    }
+}
+
+#[test]
+fn dynamic_model_infers_generic_slot_payload() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let authored = include_str!(
+        "../../../../../../../tests/_fixtures/differential/typechecker/component-dynamic-model-values/GenericApp.vue.txt"
+    );
+    let child = include_str!(
+        "../../../../../../../tests/_fixtures/differential/typechecker/component-dynamic-model-values/GenericChild.vue.txt"
+    );
+    for vapor in [false, true] {
+        let app = if vapor {
+            authored.replace("<script setup ", "<script setup vapor ")
+        } else {
+            authored.to_owned()
+        };
+        let child = if vapor {
+            child.replace("<script setup ", "<script setup vapor ")
+        } else {
+            child.to_owned()
+        };
+        let repaired = app.replace("value.missing", "value.name");
+        let project = create_project_case(
+            "dynamic-model-generic-slot",
+            &[
+                (
+                    "tsconfig.json",
+                    include_str!(
+                        "../../../../../../../tests/_fixtures/differential/typechecker/component-dynamic-model-values/tsconfig.json.txt"
+                    ),
+                ),
+                ("src/GenericChild.vue", &child),
+                ("src/GenericApp.vue", &repaired),
+            ],
+        );
+        assert_eq!(snapshot_project_diagnostics(&project).unwrap(), []);
+        std::fs::write(project.join("src/GenericApp.vue"), &app).unwrap();
+        assert_eq!(
+            snapshot_project_diagnostics(&project).unwrap(),
+            [(
+                "src/GenericApp.vue".into(),
+                Some(2339),
+                "9:61:error Property 'missing' does not exist on type '{ name: string; }'.".into(),
+            )],
+            "vapor={vapor}",
+        );
+        std::fs::write(project.join("src/GenericApp.vue"), &repaired).unwrap();
+        assert_eq!(snapshot_project_diagnostics(&project).unwrap(), []);
+        std::fs::remove_dir_all(project).unwrap();
+    }
+}

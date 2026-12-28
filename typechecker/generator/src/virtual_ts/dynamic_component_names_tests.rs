@@ -119,3 +119,47 @@ fn computed_component_event_names_never_become_static_listener_types() {
         );
     }
 }
+
+#[test]
+fn dynamic_model_is_a_contextual_computed_input_with_authored_ranges() {
+    let source = r#"<Child v-model:[field]="  holder.雪" :other="other" />"#;
+    let script = r#"import Child from './Child.vue'; const field = 'count' as const; const holder = { 雪: 'a' }; const other = 1;"#;
+    let allocator = vize_carton::Allocator::new();
+    let (root, errors) = vize_parser::parse(&allocator, source);
+    assert!(errors.is_empty());
+    let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
+    analyzer.analyze_script_setup(script);
+    analyzer.analyze_template(&root);
+    let output = generate_virtual_ts_with_offsets(
+        &analyzer.finish(),
+        Some(script),
+        Some(&root),
+        0,
+        0,
+        &VirtualTsOptions::default(),
+    );
+    assert_eq!(
+        output.code.matches("[field]: holder.雪,").count(),
+        1,
+        "{}",
+        output.code
+    );
+    assert!(!output.code.contains("void ({ [field]: undefined })"));
+    let key_start = source.find("v-model").unwrap();
+    let value = "holder.雪";
+    let value_start = source.find(value).unwrap();
+    let name_start = source.find("field").unwrap();
+    let spans: Vec<_> = output
+        .mapping
+        .spans()
+        .iter()
+        .flat_map(|mapping| &mapping.sub_spans)
+        .collect();
+    for (text, range) in [
+        ("[", key_start..key_start + 1),
+        ("field", name_start..name_start + "field".len()),
+        (value, value_start..value_start + value.len()),
+    ] {
+        assert!(spans.iter().any(|span| span.src_range == range && &output.code[span.gen_range.clone()] == text), "{text}: {spans:?}");
+    }
+}

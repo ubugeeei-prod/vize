@@ -1,4 +1,4 @@
-//! `v-bind:[name]` entries of the checked props literal (#13269).
+//! Dynamic argument entries of a component's props literal (#13269).
 //!
 //! A dynamic argument is no static contract key (#2797), but at runtime it
 //! is still a prop. Without it, `<Child :[propName]="value" />` reached the
@@ -20,13 +20,15 @@
 //! expressions: both are mapped to their authored bytes, and
 //! `scope::component_prop_expressions` drops their bare `void (…)` copies.
 //! Only the mapped props call (the one that owns the ARIA value contract)
-//! carries the entries; inference copies keep their static-key contract.
+//! carries ordinary bind entries. Dynamic models also supply the input to
+//! inference-only copies, since a generic child can infer its slot payload
+//! from that model's value.
 
 use super::append_spread_value;
 use crate::virtual_ts::expressions::component_props::ComponentPropSource;
 use crate::virtual_ts::expressions::prop_sources::prop_value_source_range;
 use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
-use crate::virtual_ts::types::VizeMapping;
+use crate::virtual_ts::types::{VizeMapping, VizeSubSpan};
 use vize_carton::append;
 use vize_semantic::croquis::{ComponentUsage, PassedProp};
 
@@ -41,6 +43,94 @@ pub(crate) fn is_dynamic_name_binding(template: Option<&str>, prop: &PassedProp)
         && template
             .and_then(|source| source.get(prop.start as usize..prop.end as usize))
             .is_some_and(|raw| raw.starts_with(":[") || raw.starts_with("v-bind:["))
+}
+
+/// A dynamic model contributes its computed input prop, but not a static
+/// update listener. Keep it separate from dynamic v-bind's camelized spreads.
+pub(crate) fn is_dynamic_model_binding(template: Option<&str>, prop: &PassedProp) -> bool {
+    prop.name_is_dynamic
+        && prop.is_dynamic
+        && prop.value.is_some()
+        && template
+            .and_then(|source| source.get(prop.start as usize..prop.end as usize))
+            .is_some_and(|raw| raw.starts_with("v-model:["))
+}
+
+/// Emit the actual contextual property instead of a spread: TypeScript
+/// reports a mismatched value as TS2418 on its computed key, not TS2345 on
+/// the entire component. The pinned Vue checker also keeps this key raw.
+pub(super) fn append_dynamic_model_entry(
+    ts: &mut crate::virtual_ts::TextBuf,
+    mappings: &mut Vec<VizeMapping>,
+    usage: &ComponentUsage,
+    prop: &PassedProp,
+    template_binding_access: &TemplateBindingAccess,
+    source_context: ComponentPropSource<'_>,
+    expr_indent: &str,
+) {
+    let Some(value) = prop.value.as_deref() else {
+        return;
+    };
+    append!(*ts, "{expr_indent}  ");
+    let bracket_start = ts.len();
+    ts.push('[');
+    let name_source = (!source_context.is_inference_only())
+        .then(|| name_source_range(source_context, prop))
+        .flatten();
+    let (name_range, mut sub_spans) = append_spread_value(
+        ts,
+        prop.name.as_str().trim(),
+        name_source.clone(),
+        template_binding_access,
+        source_context.scopes,
+        usage.scope_id,
+    );
+    if crate::virtual_ts::expressions::prop_sources::ends_in_line_comment(prop.name.trim()) {
+        ts.push('\n');
+    }
+    let bracket_end = ts.len();
+    ts.push(']');
+    if let Some(source) = name_source {
+        let key_source = source_context.offset as usize + prop.start as usize;
+        // TS2418, TS2353 or TS2464 points at the opening bracket. Anchor it
+        // at the directive prefix, keeping the key expression's own bytes.
+        sub_spans.insert(
+            0,
+            VizeSubSpan {
+                gen_range: bracket_start..name_range.start,
+                src_range: key_source..key_source + 1,
+            },
+        );
+        sub_spans.push(VizeSubSpan {
+            gen_range: bracket_end..bracket_end + 1,
+            src_range: source.end..source.end + 1,
+        });
+        mappings.push(VizeMapping {
+            gen_range: bracket_start..ts.len(),
+            src_range: source.start.saturating_sub(1)..source.end + 1,
+            sub_spans,
+        });
+    }
+    ts.push_str(": ");
+    let trimmed = value.trim();
+    let value_source = (!source_context.is_inference_only())
+        .then(|| prop_value_source_range(source_context, prop))
+        .flatten()
+        .map(|source| {
+            let start = source.start + (value.len() - value.trim_start().len());
+            start..start + trimmed.len()
+        });
+    append_mapped(
+        ts,
+        mappings,
+        trimmed,
+        value_source,
+        (template_binding_access, source_context, usage),
+    );
+    if crate::virtual_ts::expressions::prop_sources::ends_in_line_comment(trimmed) {
+        ts.push('\n');
+    }
+    ts.push_str(",\n");
 }
 
 /// Append one spread entry per `v-bind:[name]="value"` of `usage`.
