@@ -39,31 +39,86 @@ static META: RuleMeta = RuleMeta {
 /// Implements the `html/no-consecutive-br` lint rule.
 pub struct NoConsecutiveBr;
 
+/// Where a `<br>` stands in a `v-if` chain.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum BreakBranch {
+    None,
+    /// `v-if`
+    First,
+    /// `v-else-if` or `v-else`
+    Later,
+}
+
+impl BreakBranch {
+    fn of(element: &MarkupElement<'_>) -> Self {
+        let mut branch = Self::None;
+        for (name, found) in [
+            ("if", Self::First),
+            ("else-if", Self::Later),
+            ("else", Self::Later),
+        ] {
+            element.walk_authored_directive_ranges(name, &mut |_| branch = found);
+        }
+        branch
+    }
+}
+
+/// The run of `<br>` siblings before the current node.
+#[derive(Default)]
+struct BreakRun {
+    /// A `<br>` can render right before the current node.
+    after_break: bool,
+    /// The same, before the `v-if` chain of the last `<br>`.
+    before_chain: bool,
+}
+
+impl BreakRun {
+    /// Add a `<br>`. Returns whether it can render right after another one.
+    ///
+    /// The branches of a `v-if` chain never render together, so a later branch
+    /// only follows what stands before the chain.
+    fn enter(&mut self, branch: BreakBranch) -> bool {
+        let consecutive = if branch == BreakBranch::Later {
+            self.before_chain
+        } else {
+            self.after_break
+        };
+        if branch != BreakBranch::Later {
+            self.before_chain = self.after_break;
+        }
+        self.after_break = true;
+        consecutive
+    }
+
+    fn reset(&mut self) {
+        *self = Self::default();
+    }
+}
+
 impl NoConsecutiveBr {
     fn check_markup_children<'a>(ctx: &mut MarkupContext<'_, 'a>, element: &MarkupElement<'a>) {
         if element.is_component() {
             return;
         }
 
-        let mut last_br_seen = false;
+        let mut run = BreakRun::default();
 
         element.walk_children(&mut |child| match child {
             MarkupNode::Element(child) if child.is_unqualified_tag_exact("br") => {
-                if last_br_seen {
+                if run.enter(BreakBranch::of(&child)) {
                     let message = ctx.lint().t("html/no-consecutive-br.message");
                     let help = ctx.lint().t("html/no-consecutive-br.help");
                     ctx.lint().warn_at_with_help(message, child.range(), help);
                 }
-                last_br_seen = true;
             }
             MarkupNode::Text(text) => {
                 if text.is_significant() {
-                    last_br_seen = false;
+                    run.reset();
                 }
             }
             MarkupNode::Comment(_) => {}
             _ => {
-                last_br_seen = false;
+                run.reset();
             }
         });
     }
@@ -101,29 +156,28 @@ impl Rule for NoConsecutiveBr {
             return;
         }
 
-        let mut last_br_seen = false;
+        let mut run = BreakRun::default();
 
         for child in &element.children {
             match child {
                 TemplateChildNode::Element(el) if el.tag == "br" => {
-                    if last_br_seen {
+                    if run.enter(BreakBranch::of(&MarkupElement::new(el))) {
                         let message = ctx.t("html/no-consecutive-br.message");
                         let help = ctx.t("html/no-consecutive-br.help");
                         ctx.warn_with_help(message, &el.loc, help);
                     }
-                    last_br_seen = true;
                 }
                 TemplateChildNode::Text(text) => {
                     // Only whitespace text between <br> tags doesn't reset
                     if !text.content.trim().is_empty() {
-                        last_br_seen = false;
+                        run.reset();
                     }
                 }
                 TemplateChildNode::Comment(_) => {
                     // Comments don't reset
                 }
                 _ => {
-                    last_br_seen = false;
+                    run.reset();
                 }
             }
         }
@@ -183,5 +237,24 @@ mod tests {
         let result = linter.lint_template(r#"<p>text<br><br><br>more</p>"#, "test.vue");
         // Second and third <br> both trigger
         assert_eq!(result.warning_count, 2);
+    }
+
+    #[test]
+    fn breaks_of_exclusive_branches_are_not_consecutive() {
+        let linter = create_linter();
+        for (template, expected) in [
+            (r##"<p>a<br v-if="x"><br v-else>b</p>"##, 0),
+            (
+                r##"<p>a<br v-if="x" class="s"><br v-else-if="y" class="m"><br v-else>b</p>"##,
+                0,
+            ),
+            (r##"<p>a<br v-if="x"><br v-if="y">b</p>"##, 1),
+            (r##"<p>a<br><br v-if="x"><br v-else>b</p>"##, 2),
+            (r##"<p>a<br v-if="x"><br v-else><br>b</p>"##, 1),
+        ] {
+            let source = vize_shared_lib::cstr!("<template>{template}</template>");
+            let result = linter.lint_sfc(&source, "test.vue");
+            assert_eq!(result.warning_count, expected, "{template}");
+        }
     }
 }
