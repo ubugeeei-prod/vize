@@ -118,8 +118,26 @@ pub fn deprecated_attr_suggestion_by_tag(
         "link" | "vlink" | "alink" if is_tag("body") => Some("CSS `:link`, `:visited`"),
         "cellpadding" if is_tag("table") => Some("CSS `padding` on cells"),
         "cellspacing" if is_tag("table") => Some("CSS `border-spacing`"),
+        "width" | "height" if is_tag("table") => Some("CSS `width`/`height`"),
+        "width" if is_tag("col") => Some("CSS `width`"),
+        "frame" | "rules" if is_tag("table") => Some("CSS `border`"),
         "width" | "height" if is_tag("td") || is_tag("th") => Some("CSS `width`/`height`"),
-        "valign" if is_tag("td") || is_tag("th") => Some("CSS `vertical-align`"),
+        "valign"
+            if ["td", "th", "tr", "thead", "tbody", "tfoot", "col"]
+                .into_iter()
+                .any(&mut is_tag) =>
+        {
+            Some("CSS `vertical-align`")
+        }
+        "frameborder" if is_tag("iframe") => Some("CSS `border`"),
+        "scrolling" if is_tag("iframe") => Some("CSS `overflow`"),
+        "allowtransparency" if is_tag("iframe") => Some("CSS `background-color`"),
+        "marginwidth" | "marginheight" | "hspace" | "vspace" if is_tag("iframe") => {
+            Some("CSS `margin`")
+        }
+        "compact" if ["dl", "menu", "ol", "ul"].into_iter().any(&mut is_tag) => {
+            Some("CSS `margin`")
+        }
         "nowrap" if is_tag("td") || is_tag("th") => Some("CSS `white-space: nowrap`"),
         "hspace" | "vspace" if is_tag("img") => Some("CSS `margin`"),
         "clear" if is_tag("br") => Some("CSS `clear`"),
