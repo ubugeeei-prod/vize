@@ -71354,6 +71354,45 @@
       }
     },
     {
+      "id": "typechecker/regression/event-handler-terminal-line-comment",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "event-handler-terminal-line-comment/App.vue.txt",
+          "sha256": "75c56672fe0c57a660c9be8b96c28623c267bce1be0fe1cfb3583df5ed8bbeae",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "event-handler-terminal-line-comment/Child.vue.txt",
+          "sha256": "89aeee979beb55512ed811fc4eef399e5a8ee603cf12951eb5fb48bbc3a1786b",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "event-handler-terminal-line-comment/tsconfig.json.txt",
+          "sha256": "029123fff7396b57e513da91378a99f1cc731e0c5d684056b00f5f82ee9cbab6",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "recent_issues::event_handler_terminal_line_comment::terminal_line_comments_keep_handler_diagnostics; actual real-Vue native diagnostics, clean/broken/repaired; VDOM/Vapor and literal controls."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/expect-element-coverage-11486",
       "state": "active",
       "targets": [
