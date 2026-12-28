@@ -74348,6 +74348,45 @@
       }
     },
     {
+      "id": "typechecker/regression/options-api-entity-loop-sources",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "options-api-entity-loop-sources/App.vue.txt",
+          "sha256": "f71c99ad2b10a8ce898b3f5b8309b3fbeec60671921b98d35118338d71d1af8e",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "options-api-entity-loop-sources/Repaired.vue.txt",
+          "sha256": "3bf381f309d730837de78f6ade22073ab15934d945eea550f46fd88976f81d04",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "options-api-entity-loop-sources/tsconfig.json.txt",
+          "sha256": "e9e112b331d5eace62f75421ecc52d79c5d900aaa15ad41d8f18ce744d3d34c0",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "options_api_repeated_instance_reads::options_api_entity_loop_sources_use_authored_offsets verifies native entity coordinates against authored tokens; no decoded-coordinate oracle equivalence claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/options-api-repeated-instance-reads",
       "state": "active",
       "targets": [

@@ -146,7 +146,78 @@ export default defineComponent({data(){return {count:1}}})
         .collect::<Vec<_>>();
     assert_eq!(
         positions,
-        ["6:9", "6:18", "7:23", "8:23", "8:37", "9:23"],
+        ["6:9", "6:18", "7:23", "7:42", "8:23", "8:37", "9:23"],
+        "{diagnostics:?}"
+    );
+}
+
+#[test]
+fn options_api_entity_loop_sources_use_authored_offsets() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let broken = include_str!(
+        "../../../../../../../tests/_fixtures/differential/typechecker/options-api-entity-loop-sources/App.vue.txt"
+    );
+    let repaired = include_str!(
+        "../../../../../../../tests/_fixtures/differential/typechecker/options-api-entity-loop-sources/Repaired.vue.txt"
+    );
+    let root = super::real_vue::create_project_case(
+        "options-api-entity-loop-sources",
+        &[
+            (
+                "tsconfig.json",
+                include_str!(
+                    "../../../../../../../tests/_fixtures/differential/typechecker/options-api-entity-loop-sources/tsconfig.json.txt"
+                ),
+            ),
+            ("src/App.vue", repaired),
+        ],
+    );
+    assert_eq!(snapshot(&root), []);
+    std::fs::write(root.join("src/App.vue"), broken).unwrap();
+    let diagnostics = snapshot(&root);
+    std::fs::write(root.join("src/App.vue"), repaired).unwrap();
+    assert_eq!(snapshot(&root), []);
+    std::fs::remove_dir_all(root).unwrap();
+
+    // The existing unrelated type-only diagnostic is a lexical type error,
+    // not a new public-instance read. Keep its preexisting behavior explicit.
+    let other_codes = diagnostics
+        .iter()
+        .filter(|(_, code, _)| *code != Some(2339))
+        .map(|(_, code, _)| *code)
+        .collect::<Vec<_>>();
+    assert_eq!(other_codes, [Some(2749)], "{diagnostics:?}");
+
+    // Positions refer to the authored HTML bytes, not to the shorter entity-
+    // decoded JS expression. The oracle currently reports decoded coordinates.
+    let mut positions = diagnostics
+        .iter()
+        .filter(|(_, code, _)| *code == Some(2339))
+        .map(|(_, _, rendered)| {
+            let (position, message) = rendered.split_once(":error ").unwrap();
+            assert_eq!(
+                portable_instance_wording(message),
+                "Property 'missing' does not exist on type '<authored instance>'."
+            );
+            let (line, col) = position.split_once(':').unwrap();
+            (line.parse::<u32>().unwrap(), col.parse::<u32>().unwrap())
+        })
+        .collect::<Vec<_>>();
+    positions.sort_unstable();
+    assert_eq!(
+        positions,
+        [
+            (6, 36),
+            (6, 45),
+            (7, 25),
+            (7, 44),
+            (8, 60),
+            (8, 101),
+            (9, 36),
+            (9, 45)
+        ],
         "{diagnostics:?}"
     );
 }

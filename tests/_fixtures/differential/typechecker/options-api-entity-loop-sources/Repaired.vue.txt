@@ -1,0 +1,10 @@
+<script lang="ts">
+import { defineComponent } from 'vue'
+export default defineComponent({data(){return {count:1}}})
+</script>
+<template>
+  <p v-for="value in [1 &amp;&amp; count, count]">{{value}}</p>
+  <p v-for="missing in [count &amp;&amp; count]">{{missing}}</p>
+  <p v-for="value in [&quot;雪 missing&quot;, /* missing */ count, ...[1].map(missing => missing), count]">{{value}}</p>
+  <p v-for="value in [1 &amp;&amp; count,(count=0),(0 as number)]">{{value}}</p>
+</template>

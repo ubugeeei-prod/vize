@@ -211,6 +211,8 @@ fn loop_sources_keep_each_read_and_exclude_the_current_alias() {
     for template in [
         r#"<i v-for="missing in (missing || missing)" :key="missing">{{ missing }}</i>"#,
         r#"<i v-for="entry in ('日本語 missing' && /* missing */ missing || missing)" :key="entry">{{ entry }}</i>"#,
+        r#"<i v-for="missing in (missing &amp;&amp; missing)" :key="missing">{{ missing }}</i>"#,
+        r#"<i v-for="entry in (&quot;日本語 missing&quot; &amp;&amp; /* missing */ missing || missing)   " :key="entry">{{ entry }}</i>"#,
     ] {
         let (code, spans) = setup_output("", template, &VirtualTsOptions::default());
         parses(&code);
@@ -244,17 +246,21 @@ fn loop_sources_keep_each_read_and_exclude_the_current_alias() {
 
 #[test]
 fn nested_loop_sources_keep_the_outer_alias_visible() {
-    let template = r#"<section v-for="item in rows"><i v-for="item in item" :key="item">{{ item }}</i></section>"#;
-    let (code, _) = setup_output("", template, &VirtualTsOptions::default());
-    parses(&code);
-    assert_eq!(
-        count_lines(&code, "  void (__vize_public_instance.rows);"),
-        1,
-        "{code}"
-    );
-    assert_eq!(
-        count_lines(&code, "  void (__vize_public_instance.item);"),
-        0,
-        "{code}"
-    );
+    for template in [
+        r#"<section v-for="item in rows"><i v-for="item in item" :key="item">{{ item }}</i></section>"#,
+        r#"<section v-for="item in rows"><i v-for="item in (item &amp;&amp; item)" :key="item">{{ item }}</i></section>"#,
+    ] {
+        let (code, _) = setup_output("", template, &VirtualTsOptions::default());
+        parses(&code);
+        assert_eq!(
+            count_lines(&code, "  void (__vize_public_instance.rows);"),
+            1,
+            "{code}"
+        );
+        assert_eq!(
+            count_lines(&code, "  void (__vize_public_instance.item);"),
+            0,
+            "{code}"
+        );
+    }
 }
