@@ -111,12 +111,7 @@ pub(super) fn emit_slot_annotation_parameter(
     // authored type query such as `props: typeof _`. Use an underscore
     // run longer than any in the annotation, even for untracked globals.
     ts.push_str("(_");
-    let longest = annotation
-        .as_bytes()
-        .split(|byte| *byte != b'_')
-        .map(<[u8]>::len)
-        .max()
-        .unwrap_or(0);
+    let longest = annotation_underscore_run(annotation);
     for _ in 0..longest {
         ts.push('_');
     }
@@ -124,6 +119,41 @@ pub(super) fn emit_slot_annotation_parameter(
     let annotation_start = ts.len();
     append!(*ts, "{annotation}) => [] as any);\n");
     annotation_start
+}
+
+/// The raw spelling catches ordinary references at no parse cost. An escaped
+/// identifier can spell underscores without any underscore bytes; inspect
+/// normalized AST references when escapes occur, including type-query roots.
+fn annotation_underscore_run(annotation: &str) -> usize {
+    let mut longest = annotation
+        .as_bytes()
+        .split(|byte| *byte != b'_')
+        .map(<[u8]>::len)
+        .max()
+        .unwrap_or(0);
+    if annotation.contains('\\') {
+        use oxc_ast::ast::IdentifierReference;
+        use oxc_ast_visit::Visit;
+
+        struct UnderscoreReferences(usize);
+        impl<'a> Visit<'a> for UnderscoreReferences {
+            fn visit_identifier_reference(&mut self, reference: &IdentifierReference<'a>) {
+                let name = reference.name.as_str();
+                if name.bytes().all(|byte| byte == b'_') {
+                    self.0 = self.0.max(name.len());
+                }
+            }
+        }
+
+        let source = cstr!("type __VizeSlotAnnotation = {annotation};");
+        let allocator = oxc_allocator::Allocator::default();
+        let parsed =
+            oxc_parser::Parser::new(&allocator, &source, oxc_span::SourceType::ts()).parse();
+        let mut references = UnderscoreReferences(longest);
+        references.visit_program(&parsed.program);
+        longest = references.0;
+    }
+    longest
 }
 
 pub(super) fn append_v_for_comment(
