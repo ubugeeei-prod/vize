@@ -104,15 +104,14 @@ const vNotADirective = 42
         snapshot_project_diagnostics(&project_root).expect("relaxed directive diagnostics");
     std::fs::remove_dir_all(&project_root).unwrap();
 
-    assert_eq!(strict.len(), 2, "{strict:?}");
-    for ((file, code, message), location) in strict.iter().zip(["11:8:", "8:8:"]) {
-        assert_eq!(file.as_str(), "src/App.vue");
-        assert_eq!(*code, Some(2339));
-        assert!(
-            message.starts_with(location) && message.contains("'vGlobal'"),
-            "{message}"
-        );
-    }
+    assert_eq!(
+        strict,
+        ["11:8", "8:8"].map(|location| (
+            String::from("src/App.vue"),
+            Some(2339),
+            cstr!("{location}:error Property 'vGlobal' does not exist on type '{{}}'."),
+        ))
+    );
     assert!(relaxed.is_empty(), "{relaxed:?}");
 }
 
