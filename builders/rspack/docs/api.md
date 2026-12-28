@@ -33,12 +33,12 @@ plugin (`rsbuild:vize`). Use it in `plugins` for Rsbuild, Rslib and Rstest, and
 in `builderConfig.plugins` for Rspress. It throws when `@rsbuild/plugin-vue` is
 also registered.
 
-| Option          | Default    | Effect                                                                 |
-| --------------- | ---------- | ---------------------------------------------------------------------- |
-| `test`          | `/\.vue$/` | Files compiled as Vue SFCs                                             |
-| `loaderOptions` | `{}`       | [SFC loader](#sfc-loader) options, except `css`                        |
-| `jsx`           | `false`    | Compile `.jsx`/`.tsx` with the [JSX loader](#jsx-loader); takes `test` |
-| `tsrx`          | `false`    | Compile `.tsrx` modules with the TSRX loader                           |
+| Option          | Default    | Effect                                                                    |
+| --------------- | ---------- | ------------------------------------------------------------------------- |
+| `test`          | `/\.vue$/` | Files compiled as Vue SFCs                                                |
+| `loaderOptions` | `{}`       | [SFC loader](#sfc-loader) options, except `css` and `inlineMatchResource` |
+| `jsx`           | `false`    | Compile `.jsx`/`.tsx` with the [JSX loader](#jsx-loader); takes `test`    |
+| `tsrx`          | `false`    | Compile `.tsrx` modules with the TSRX loader                              |
 
 What the plugin configures:
 
@@ -61,6 +61,20 @@ What the plugin configures:
   hot reload only for web development builds with `dev.hmr` enabled. Both can
   be overridden through `loaderOptions`.
 
+Rsbuild passes [template compiler options](#template-compiler-options) through
+`loaderOptions.compilerOptions`. For example, an application that registers
+`<x-button>` as a web component can use the following plugin configuration.
+
+```typescript
+import { pluginVize } from "@vizejs/rspack-plugin/rsbuild";
+
+pluginVize({
+  loaderOptions: {
+    compilerOptions: { customElements: ["x-button"] },
+  },
+});
+```
+
 ### SFC loader
 
 `@vizejs/rspack-plugin/loader` accepts `VizeSfcLoaderOptions`:
@@ -74,7 +88,7 @@ const options = {
   customElement: /\.ce\.vue$/,
   hotReload: true,
   transformAssetUrls: true,
-  compilerOptions: { templateSyntax: "standard" },
+  compilerOptions: { templateSyntax: "standard", customElements: ["x-button"] },
 } satisfies VizeSfcLoaderOptions;
 ```
 
@@ -123,6 +137,21 @@ Legacy loader `include` / `exclude` filters remain available. A filtered file
 passes through unchanged with a warning; this is not a Vue 2 fallback. Prefer
 Rspack rule conditions so excluded files never reach this loader.
 Compilation errors fail the loader immediately.
+
+#### Template compiler options
+
+Set these fields in the SFC loader's `compilerOptions`. Rsbuild accepts the
+same fields under `pluginVize({ loaderOptions: { compilerOptions } })`.
+
+| Field               | Type       | Effect                                                                                                                                              |
+| ------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `customElements`    | `string[]` | Matching template tags compile directly to elements. The default list is empty.                                                                     |
+| `customRenderer`    | `boolean`  | Enables custom renderer tag handling. For example, `<scene>` becomes a native element. Defaults to `false`.                                         |
+| `runtimeModuleName` | `string`   | Selects the module that provides generated Vue helpers. Defaults to `"vue"`. Authored imports and SSR renderer imports keep their original sources. |
+
+The singular loader option `customElement` selects which SFCs are built as
+custom elements, including how their styles are packaged. The plural
+`compilerOptions.customElements` controls tags used inside templates.
 
 ### JSX loader
 

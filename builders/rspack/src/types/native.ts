@@ -8,6 +8,12 @@ export interface SfcCompileOptionsNapi {
   sourceMap?: boolean;
   ssr?: boolean;
   vapor?: boolean;
+  /** Compile templates for a custom renderer. @default false */
+  customRenderer?: boolean;
+  /** Tag patterns that compile directly to native elements in templates. */
+  customElements?: string[];
+  /** Module for generated Vue helpers. Authored imports and SSR helpers keep their sources. @default "vue" */
+  runtimeModuleName?: string;
   /** Template syntax compatibility mode */
   templateSyntax?: "standard" | "strict" | "quirks";
   experimentalInTagComments?: boolean;
