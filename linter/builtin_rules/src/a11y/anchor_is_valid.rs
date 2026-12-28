@@ -20,10 +20,7 @@
 //! <a :href="url">Dynamic Link</a>
 //! ```
 
-use oxc_allocator::Allocator;
 use oxc_ast::ast::Expression;
-use oxc_parser::Parser;
-use oxc_span::SourceType;
 use vize_ast::ElementNode;
 use vize_linter_rule::a11y_helpers::string_literal_value;
 use vize_linter_rule::context::LintContext;
@@ -33,6 +30,7 @@ use vize_linter_rule::markup::{
 };
 use vize_linter_rule::rule::{Rule, RuleCategory, RuleMeta};
 use vize_linter_rule::url::has_javascript_scheme;
+use vize_shared_lib::{CompactString, Span};
 
 static META: RuleMeta = RuleMeta {
     name: "a11y/anchor-is-valid",
@@ -96,10 +94,8 @@ impl AnchorIsValid {
                 }
                 MarkupBindingKind::Bind if binding.is_static_unqualified_arg_exact("href") => {
                     saw_href = true;
-                    if literal_bind && let Some(source) = binding.expression() {
-                        with_literal(source, |value| {
-                            Self::check_static_href(ctx, binding, value);
-                        });
+                    if literal_bind && let Some(value) = bound_literal(ctx, &binding) {
+                        Self::check_static_href(ctx, binding, &value);
                     }
                 }
                 MarkupBindingKind::On | MarkupBindingKind::Model | MarkupBindingKind::Custom => {}
@@ -118,26 +114,27 @@ impl AnchorIsValid {
     }
 }
 
-/// Call `check` with the value of a string literal or a template literal
-/// without substitutions. Other expressions are skipped.
-fn with_literal(source: &str, check: impl FnOnce(&str)) {
-    let Some(raw) = string_literal_value(source) else {
-        return;
-    };
+/// The value of a bound string literal or template literal without
+/// substitutions. Other expressions have none.
+fn bound_literal(ctx: &mut LintContext<'_>, binding: &MarkupBinding<'_>) -> Option<CompactString> {
+    let source = binding.expression()?;
+    let raw = string_literal_value(source)?;
     if !raw.contains('\\') {
-        return check(raw);
+        return Some(CompactString::new(raw));
     }
     // An escape such as `\x23` needs its evaluated value.
-    let allocator = Allocator::default();
-    match Parser::new(&allocator, source, SourceType::ts()).parse_expression() {
-        Ok(Expression::StringLiteral(literal)) => check(literal.value.as_str()),
-        Ok(Expression::TemplateLiteral(literal)) => {
-            if let Some(value) = literal.single_quasi() {
-                check(value.as_str());
-            }
+    let value = |expression: &Expression<'_>| match expression {
+        Expression::StringLiteral(literal) => Some(CompactString::new(literal.value.as_str())),
+        Expression::TemplateLiteral(literal) => {
+            Some(CompactString::new(literal.single_quasi()?.as_str()))
         }
-        _ => {}
+        _ => None,
+    };
+    if let Some(retained) = binding.retained_expression() {
+        return value(retained.ast);
     }
+    let range = binding.range();
+    value(ctx.compatibility_expression(Span::new(range.start, range.end), source)?)
 }
 
 impl MarkupRule for AnchorIsValid {
