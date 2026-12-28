@@ -203,9 +203,12 @@ pub(crate) fn lower_on<'a>(
     cx: &mut Cx<'a, impl ProvenanceSink>,
     attr: &Attribute<'a>,
     directive: &Directive<'a>,
+    owner: &super::binding::Owner<'_>,
 ) -> BindingOp<'a> {
     let span = attr_span(cx, attr);
+    // Slot-template carriers do not apply their listeners.
     if attr.value.is_none()
+        && !owner.slot_template
         && !cx.caps.attr_value_interpolation
         && !cx.caps.scoped_slot_attrs
         && (directive.arg.is_none() || directive.modifiers.is_empty())
