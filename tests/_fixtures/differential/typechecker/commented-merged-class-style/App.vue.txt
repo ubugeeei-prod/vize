@@ -1,0 +1,13 @@
+<script setup lang="ts">
+import Child from './Child.vue'
+const state = {label:'hello'}
+</script>
+<template>
+  <Child :class="state.label" :class="/* 雪 */ state.missing" />
+  <Child style="color:red" :style="/* 雪 */ state.missing" />
+  <Child :class="/* 🧭 */ state.missing" class="fixed" />
+  <Child :style="state.label" :style="state./*雪*/missing" />
+  <Child :class="state.label" :class="(/* left */ state.label, // note
+state.missing)" />
+  <Child :style="state.label" :style="state.missing" />
+</template>

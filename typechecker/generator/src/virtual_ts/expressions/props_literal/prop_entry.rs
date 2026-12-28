@@ -176,15 +176,21 @@ pub(super) fn append_prop_entry<'p>(
         })
         .collect();
     let sub_spans = match merge_named_bindings {
-        true => merged_values
-            .iter()
-            .filter_map(|(binding, gen_range)| {
-                Some(VizeSubSpan {
-                    gen_range: gen_range.clone(),
-                    src_range: prop_value_source_range(source_context, binding)?,
-                })
-            })
-            .collect(),
+        true => {
+            let mut spans = Vec::new();
+            for (binding, gen_range) in &merged_values {
+                if let Some(src_range) = prop_value_source_range(source_context, binding) {
+                    super::super::prop_sources::append_prop_value_sub_spans(
+                        &mut spans,
+                        binding,
+                        gen_range.clone(),
+                        src_range,
+                        ts.as_str(),
+                    );
+                }
+            }
+            spans
+        }
         false if inline_callback => prop_name_source_range(source_context, prop)
             .map_or_else(Vec::new, |src_range| {
                 key_sub_spans(entry_gen_start..key_gen_end, src_range)

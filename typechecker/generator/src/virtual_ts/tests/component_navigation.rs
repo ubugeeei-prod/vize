@@ -169,3 +169,63 @@ fn commented_prop_checks_map_members_to_their_authored_bytes() {
         }
     }
 }
+
+#[test]
+fn merged_class_style_checks_keep_authored_comment_fragments() {
+    use crate::virtual_ts::mapping::map_generated_range_to_source;
+
+    let script = "import Child from './Child.vue'\nconst state = { label: 'ok' }";
+    for (name, first, value) in [
+        ("class", ":class=\"state.label\"", "/* 雪 */ state.missing"),
+        ("style", "style=\"color:red\"", "/* 🧭 */ state.missing"),
+        ("style", ":style=\"state.label\"", "state./*雪*/missing"),
+        (
+            "class",
+            ":class=\"state.label\"",
+            "(/* left */ state.label, // note\r\nstate.missing)",
+        ),
+        ("style", ":style=\"state.label\"", "state.missing"),
+    ] {
+        let template = vize_carton::cstr!("<Child {first} :{name}=\"{value}\" />");
+        let output = generate(script, &template, true);
+        let member = "missing";
+        let authored_start = template.find(member).unwrap();
+        let expected = (authored_start, authored_start + member.len());
+        // The merged literal is a second copy of the bound value. Both
+        // copies must map to the same original name without hiding errors.
+        let key = vize_carton::cstr!("\"{name}\": [");
+        let start = output.code.find(key.as_str()).unwrap();
+        let generated_start = start + output.code.get(start..).unwrap().find(member).unwrap();
+        let value_start = template.find(value).unwrap();
+        let value_range = value_start..value_start + value.len();
+        let row = output
+            .mapping
+            .spans()
+            .iter()
+            .find(|mapping| {
+                mapping.gen_range.start <= start
+                    && generated_start + member.len() <= mapping.gen_range.end
+                    && mapping.src_range.start <= authored_start
+                    && authored_start + member.len() <= mapping.src_range.end
+            })
+            .unwrap();
+        assert_eq!(
+            row.sub_spans
+                .iter()
+                .filter(|span| span.src_range == value_range)
+                .count(),
+            1,
+            "{template}: the complete binding is retained for lint"
+        );
+        assert_eq!(
+            map_generated_range_to_source(
+                output.mapping.spans(),
+                generated_start,
+                generated_start + member.len(),
+            ),
+            Some(expected),
+            "{template}: {}",
+            output.code
+        );
+    }
+}

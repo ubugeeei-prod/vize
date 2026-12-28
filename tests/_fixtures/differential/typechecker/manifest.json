@@ -69900,6 +69900,45 @@
       }
     },
     {
+      "id": "typechecker/regression/commented-merged-class-style",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "commented-merged-class-style/App.vue.txt",
+          "sha256": "011b2bf44c3ec9578589a8f70d22bc16c6049a51ee252d6f0f10116af53f58a2",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "commented-merged-class-style/Child.vue.txt",
+          "sha256": "b5747deff7fcb4b9b0ac9ba244ea891c3c9e5661c114671a3ec7e169bb9c1bd4",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "commented-merged-class-style/tsconfig.json.txt",
+          "sha256": "8a65a83f61e967bfb7e9bbb6027050e2d0bcd5d7701980b1fccf72d1b750df96",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "commented_merged_class_style_preserves_exact_diagnostics checks component class/style expression anchors against pinned vue-tsc reference and clean/broken/repaired native inputs."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/component-class-later-static-13044",
       "state": "active",
       "targets": [
