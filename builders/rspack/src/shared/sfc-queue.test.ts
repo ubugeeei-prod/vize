@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { test } from "node:test";
 import { clearCompilationCache, compileFile, compileLoaderFile } from "./compiler.ts";
-import { enqueueSfc } from "./sfc-queue.ts";
 
 const filename = path.resolve("src", "Component.vue");
 const source = '<template><x-button><img src="./icon.png" /></x-button></template>';
@@ -54,10 +53,11 @@ void test("full groups drain independently of other compilations and later arriv
   const a = {};
   const b = {};
   const order: string[] = [];
-  const queue = (compilation: object, id: string) =>
-    enqueueSfc(compilation, { source, napiOptions: { filename: id + ".vue" } }).then(() =>
-      order.push(id),
-    );
+  clearCompilationCache();
+  const queue = async (compilation: object, id: string) => {
+    await compileLoaderFile(compilation, id + ".vue", source, {});
+    order.push(id);
+  };
   const waiting = queue(b, "other");
   const group = Array.from({ length: 32 }, (_, i) => queue(a, String(i)));
   const tail = queue(a, "tail");
@@ -72,8 +72,12 @@ void test("full groups drain independently of other compilations and later arriv
 
 void test("a throwing native call does not strand other requests", async () => {
   const compilation = {};
-  const bad = enqueueSfc(compilation, { source, napiOptions: { templateSyntax: "invalid" } });
-  const good = enqueueSfc(compilation, { source, napiOptions: {} });
+  const bad = compileLoaderFile(compilation, "bad.vue", source, {
+    // @ts-expect-error invalid option from a JavaScript configuration
+    compilerOptions: { templateSyntax: "invalid" },
+  });
+  const good = compileLoaderFile(compilation, "good.vue", source, {});
+  assert.ok(bad instanceof Promise);
   await assert.rejects(bad, /templateSyntax/);
   assert.deepEqual((await good).errors, []);
 });
