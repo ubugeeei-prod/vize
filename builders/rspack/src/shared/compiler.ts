@@ -226,6 +226,7 @@ function prepareFile(filePath: string, source: string, options: CompileFileOptio
   const templateAssetUrls = collectTemplateAssetUrls(source, transformAssetUrls);
   return {
     source,
+    filePath,
     compilationCache: currentCache,
     scopeId,
     napiOptions,

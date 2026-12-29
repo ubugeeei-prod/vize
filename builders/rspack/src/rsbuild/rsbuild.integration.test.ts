@@ -164,6 +164,30 @@ void test("renders the component on a client compile with bound $style", async (
 });
 
 for (const ssr of [false, true]) {
+  void test(`sibling SFCs keep their own scopes and content with ssr=${ssr}`, async (t) => {
+    const html = await render(
+      t,
+      { loaderOptions: { ssr } },
+      {},
+      {
+        "src/App.vue": `<script setup>
+import First from "./First.vue"
+import Second from "./Second.vue"
+</script>
+<template><main><First /><Second /></main></template>`,
+        "src/First.vue": "<template><p>first</p></template><style scoped>p { color: red }</style>",
+        "src/Second.vue":
+          "<template><p>second</p></template><style scoped>p { color: blue }</style>",
+      },
+    );
+    const ids = [...html.matchAll(/<p (data-v-[0-9a-f]{8})(?:="")?>(\w+)<\/p>/g)];
+    assert.deepEqual(
+      ids.map((match) => match[2]),
+      ["first", "second"],
+    );
+    assert.notEqual(ids[0][1], ids[1][1]);
+  });
+
   void test(`loaderOptions.compilerOptions selects the SFC runtime (ssr: ${ssr})`, async (t) => {
     const html = await render(
       t,
