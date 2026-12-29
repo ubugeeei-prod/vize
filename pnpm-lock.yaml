@@ -1067,6 +1067,9 @@ importers:
       '@types/node':
         specifier: catalog:typescript
         version: 25.9.2
+      '@vizejs/builder-shared':
+        specifier: workspace:*
+        version: link:../shared
       oxc-parser:
         specifier: catalog:oxc
         version: 0.157.0
