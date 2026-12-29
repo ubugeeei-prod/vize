@@ -25,6 +25,7 @@ pub(crate) fn generate_imports(ctx: &GenerateContext, runtime_module_name: &str)
             "extend" => 7,
             "withDirectives" => 46,
             "withVaporDirectives" => 46,
+            "listenerGetters" => 47,
             "insert" => 9,
             "child" => 10,
             "next" => 11,

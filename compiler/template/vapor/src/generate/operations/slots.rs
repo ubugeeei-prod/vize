@@ -97,7 +97,7 @@ pub(super) fn generate_slot_outlet(ctx: &mut GenerateContext, slot: &SlotOutletI
     }
 }
 
-fn build_slot_props(ctx: &GenerateContext, slot: &SlotOutletIRNode<'_>) -> Option<String> {
+fn build_slot_props(ctx: &mut GenerateContext, slot: &SlotOutletIRNode<'_>) -> Option<String> {
     if slot.props.is_empty() {
         return None;
     }
@@ -107,6 +107,15 @@ fn build_slot_props(ctx: &GenerateContext, slot: &SlotOutletIRNode<'_>) -> Optio
     }
 
     let mut entries = Vec::new();
+    if crate::if_protocol::indexed_if()
+        && slot.props.iter().any(|prop| {
+            crate::ir::is_on(prop.key.content)
+                && prop.values.first().is_some_and(|first| !first.is_static)
+        })
+    {
+        ctx.use_helper("listenerGetters");
+        entries.push(String::from("[_listenerGetters]: true"));
+    }
     let mut spreads = Vec::new();
     for prop in slot.props.iter() {
         let first = prop.values.first();

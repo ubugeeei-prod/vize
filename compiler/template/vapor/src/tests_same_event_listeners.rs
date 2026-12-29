@@ -177,3 +177,66 @@ fn destructuring_assignment_targets_keep_their_keys() {
         assert_eq!(code, expected);
     }
 }
+
+#[test]
+fn component_and_slot_listener_getters_flag_rc20_static_props() {
+    for retained in [false, true] {
+        let base = compile(r#"<Child @click="onClick" />"#, retained);
+        assert!(!base.contains("listenerGetters"), "{base}");
+
+        crate::with_indexed_if(true, || {
+            let child = compile(r#"<Child @click="onClick" />"#, retained);
+            assert!(
+                child.contains("listenerGetters as _listenerGetters"),
+                "{child}"
+            );
+            assert!(
+                child.contains("[_listenerGetters]: true,\n    onClick: () => (_ctx.onClick)"),
+                "{child}"
+            );
+
+            for source in [
+                r#"<Child :onclick="onClick" :title="title" />"#,
+                r#"<slot onClick="literal" />"#,
+            ] {
+                let code = compile(source, retained);
+                assert!(!code.contains("listenerGetters"), "{source}: {code}");
+            }
+
+            let spread_both = compile(r#"<Child @click="a" v-bind="obj" @focus="b" />"#, retained);
+            assert_eq!(
+                spread_both.matches("[_listenerGetters]: true").count(),
+                2,
+                "{spread_both}"
+            );
+
+            let spread_trailing = compile(r#"<Child v-bind="obj" @focus="b" />"#, retained);
+            assert!(
+                spread_trailing.contains("{ $: [\n    () => (_ctx.obj),\n    {\n      [_listenerGetters]: true,\n      onFocus: () => (_ctx.b)\n    }\n  ] }"),
+                "{spread_trailing}"
+            );
+            assert_eq!(
+                spread_trailing.matches("[_listenerGetters]: true").count(),
+                1,
+                "{spread_trailing}"
+            );
+
+            let slot_events = compile(r#"<slot @click="a" @focus="b" />"#, retained);
+            assert!(
+                slot_events.contains("listenerGetters as _listenerGetters"),
+                "{slot_events}"
+            );
+            assert_eq!(
+                slot_events.matches("[_listenerGetters]: true").count(),
+                1,
+                "{slot_events}"
+            );
+
+            let slot_bound = compile(r#"<slot :onClick="onClick" />"#, retained);
+            assert!(
+                slot_bound.contains("[_listenerGetters]: true, onClick: () => (_ctx.onClick)"),
+                "{slot_bound}"
+            );
+        });
+    }
+}
