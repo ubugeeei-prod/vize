@@ -6,6 +6,11 @@ import { JSX_STYLE_QUERY, jsxStyleRequest } from "../shared/jsx-style.ts";
 import { parseSourceMap } from "../shared/source-map.ts";
 import { matchesPattern } from "../shared/utils.ts";
 import type { VizeJsxLoaderOptions as VizeLoaderOptions } from "../types/index.ts";
+import { createStyleCache } from "./style-cache.ts";
+
+const scopedStyles = createStyleCache<
+  Pick<VizeLoaderOptions, "jsxMode" | "jsxCompat" | "vapor"> & { css: string }
+>();
 
 /** Compile a Vue JSX or TSX module through the native JSX compiler. */
 export default function vizeJsxLoader(
@@ -35,10 +40,26 @@ export default function vizeJsxLoader(
     const sourceMap = options.sourceMap ?? this.sourceMap ?? !isProduction;
 
     const style = JSX_STYLE_QUERY.test(this.resourceQuery);
+    const { jsxMode, jsxCompat } = options;
+    const vapor = options.vapor ?? false;
+    if (style) {
+      // Source maps affect the JavaScript only. CSS depends on the JSX transform.
+      const cached = scopedStyles.get(this, source);
+      if (
+        cached &&
+        cached.jsxMode === jsxMode &&
+        cached.jsxCompat === jsxCompat &&
+        cached.vapor === vapor
+      ) {
+        callback(null, cached.css);
+        return;
+      }
+    }
+
     const result = compileJsxSource(resourcePath, source, {
-      jsxMode: options.jsxMode,
-      jsxCompat: options.jsxCompat,
-      vapor: options.vapor ?? false,
+      jsxMode,
+      jsxCompat,
+      vapor,
       sourceMap: !style && sourceMap,
     });
 
@@ -47,10 +68,9 @@ export default function vizeJsxLoader(
       return;
     }
 
-    const { code, map, warnings } = emitJsxModule(
-      result,
-      result.css ? jsxStyleRequest(this) : undefined,
-    );
+    const request = result.css ? jsxStyleRequest(this) : undefined;
+    const { code, map, warnings } = emitJsxModule(result, request);
+    if (request) scopedStyles.set(this, source, { jsxMode, jsxCompat, vapor, css: result.css });
     for (const warning of warnings) {
       this.emitWarning(new Error(`[vize] ${warning}`));
     }
