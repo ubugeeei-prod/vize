@@ -23,16 +23,15 @@ export default {
 <style module>.probe { color: rgb(11, 22, 33); }</style>
 <style module="theme">.accent { font-weight: bold; }</style>`;
 
-async function build(
-  t: TestContext,
-  options: {
-    nativeCss?: boolean;
-    namedExport?: boolean;
-    sourceMap?: boolean;
-    ssr?: boolean;
-    files?: Record<string, string>;
-  } = {},
-) {
+interface BuildOptions {
+  nativeCss?: boolean;
+  namedExport?: boolean;
+  sourceMap?: boolean;
+  ssr?: boolean;
+  files?: Record<string, string>;
+}
+
+async function compile(t: TestContext, options: BuildOptions) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "vize-rspack-compile-")));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.writeFileSync(path.join(root, "App.vue"), source);
@@ -116,6 +115,11 @@ async function build(
       });
     });
   });
+  return { stats, root, outputPath };
+}
+
+async function build(t: TestContext, options: BuildOptions = {}) {
+  const { stats, root, outputPath } = await compile(t, options);
   const info = stats.toJson({ all: false, errors: true, warnings: true });
   assert.equal(stats.hasErrors(), false, JSON.stringify(info.errors, null, 2));
   assert.equal(stats.hasWarnings(), false, JSON.stringify(info.warnings, null, 2));
@@ -140,15 +144,18 @@ async function build(
   };
 }
 
-function assertScriptMapping(code: string, map: SourceMapV3) {
-  const marker = 'name: "MapProbe"';
-  const offset = code.indexOf(marker);
+function traceExpression(code: string, map: SourceMapV3, expression: string) {
+  const offset = code.indexOf(expression);
   assert.notEqual(offset, -1);
   const prefix = code.slice(0, offset);
-  const original = originalPositionFor(new TraceMap(JSON.stringify(map)), {
+  return originalPositionFor(new TraceMap(JSON.stringify(map)), {
     line: prefix.split("\n").length,
     column: offset - prefix.lastIndexOf("\n") - 1,
   });
+}
+
+function assertScriptMapping(code: string, map: SourceMapV3) {
+  const original = traceExpression(code, map, 'name: "MapProbe"');
   assert.ok(original.source?.endsWith("/App.vue"));
   assert.equal(original.line, 3);
   assert.equal(original.column, 2);
@@ -208,13 +215,7 @@ void test("script and template src use Rspack aliases and package exports", asyn
   assert.equal(await renderToString(createSSRApp(component)), "<p>Package view</p>");
   assert.ok(dependencies.has(path.join(root, "blocks/script.js")));
   assert.ok(dependencies.has(path.join(root, "node_modules/block-kit/view.html")));
-  const offset = code.indexOf('name: "ResolvedBlock"');
-  assert.notEqual(offset, -1);
-  const prefix = code.slice(0, offset);
-  const original = originalPositionFor(new TraceMap(JSON.stringify(map)), {
-    line: prefix.split("\n").length,
-    column: offset - prefix.lastIndexOf("\n") - 1,
-  });
+  const original = traceExpression(code, map, 'name: "ResolvedBlock"');
   assert.ok(original.source?.endsWith("/blocks/script.js"));
   assert.equal(original.line, 1);
   assert.equal(original.column, script.indexOf("name:"));
@@ -245,13 +246,7 @@ export default { name: "NestedBlock", data() { return { message, literal: "./val
   assert.match(html, /src="template-sibling"/);
   assert.ok(dependencies.has(path.join(root, "blocks/value.js")));
   assert.ok(dependencies.has(path.join(root, "node_modules/block-kit/icon.svg")));
-  const offset = code.indexOf('name: "NestedBlock"');
-  assert.notEqual(offset, -1);
-  const prefix = code.slice(0, offset);
-  const original = originalPositionFor(new TraceMap(JSON.stringify(map)), {
-    line: prefix.split("\n").length,
-    column: offset - prefix.lastIndexOf("\n") - 1,
-  });
+  const original = traceExpression(code, map, 'name: "NestedBlock"');
   assert.ok(original.source?.endsWith("/blocks/script.js"));
   assert.equal(original.line, 3);
   assert.equal(original.column, "export default { ".length);
@@ -277,4 +272,93 @@ void test("src aliases can resolve to files with resource queries and fragments"
   for (const file of ["script.js", "view.html"]) {
     assert.ok(dependencies.has(path.join(root, "blocks", file)));
   }
+});
+
+for (const ssr of [false, true]) {
+  void test(`SFC TSX renders and maps the JSX expression to its script (ssr: ${ssr})`, async (t) => {
+    const sfc = `<script setup lang="tsx">
+import { ref } from "vue";
+const count = ref<number>(2);
+const format = (value: number) => "hits " + value;
+const Badge = () => <strong class="badge">{format(count.value)}</strong>;
+</script>
+<template><section><Badge /></section></template>
+<style scoped>.badge { color: red }</style>`;
+    const { component, code, map, css } = await build(t, { ssr, files: { "App.vue": sfc } });
+    const html = await renderToString(createSSRApp(component));
+    assert.match(html, /<strong[^>]*>hits 2<\/strong>/);
+    const scope = /<strong[^>]* (data-v-\w+)/.exec(html)?.[1];
+    assert.ok(scope, html);
+    if (!ssr) assert.ok(css.includes(`.badge[${scope}]`), css);
+    const location = traceExpression(code, map, "format(count.value)");
+    assert.ok(location.source?.endsWith("/App.vue"), JSON.stringify(location));
+    assert.equal(location.line, 5);
+    assert.ok(map.sourcesContent?.includes(sfc));
+  });
+}
+
+void test("SFC JSX keeps the external script as the original source", async (t) => {
+  const script = "export default function Badge() {\n  return <span>external</span>;\n}";
+  const { component, code, map } = await build(t, {
+    files: {
+      "App.vue": '<script lang="jsx" src="./blocks/Badge.jsx" />',
+      "blocks/Badge.jsx": script,
+    },
+  });
+  assert.equal(await renderToString(createSSRApp(component)), "<span>external</span>");
+  const location = traceExpression(code, map, '"external"');
+  assert.ok(location.source?.endsWith("/blocks/Badge.jsx"), JSON.stringify(location));
+  assert.equal(location.line, 2);
+  assert.ok(map.sourcesContent?.includes(script));
+});
+
+async function sfcFailure(t: TestContext, files: Record<string, string>) {
+  const { stats } = await compile(t, { files, sourceMap: false });
+  const errors = stats.toJson({ all: false, errors: true }).errors ?? [];
+  assert.equal(errors.length, 1, JSON.stringify(errors));
+  return errors[0].message;
+}
+
+void test("SFC TSX errors point into the authored script including Unicode", async (t) => {
+  const message = await sfcFailure(t, {
+    "App.vue": `<template><p>雪</p></template>
+<script lang="tsx">
+export default () => {
+  return <p title="雪">{x + }</p>;
+};
+</script>`.replaceAll("\n", "\r\n"),
+  });
+  assert.match(message, /App\.vue:4:28 Unexpected token/);
+  assert.match(message, /4\s*\|\s+return <p title="雪">/);
+});
+
+void test("SFC JSX refuses conflicting authored Vue helper aliases", async (t) => {
+  const message = await sfcFailure(t, {
+    "App.vue": `<template><Badge /></template>
+<script setup lang="tsx">
+import { ref as _createElementVNode } from "vue";
+const n = _createElementVNode(2);
+const Badge = () => <span>{n.value}</span>;
+</script>`,
+  });
+  assert.match(message, /ref as _createElementVNode.*in <script lang="tsx"> \(line 2\)/);
+});
+
+void test("SFC TSX failures name an external setup file", async (t) => {
+  const message = await sfcFailure(t, {
+    "App.vue": '<script setup lang="tsx" src="./Badge.tsx" />\n<template><Badge /></template>',
+    "Badge.tsx": "const n = 1;\nconst Badge = () => <p>{n + }</p>;",
+  });
+  assert.match(message, /Badge\.tsx:2:29 \[SCRIPT_SETUP_SYNTAX\]/);
+  assert.match(message, /Unexpected token/);
+  assert.match(message, /2\s*\|\s+const Badge/);
+});
+
+void test("SFC JSX diagnostics can precede module shape analysis in an external script", async (t) => {
+  const message = await sfcFailure(t, {
+    "App.vue": '<script lang="jsx" src="./Badge.jsx" />',
+    "Badge.jsx": "const n = 1;\nexport default () => <p>{n + }</p>;",
+  });
+  assert.match(message, /Badge\.jsx:2:30 Unexpected token/);
+  assert.match(message, /2\s*\|\s+export default/);
 });

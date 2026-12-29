@@ -188,6 +188,15 @@ The singular loader option `customElement` selects which SFCs are built as
 custom elements, including how their styles are packaged. The plural
 `compilerOptions.customElements` controls tags used inside templates.
 
+#### JSX inside an SFC
+
+The SFC loader compiles `<script lang="jsx">` and `<script setup lang="tsx">`
+before TypeScript post-processing. Both script forms accept either language.
+This also works with the default Rsbuild SFC rule. Server renders use VNodes.
+The separate JSX rule below applies to standalone modules. When the native
+compiler cannot verify the runtime imports of an SFC with JSX, a hot update
+reloads the component and resets its local state, including on template edits.
+
 ### JSX loader
 
 `@vizejs/rspack-plugin/jsx-loader` accepts `VizeJsxLoaderOptions`:

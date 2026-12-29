@@ -339,6 +339,44 @@ export default function App() {
   assert.match(html, /<h1>TSRX<\/h1>/);
 });
 
+for (const ssr of [false, true]) {
+  void test(`SFC JSX reaches the standard Rsbuild TypeScript pipeline (ssr: ${ssr})`, async (t) => {
+    const html = await render(
+      t,
+      { loaderOptions: { ssr } },
+      {},
+      {
+        "src/App.vue": `<script setup lang="jsx">
+import Badge from "./Badge.vue";
+const Label = () => <b>local</b>;
+</script>
+<template><section><Badge /><Label /></section></template>`,
+        "src/Badge.vue": `<script lang="tsx">
+export default function Badge() { return <span>ok</span>; }
+</script>`,
+      },
+    );
+    assert.equal(html, '<section label="Clicks"><span>ok</span><b>local</b></section>');
+  });
+}
+
+void test("SFC JSX preserves the scoped Vapor component and its default export", async (t) => {
+  const { js, css } = await build(t, {
+    plugin: { loaderOptions: { vapor: true } },
+    files: {
+      "src/App.vue": `<script lang="jsx">
+export default () => <button class="probe"><em>styled</em></button>;
+</script>
+<style scoped>.probe { color: red }</style>`,
+    },
+  });
+  const scope = /\.probe\[(data-v-\w+)\]/.exec(css)?.[1];
+  assert.ok(scope, css);
+  assert.ok(js.includes(`<button ${scope}`), js);
+  assert.ok(js.includes(`<em ${scope}>styled</em>`), js);
+  assert.match(js, /__vapor\s*=\s*true/);
+});
+
 void test("refuses to run next to @rsbuild/plugin-vue", async (t) => {
   const pluginVue: RsbuildPlugin = { name: "rsbuild:vue", setup() {} };
   await assert.rejects(build(t, { plugins: [pluginVue] }), /@rsbuild\/plugin-vue/);

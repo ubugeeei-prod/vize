@@ -6,6 +6,7 @@ import { isRelativeSfcSrc } from "../../../shared/sfc-src.ts";
 import fs from "node:fs";
 import path from "node:path";
 import { compileLoaderFile, generateOutputWithMap } from "../shared/compiler.ts";
+import { prepareSfcJsx } from "./sfc-jsx.ts";
 import { matchesPattern, extractSrcInfo, extractCustomBlocks } from "../shared/utils.ts";
 import { compilationError, type ExternalBlocks } from "./diagnostics.ts";
 import { resolveNativeCss as resolveNativeCssMode } from "../shared/nativeCss.ts";
@@ -161,10 +162,11 @@ export default function vizeLoader(this: LoaderContext<VizeLoaderOptions>, sourc
     if (/<style\b[^>]*\ssrc\s*=/i.test(source)) {
       await collectStyleBindings(this, resolvedSource, sourceMap);
     }
+    const vapor = options.vapor ?? options.compilerOptions?.vapor ?? false;
     const pending = compileLoaderFile(this._compilation, resourcePath, resolvedSource.code, {
       sourceMap,
       ssr: isSsr,
-      vapor: options.vapor ?? options.compilerOptions?.vapor ?? false,
+      vapor,
       compilerOptions: options.compilerOptions,
       isCustomElement,
       rootContext,
@@ -185,7 +187,14 @@ export default function vizeLoader(this: LoaderContext<VizeLoaderOptions>, sourc
       return;
     }
 
-    const output = generateOutputWithMap(
+    const lowerJsx = prepareSfcJsx(this, compiled, {
+      source: resolvedSource.code,
+      owner: source,
+      ssr: isSsr,
+      vapor,
+      external,
+    });
+    const emitted = generateOutputWithMap(
       compiled,
       {
         requestPath,
@@ -199,6 +208,7 @@ export default function vizeLoader(this: LoaderContext<VizeLoaderOptions>, sourc
       external.template?.filename,
     );
 
+    const output = lowerJsx ? lowerJsx(emitted) : emitted;
     const map =
       output.map && resolvedSource.map
         ? new sources.SourceMapSource(
