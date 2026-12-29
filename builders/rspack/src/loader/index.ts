@@ -8,6 +8,7 @@ import path from "node:path";
 import { compileFile, generateOutputWithMap } from "../shared/compiler.ts";
 import { matchesPattern, extractSrcInfo, extractCustomBlocks } from "../shared/utils.ts";
 import { resolveNativeCss as resolveNativeCssMode } from "../shared/nativeCss.ts";
+import { sfcStyleBlocks } from "./style-blocks.ts";
 import { collectStyleBindings } from "./style-bindings.ts";
 import { inlineSrcBlock, MappedModule } from "../shared/source-map.ts";
 import { resolvedSrcFilename, srcRequestPath } from "../shared/src-request.ts";
@@ -208,6 +209,10 @@ export default function vizeLoader(this: LoaderContext<VizeLoaderOptions>, sourc
             true,
           ).map({ columns: true })
         : output.map;
+    // Inlined external blocks can change the descriptor seen by the compiler.
+    if (resolvedSource.code === source && compiled.styles.some((style) => !style.src)) {
+      sfcStyleBlocks.set(this, source, compiled.styles);
+    }
     callback(null, output.code, map ? JSON.stringify(map) : undefined);
   };
   void compile().catch((error: Error) => callback(error));

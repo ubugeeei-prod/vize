@@ -4,7 +4,7 @@ import type { LoaderContext } from "@rspack/core";
 import { transformViteCssVarsForPipeline } from "@vizejs/native";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { extractStyleBlocks } from "../shared/utils.ts";
+import { styleBlocksFor } from "./style-blocks.ts";
 import { escapeStyleEnd } from "../shared/style-src.ts";
 import type { VizeStyleLoaderOptions } from "../types/index.ts";
 
@@ -54,8 +54,7 @@ export default function vizeStyleLoader(
 
   this.addDependency(resourcePath);
 
-  const styles = extractStyleBlocks(source);
-  const style = styles[index];
+  const style = styleBlocksFor(this, source)[index];
 
   if (!style) {
     // A removed block can still be rebuilt through the previous watch graph
