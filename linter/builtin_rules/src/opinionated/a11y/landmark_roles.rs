@@ -27,8 +27,10 @@
 //! </template>
 //! ```
 
+use crate::a11y::AriaRole;
 use std::cell::RefCell;
 use vize_ast::RootNode;
+use vize_linter_rule::a11y_helpers::string_literal_value;
 use vize_linter_rule::a11y_markup::{
     get_static_or_bound_literal_markup_value, is_vue_is_component,
 };
@@ -123,9 +125,16 @@ fn scopes_header_and_footer(element: &MarkupElement<'_>) -> bool {
             element.tag(),
             "article" | "aside" | "main" | "nav" | "section"
         ) || matches!(
-            get_static_or_bound_literal_markup_value(element, "role"),
+            applied_role(element),
             Some("article" | "complementary" | "main" | "navigation" | "region")
         ))
+}
+
+/// The first role of the `role` list that ARIA defines.
+fn applied_role<'a>(element: &MarkupElement<'a>) -> Option<&'a str> {
+    get_static_or_bound_literal_markup_value(element, "role")?
+        .split_ascii_whitespace()
+        .find(|role| AriaRole::is_valid_role(role))
 }
 
 /// Whether `element` can render its children outside of its own place.
@@ -147,9 +156,10 @@ fn is_disabled(element: &MarkupElement<'_>) -> bool {
         disabled |= binding.is_unqualified_arg_exact("disabled")
             && match binding.kind() {
                 MarkupBindingKind::Attribute => true,
-                MarkupBindingKind::Bind => binding
-                    .expression()
-                    .is_some_and(|value| value.trim() == "true"),
+                MarkupBindingKind::Bind => binding.expression().is_some_and(|value| {
+                    // Vue reads an empty string as `true` for a Boolean prop.
+                    value.trim() == "true" || string_literal_value(value) == Some("")
+                }),
                 _ => false,
             };
     });
