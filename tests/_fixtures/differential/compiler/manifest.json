@@ -8110,6 +8110,49 @@
       }
     },
     {
+      "id": "compiler/sfc/vapor-listener-getters-15242",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "vapor-listener-getters-15242",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "e0110538f5efe5a953d9d5d0a99275bf074093d09aa87c2c3d80e34aa88504ef",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "vapor-listener-getters-15242/module.expected.txt",
+        "sha256": "a98f65dece6348e0dfaec45334a710601311043dfe1fa78fc60c65d5460c4fef",
+        "source": "Complete SSR module from source-built vize CLI for issue #15242 Vapor component listener reproduction. Client listenerGetters emission is exercised in compiler/template/vapor/src/tests_same_event_listeners.rs and against Vue 3.6.0-rc.20."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native compiler remains unavailable; this pins the unchanged SSR module without native parity credit. Client listenerGetters emission is tested in compiler/template/vapor."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "scriptLang": "ts",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template", "ts"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/sfc/vapor-side-effect-tags",
       "state": "active",
       "targets": ["ssr"],
