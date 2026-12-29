@@ -180,7 +180,7 @@ fn scoped_headers_and_footers(document: &MarkupDocument<'_>) -> FxHashSet<u32> {
             let inside = open.last().copied().unwrap_or(false);
             if inside
                 && matches!(element.tag(), "header" | "footer")
-                && !get_static_or_bound_literal_markup_value(&element, "role")
+                && !applied_role(&element)
                     .is_some_and(|role| EXPLICIT_LANDMARK_ROLES.contains(&role))
             {
                 scoped.insert(element.range().start);
