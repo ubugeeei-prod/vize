@@ -157,6 +157,18 @@ Compilation errors fail the loader immediately.
 Set these fields in the SFC loader's `compilerOptions`. Rsbuild accepts the
 same fields under `pluginVize({ loaderOptions: { compilerOptions } })`.
 
+The following options use the native compiler defaults when omitted.
+
+- `whitespace` accepts `"condense"` (default), `"preserve"`, `"vue2-line-breaks"`
+  or `"vue2-preserve"`. The last two apply Vue 2 whitespace rules during migration.
+- `propsDestructure` accepts `true` (reactive by default), `false` (plain
+  bindings) or `"error"` (reject destructuring from `defineProps`).
+- `templateComments` controls whether the render function retains template comments.
+- `templateHoistStatic` controls hoisting of eligible static expressions.
+- `templateCacheHandlers` controls caching of eligible event handlers.
+
+The following fields customize generated elements and runtime imports.
+
 | Field               | Type       | Effect                                                                                                                                              |
 | ------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `customElements`    | `string[]` | Matching template tags compile directly to elements. The default list is empty.                                                                     |

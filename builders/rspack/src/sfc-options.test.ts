@@ -4,7 +4,7 @@ import { test } from "node:test";
 import ts from "typescript";
 import { packageRoot } from "./test/helpers.ts";
 
-void test("published Rspack and Rsbuild declarations accept the same renderer options", () => {
+void test("published Rspack and Rsbuild declarations accept the same SFC compiler options", () => {
   const program = ts.createProgram([path.join(packageRoot, "test/sfc-options.mts")], {
     module: ts.ModuleKind.NodeNext,
     target: ts.ScriptTarget.ES2022,
