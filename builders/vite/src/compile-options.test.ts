@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 
 import { buildCompileBatchOptions, buildCompileFileOptions } from "./compile-options.ts";
-import { usesIndexedIf } from "./plugin/vapor-runtime.ts";
+import { usesIndexedIf } from "../../shared/vapor-runtime.ts";
 
 const fileOptions = buildCompileFileOptions("/src/App.vue", {
   sourceMap: false,

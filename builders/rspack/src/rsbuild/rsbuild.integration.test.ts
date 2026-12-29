@@ -464,3 +464,23 @@ for (const importLoaders of [0, 1]) {
     assert.match(css, importLoaders ? /\.imported\.hot/ : /\.imported:hover/);
   });
 }
+
+for (const [version, override, indexed] of [
+  ["3.6.0-rc.19", undefined, false],
+  ["3.6.0-rc.20", undefined, true],
+  ["3.6.0-rc.20", false, false],
+  ["3.6.0-rc.19", true, true],
+] as const) {
+  void test(`Vapor createIf matches Vue ${version} with override ${override}`, async (t) => {
+    const { js } = await build(t, {
+      files: {
+        "node_modules/vue/package.json": JSON.stringify({ name: "vue", version }),
+        "src/App.vue": `<script setup vapor>import { ref } from "vue"; const ok = ref(true)</script>
+<template><p v-if="ok">yes</p><b v-else>no</b></template>`,
+      },
+      plugin: { loaderOptions: { compilerOptions: { vaporIndexedIf: override } } },
+    });
+    assert.match(js, /createIf/);
+    assert.equal(/\? 0 : 1,/.test(js), indexed, js);
+  });
+}

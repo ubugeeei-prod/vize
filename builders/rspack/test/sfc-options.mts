@@ -8,6 +8,7 @@ const loaderOptions = {
     templateSourceMap: true,
     customElements: ["x-button"],
     customRenderer: true,
+    vaporIndexedIf: false,
     runtimeModuleName: "scene-runtime",
     whitespace: "preserve",
     propsDestructure: "error",

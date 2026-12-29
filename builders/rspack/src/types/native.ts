@@ -11,6 +11,8 @@ export interface SfcCompileOptionsNapi {
   templateSourceMap?: boolean;
   ssr?: boolean;
   vapor?: boolean;
+  /** Use indexed Vapor createIf branches. Defaults to the project's Vue version. */
+  vaporIndexedIf?: boolean;
   /** Compile templates for a custom renderer. @default false */
   customRenderer?: boolean;
   /** Tag patterns that compile directly to native elements in templates. */

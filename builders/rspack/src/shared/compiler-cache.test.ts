@@ -103,3 +103,15 @@ void test("production edits replace the entry even when the scope ID changes", (
   assert.equal(compileFile(filename, "<template><p>edited</p></template>", options), edited);
   assert.notEqual(compileFile(filename, source, options), first);
 });
+
+void test("Vapor protocol overrides participate in cache and HMR identity", () => {
+  const conditional = "<template><p v-if='ok'>yes</p><b v-else>no</b></template>";
+  const compile = (vaporIndexedIf: boolean) =>
+    compileFile(filename, conditional, { vapor: true, compilerOptions: { vaporIndexedIf } });
+  const older = compile(false);
+  const newer = compile(true);
+  assert.match(older.code, /_createIf\(.*?, \(\) =>/);
+  assert.match(newer.code, /_createIf\(.*?\? 0 : 1, _branch =>/);
+  assert.notEqual(older.hmr?.options, newer.hmr?.options);
+  assert.equal(compile(false), older);
+});

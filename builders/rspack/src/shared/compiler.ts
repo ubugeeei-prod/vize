@@ -1,6 +1,8 @@
 /** Core SFC compilation logic. */
 
 import { createHash } from "node:crypto";
+import path from "node:path";
+import { resolveVaporIndexedIf } from "@vizejs/builder-shared/vapor-runtime";
 import * as native from "@vizejs/native";
 import { enqueueSfc, isSingleEdit, type SfcCompilation } from "./sfc-queue.ts";
 import { prependMappedJsxCode } from "../../../shared/source-map.ts";
@@ -226,6 +228,17 @@ function prepareFile(filePath: string, source: string, options: CompileFileOptio
     // so each edit replaces the previous entry for this file and configuration.
     scopeId: undefined,
   });
+
+  // A script block can opt into Vapor even with the default loader mode.
+  // Resolve from the app before computing cache and HMR identity.
+  if (
+    !ssr &&
+    napiOptions.vaporIndexedIf === undefined &&
+    (vapor || source.includes("vapor")) &&
+    resolveVaporIndexedIf(options.rootContext ?? path.dirname(filePath))
+  ) {
+    napiOptions.vaporIndexedIf = true;
+  }
 
   // Include every forwarded native option and the adapter inputs that affect the result.
   const cacheKey = JSON.stringify([
