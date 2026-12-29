@@ -12,7 +12,7 @@ use std::ops::Range;
 
 use vize_semantic::{BindingType, Croquis};
 use vize_shared_lib::config::VueVersion;
-use vize_shared_lib::{FxHashMap, FxHashSet, String, append};
+use vize_shared_lib::{FxHashMap, FxHashSet, String, append, cstr};
 
 use shadow_declarations::{record_template_shadow, record_typeof_capture};
 
@@ -473,13 +473,13 @@ impl TemplateRefUnwraps {
         // A structural Ref declaration (e.g. the playground's) may mistake
         // a plain { value } object for a ref. It has no value to unwrap.
         if self.readonly_const_shadows.contains(name) {
-            return vize_shared_lib::cstr!("__R_{name}");
+            return cstr!("__R_{name}");
         }
         let alias = if self.narrowed_bindings.contains(name) {
             TEMPLATE_REF_UNWRAP_NARROWED.select(self.shared_unwrap)
         } else {
             self.unwrap_alias()
         };
-        vize_shared_lib::cstr!("{alias}<__R_{name}>")
+        cstr!("{alias}<__R_{name}>")
     }
 }
