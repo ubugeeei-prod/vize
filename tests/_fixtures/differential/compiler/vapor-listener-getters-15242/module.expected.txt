@@ -1,0 +1,30 @@
+import { ssrInterpolate as _ssrInterpolate, ssrRenderComponent as _ssrRenderComponent } from "@vue/server-renderer"
+
+
+function ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {
+  _push(`<!--[$-->`)
+  _push(_ssrRenderComponent($setup.Child, { onHit: $setup.onHit }, null, _parent))
+  _push(`<span id="count">${_ssrInterpolate($setup.hits)}</span><!--]-->`)
+}
+import { ref } from 'vue'
+import Child from './Child.vue'
+
+
+export default {
+  __name: 'Layout',
+  ssrRender: ssrRender,
+  __vapor: true,
+  setup(__props, { expose: __expose }) {
+  __expose();
+
+const hits = ref(0);
+function onHit() {
+  hits.value++;
+}
+
+const __returned__ = { Child, ref, onHit, hits }
+Object.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })
+return __returned__
+}
+
+}
