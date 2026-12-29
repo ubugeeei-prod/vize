@@ -22,4 +22,5 @@ const setter=computed({get:()=>0, set:(v:number | {readonly n:number})=>{}})
   <Child :model-value="0" :action="opaque.kind === 'a' ? () => opaque.a : () => 0" />
   <Child v-model="writable" />
   <Child v-model="setter" />
+  <Child :model-value="0" :action="typeof mixed === 'object' && mixed !== null && 'n' in mixed ? () => mixed.n : () => 0" />
 </template>

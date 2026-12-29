@@ -1,6 +1,6 @@
 //! Conservative source proof for newly admitted readonly-wrapper shadows.
 //! A const wrapper does not make an unwrapped ref value stable in a callback.
-//! Unknown initializer shapes keep lexical behavior; never guess a ref type.
+//! Unknown or mixed object/ref shapes keep lexical behavior; never guess a ref type.
 use oxc_ast::ast::{
     BindingPattern, Expression, ImportDeclarationSpecifier, ImportOrExportKind, ObjectPropertyKind,
     Statement, TSSignature, TSType, VariableDeclarationKind, VariableDeclarator,
@@ -12,7 +12,6 @@ use vize_semantic::script_parser::ScriptParses;
 enum Shape {
     Plain,
     Ref,
-    Mixed,
 }
 
 pub(super) fn collect(
@@ -140,7 +139,9 @@ fn input_shape(
         Expression::ConditionalExpression(conditional) => {
             let left = input_shape(&conditional.consequent, refs, ref_apis)?;
             let right = input_shape(&conditional.alternate, refs, ref_apis)?;
-            Some(if left == right { left } else { Shape::Mixed })
+            // A mixed shadow cannot represent both volatile ref values and
+            // stable object identities across callbacks. Keep the lexical binding.
+            (left == right).then_some(left)
         }
         _ => None,
     }

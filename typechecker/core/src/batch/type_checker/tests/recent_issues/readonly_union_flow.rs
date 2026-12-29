@@ -22,8 +22,13 @@ fn readonly_union_writeback_and_ref_callback_preserve_safety() {
     let mut expected = vec![
         (
             "src/App.vue".into(),
-            Some(2540),
-            "17:19:error Cannot assign to 'value' because it is a read-only property.".into(),
+            Some(2322),
+            "17:10:error Type 'Readonly<Ref<number, number>> | { readonly n: number; }' is not assignable to type 'number | { readonly n: number; }'.\nType 'Readonly<Ref<number, number>>' is not assignable to type 'number | { readonly n: number; }'.".into(),
+        ),
+        (
+            "src/App.vue".into(),
+            Some(2588),
+            "17:19:error Cannot assign to 'mixed' because it is a constant.".into(),
         ),
         (
             "src/App.vue".into(),
@@ -42,10 +47,7 @@ fn readonly_union_writeback_and_ref_callback_preserve_safety() {
         };
         let authored = dialect(app);
         let repaired = authored
-            .replace(
-                "readonly(Math.random() ? ref(0) : {n:0})",
-                "ref<number | {readonly n:number}>(0)",
-            )
+            .replace("<Child v-model=\"mixed\" />", "<Child :model-value=\"0\" />")
             .replace("() => ro.toUpperCase()", "() => ro?.toUpperCase() ?? ''");
         let project = create_project_case(
             "readonly-union-flow",

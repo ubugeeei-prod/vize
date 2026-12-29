@@ -75273,7 +75273,7 @@
       "inputs": [
         {
           "path": "readonly-ref-union-flow/App.vue.txt",
-          "sha256": "c35538ea938833ce172b0b16046d55f64fc3d693e15e0c20ef81018ec834dcf8",
+          "sha256": "4aed61001fd48539922420382d5d42d0ceacee5f82596a3d341bef7cae5183bd",
           "role": "regression-reproduction"
         },
         {
@@ -75298,7 +75298,7 @@
               "html-template",
               "ts"
             ],
-            "selector": "readonly_union_flow::readonly_union_writeback_and_ref_callback_preserve_safety proves mixed ref/object model readonly restriction and changing ref callback error without regressing lexical plain objects, not complete Vue oracle parity."
+            "selector": "readonly_union_flow::readonly_union_writeback_and_ref_callback_preserve_safety preserves lexical mixed ref/object model restrictions and stable object callback narrowing, plus changing ref callback error; not complete Vue oracle parity."
           }
         ]
       }
