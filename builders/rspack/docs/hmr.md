@@ -19,6 +19,12 @@ do not decide which previous version a browser has applied. External script and
 template files participate in the same comparison after the loader resolves
 their contents. External style files remain style-module dependencies.
 
+The loader also registers files read by the native compiler, including Pug
+includes, imported prop types, and the TypeScript project's configuration
+files. Adding a nearer tsconfig can also trigger a rebuild. Rspack owns cache
+invalidation for these components because their source alone cannot identify
+the current output.
+
 State preservation requires compiler hash metadata and a compatible VDOM render
 function. Vapor, custom elements, custom blocks, and modules with side-effect-only
 imports use the conservative component reload path. A template edit that changes
