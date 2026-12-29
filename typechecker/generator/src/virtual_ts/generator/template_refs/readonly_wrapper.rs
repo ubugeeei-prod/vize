@@ -132,9 +132,9 @@ fn plain_binding(source: &str) -> bool {
         && chars.all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '_' | '$'))
 }
 
-/// Preserve const control-flow across callback boundaries for actual const
-/// declarations, not merely bindings classified as SetupReactiveConst (which
-/// can include an authored let/var initialized by a reactive API).
+/// Only actual const declarations are eligible for a readonly projection.
+/// SetupReactiveConst can also describe authored let/var bindings initialized
+/// by a reactive API, whose lexical control flow must remain unchanged.
 pub(super) fn const_shadows(
     parses: Option<&ScriptParses<'_>>,
     script: Option<&str>,

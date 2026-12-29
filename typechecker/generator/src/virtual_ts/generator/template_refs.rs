@@ -260,7 +260,7 @@ impl TemplateRefUnwraps {
                     .filter(|(name, binding_type)| {
                         summary.reactivity.needs_value_access(name)
                             || matches!(binding_type, BindingType::SetupMaybeRef)
-                            || readonly_reads.contains(*name)
+                            || readonly_const_shadows.contains(*name)
                     })
                     .map(|(name, _)| String::from(name))
                     .collect()
