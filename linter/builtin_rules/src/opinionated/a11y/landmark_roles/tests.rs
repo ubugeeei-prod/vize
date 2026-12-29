@@ -206,6 +206,22 @@ fn header_and_footer_in_sectioning_content_are_not_landmarks() {
             0,
         ),
         (
+            r##"<main><Teleport to="body" :disabled="''"><header>A</header></Teleport></main><header>B</header>"##,
+            0,
+        ),
+        (
+            r##"<div role="region article"><header>A</header></div><header>B</header>"##,
+            0,
+        ),
+        (
+            r##"<div role="foo region"><header>A</header></div><header>B</header>"##,
+            0,
+        ),
+        (
+            r##"<div role="group region"><header>A</header></div><header>B</header>"##,
+            2,
+        ),
+        (
             r##"<main><Teleport to="body" :disabled="true"><header>A</header></Teleport></main><header>B</header>"##,
             0,
         ),
