@@ -218,6 +218,14 @@ fn header_and_footer_in_sectioning_content_are_not_landmarks() {
             2,
         ),
         (
+            r##"<article><header :role="headingRole">A</header></article><header>B</header>"##,
+            2,
+        ),
+        (
+            r##"<article><header :role="'group'">A</header></article><header>B</header>"##,
+            0,
+        ),
+        (
             r##"<div role="foo region"><header>A</header></div><header>B</header>"##,
             0,
         ),
