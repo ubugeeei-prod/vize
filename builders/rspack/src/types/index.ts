@@ -75,6 +75,8 @@ export interface CompiledModule {
   map?: string;
   css?: string;
   errors: string[];
+  /** Native positions in the text passed to the compiler. */
+  errorDetails?: import("./native.ts").SfcCompileResultNapi["errorDetails"];
   warnings: string[];
   scopeId: string;
   hasScoped: boolean;

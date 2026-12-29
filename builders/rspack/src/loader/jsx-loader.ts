@@ -5,6 +5,7 @@ import { compileJsxSource, emitJsxModule } from "../shared/compiler.ts";
 import { JSX_STYLE_QUERY, jsxStyleRequest } from "../shared/jsx-style.ts";
 import { parseSourceMap } from "../shared/source-map.ts";
 import { matchesPattern } from "../shared/utils.ts";
+import { compilationError } from "./diagnostics.ts";
 import type { VizeJsxLoaderOptions as VizeLoaderOptions } from "../types/index.ts";
 import { createStyleCache } from "./style-cache.ts";
 
@@ -63,6 +64,10 @@ export default function vizeJsxLoader(
       sourceMap: !style && sourceMap,
     });
 
+    if (result.errors.length > 0) {
+      callback(compilationError(resourcePath, source, result));
+      return;
+    }
     if (style) {
       callback(null, result.css);
       return;

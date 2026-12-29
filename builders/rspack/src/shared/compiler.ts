@@ -73,7 +73,11 @@ export function compileJsxModule(
   source: string,
   options: JsxModuleOptions = {},
 ): { code: string; map: string | null; warnings: string[] } {
-  return emitJsxModule(compileJsxSource(filePath, source, options));
+  const result = compileJsxSource(filePath, source, options);
+  if (result.errors.length > 0) {
+    throw new Error(`[vize] Compilation failed for ${filePath}:\n${result.errors.join("\n")}`);
+  }
+  return emitJsxModule(result);
 }
 
 /** Compile the same source for the JavaScript module and its CSS sub-request. */
@@ -86,10 +90,6 @@ export function compileJsxSource(filePath: string, source: string, options: JsxM
     vapor: options.vapor ?? false,
     sourceMap: options.sourceMap ?? false,
   });
-
-  if (result.errors.length > 0) {
-    throw new Error(`[vize] Compilation failed for ${filePath}:\n${result.errors.join("\n")}`);
-  }
 
   const css = (result.scopedStyles ?? []).map((style) => style.css).join("\n");
   return { ...result, css };
@@ -284,6 +284,7 @@ function finishFile(
     ...(result.map ? { map: result.map } : {}),
     css: result.css,
     errors: result.errors,
+    ...(result.errorDetails ? { errorDetails: result.errorDetails } : {}),
     warnings: result.warnings,
     scopeId,
     hasScoped: result.hasScoped,

@@ -1,4 +1,5 @@
 /** Native compiler API types used by the Rspack adapter. */
+import type { JsxErrorDetailNapi, SfcErrorDetailNapi } from "@vizejs/native";
 
 // Native API Types
 
@@ -83,6 +84,7 @@ export interface SfcCompileResultNapi {
   /** Source map v3 JSON when requested from the native compiler. */
   map?: string;
   errors: string[];
+  errorDetails?: SfcErrorDetailNapi[];
   warnings: string[];
   hasScoped: boolean;
   styles: StyleBlockNapi[];
@@ -134,6 +136,7 @@ export interface JsxCompileResultNapi {
   map?: string;
   /** Error-severity diagnostic messages. */
   errors: string[];
+  errorDetails?: JsxErrorDetailNapi[];
   /** Warning-severity diagnostic messages. */
   warnings: string[];
   /**
