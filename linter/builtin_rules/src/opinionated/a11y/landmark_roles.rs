@@ -137,6 +137,17 @@ fn applied_role<'a>(element: &MarkupElement<'a>) -> Option<&'a str> {
         .find(|role| AriaRole::is_valid_role(role))
 }
 
+/// Whether the `role` of `element` is a landmark, or is only known at runtime.
+fn can_declare_landmark(element: &MarkupElement<'_>) -> bool {
+    match applied_role(element) {
+        Some(role) => EXPLICIT_LANDMARK_ROLES.contains(&role),
+        None => {
+            has_bound_attribute(element, "role")
+                && get_static_or_bound_literal_markup_value(element, "role").is_none()
+        }
+    }
+}
+
 /// Whether `element` can render its children outside of its own place.
 ///
 /// A component can teleport its slots. Vue's other built-in components and a
@@ -180,8 +191,7 @@ fn scoped_headers_and_footers(document: &MarkupDocument<'_>) -> FxHashSet<u32> {
             let inside = open.last().copied().unwrap_or(false);
             if inside
                 && matches!(element.tag(), "header" | "footer")
-                && !applied_role(&element)
-                    .is_some_and(|role| EXPLICIT_LANDMARK_ROLES.contains(&role))
+                && !can_declare_landmark(&element)
             {
                 scoped.insert(element.range().start);
             }
