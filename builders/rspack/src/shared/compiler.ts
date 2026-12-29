@@ -2,6 +2,7 @@
 
 import { createHash } from "node:crypto";
 import * as native from "@vizejs/native";
+import { enqueueSfc, isSingleEdit, type SfcCompilation } from "./sfc-queue.ts";
 import { prependMappedJsxCode } from "../../../shared/source-map.ts";
 import type {
   CompiledModule,
@@ -121,7 +122,7 @@ interface CacheEntry {
 }
 
 /** Content-hash keyed cache for watch mode. */
-const compilationCache = new Map<string, CacheEntry>();
+let currentCache = new Map<string, CacheEntry>();
 
 function computeContentHash(source: string): string {
   return createHash("sha256").update(source).digest("hex").slice(0, 16);
@@ -129,7 +130,8 @@ function computeContentHash(source: string): string {
 
 /** Clear the compilation cache. Exposed for testing. */
 export function clearCompilationCache(): void {
-  compilationCache.clear();
+  // In-flight loader requests must not repopulate a cleared cache.
+  currentCache = new Map();
 }
 
 /** Keep equivalent loader configurations in the same order for both the cache and HMR. */
@@ -144,22 +146,49 @@ function resolveNativeOptions(
   return { ...Object.fromEntries(forwarded), ...overrides };
 }
 
-/** Compile a .vue file with content-hash caching. */
+interface CompileFileOptions {
+  sourceMap?: boolean;
+  ssr?: boolean;
+  vapor?: boolean;
+  compilerOptions?: SfcCompileOptionsNapi;
+  isCustomElement?: boolean;
+  rootContext?: string;
+  isProduction?: boolean;
+  /** @see VizeLoaderOptions.transformAssetUrls */
+  transformAssetUrls?: boolean | Record<string, string[]>;
+}
+
+/** Public callers and single-file edits keep the synchronous path. */
 export function compileFile(
   filePath: string,
   source: string,
-  options: {
-    sourceMap?: boolean;
-    ssr?: boolean;
-    vapor?: boolean;
-    compilerOptions?: SfcCompileOptionsNapi;
-    isCustomElement?: boolean;
-    rootContext?: string;
-    isProduction?: boolean;
-    /** @see VizeLoaderOptions.transformAssetUrls */
-    transformAssetUrls?: boolean | Record<string, string[]>;
-  } = {},
+  options: CompileFileOptions = {},
 ): CompiledModule {
+  const file = prepareFile(filePath, source, options);
+  if ("code" in file) return file;
+  return finishFile(file, compileSfc(source, file.napiOptions));
+}
+
+/** Only loader misses from the same compilation can share a turn. */
+export function compileLoaderFile(
+  compilation: SfcCompilation | undefined,
+  filePath: string,
+  source: string,
+  options: CompileFileOptions,
+): CompiledModule | Promise<CompiledModule> {
+  if (!compilation || isSingleEdit(compilation, filePath)) {
+    return compileFile(filePath, source, options);
+  }
+  const file = prepareFile(filePath, source, options);
+  if ("code" in file) return file;
+  // Snapshot the only array in the native options before yielding to other loaders.
+  if (file.napiOptions.customElements) {
+    file.napiOptions.customElements = [...file.napiOptions.customElements];
+  }
+  return enqueueSfc(compilation, file).then((result) => finishFile(file, result));
+}
+
+function prepareFile(filePath: string, source: string, options: CompileFileOptions) {
   const ssr = options.ssr ?? options.compilerOptions?.ssr ?? false;
   const vapor = options.vapor ?? options.compilerOptions?.vapor ?? false;
   const isCustomElement = options.isCustomElement ?? false;
@@ -187,16 +216,40 @@ export function compileFile(
     transformAssetUrls,
   ]);
   const contentHash = computeContentHash(source);
-  const cached = compilationCache.get(cacheKey);
+  const cached = currentCache.get(cacheKey);
   if (cached && cached.contentHash === contentHash) {
     return cached.result;
   }
 
   const scopeId = generateScopeId(filePath, options.rootContext, isProd, source);
   napiOptions.scopeId = `data-v-${scopeId}`;
-  const result = compileSfc(source, napiOptions);
-
   const templateAssetUrls = collectTemplateAssetUrls(source, transformAssetUrls);
+  return {
+    source,
+    compilationCache: currentCache,
+    scopeId,
+    napiOptions,
+    cacheKey,
+    contentHash,
+    isCustomElement,
+    templateAssetUrls,
+  };
+}
+
+function finishFile(
+  file: Exclude<ReturnType<typeof prepareFile>, CompiledModule>,
+  result: native.SfcCompileResultNapi,
+): CompiledModule {
+  const {
+    scopeId,
+    napiOptions,
+    compilationCache,
+    cacheKey,
+    contentHash,
+    isCustomElement,
+    templateAssetUrls,
+  } = file;
+  const { ssr, vapor } = napiOptions;
 
   const compiled: CompiledModule = {
     code: result.code,
