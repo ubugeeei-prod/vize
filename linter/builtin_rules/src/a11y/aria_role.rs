@@ -169,7 +169,7 @@ pub struct AriaRole {
 impl AriaRole {
     /// Check if a role is a valid ARIA role
     #[inline]
-    fn is_valid_role(role: &str) -> bool {
+    pub(crate) fn is_valid_role(role: &str) -> bool {
         VALID_ARIA_ROLES.contains(&role) || is_module_role(role)
     }
 
