@@ -357,30 +357,24 @@ fn readonly_wrappers_use_type_aware_vue3_template_unwrap() {
 const wrapped = readonly(ref('value'));
 const shallow = freeze(ref('value'));
 const plain = readonly({ text: 'value' });
+const valueObject = readonly({ value: 1 });
 const mixed = readonly(Math.random() ? ref(0) : { n: 0 });
 const nestedMixed = freeze(Math.random() ? ref(0) : Math.random() ? ref(1) : { n: 0 });
 const allRefs = readonly(Math.random() ? ref('a') : ref('b'));
 let mutable = readonly(ref('value'));
 var mutableVar = freeze(ref('value'));"#;
-    let template = "<input :value=\"wrapped\" /> {{ shallow }} {{ plain.text }} {{ mixed }} {{ nestedMixed }} {{ allRefs }} {{ mutable.value }} {{ mutableVar.value }}";
-    for (hoist, unwrap, narrowed) in [
-        (
-            true,
-            "__vize_shared.$TemplateRefUnwrap",
-            "__vize_shared.$TemplateRefUnwrapNarrowed",
-        ),
-        (false, "__U", "__UN"),
-    ] {
+    let template = "<input :value=\"wrapped\" /> {{ shallow }} {{ plain.text }} {{ valueObject.value.toFixed() }} {{ mixed }} {{ nestedMixed }} {{ allRefs }} {{ mutable.value }} {{ mutableVar.value }}";
+    for (hoist, unwrap) in [(true, "__vize_shared.$TemplateRefUnwrap"), (false, "__U")] {
         let code = generate_template_code(script, template, hoist);
-        for (name, helper) in [
-            ("wrapped", unwrap),
-            ("shallow", unwrap),
-            ("allRefs", unwrap),
-            ("plain", narrowed),
-        ] {
+        for name in ["wrapped", "shallow", "allRefs"] {
             let capture = format!("  type __R_{name} = typeof {name};");
-            let keyword = if name == "plain" { "const" } else { "var" };
-            let shadow = format!("    {keyword} {name}: {helper}<__R_{name}> = (void 0) as any;");
+            let shadow = format!("    var {name}: {unwrap}<__R_{name}> = (void 0) as any;");
+            assert_eq!(exact_line_count(&code, &capture), 1, "{code}");
+            assert_eq!(exact_line_count(&code, &shadow), 1, "{code}");
+        }
+        for name in ["plain", "valueObject"] {
+            let capture = format!("  type __R_{name} = typeof {name};");
+            let shadow = format!("    const {name}: __R_{name} = (void 0) as any;");
             assert_eq!(exact_line_count(&code, &capture), 1, "{code}");
             assert_eq!(exact_line_count(&code, &shadow), 1, "{code}");
         }
@@ -388,5 +382,42 @@ var mutableVar = freeze(ref('value'));"#;
             let capture = format!("  type __R_{name} = typeof {name};");
             assert_eq!(exact_line_count(&code, &capture), 0, "{code}");
         }
+    }
+}
+
+#[test]
+fn plain_readonly_value_object_keeps_its_captured_type_in_editor_hover() {
+    let script = "import { readonly, ref } from 'vue'; const state = readonly({ value: 1 }); const pure = readonly(ref(2));";
+    let template = "{{ state.value.toFixed() }} {{ pure.toFixed() }}";
+    let allocator = vize_carton::Allocator::new();
+    let (root, errors) = vize_parser::parse(&allocator, template);
+    assert!(errors.is_empty(), "{errors:?}");
+    let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
+    analyzer.analyze_script_setup(script);
+    analyzer.analyze_template(&root);
+    let output = generate_virtual_ts_with_offsets_and_checks(
+        &analyzer.finish(),
+        Some(script),
+        Some(&root),
+        0,
+        0,
+        &VirtualTsOptions::default(),
+        VirtualTsGenerationOptions {
+            template_use_navigation: true,
+            ..Default::default()
+        },
+    );
+    for line in [
+        "    const state: __R_state = (void 0) as any;",
+        "      /* __vize_template_hover */ const state: __R_state = (void 0) as any;",
+        "    var pure: __UN<__R_pure> = (void 0) as any;",
+        "      /* __vize_template_hover */ const pure: __UN<__R_pure> = (void 0) as any;",
+    ] {
+        assert_eq!(
+            exact_line_count(output.code.as_str(), line),
+            1,
+            "{}",
+            output.code
+        );
     }
 }

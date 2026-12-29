@@ -19,18 +19,14 @@ pub(super) fn record_typeof_capture(
 pub(super) fn record_template_shadow(
     ts: &mut crate::virtual_ts::TextBuf,
     name: &str,
-    type_prefix: &str,
-    type_suffix: &str,
+    type_annotation: &str,
     stable: bool,
     captures: &FxHashMap<String, Range<usize>>,
     semantic_links: &mut Vec<VizeSemanticLink>,
 ) {
     ts.push_str(if stable { "    const " } else { "    var " });
     let start = ts.len();
-    append!(
-        *ts,
-        "{name}: {type_prefix}{name}{type_suffix} = (void 0) as any;\n"
-    );
+    append!(*ts, "{name}: {type_annotation} = (void 0) as any;\n");
     if let Some(source_range) = captures.get(name) {
         semantic_links.push(VizeSemanticLink {
             source_range: source_range.clone(),

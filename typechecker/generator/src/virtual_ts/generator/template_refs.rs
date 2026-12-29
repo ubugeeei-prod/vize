@@ -67,6 +67,7 @@ pub(super) struct TemplateRefUnwraps {
     /// Maybe-ref setup bindings the template narrows somewhere, which
     /// `vue-tsc` reads through `.value` everywhere. See `narrowed_bindings`.
     narrowed_bindings: FxHashSet<String>,
+    /// Source-proven plain readonly objects retain their original captured type.
     readonly_const_shadows: FxHashSet<String>,
     /// Dialect and preamble decisions resolved once at collection time; they
     /// also select the `__U` helper this shadow set is emitted against.
@@ -200,7 +201,7 @@ impl TemplateRefUnwraps {
             .chain(&self.auto_import_bindings)
             .any(|binding| binding == name)
         {
-            append!(annotation, "{}{name}>", self.unwrap_prefix(name));
+            annotation = self.template_binding_type(name);
         } else if self
             .options_api_setup_bindings
             .iter()
@@ -290,6 +291,7 @@ impl TemplateRefUnwraps {
                 .chain(&auto_import_bindings)
                 .map(String::as_str)
                 .filter(|name| !summary.reactivity.needs_value_access(name))
+                .filter(|name| !readonly_const_shadows.contains(*name))
                 .collect()
         };
         let narrowed_bindings = narrowed_bindings::collect(summary, &maybe_ref_bindings);
@@ -440,12 +442,11 @@ impl TemplateRefUnwraps {
             }
         }
         for name in &self.setup_bindings {
-            let unwrap = self.unwrap_prefix(name);
+            let annotation = self.template_binding_type(name);
             record_template_shadow(
                 ts,
                 name,
-                &unwrap,
-                ">",
+                &annotation,
                 self.readonly_const_shadows.contains(name),
                 captures,
                 semantic_links,
@@ -459,8 +460,8 @@ impl TemplateRefUnwraps {
             );
         }
         for name in &self.auto_import_bindings {
-            let unwrap = self.unwrap_prefix(name);
-            record_template_shadow(ts, name, &unwrap, ">", false, captures, semantic_links);
+            let annotation = self.template_binding_type(name);
+            record_template_shadow(ts, name, &annotation, false, captures, semantic_links);
         }
     }
 
@@ -468,14 +469,17 @@ impl TemplateRefUnwraps {
         TEMPLATE_REF_UNWRAP.select(self.shared_unwrap)
     }
 
-    fn unwrap_prefix(&self, name: &str) -> String {
+    fn template_binding_type(&self, name: &str) -> String {
+        // A structural Ref declaration (e.g. the playground's) may mistake
+        // a plain { value } object for a ref. It has no value to unwrap.
+        if self.readonly_const_shadows.contains(name) {
+            return vize_shared_lib::cstr!("__R_{name}");
+        }
         let alias = if self.narrowed_bindings.contains(name) {
             TEMPLATE_REF_UNWRAP_NARROWED.select(self.shared_unwrap)
         } else {
             self.unwrap_alias()
         };
-        let mut prefix = String::from(alias);
-        prefix.push_str("<__R_");
-        prefix
+        vize_shared_lib::cstr!("{alias}<__R_{name}>")
     }
 }
