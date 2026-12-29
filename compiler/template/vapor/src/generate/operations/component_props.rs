@@ -64,7 +64,7 @@ pub(super) fn generate_component_props(
     }
 
     let prop_refs = component.props.iter().collect::<std::vec::Vec<_>>();
-    let prop_strs = generate_component_prop_entries(ctx, prop_refs.as_slice());
+    let prop_strs = generate_static_component_prop_entries(ctx, prop_refs.as_slice());
     plain_source(format_component_props(prop_strs.as_slice()))
 }
 
@@ -110,7 +110,7 @@ fn generate_component_props_without_forwarded(
         );
     }
 
-    let prop_strs = generate_component_prop_entries(ctx, props.as_slice());
+    let prop_strs = generate_static_component_prop_entries(ctx, props.as_slice());
     plain_source(format_component_props(prop_strs.as_slice()))
 }
 
@@ -133,7 +133,7 @@ fn format_component_props(prop_strs: &[String]) -> String {
 }
 
 fn generate_component_spread_props<'a>(
-    ctx: &GenerateContext,
+    ctx: &mut GenerateContext,
     props: impl IntoIterator<Item = &'a IRProp<'a>>,
     map_computed: bool,
 ) -> EmitDocument {
@@ -198,7 +198,7 @@ fn generate_component_spread_props<'a>(
 }
 
 fn push_component_static_prop_group(
-    ctx: &GenerateContext,
+    ctx: &mut GenerateContext,
     sources: &mut std::vec::Vec<EmitDocument>,
     group: &mut std::vec::Vec<&IRProp<'_>>,
     base: &mut Option<String>,
@@ -207,7 +207,7 @@ fn push_component_static_prop_group(
     // records the first dynamic boundary so later literals keep their order.
     if base.is_none() && sources.is_empty() {
         *base = Some(
-            generate_component_prop_entries(ctx, group)
+            generate_static_component_prop_entries(ctx, group)
                 .join(", ")
                 .into(),
         );
@@ -218,7 +218,7 @@ fn push_component_static_prop_group(
         return;
     }
 
-    let entries = generate_component_prop_entries(ctx, group.as_slice());
+    let entries = generate_static_component_prop_entries(ctx, group.as_slice());
     let source = if entries.len() >= 2 {
         let mut result = String::from("{\n");
         for (i, entry) in entries.iter().enumerate() {
@@ -236,6 +236,20 @@ fn push_component_static_prop_group(
     };
     sources.push(plain_source(source));
     group.clear();
+}
+
+fn generate_static_component_prop_entries(
+    ctx: &mut GenerateContext,
+    props: &[&IRProp<'_>],
+) -> std::vec::Vec<String> {
+    let mut entries = generate_component_prop_entries(ctx, props);
+    if crate::if_protocol::indexed_if()
+        && props.iter().any(|prop| crate::ir::is_on(prop.key.content))
+    {
+        ctx.use_helper("listenerGetters");
+        entries.insert(0, String::from("[_listenerGetters]: true"));
+    }
+    entries
 }
 
 pub(super) fn generate_component_prop_entries(

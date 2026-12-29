@@ -26,7 +26,7 @@ pub(super) fn needs_structured_props(props: &[IRProp<'_>]) -> bool {
         })
 }
 
-pub(super) fn ordered_props(ctx: &GenerateContext, props: &[IRProp<'_>]) -> String {
+pub(super) fn ordered_props(ctx: &mut GenerateContext, props: &[IRProp<'_>]) -> String {
     if needs_merged_listeners(props) {
         return merged_listener_props(ctx, props);
     }
@@ -130,7 +130,7 @@ fn merged_listener_props(ctx: &GenerateContext, props: &[IRProp<'_>]) -> String 
 }
 
 fn flush(
-    ctx: &GenerateContext,
+    ctx: &mut GenerateContext,
     group: &mut Vec<&IRProp<'_>>,
     head: &mut Option<String>,
     sources: &mut Vec<String>,
@@ -143,8 +143,14 @@ fn flush(
     group.clear();
 }
 
-fn entries(ctx: &GenerateContext, props: &[&IRProp<'_>]) -> String {
+fn entries(ctx: &mut GenerateContext, props: &[&IRProp<'_>]) -> String {
     let mut entries = Vec::new();
+    if crate::if_protocol::indexed_if()
+        && props.iter().any(|prop| crate::ir::is_on(prop.key.content))
+    {
+        ctx.use_helper("listenerGetters");
+        entries.push(String::from("[_listenerGetters]: true"));
+    }
     for (index, prop) in props.iter().enumerate() {
         let key = prop.key.content;
         if crate::ir::is_on(key) {
