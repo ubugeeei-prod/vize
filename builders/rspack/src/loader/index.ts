@@ -10,6 +10,7 @@ import { matchesPattern, extractSrcInfo, extractCustomBlocks } from "../shared/u
 import { compilationError, type ExternalBlocks } from "./diagnostics.ts";
 import { resolveNativeCss as resolveNativeCssMode } from "../shared/nativeCss.ts";
 import { collectStyleBindings } from "./style-bindings.ts";
+import { watchCompilerInputs } from "./compiler-inputs.ts";
 import { inlineSrcBlock, MappedModule } from "../shared/source-map.ts";
 import { resolvedSrcFilename, srcRequestPath } from "../shared/src-request.ts";
 import type { VizeSfcLoaderOptions as VizeLoaderOptions } from "../types/index.ts";
@@ -172,6 +173,9 @@ export default function vizeLoader(this: LoaderContext<VizeLoaderOptions>, sourc
     });
     const compiled = pending instanceof Promise ? await pending : pending;
 
+    if (compiled.dependencies || compiled.typeProject) {
+      await watchCompilerInputs(this, compiled);
+    }
     for (const warning of compiled.warnings) {
       this.emitWarning(new Error(`[vize] ${warning}`));
     }

@@ -1,6 +1,6 @@
 /** Public adapter types; native compiler types remain re-exported here. */
 
-import type { ModuleShapeNapi } from "@vizejs/native";
+import type { ModuleShapeNapi, TypeProjectContextNapi } from "@vizejs/native";
 import type { MacroArtifact, SfcCompileOptionsNapi } from "./native.ts";
 export type * from "./native.ts";
 
@@ -63,6 +63,10 @@ export interface TemplateAssetUrl {
 /** Normalized SFC compilation result consumed by Rspack output assembly. */
 export interface CompiledModule {
   code: string;
+  /** Files and resolution candidates read by the compiler outside the SFC. */
+  dependencies?: string[];
+  /** Captured TypeScript project whose configuration inputs must be watched. */
+  typeProject?: TypeProjectContextNapi;
   /** Per-source metadata for browser-local HMR comparisons. */
   hmr?: {
     source: string;

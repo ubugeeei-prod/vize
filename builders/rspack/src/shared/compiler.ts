@@ -274,6 +274,8 @@ function finishFile(
 
   const compiled: CompiledModule = {
     code: result.code,
+    ...(result.dependencies?.length ? { dependencies: result.dependencies } : {}),
+    ...(result.typeProject ? { typeProject: result.typeProject } : {}),
     hmr: {
       source: contentHash,
       script: result.scriptHash,
@@ -296,8 +298,9 @@ function finishFile(
     moduleShape: result.moduleShape,
   };
 
-  // Only cache successful compilations
-  if (compiled.errors.length === 0) {
+  // Rspack tracks native inputs per module. An unchanged SFC hash cannot
+  // validate an imported type, a tsconfig or a Pug include across builds.
+  if (compiled.errors.length === 0 && !compiled.dependencies && !compiled.typeProject) {
     // A synchronous edit or another compilation can finish before a queued miss.
     const current = compilationCache.get(cacheKey);
     if (!current || current.generation < file.generation) {
