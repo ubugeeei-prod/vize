@@ -75112,7 +75112,7 @@
       "inputs": [
         {
           "path": "readonly-ref-mixed-write/App.vue.txt",
-          "sha256": "e80ef0fa47af93702fd707fdd2e604e547d1dc24d14987dd1041cfb8e8814312",
+          "sha256": "39bfec0e317aaaf3bc545c2841938ab4bd571ccb139d31613a65ea92efbdccd1",
           "role": "regression-reproduction"
         },
         {
@@ -75151,12 +75151,12 @@
       "inputs": [
         {
           "path": "readonly-ref-model/App.vue.txt",
-          "sha256": "fd671e197869cd84bd7f2bf55e4149e02158a37d8df5af511f7b645ebff59b55",
+          "sha256": "401ba85cd542051715c2593d14bd36e640be3cc2b0b3af5f86d2a49692003dac",
           "role": "regression-reproduction"
         },
         {
           "path": "readonly-ref-model/Child.vue.txt",
-          "sha256": "4dd33e4f94af3ac428279c692d8e2eee4d3ff5a51f089c2a109b12fa8d85d012",
+          "sha256": "83fd6e480c2158b15c3ed9f74ba8d361412ac9204243173e6517ea10f7923168",
           "role": "regression-reproduction"
         },
         {

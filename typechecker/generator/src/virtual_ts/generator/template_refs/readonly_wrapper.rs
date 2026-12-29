@@ -92,22 +92,26 @@ pub(super) fn read_only(summary: &Croquis, legacy: bool) -> FxHashSet<String> {
 fn has_unrepresented_pattern(summary: &Croquis) -> bool {
     summary.scopes.iter().any(|scope| match scope.data() {
         ScopeData::VFor(data) => {
-            !plain_binding(data.value_alias.as_str())
+            !read_only_binding(data.value_alias.as_str())
                 || data
                     .key_alias
                     .as_ref()
-                    .is_some_and(|alias| !plain_binding(alias.as_str()))
+                    .is_some_and(|alias| !read_only_binding(alias.as_str()))
                 || data
                     .index_alias
                     .as_ref()
-                    .is_some_and(|alias| !plain_binding(alias.as_str()))
+                    .is_some_and(|alias| !read_only_binding(alias.as_str()))
         }
         ScopeData::VSlot(data) => data
             .props_pattern
             .as_ref()
-            .is_some_and(|pattern| !plain_binding(pattern.as_str())),
+            .is_some_and(|pattern| !read_only_binding(pattern.as_str())),
         _ => matches!(scope.kind, ScopeKind::VMatch | ScopeKind::VWhen),
     })
+}
+
+fn read_only_binding(source: &str) -> bool {
+    plain_binding(source) || crate::virtual_ts::helpers::read_only_pattern(source)
 }
 
 fn plain_binding(source: &str) -> bool {
@@ -165,7 +169,7 @@ mod tests {
     use super::{FxHashSet, exclude_writes};
 
     #[test]
-    fn nontrivial_template_patterns_keep_original_binding() {
+    fn effectful_template_patterns_keep_original_binding() {
         use vize_semantic::{Analyzer, AnalyzerOptions};
         let script = "import { readonly, ref } from 'vue'; const ro = readonly(ref(0));";
         for template in [
@@ -185,6 +189,29 @@ mod tests {
                 FxHashSet::default(),
                 "{template}"
             );
+        }
+    }
+
+    #[test]
+    fn static_destructuring_patterns_allow_readonly_projection() {
+        use vize_semantic::{Analyzer, AnalyzerOptions};
+        let script = "import { readonly, ref } from 'vue'; const ro = readonly(ref(0));";
+        for template in [
+            r#"<div v-for="{ id } in [{id:1}]">{{id}}</div>"#,
+            r#"<div v-for="{ id: a, nested: { b }, ...rest } in [{id:1,nested:{b:2}}]">{{a}}{{b}}{{rest}}</div>"#,
+            r#"<div v-for="[a,b] in [[1,2]]">{{a}}{{b}}</div>"#,
+            r#"<Child v-slot="{ id }">{{id}}</Child>"#,
+            r#"<Child v-slot="{ id: a, nested: { b }, ...rest }">{{a}}{{b}}{{rest}}</Child>"#,
+            r#"<Child v-slot="[a, b]">{{a}}{{b}}</Child>"#,
+        ] {
+            let allocator = vize_carton::Allocator::new();
+            let (root, _) = vize_parser::parse(&allocator, template);
+            let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
+            analyzer.analyze_script_setup(script);
+            analyzer.analyze_template(&root);
+            let summary = analyzer.finish();
+            let expected: FxHashSet<_> = ["ro".into()].into_iter().collect();
+            assert_eq!(super::read_only(&summary, false), expected, "{template}");
         }
     }
 

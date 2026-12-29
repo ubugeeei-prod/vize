@@ -14,7 +14,7 @@ use vize_carton::{FxHashMap, FxHashSet, String, profile};
 use vize_semantic::drawer::{EventHandlerExpression, classify_event_handler};
 use vize_semantic::{BindingType, croquis::PassedProp};
 
-use crate::virtual_ts::script_facts::ScriptBindings;
+use crate::virtual_ts::{helpers::read_only_pattern, script_facts::ScriptBindings};
 
 /// Const references can still be narrowed by a render-time property mutation
 /// or assertion call. Never move across such a frontier. Handler/function
@@ -58,52 +58,6 @@ pub(in crate::virtual_ts::scope) fn stable_render_flow_with_loops(
                     && stable_source(data.source.as_str())
             })
     })
-}
-
-/// A destructuring alias reads properties and binds names. A default or a
-/// computed key would run during render, like a call in the template.
-fn read_only_pattern(alias: &str) -> bool {
-    let allocator = Allocator::new();
-    let source = vize_carton::cstr!("({alias}) => 0");
-    Parser::new(&allocator, source.as_str(), SourceType::ts())
-        .parse_expression()
-        .is_ok_and(|expression| {
-            let Expression::ArrowFunctionExpression(arrow) = &expression else {
-                return false;
-            };
-            arrow.params.rest.is_none()
-                && matches!(arrow.params.items.as_slice(), [parameter]
-                    if parameter.initializer.is_none()
-                        && parameter.type_annotation.is_none()
-                        && read_only_binding(&parameter.pattern))
-        })
-}
-
-fn read_only_binding(pattern: &BindingPattern<'_>) -> bool {
-    match pattern {
-        BindingPattern::BindingIdentifier(_) => true,
-        BindingPattern::ObjectPattern(object) => {
-            object
-                .properties
-                .iter()
-                .all(|property| !property.computed && read_only_binding(&property.value))
-                && object
-                    .rest
-                    .as_ref()
-                    .is_none_or(|rest| read_only_binding(&rest.argument))
-        }
-        BindingPattern::ArrayPattern(array) => {
-            array
-                .elements
-                .iter()
-                .all(|element| element.as_ref().is_none_or(read_only_binding))
-                && array
-                    .rest
-                    .as_ref()
-                    .is_none_or(|rest| read_only_binding(&rest.argument))
-        }
-        BindingPattern::AssignmentPattern(_) => false,
-    }
 }
 
 fn stable_source(source: &str) -> bool {

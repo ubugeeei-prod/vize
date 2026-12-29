@@ -9,6 +9,7 @@ pub const ERROR_COMPONENT_STUB: &str =
 
 use std::ops::Range;
 
+mod binding_pattern;
 mod dom_events;
 pub(crate) mod hygiene;
 mod preamble;
@@ -16,6 +17,7 @@ pub(crate) mod setup_macros;
 pub(crate) mod shared_types;
 mod vue2_members;
 
+pub(crate) use binding_pattern::read_only_pattern;
 pub(crate) use dom_events::{get_dom_event_type, is_known_dom_event_name};
 pub(crate) use preamble::{CONTENT_MAPPER_TYPE_HELPERS, LEGACY_CONTENT_MAPPER_TYPE_HELPERS};
 pub use preamble::{

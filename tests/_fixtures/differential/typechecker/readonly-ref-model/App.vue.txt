@@ -25,4 +25,9 @@ const maybe = readonly(ref<string | undefined>('valid'))
   <p v-if="maybe">{{ maybe.toUpperCase() }}</p>
   <button @click="obj.text = 'changed'">Write</button>
   <button @click="wrapped.text = 'changed'">Write wrapped</button>
+  <p v-for="{ id } in [{ id: 1 }]" :key="id">{{ ro.toUpperCase() }}</p>
+  <p v-for="{ id: a, nested: { b }, ...rest } in [{ id: 1, nested: { b: 2 }, extra: 3 }]" :key="a">{{ b }} {{ rest.extra }}</p>
+  <p v-for="[a, b] in [[1, 2]]" :key="a">{{ b }} {{ shallow.toUpperCase() }}</p>
+  <Child :count="ro" v-slot="{ id }">{{ id }} {{ ro.toUpperCase() }}</Child>
+  <Child :count="shallow" v-slot="{ id: a, nested: { b }, ...rest }">{{ a }} {{ b }} {{ rest.extra }}</Child>
 </template>

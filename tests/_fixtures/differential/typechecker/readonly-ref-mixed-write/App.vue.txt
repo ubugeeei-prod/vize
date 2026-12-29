@@ -16,4 +16,6 @@ const shadow = readonly(ref(1))
   <p>{{ safe.toUpperCase() }}</p>
   <button @click="() => { let shadow = 0; shadow++ }" />
   <p>{{ shadow.toFixed() }}</p>
+  <p v-for="{ id: ro } in [{ id: 1 }]" :key="ro">{{ ro.toFixed() }}</p>
+  <p v-for="[a,b] in [[1,2]]" :key="a">{{ b }} {{ safe.toUpperCase() }}</p>
 </template>

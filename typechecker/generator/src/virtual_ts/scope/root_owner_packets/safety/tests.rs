@@ -89,6 +89,9 @@ fn only_read_only_destructuring_loop_aliases_are_plain_reads() {
         ("{ id }: Row", false),
         ("(id)", false),
         ("{ id", false),
+        ("{id}) => 0, ({other}", false),
+        ("{ id, nested: { value = 1 } }", false),
+        ("[a, { [key]: b }]", false),
     ] {
         assert_eq!(read_only_pattern(alias), read_only, "{alias}");
     }

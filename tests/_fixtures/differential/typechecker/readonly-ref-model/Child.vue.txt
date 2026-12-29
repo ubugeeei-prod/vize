@@ -1,4 +1,5 @@
 <script setup lang="ts">
 defineModel<string>('count', { required: true })
+defineSlots<{default(props: { id: number; nested: { b: number }; extra: number }): any}>()
 </script>
 <template><div /></template>
