@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { compileFile, generateOutputWithMap } from "../shared/compiler.ts";
 import { matchesPattern, extractSrcInfo, extractCustomBlocks } from "../shared/utils.ts";
+import { compilationError, type ExternalBlocks } from "./diagnostics.ts";
 import { resolveNativeCss as resolveNativeCssMode } from "../shared/nativeCss.ts";
 import { collectStyleBindings } from "./style-bindings.ts";
 import { inlineSrcBlock, MappedModule } from "../shared/source-map.ts";
@@ -112,7 +113,7 @@ export default function vizeLoader(this: LoaderContext<VizeLoaderOptions>, sourc
       ["template", srcInfo.templateSrc],
     ] as const;
     const directory = path.dirname(resourcePath);
-    let templateFilename: string | undefined;
+    const external: ExternalBlocks = {};
     for (const [tag, src] of blocks) {
       if (!src) continue;
       const request = srcRequestPath(src);
@@ -146,8 +147,8 @@ export default function vizeLoader(this: LoaderContext<VizeLoaderOptions>, sourc
         filename,
         sourceFilename: resourcePath,
       });
-      if (tag === "template") templateFilename = filename;
-      else if (path.dirname(filename) !== directory) {
+      external[tag] = { filename, content };
+      if (tag === "script" && path.dirname(filename) !== directory) {
         const { rebaseScriptImports } = await import("./script-imports.ts");
         rebaseScriptImports(resolvedSource, filename, resourcePath);
       }
@@ -175,11 +176,7 @@ export default function vizeLoader(this: LoaderContext<VizeLoaderOptions>, sourc
     }
 
     if (compiled.errors.length > 0) {
-      for (const error of compiled.errors) {
-        this.emitError(new Error(`[vize] ${error}`));
-      }
-      const errorSummary = compiled.errors.join("\\n");
-      callback(new Error(`[vize] Compilation failed for ${resourcePath}:\n${errorSummary}`));
+      callback(compilationError(resourcePath, source, compiled, resolvedSource.code, external));
       return;
     }
 
@@ -194,7 +191,7 @@ export default function vizeLoader(this: LoaderContext<VizeLoaderOptions>, sourc
         nativeCss,
         inlineMatchResource: options.inlineMatchResource === true,
       },
-      templateFilename,
+      external.template?.filename,
     );
 
     const map =

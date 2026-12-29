@@ -136,7 +136,9 @@ specified by `<style module="name">`.
 Legacy loader `include` / `exclude` filters remain available. A filtered file
 passes through unchanged with a warning; this is not a Vue 2 fallback. Prefer
 Rspack rule conditions so excluded files never reach this loader.
-Compilation errors fail the loader immediately.
+The SFC and JSX loaders report a single build failure with the compiler's
+individual diagnostics. Locations and code frames refer to the authored source
+when available, including external templates with source maps disabled.
 
 #### Template compiler options
 
