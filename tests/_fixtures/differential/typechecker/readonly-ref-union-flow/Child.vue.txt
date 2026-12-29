@@ -1,0 +1,5 @@
+<script setup lang="ts">
+defineModel<number|{readonly n:number}>({required:true})
+defineProps<{action?: () => number|string}>()
+</script>
+<template><div></div></template>

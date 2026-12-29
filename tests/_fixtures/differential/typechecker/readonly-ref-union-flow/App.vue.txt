@@ -1,0 +1,25 @@
+<script setup lang="ts">
+import {readonly,ref,computed} from 'vue'
+import Child from './Child.vue'
+const mixed=readonly(Math.random() ? ref(0) : {n:0})
+const source=ref<string|null>('ok')
+const ro=readonly(source)
+function clear(){source.value=null}
+const plain=readonly({kind:'a',a:1} as {kind:'a';a:number}|{kind:'b';b:number})
+type State = {kind:'a';a:number}|{kind:'b';b:number}
+const named=readonly({kind:'a',a:1} as State)
+function getState(): State {return {kind:'a',a:1}}
+const opaque=readonly(getState())
+const writable=ref<number | {readonly n:number}>(0)
+const setter=computed({get:()=>0, set:(v:number | {readonly n:number})=>{}})
+</script>
+<template>
+  <Child v-model="mixed" />
+  <button @click="clear">Clear</button>
+  <Child :model-value="0" :action="ro !== null ? () => ro.toUpperCase() : () => ''" />
+  <Child :model-value="0" :action="plain.kind === 'a' ? () => plain.a : () => 0" />
+  <Child :model-value="0" :action="named.kind === 'a' ? () => named.a : () => 0" />
+  <Child :model-value="0" :action="opaque.kind === 'a' ? () => opaque.a : () => 0" />
+  <Child v-model="writable" />
+  <Child v-model="setter" />
+</template>

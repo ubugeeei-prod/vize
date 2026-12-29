@@ -16,7 +16,7 @@ const PAGE: &str = include_str!(concat!(
 ));
 
 /// The write-back statement `model_update` emits for the bound target.
-const WRITE_BACK: &str = "(undefined as unknown as (__R_climate extends Readonly<import(\"vue\").Ref<unknown>> ? __R_climate : __R_climate extends import(\"vue\").WritableComputedRef<unknown> ? __R_climate : __R_climate extends import(\"vue\").ComputedRef<unknown> ? __R_climate : __R_climate extends import(\"vue\").Ref<unknown> ? __R_climate : { value: typeof climate })).value = __";
+const WRITE_BACK: &str = "(undefined as unknown as (__R_climate extends Readonly<import(\"vue\").Ref<unknown>> ? __R_climate : __R_climate extends import(\"vue\").WritableComputedRef<unknown> ? __R_climate : __R_climate extends import(\"vue\").ComputedRef<unknown> ? __R_climate : __R_climate extends import(\"vue\").Ref<unknown> ? __R_climate : Extract<__R_climate, Readonly<import(\"vue\").Ref<unknown>>> | { value: typeof climate })).value = __";
 
 fn projection(vue_compiler_options: &str) -> vize_shared_lib::String {
     let directory = tempfile::tempdir().unwrap();

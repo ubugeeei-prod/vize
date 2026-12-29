@@ -1,12 +1,10 @@
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{BindingPattern, Expression, Statement, VariableDeclarationKind};
+use oxc_ast::ast::Expression;
 use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 use vize_carton::{FxHashSet, String, cstr};
-use vize_semantic::{
-    Croquis, ScopeData, ScopeKind, TemplateExpressionKind, script_parser::ScriptParses,
-};
+use vize_semantic::{Croquis, ScopeData, ScopeKind, TemplateExpressionKind};
 
 /// Only wrappers proven not to have authored writes may use the unwrapped
 /// template shadow. Model writebacks have their own captured type check;
@@ -130,44 +128,6 @@ fn plain_binding(source: &str) -> bool {
         .next()
         .is_some_and(|ch| ch.is_ascii_alphabetic() || matches!(ch, '_' | '$'))
         && chars.all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '_' | '$'))
-}
-
-/// Only actual const declarations are eligible for a readonly projection.
-/// SetupReactiveConst can also describe authored let/var bindings initialized
-/// by a reactive API, whose lexical control flow must remain unchanged.
-pub(super) fn const_shadows(
-    parses: Option<&ScriptParses<'_>>,
-    script: Option<&str>,
-    candidates: &FxHashSet<String>,
-) -> FxHashSet<String> {
-    let Some(script) = script.filter(|_| !candidates.is_empty()) else {
-        return FxHashSet::default();
-    };
-    super::deferred_bindings::with_setup_parse(parses, script, |parsed| {
-        if parsed.panicked || !parsed.diagnostics.is_empty() {
-            return FxHashSet::default();
-        }
-        parsed
-            .program
-            .body
-            .iter()
-            .filter_map(|statement| {
-                let Statement::VariableDeclaration(declaration) = statement else {
-                    return None;
-                };
-                (declaration.kind == VariableDeclarationKind::Const).then_some(declaration)
-            })
-            .flat_map(|declaration| &declaration.declarations)
-            .filter_map(|declarator| {
-                let BindingPattern::BindingIdentifier(identifier) = &declarator.id else {
-                    return None;
-                };
-                candidates
-                    .contains(identifier.name.as_str())
-                    .then(|| identifier.name.as_str().into())
-            })
-            .collect()
-    })
 }
 
 fn exclude_wrapped_model(source: &str, candidates: &mut FxHashSet<String>) {

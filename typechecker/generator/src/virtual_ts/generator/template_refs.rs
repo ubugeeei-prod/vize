@@ -2,6 +2,7 @@ mod auto_imports;
 mod binding_access;
 mod deferred_bindings;
 mod narrowed_bindings;
+mod readonly_projection;
 mod readonly_wrapper;
 mod shadow_declarations;
 mod static_runtime_reads;
@@ -242,8 +243,8 @@ impl TemplateRefUnwraps {
             .collect();
 
         let readonly_reads = readonly_wrapper::read_only(summary, legacy_helpers);
-        let readonly_const_shadows =
-            readonly_wrapper::const_shadows(parses, script_content, &readonly_reads);
+        let (readonly_projections, readonly_const_shadows) =
+            readonly_projection::collect(parses, script_content, &readonly_reads);
         let mut setup_bindings: Vec<String> =
             crate::virtual_ts::script_facts::with_bindings(summary, |bindings| {
                 bindings
@@ -260,7 +261,7 @@ impl TemplateRefUnwraps {
                     .filter(|(name, binding_type)| {
                         summary.reactivity.needs_value_access(name)
                             || matches!(binding_type, BindingType::SetupMaybeRef)
-                            || readonly_const_shadows.contains(*name)
+                            || readonly_projections.contains(*name)
                     })
                     .map(|(name, _)| String::from(name))
                     .collect()
