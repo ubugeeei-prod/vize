@@ -80,6 +80,41 @@ void test("JSX syntax errors use UTF-16 columns and a code frame", async (t) => 
   assert.match(message, /2\s*\|\s+export default/);
 });
 
+void test("external template positions count CR and Unicode line breaks", async (t) => {
+  const message = await diagnostic(t, "App.vue", {
+    "App.vue": '<!-- 雪 -->\u2028<template src="./view.html" />',
+    "view.html": "<section>\r<p/>\u2028<div v-if>here</div>\u2029</section>",
+  });
+  assert.match(message, /view\.html:3:6 \[VIfNoExpression\]/);
+  assert.match(message, /3\s*\|\s+<div v-if>/);
+});
+
+void test("the loaded script can belong to script setup or the adjacent normal script", () => {
+  const script = { filename: "main.js", content: "const bad = 1" };
+  const failure = {
+    errors: ["invalid"],
+    errorDetails: [{ message: "invalid", line: 2, column: 6 }],
+  };
+  const setup = compilationError(
+    "Card.vue",
+    '<script setup src="./main.js" />',
+    failure,
+    "<script setup>\nconst bad = 1\n</script>",
+    { script },
+  );
+  assert.match(setup.message, /main\.js:1:7 invalid/);
+  assert.match(setup.message, /1\s*\|\s+const bad/);
+
+  const inline = compilationError(
+    "Card.vue",
+    '<script src="./main.js" />\r<script setup>\rconst bad = 1\r</script>',
+    { errors: ["invalid"], errorDetails: [{ message: "invalid", line: 5, column: 6 }] },
+    "<script>\nconst bad = 1\n</script>\r<script setup>\rconst bad = 1\r</script>",
+    { script },
+  );
+  assert.match(inline.message, /Card\.vue:3:7 invalid/);
+});
+
 void test("plain errors remain readable when the native binding has no details", () => {
   const error = compilationError("Card.vue", "", { errors: ["first", "second"] });
   assert.equal(error.message, "[vize] Compilation failed for Card.vue:\nfirst\nsecond");

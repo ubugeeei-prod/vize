@@ -1,4 +1,5 @@
 import { parseSfc } from "@vizejs/native";
+import { findSfcSrcBlock } from "../../../shared/sfc-src.ts";
 import { codeFrame, LINE_BREAK, type SfcErrorDetail } from "../../../shared/code-frame.ts";
 
 type Source = { filename: string; content: string };
@@ -7,6 +8,12 @@ export type ExternalBlocks = { script?: Source; template?: Source };
 interface Failure {
   errors: string[];
   errorDetails?: SfcErrorDetail[];
+}
+
+// SFC offsets are UTF-8 bytes. Parser line numbers count LF only, while
+// diagnostics and frames also count lone CR, U+2028 and U+2029.
+function lineAt(bytes: Buffer, offset: number) {
+  return bytes.toString("utf8", 0, offset).split(LINE_BREAK).length;
 }
 
 /**
@@ -19,16 +26,28 @@ function blockLocator(owner: Source, expanded: string, external: ExternalBlocks)
   try {
     const after = parseSfc(expanded, { filename: owner.filename });
     const before = parseSfc(owner.content, { filename: owner.filename });
+    const input = Buffer.from(expanded);
+    const authored = Buffer.from(owner.content);
+    // Use the exact opening tag chosen for inlining. A neighboring script
+    // setup block can have identical text without belonging to the src file.
+    const scriptStart = external.script
+      ? findSfcSrcBlock(() => before, owner.filename, owner.content, "script")?.tagStart
+      : undefined;
     for (const key of ["template", "script", "scriptSetup"] as const) {
       const block = after[key];
       const original = before[key];
       if (!block || !original) continue;
-      const src = key === "scriptSetup" ? undefined : external[key];
-      const { startLine: start, endLine: end } = block.loc;
+      const src =
+        key === "template"
+          ? external.template
+          : original.loc.tagStart === scriptStart
+            ? external.script
+            : undefined;
+      const start = lineAt(input, block.loc.start);
       ranges.push({
         start,
-        end,
-        offset: start - (src ? 0 : original.loc.startLine),
+        end: lineAt(input, block.loc.end),
+        offset: start - (src ? 0 : lineAt(authored, original.loc.start)),
         target: src ?? owner,
       });
     }
