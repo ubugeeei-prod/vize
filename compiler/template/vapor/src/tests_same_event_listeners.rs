@@ -180,63 +180,53 @@ fn destructuring_assignment_targets_keep_their_keys() {
 
 #[test]
 fn component_and_slot_listener_getters_flag_rc20_static_props() {
+    let cases = [
+        (
+            false,
+            r#"<Child @click="onClick" />"#,
+            "import { resolveComponent as _resolveComponent, createComponentWithFallback as _createComponentWithFallback } from 'vue';\n\nexport function render(_ctx) {\n  const _component_Child = _resolveComponent(\"Child\")\n  const n0 = _createComponentWithFallback(_component_Child, { onClick: () => (_ctx.onClick) }, null, true)\n  return n0\n}\n",
+        ),
+        (
+            true,
+            r#"<Child @click="onClick" />"#,
+            "import { resolveComponent as _resolveComponent, createComponentWithFallback as _createComponentWithFallback, listenerGetters as _listenerGetters } from 'vue';\n\nexport function render(_ctx) {\n  const _component_Child = _resolveComponent(\"Child\")\n  const n0 = _createComponentWithFallback(_component_Child, {\n    [_listenerGetters]: true,\n    onClick: () => (_ctx.onClick)\n  }, null, true)\n  return n0\n}\n",
+        ),
+        (
+            true,
+            r#"<Child :onclick="onClick" :title="title" />"#,
+            "import { resolveComponent as _resolveComponent, createComponentWithFallback as _createComponentWithFallback } from 'vue';\n\nexport function render(_ctx) {\n  const _component_Child = _resolveComponent(\"Child\")\n  const n0 = _createComponentWithFallback(_component_Child, {\n    onclick: () => (_ctx.onClick),\n    title: () => (_ctx.title)\n  }, null, true)\n  return n0\n}\n",
+        ),
+        (
+            true,
+            r#"<Child @click="a" v-bind="obj" @focus="b" />"#,
+            "import { resolveComponent as _resolveComponent, createComponentWithFallback as _createComponentWithFallback, listenerGetters as _listenerGetters } from 'vue';\n\nexport function render(_ctx) {\n  const _component_Child = _resolveComponent(\"Child\")\n  const n0 = _createComponentWithFallback(_component_Child, { [_listenerGetters]: true, onClick: () => (_ctx.a), $: [\n    () => (_ctx.obj),\n    {\n      [_listenerGetters]: true,\n      onFocus: () => (_ctx.b)\n    }\n  ] }, null, true)\n  return n0\n}\n",
+        ),
+        (
+            true,
+            r#"<Child v-bind="obj" @focus="b" />"#,
+            "import { resolveComponent as _resolveComponent, createComponentWithFallback as _createComponentWithFallback, listenerGetters as _listenerGetters } from 'vue';\n\nexport function render(_ctx) {\n  const _component_Child = _resolveComponent(\"Child\")\n  const n0 = _createComponentWithFallback(_component_Child, { $: [\n    () => (_ctx.obj),\n    {\n      [_listenerGetters]: true,\n      onFocus: () => (_ctx.b)\n    }\n  ] }, null, true)\n  return n0\n}\n",
+        ),
+        (
+            true,
+            r#"<slot @click="a" @focus="b" />"#,
+            "import { createSlot as _createSlot, listenerGetters as _listenerGetters } from 'vue';\n\nexport function render(_ctx) {\n  const n0 = _createSlot(\"default\", { [_listenerGetters]: true, onClick: () => (_ctx.a), onFocus: () => (_ctx.b) })\n  return n0\n}\n",
+        ),
+        (
+            true,
+            r#"<slot :onClick="onClick" />"#,
+            "import { createSlot as _createSlot, listenerGetters as _listenerGetters } from 'vue';\n\nexport function render(_ctx) {\n  const n0 = _createSlot(\"default\", { [_listenerGetters]: true, onClick: () => (_ctx.onClick) })\n  return n0\n}\n",
+        ),
+        (
+            true,
+            r#"<slot onClick="literal" />"#,
+            "import { createSlot as _createSlot } from 'vue';\n\nexport function render(_ctx) {\n  const n0 = _createSlot(\"default\", { onClick: \"literal\" })\n  return n0\n}\n",
+        ),
+    ];
+
     for retained in [false, true] {
-        let base = compile(r#"<Child @click="onClick" />"#, retained);
-        assert!(!base.contains("listenerGetters"), "{base}");
-
-        crate::with_indexed_if(true, || {
-            let child = compile(r#"<Child @click="onClick" />"#, retained);
-            assert!(
-                child.contains("listenerGetters as _listenerGetters"),
-                "{child}"
-            );
-            assert!(
-                child.contains("[_listenerGetters]: true,\n    onClick: () => (_ctx.onClick)"),
-                "{child}"
-            );
-
-            for source in [
-                r#"<Child :onclick="onClick" :title="title" />"#,
-                r#"<slot onClick="literal" />"#,
-            ] {
-                let code = compile(source, retained);
-                assert!(!code.contains("listenerGetters"), "{source}: {code}");
-            }
-
-            let spread_both = compile(r#"<Child @click="a" v-bind="obj" @focus="b" />"#, retained);
-            assert_eq!(
-                spread_both.matches("[_listenerGetters]: true").count(),
-                2,
-                "{spread_both}"
-            );
-
-            let spread_trailing = compile(r#"<Child v-bind="obj" @focus="b" />"#, retained);
-            assert!(
-                spread_trailing.contains("{ $: [\n    () => (_ctx.obj),\n    {\n      [_listenerGetters]: true,\n      onFocus: () => (_ctx.b)\n    }\n  ] }"),
-                "{spread_trailing}"
-            );
-            assert_eq!(
-                spread_trailing.matches("[_listenerGetters]: true").count(),
-                1,
-                "{spread_trailing}"
-            );
-
-            let slot_events = compile(r#"<slot @click="a" @focus="b" />"#, retained);
-            assert!(
-                slot_events.contains("listenerGetters as _listenerGetters"),
-                "{slot_events}"
-            );
-            assert_eq!(
-                slot_events.matches("[_listenerGetters]: true").count(),
-                1,
-                "{slot_events}"
-            );
-
-            let slot_bound = compile(r#"<slot :onClick="onClick" />"#, retained);
-            assert!(
-                slot_bound.contains("[_listenerGetters]: true, onClick: () => (_ctx.onClick)"),
-                "{slot_bound}"
-            );
-        });
+        for (indexed_if, source, expected) in cases {
+            let code = crate::with_indexed_if(indexed_if, || compile(source, retained));
+            assert_eq!(code, expected, "{retained} {indexed_if} {source}");
+        }
     }
 }
