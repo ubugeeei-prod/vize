@@ -1,0 +1,13 @@
+<script setup lang="ts">
+import {readonly,ref} from 'vue'
+import Child from './Child.vue'
+const ro=readonly(ref(0))
+const __vize_write_probe=readonly(ref(1))
+const state=readonly({kind:'a',a:1} as {kind:'a';a:number}|{kind:'b';b:number})
+</script>
+<template>
+  <button @click="if (true) __vize_write_probe++" />
+  <Child v-model="ro!" />
+  <Child v-model="(ro)" />
+  <Child :model-value="0" :action="state.kind === 'a' ? () => state.a : () => 0" />
+</template>

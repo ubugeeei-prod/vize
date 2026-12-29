@@ -3,6 +3,7 @@ mod binding_access;
 mod deferred_bindings;
 mod narrowed_bindings;
 mod readonly_wrapper;
+mod shadow_declarations;
 mod static_runtime_reads;
 mod template_uses;
 
@@ -12,11 +13,13 @@ use vize_semantic::{BindingType, Croquis};
 use vize_shared_lib::config::VueVersion;
 use vize_shared_lib::{FxHashMap, FxHashSet, String, append};
 
+use shadow_declarations::{record_template_shadow, record_typeof_capture};
+
 use super::super::types::{VirtualTsGenerationOptions, VirtualTsOptions};
 use super::anchors::emit_props_shadow_anchor;
 use super::legacy_vue2::{needs_legacy_vue2_helpers, ref_unwrap_helper_for_template};
 use crate::virtual_ts::helpers::shared_types::{TEMPLATE_REF_UNWRAP, TEMPLATE_REF_UNWRAP_NARROWED};
-use crate::virtual_ts::{VizeMapping, VizeSemanticLink, VizeSemanticLinkKind};
+use crate::virtual_ts::{VizeMapping, VizeSemanticLink};
 
 /// Setup-side template artifacts are emitted before the template closure owns
 /// any same-spelled local. Keep the caller's existing root-type phase intact.
@@ -63,6 +66,7 @@ pub(super) struct TemplateRefUnwraps {
     /// Maybe-ref setup bindings the template narrows somewhere, which
     /// `vue-tsc` reads through `.value` everywhere. See `narrowed_bindings`.
     narrowed_bindings: FxHashSet<String>,
+    readonly_const_shadows: FxHashSet<String>,
     /// Dialect and preamble decisions resolved once at collection time; they
     /// also select the `__U` helper this shadow set is emitted against.
     legacy_helpers: bool,
@@ -238,6 +242,8 @@ impl TemplateRefUnwraps {
             .collect();
 
         let readonly_reads = readonly_wrapper::read_only(summary, legacy_helpers);
+        let readonly_const_shadows =
+            readonly_wrapper::const_shadows(parses, script_content, &readonly_reads);
         let mut setup_bindings: Vec<String> =
             crate::virtual_ts::script_facts::with_bindings(summary, |bindings| {
                 bindings
@@ -307,6 +313,7 @@ impl TemplateRefUnwraps {
             auto_import_bindings,
             deferred_bindings,
             narrowed_bindings,
+            readonly_const_shadows,
             legacy_helpers,
             dialect: generation_options.dialect,
             hoist_shared_preamble: generation_options.hoist_shared_preamble,
@@ -433,7 +440,15 @@ impl TemplateRefUnwraps {
         }
         for name in &self.setup_bindings {
             let unwrap = self.unwrap_prefix(name);
-            record_template_shadow(ts, name, &unwrap, ">", captures, semantic_links);
+            record_template_shadow(
+                ts,
+                name,
+                &unwrap,
+                ">",
+                self.readonly_const_shadows.contains(name),
+                captures,
+                semantic_links,
+            );
         }
         for name in &self.options_api_setup_bindings {
             append!(
@@ -444,7 +459,7 @@ impl TemplateRefUnwraps {
         }
         for name in &self.auto_import_bindings {
             let unwrap = self.unwrap_prefix(name);
-            record_template_shadow(ts, name, &unwrap, ">", captures, semantic_links);
+            record_template_shadow(ts, name, &unwrap, ">", false, captures, semantic_links);
         }
     }
 
@@ -461,40 +476,5 @@ impl TemplateRefUnwraps {
         let mut prefix = String::from(alias);
         prefix.push_str("<__R_");
         prefix
-    }
-}
-
-fn record_typeof_capture(
-    ts: &mut crate::virtual_ts::TextBuf,
-    name: &str,
-    captures: &mut FxHashMap<String, Range<usize>>,
-    helper_prefix: &str,
-) {
-    append!(*ts, "  type {helper_prefix}_{name} = typeof ");
-    let start = ts.len();
-    append!(*ts, "{name};\n");
-    captures.insert(String::from(name), start..start + name.len());
-}
-
-fn record_template_shadow(
-    ts: &mut crate::virtual_ts::TextBuf,
-    name: &str,
-    type_prefix: &str,
-    type_suffix: &str,
-    captures: &FxHashMap<String, Range<usize>>,
-    semantic_links: &mut Vec<VizeSemanticLink>,
-) {
-    ts.push_str("    var ");
-    let start = ts.len();
-    append!(
-        *ts,
-        "{name}: {type_prefix}{name}{type_suffix} = (void 0) as any;\n"
-    );
-    if let Some(source_range) = captures.get(name) {
-        semantic_links.push(VizeSemanticLink {
-            source_range: source_range.clone(),
-            target_range: start..start + name.len(),
-            kind: VizeSemanticLinkKind::VueSetupTemplateRefUnwrap,
-        });
     }
 }

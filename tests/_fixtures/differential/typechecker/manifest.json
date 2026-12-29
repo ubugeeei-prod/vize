@@ -75104,6 +75104,45 @@
       }
     },
     {
+      "id": "typechecker/regression/readonly-ref-conservative-writes",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "readonly-ref-conservative-writes/App.vue.txt",
+          "sha256": "e07c43a8118626957d155fa3c7b77167b82767ada8f894a378619ab17c0f344a",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "readonly-ref-conservative-writes/Child.vue.txt",
+          "sha256": "d584ae886f460e33b7b4b4060b29843567a5291f493e508fa905e093afa47182",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "readonly-ref-conservative-writes/tsconfig.json.txt",
+          "sha256": "029123fff7396b57e513da91378a99f1cc731e0c5d684056b00f5f82ee9cbab6",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "define_model_template_unwrap::readonly_conservative_projection_preserves_original_writes_and_callback_narrowing checks authored statement write, wrapped model fallback and const narrowing in VDOM/Vapor against native main, not full Vue oracle parity."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/readonly-ref-mixed-write",
       "state": "active",
       "targets": [

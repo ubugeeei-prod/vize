@@ -356,8 +356,9 @@ fn readonly_wrappers_use_type_aware_vue3_template_unwrap() {
     let script = r#"import { readonly, shallowReadonly as freeze, ref } from 'vue';
 const wrapped = readonly(ref('value'));
 const shallow = freeze(ref('value'));
-const plain = readonly({ text: 'value' });"#;
-    let template = "<input :value=\"wrapped\" /> {{ shallow }} {{ plain.text }}";
+const plain = readonly({ text: 'value' });
+let mutable = readonly(ref('value'));"#;
+    let template = "<input :value=\"wrapped\" /> {{ shallow }} {{ plain.text }} {{ mutable }}";
     for (hoist, unwrap, narrowed) in [
         (
             true,
@@ -371,9 +372,11 @@ const plain = readonly({ text: 'value' });"#;
             ("wrapped", unwrap),
             ("shallow", unwrap),
             ("plain", narrowed),
+            ("mutable", unwrap),
         ] {
             let capture = format!("  type __R_{name} = typeof {name};");
-            let shadow = format!("    var {name}: {helper}<__R_{name}> = (void 0) as any;");
+            let keyword = if name == "mutable" { "var" } else { "const" };
+            let shadow = format!("    {keyword} {name}: {helper}<__R_{name}> = (void 0) as any;");
             assert_eq!(exact_line_count(&code, &capture), 1, "{code}");
             assert_eq!(exact_line_count(&code, &shadow), 1, "{code}");
         }
