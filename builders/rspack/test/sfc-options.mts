@@ -7,6 +7,11 @@ const loaderOptions = {
     customElements: ["x-button"],
     customRenderer: true,
     runtimeModuleName: "scene-runtime",
+    whitespace: "preserve",
+    propsDestructure: "error",
+    templateComments: true,
+    templateHoistStatic: false,
+    templateCacheHandlers: true,
   },
 } satisfies VizeSfcLoaderOptions;
 
@@ -16,3 +21,8 @@ pluginVize({ loaderOptions });
 pluginVize({ loaderOptions: { compilerOptions: { customElements: true } } });
 // @ts-expect-error Renderer options belong to the SFC compiler.
 pluginVize({ customRenderer: true });
+
+// @ts-expect-error The native compiler only accepts the four whitespace strategies.
+pluginVize({ loaderOptions: { compilerOptions: { whitespace: "trim" } } });
+// @ts-expect-error Only the "error" policy is accepted alongside booleans.
+pluginVize({ loaderOptions: { compilerOptions: { propsDestructure: "warn" } } });

@@ -196,6 +196,18 @@ export function resolveComponent(tag) { throw new Error("unexpected component: "
   });
 }
 
+for (const ssr of [false, true]) {
+  void test(`compilerOptions preserves template spaces through Rsbuild (ssr: ${ssr})`, async (t) => {
+    const html = await render(
+      t,
+      { loaderOptions: { ssr, compilerOptions: { whitespace: "preserve" } } },
+      {},
+      { "src/App.vue": "<template><p>left   right</p></template>" },
+    );
+    assert.match(html, />left   right<\/p>/);
+  });
+}
+
 void test("compiles for SSR on Node targets by default", async (t) => {
   const html = await render(t);
   assert.match(

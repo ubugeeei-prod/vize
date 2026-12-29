@@ -28,8 +28,8 @@ export interface PluginVizeOptions {
   /** Files compiled as Vue SFCs. @default /\.vue$/ */
   test?: Rspack.RuleSetCondition;
   /**
-   * SFC loader options. Set `customElements`, `customRenderer` and
-   * `runtimeModuleName` under `loaderOptions.compilerOptions`.
+   * SFC loader options. Set native compiler options such as `whitespace`,
+   * `propsDestructure` and `customElements` under `loaderOptions.compilerOptions`.
    * CSS routing is managed by the plugin. `ssr` defaults to `true` for
    * `output.target: "node"` environments, as with `@rsbuild/plugin-vue`.
    * @default {}

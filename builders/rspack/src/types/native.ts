@@ -16,6 +16,16 @@ export interface SfcCompileOptionsNapi {
   runtimeModuleName?: string;
   /** Template syntax compatibility mode */
   templateSyntax?: "standard" | "strict" | "quirks";
+  /** Whitespace handling for template text. @default "condense" */
+  whitespace?: "condense" | "preserve" | "vue2-line-breaks" | "vue2-preserve";
+  /** Transform destructured props reactively, keep plain bindings, or reject destructuring. */
+  propsDestructure?: boolean | "error";
+  /** Preserve template comments in the generated render function. */
+  templateComments?: boolean;
+  /** Hoist eligible static template expressions. */
+  templateHoistStatic?: boolean;
+  /** Cache eligible template event handlers across renders. */
+  templateCacheHandlers?: boolean;
   experimentalInTagComments?: boolean;
   experimentalPatternedTemplate?: boolean;
   experimentalSelfComponent?: boolean;

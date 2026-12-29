@@ -5,15 +5,34 @@ import { clearCompilationCache, compileFile } from "./compiler.ts";
 const filename = "/app/src/App.vue";
 const source = "<template><scene><x-button></x-button></scene></template>";
 
-// The loader forwards additional native options from JavaScript configurations.
-for (const [option, a, b, marker] of [
-  ["runtimeModuleName", "runtime-one", "runtime-two", /from "runtime-two"/],
-  ["customElements", ["x-button"], [], /resolveComponent\("x-button"\)/],
-  ["customRenderer", true, false, /resolveComponent\("scene"\)/],
+const props = `<script setup>const { label } = defineProps(['label'])</script>
+<template>{{ label }}</template>`;
+
+for (const [option, input, a, b, marker] of [
+  ["runtimeModuleName", source, "runtime-one", "runtime-two", /from "runtime-two"/],
+  ["customElements", source, ["x-button"], [], /resolveComponent\("x-button"\)/],
+  ["customRenderer", source, true, false, /resolveComponent\("scene"\)/],
+  ["whitespace", "<template><p>a   b</p></template>", "condense", "preserve", /a   b/],
+  ["propsDestructure", props, false, true, /\$props\.label/],
+  ["templateComments", "<template><p><!--keep-->x</p></template>", false, true, /keep/],
+  [
+    "templateHoistStatic",
+    '<template><div class="a">{{ x }}</div></template>',
+    false,
+    true,
+    /_hoisted_/,
+  ],
+  [
+    "templateCacheHandlers",
+    '<template><button @click="save" /></template>',
+    false,
+    true,
+    /_cache\[/,
+  ],
 ] as const) {
-  void test(`changing ${option} on the same file matches a cold compile`, () => {
+  void test(`changing ${option} changes render output and HMR identity`, () => {
     const compile = (value: typeof a | typeof b) =>
-      compileFile(filename, source, { compilerOptions: { sourceMap: false, [option]: value } });
+      compileFile(filename, input, { compilerOptions: { sourceMap: false, [option]: value } });
     clearCompilationCache();
     const first = compile(a);
     const second = compile(b);
@@ -24,9 +43,15 @@ for (const [option, a, b, marker] of [
     assert.notEqual(first.hmr?.options, second.hmr?.options);
     assert.equal(compile(a), first);
     clearCompilationCache();
-    assert.deepEqual(second, compile(b));
+    assert.deepEqual(compile(b), second);
   });
 }
+
+void test("propsDestructure can reject destructuring after a successful compile", () => {
+  assert.deepEqual(compileFile(filename, props).errors, []);
+  const result = compileFile(filename, props, { compilerOptions: { propsDestructure: "error" } });
+  assert.match(result.errors.join("\n"), /props destructure.*prohibited/i);
+});
 
 void test("cache hits use effective loader overrides and current array contents", () => {
   clearCompilationCache();
