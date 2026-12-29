@@ -375,7 +375,8 @@ var mutableVar = freeze(ref('value'));"#;
             ("plain", narrowed),
         ] {
             let capture = format!("  type __R_{name} = typeof {name};");
-            let shadow = format!("    const {name}: {helper}<__R_{name}> = (void 0) as any;");
+            let keyword = if name == "plain" { "const" } else { "var" };
+            let shadow = format!("    {keyword} {name}: {helper}<__R_{name}> = (void 0) as any;");
             assert_eq!(exact_line_count(&code, &capture), 1, "{code}");
             assert_eq!(exact_line_count(&code, &shadow), 1, "{code}");
         }

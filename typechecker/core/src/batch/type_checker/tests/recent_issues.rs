@@ -119,6 +119,7 @@ mod pascal_case_prop_names;
 mod plain_options_global_augmentation;
 mod public_base_pattern_keys;
 mod public_instance_contract;
+mod readonly_union_flow;
 mod real_project_parity;
 mod real_vue;
 mod recovered_jsx_syntax;
