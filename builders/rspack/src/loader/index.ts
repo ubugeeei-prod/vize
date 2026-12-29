@@ -5,7 +5,7 @@ import { parseSfc } from "@vizejs/native";
 import { isRelativeSfcSrc } from "../../../shared/sfc-src.ts";
 import fs from "node:fs";
 import path from "node:path";
-import { compileFile, generateOutputWithMap } from "../shared/compiler.ts";
+import { compileLoaderFile, generateOutputWithMap } from "../shared/compiler.ts";
 import { matchesPattern, extractSrcInfo, extractCustomBlocks } from "../shared/utils.ts";
 import { resolveNativeCss as resolveNativeCssMode } from "../shared/nativeCss.ts";
 import { collectStyleBindings } from "./style-bindings.ts";
@@ -159,7 +159,7 @@ export default function vizeLoader(this: LoaderContext<VizeLoaderOptions>, sourc
     if (/<style\b[^>]*\ssrc\s*=/i.test(source)) {
       await collectStyleBindings(this, resolvedSource, sourceMap);
     }
-    const compiled = compileFile(resourcePath, resolvedSource.code, {
+    const pending = compileLoaderFile(this._compilation, resourcePath, resolvedSource.code, {
       sourceMap,
       ssr: isSsr,
       vapor: options.vapor ?? options.compilerOptions?.vapor ?? false,
@@ -169,6 +169,7 @@ export default function vizeLoader(this: LoaderContext<VizeLoaderOptions>, sourc
       isProduction,
       transformAssetUrls: options.transformAssetUrls,
     });
+    const compiled = pending instanceof Promise ? await pending : pending;
 
     for (const warning of compiled.warnings) {
       this.emitWarning(new Error(`[vize] ${warning}`));
