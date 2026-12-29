@@ -2,8 +2,10 @@ import type { VizeSfcLoaderOptions } from "@vizejs/rspack-plugin";
 import { pluginVize } from "@vizejs/rspack-plugin/rsbuild";
 
 const loaderOptions = {
+  sourceMap: true,
   customElement: false,
   compilerOptions: {
+    templateSourceMap: true,
     customElements: ["x-button"],
     customRenderer: true,
     runtimeModuleName: "scene-runtime",
