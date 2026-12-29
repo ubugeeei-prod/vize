@@ -14,7 +14,7 @@ use std::path::Path;
 const SETUP_LIB_TYPES: &[(&str, &str, [usize; 2])] = &[
     ("Element", "type Element = never", [0, 0]),
     ("Exclude", "type Exclude<T, U> = never", [1, 2]),
-    ("Extract", "type Extract<T, U> = never", [1, 2]),
+    ("Extract", "type Extract<T, U> = never", [1, 1]),
     (
         "HTMLElementTagNameMap",
         "type HTMLElementTagNameMap = never",
@@ -22,7 +22,7 @@ const SETUP_LIB_TYPES: &[(&str, &str, [usize; 2])] = &[
     ),
     ("NonNullable", "type NonNullable<T> = never", [0, 1]),
     // The batch v-model writeback also tests Readonly<Ref<unknown>>.
-    ("Readonly", "type Readonly<T> = never", [2, 4]),
+    ("Readonly", "type Readonly<T> = never", [2, 3]),
     (
         "SVGElementTagNameMap",
         "type SVGElementTagNameMap = never",

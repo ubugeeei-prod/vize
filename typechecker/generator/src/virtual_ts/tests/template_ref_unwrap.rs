@@ -357,9 +357,12 @@ fn readonly_wrappers_use_type_aware_vue3_template_unwrap() {
 const wrapped = readonly(ref('value'));
 const shallow = freeze(ref('value'));
 const plain = readonly({ text: 'value' });
+const mixed = readonly(Math.random() ? ref(0) : { n: 0 });
+const nestedMixed = freeze(Math.random() ? ref(0) : Math.random() ? ref(1) : { n: 0 });
+const allRefs = readonly(Math.random() ? ref('a') : ref('b'));
 let mutable = readonly(ref('value'));
 var mutableVar = freeze(ref('value'));"#;
-    let template = "<input :value=\"wrapped\" /> {{ shallow }} {{ plain.text }} {{ mutable.value }} {{ mutableVar.value }}";
+    let template = "<input :value=\"wrapped\" /> {{ shallow }} {{ plain.text }} {{ mixed }} {{ nestedMixed }} {{ allRefs }} {{ mutable.value }} {{ mutableVar.value }}";
     for (hoist, unwrap, narrowed) in [
         (
             true,
@@ -372,6 +375,7 @@ var mutableVar = freeze(ref('value'));"#;
         for (name, helper) in [
             ("wrapped", unwrap),
             ("shallow", unwrap),
+            ("allRefs", unwrap),
             ("plain", narrowed),
         ] {
             let capture = format!("  type __R_{name} = typeof {name};");
@@ -380,7 +384,7 @@ var mutableVar = freeze(ref('value'));"#;
             assert_eq!(exact_line_count(&code, &capture), 1, "{code}");
             assert_eq!(exact_line_count(&code, &shadow), 1, "{code}");
         }
-        for name in ["mutable", "mutableVar"] {
+        for name in ["mixed", "nestedMixed", "mutable", "mutableVar"] {
             let capture = format!("  type __R_{name} = typeof {name};");
             assert_eq!(exact_line_count(&code, &capture), 0, "{code}");
         }
