@@ -171,7 +171,7 @@ fn uninitialized_bindings(parsed: &ParserReturn<'_>) -> Vec<String> {
 /// kept only when it parses strictly better; a TS parse that merely recovered
 /// would otherwise drop the declarations after the error and leave the deferred
 /// set incomplete, re-exposing those template reads to TS2454.
-fn with_setup_parse<R>(
+pub(super) fn with_setup_parse<R>(
     parses: Option<&ScriptParses<'_>>,
     script: &str,
     read: impl for<'a> FnOnce(&ParserReturn<'a>) -> R,

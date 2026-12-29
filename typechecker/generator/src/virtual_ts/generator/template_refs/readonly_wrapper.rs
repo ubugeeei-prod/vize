@@ -1,11 +1,14 @@
 use oxc_allocator::Allocator;
+use oxc_ast::ast::{BindingPattern, Expression, Statement, VariableDeclarationKind};
 use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 use vize_carton::{FxHashSet, String, cstr};
-use vize_semantic::{Croquis, ScopeData, ScopeKind};
+use vize_semantic::{
+    Croquis, ScopeData, ScopeKind, TemplateExpressionKind, script_parser::ScriptParses,
+};
 
-/// Only wrappers proven not to have authored writes may use the mutable
+/// Only wrappers proven not to have authored writes may use the unwrapped
 /// template shadow. Model writebacks have their own captured type check;
 /// unrepresented pattern syntax or failed analysis keeps original bindings.
 pub(super) fn read_only(summary: &Croquis, legacy: bool) -> FxHashSet<String> {
@@ -28,6 +31,13 @@ pub(super) fn read_only(summary: &Croquis, legacy: bool) -> FxHashSet<String> {
         .collect();
     if candidates.is_empty() || has_unrepresented_pattern(summary) {
         return FxHashSet::default();
+    }
+    // Wrapped model targets do not use the bare-name captured writeback yet.
+    // Keep the original binding rather than losing its assignment restriction.
+    for entry in &summary.template_expressions {
+        if entry.kind == TemplateExpressionKind::VModel {
+            exclude_wrapped_model(entry.content.as_str(), &mut candidates);
+        }
     }
     let mut expressions = FxHashSet::<String>::default();
     let mut visit = |source: &str| {
@@ -122,6 +132,62 @@ fn plain_binding(source: &str) -> bool {
         && chars.all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '_' | '$'))
 }
 
+/// Preserve const control-flow across callback boundaries for actual const
+/// declarations, not merely bindings classified as SetupReactiveConst (which
+/// can include an authored let/var initialized by a reactive API).
+pub(super) fn const_shadows(
+    parses: Option<&ScriptParses<'_>>,
+    script: Option<&str>,
+    candidates: &FxHashSet<String>,
+) -> FxHashSet<String> {
+    let Some(script) = script.filter(|_| !candidates.is_empty()) else {
+        return FxHashSet::default();
+    };
+    super::deferred_bindings::with_setup_parse(parses, script, |parsed| {
+        if parsed.panicked || !parsed.diagnostics.is_empty() {
+            return FxHashSet::default();
+        }
+        parsed
+            .program
+            .body
+            .iter()
+            .filter_map(|statement| {
+                let Statement::VariableDeclaration(declaration) = statement else {
+                    return None;
+                };
+                (declaration.kind == VariableDeclarationKind::Const).then_some(declaration)
+            })
+            .flat_map(|declaration| &declaration.declarations)
+            .filter_map(|declarator| {
+                let BindingPattern::BindingIdentifier(identifier) = &declarator.id else {
+                    return None;
+                };
+                candidates
+                    .contains(identifier.name.as_str())
+                    .then(|| identifier.name.as_str().into())
+            })
+            .collect()
+    })
+}
+
+fn exclude_wrapped_model(source: &str, candidates: &mut FxHashSet<String>) {
+    if candidates.is_empty() {
+        return;
+    }
+    let (stripped, _) = vize_semantic::drawer::strip_js_comments_with_offsets(source);
+    let allocator = Allocator::default();
+    let Ok(expression) = Parser::new(&allocator, &stripped, SourceType::ts()).parse_expression()
+    else {
+        // The regular write witness separately handles failed expressions.
+        return;
+    };
+    if let Expression::Identifier(identifier) = expression.get_inner_expression()
+        && stripped.trim() != identifier.name.as_str()
+    {
+        candidates.remove(identifier.name.as_str());
+    }
+}
+
 fn exclude_writes(source: &str, candidates: &mut FxHashSet<String>) {
     if candidates.is_empty()
         || !candidates.iter().any(|name| source.contains(name.as_str()))
@@ -135,7 +201,7 @@ fn exclude_writes(source: &str, candidates: &mut FxHashSet<String>) {
     let parsed = Parser::new(&allocator, &expression, SourceType::tsx()).parse();
     let body;
     let parsed = if parsed.panicked || !parsed.diagnostics.is_empty() {
-        body = cstr!("function __vize_write_probe() {{\n{source}\n}}");
+        body = cstr!("(() => {{\n{source}\n}})");
         Parser::new(&allocator, &body, SourceType::tsx()).parse()
     } else {
         parsed
@@ -212,6 +278,36 @@ mod tests {
             let summary = analyzer.finish();
             let expected: FxHashSet<_> = ["ro".into()].into_iter().collect();
             assert_eq!(super::read_only(&summary, false), expected, "{template}");
+        }
+    }
+
+    #[test]
+    fn anonymous_statement_probe_keeps_same_named_authored_write() {
+        let mut candidates: FxHashSet<_> = ["__vize_write_probe".into()].into_iter().collect();
+        exclude_writes("if (true) __vize_write_probe++", &mut candidates);
+        assert_eq!(candidates, FxHashSet::default());
+    }
+
+    #[test]
+    fn wrapped_model_binding_retains_original_type_but_bare_capture_remains() {
+        for (source, retained) in [
+            ("ro!", false),
+            ("(ro)", false),
+            ("((ro!))", false),
+            ("ro as number", false),
+            ("ro /* tail */", true),
+            ("ro.value", true),
+            ("state.ro", true),
+            ("ro", true),
+        ] {
+            let mut candidates: FxHashSet<_> = ["ro".into()].into_iter().collect();
+            super::exclude_wrapped_model(source, &mut candidates);
+            let expected: FxHashSet<_> = if retained {
+                ["ro".into()].into_iter().collect()
+            } else {
+                FxHashSet::default()
+            };
+            assert_eq!(candidates, expected, "{source}");
         }
     }
 

@@ -342,3 +342,66 @@ Property 'b' does not exist on type '{ readonly kind: "a"; readonly a: number; }
         std::fs::remove_dir_all(project).unwrap();
     }
 }
+
+#[test]
+fn readonly_conservative_projection_preserves_original_writes_and_callback_narrowing() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let app = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/typechecker/readonly-ref-conservative-writes/App.vue.txt"
+    ));
+    let child = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/typechecker/readonly-ref-conservative-writes/Child.vue.txt"
+    ));
+    let config = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/typechecker/readonly-ref-conservative-writes/tsconfig.json.txt"
+    ));
+    let mut expected = [
+        (9, 29, "__vize_write_probe"),
+        (10, 19, "ro"),
+        (11, 20, "ro"),
+    ]
+    .map(|(line, column, name)| {
+        (
+            vize_shared_lib::String::from("src/App.vue"),
+            Some(2588),
+            vize_shared_lib::cstr!(
+                "{line}:{column}:error Cannot assign to '{name}' because it is a constant."
+            ),
+        )
+    })
+    .to_vec();
+    expected.extend([10,11].map(|line| (
+        vize_shared_lib::String::from("src/App.vue"),
+        Some(2322),
+        vize_shared_lib::cstr!("{line}:10:error Type 'Readonly<Ref<number, number>>' is not assignable to type 'number'."),
+    )));
+    expected.sort();
+    for vapor in [false, true] {
+        let dialect = |source: &str| {
+            if vapor {
+                source.replace("<script setup ", "<script setup vapor ")
+            } else {
+                source.to_owned()
+            }
+        };
+        let project = create_project_case(
+            "readonly-conservative-writes",
+            &[
+                ("tsconfig.json", config),
+                ("src/App.vue", &dialect(app)),
+                ("src/Child.vue", &dialect(child)),
+            ],
+        );
+        assert_eq!(
+            snapshot_project_diagnostics(&project).unwrap(),
+            expected,
+            "vapor={vapor}"
+        );
+        std::fs::remove_dir_all(project).unwrap();
+    }
+}
