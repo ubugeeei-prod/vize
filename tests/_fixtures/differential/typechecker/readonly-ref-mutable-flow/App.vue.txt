@@ -1,0 +1,23 @@
+<script setup lang="ts">
+import {readonly,ref,shallowReadonly} from 'vue'
+import Child from './Child.vue'
+type State = { readonly kind:'a'; readonly a:number } | { readonly kind:'b'; readonly b:number }
+let state: State = readonly({kind:'a',a:1} as const)
+function replace() { state=readonly({kind:'b',b:2} as const) }
+const switcher = () => { state = readonly({kind:'b',b:2} as const) }
+setTimeout(switcher, 0)
+let stable = readonly({kind:'a',a:1} as State)
+var variable: State = readonly({kind:'a',a:1} as const)
+function replaceVar() { variable=readonly({kind:'b',b:2} as const) }
+let mutableRef = readonly(ref(1))
+const safe=shallowReadonly(ref(1))
+</script>
+<template>
+  <button @click="replace">Replace</button>
+  <Child :model-value="0" :action="() => state.kind === 'b' ? state.b : 0" />
+  <Child :model-value="0" :action="stable.kind === 'a' ? () => stable.a : () => 0" />
+  <button @click="replaceVar">Replace var</button>
+  <Child :model-value="0" :action="() => variable.kind === 'b' ? variable.b : 0" />
+  <p>{{ mutableRef.value.toFixed() }} {{ safe.toFixed() }}</p>
+  <Child v-model="safe" />
+</template>

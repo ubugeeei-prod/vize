@@ -405,3 +405,63 @@ fn readonly_conservative_projection_preserves_original_writes_and_callback_narro
         std::fs::remove_dir_all(project).unwrap();
     }
 }
+
+#[test]
+fn readonly_mutable_wrappers_keep_lexical_flow() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let app = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/typechecker/readonly-ref-mutable-flow/App.vue.txt"
+    ));
+    let child = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/typechecker/readonly-ref-mutable-flow/Child.vue.txt"
+    ));
+    let config = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/typechecker/readonly-ref-mutable-flow/tsconfig.json.txt"
+    ));
+    for vapor in [false, true] {
+        let dialect = |source: &str| {
+            if vapor {
+                source.replace("<script setup ", "<script setup vapor ")
+            } else {
+                source.to_owned()
+            }
+        };
+        let authored = dialect(app);
+        let repaired = authored.replace("shallowReadonly(ref(1))", "ref(1)");
+        let project = create_project_case(
+            "readonly-mutable-flow",
+            &[
+                ("tsconfig.json", config),
+                ("src/App.vue", &repaired),
+                ("src/Child.vue", &dialect(child)),
+            ],
+        );
+        assert_eq!(
+            snapshot_project_diagnostics(&project),
+            Some(Vec::new()),
+            "vapor={vapor}"
+        );
+        std::fs::write(project.join("src/App.vue"), &authored).unwrap();
+        assert_eq!(
+            snapshot_project_diagnostics(&project).unwrap(),
+            [(
+                "src/App.vue".into(),
+                Some(2540),
+                "22:19:error Cannot assign to 'value' because it is a read-only property.".into()
+            )],
+            "vapor={vapor}"
+        );
+        std::fs::write(project.join("src/App.vue"), &repaired).unwrap();
+        assert_eq!(
+            snapshot_project_diagnostics(&project),
+            Some(Vec::new()),
+            "vapor={vapor}"
+        );
+        std::fs::remove_dir_all(project).unwrap();
+    }
+}
