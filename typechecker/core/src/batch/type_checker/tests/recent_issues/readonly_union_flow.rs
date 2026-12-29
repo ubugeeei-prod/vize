@@ -47,7 +47,10 @@ fn readonly_union_writeback_and_ref_callback_preserve_safety() {
         };
         let authored = dialect(app);
         let repaired = authored
-            .replace("<Child v-model=\"mixed\" />", "<Child :model-value=\"0\" />")
+            .replace(
+                "<Child v-model=\"mixed\" />",
+                "<Child :model-value=\"0\" />",
+            )
             .replace("() => ro.toUpperCase()", "() => ro?.toUpperCase() ?? ''");
         let project = create_project_case(
             "readonly-union-flow",
