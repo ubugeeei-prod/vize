@@ -6,6 +6,8 @@
 export interface SfcCompileOptionsNapi {
   filename?: string;
   sourceMap?: boolean;
+  /** Include template render mappings when source maps are enabled. @default false */
+  templateSourceMap?: boolean;
   ssr?: boolean;
   vapor?: boolean;
   /** Compile templates for a custom renderer. @default false */

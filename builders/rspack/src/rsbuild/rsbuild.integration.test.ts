@@ -6,6 +6,7 @@ import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { test, type TestContext } from "node:test";
+import { eachMapping, TraceMap } from "@jridgewell/trace-mapping";
 import { workspaceRoot } from "../test/helpers.ts";
 import { createRsbuild, type RsbuildConfig, type RsbuildPlugin } from "@rsbuild/core";
 import { createSSRApp, type Component } from "vue";
@@ -127,6 +128,30 @@ void test("compiles <script setup lang='ts'> and strips its types", async (t) =>
   assert.doesNotMatch(js, /const step: number/);
   assert.doesNotMatch(js, /function bump\(\): void/);
   assert.match(js, /data-v-[0-9a-f]{8}/);
+});
+
+void test("Rsbuild preserves opt-in template mappings through SWC and bundling", async (t) => {
+  const { root } = await build(t, {
+    files: {
+      "src/App.vue": `<script setup lang="ts">
+const label: string = "hello"
+</script>
+<template>
+  <p>{{ label }}</p>
+</template>`,
+    },
+    plugin: { loaderOptions: { sourceMap: true, compilerOptions: { templateSourceMap: true } } },
+    config: {
+      output: { minify: false, externals: { vue: "Vue" }, sourceMap: { js: "source-map" } },
+    },
+  });
+  const map = new TraceMap(read(path.join(root, "dist"), ".js.map"));
+  const lines = new Set<number>();
+  eachMapping(map, ({ source, originalLine }) => {
+    if (source?.endsWith("App.vue") && originalLine) lines.add(originalLine);
+  });
+  assert.ok(lines.has(2), "missing script mapping");
+  assert.ok(lines.has(5), "missing template mapping");
 });
 
 void test("extracts scoped CSS and CSS Modules through Rsbuild's CSS rule", async (t) => {

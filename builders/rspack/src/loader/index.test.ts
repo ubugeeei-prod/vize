@@ -86,6 +86,56 @@ void test("source-map options override nested aliases and Rspack context without
   assert.equal(compileModule({}, "production", {}).map, undefined);
 });
 
+void test("template mappings are opt-in and respect the loader's sourceMap setting", () => {
+  const context = { source: "<template><b>{{ label }}</b></template>", sourceMap: true };
+  const options = { compilerOptions: { templateSourceMap: true } };
+  const plain = compileModule({}, "development", context);
+  const mapped = compileModule(options, "development", context);
+  assert.equal(plain.map, undefined);
+  assert.ok(mapped.map);
+  assert.equal(mapped.code, plain.code);
+  assert.equal(compileModule({}, "development", context).map, undefined);
+  assert.equal(
+    compileModule({ ...options, sourceMap: false }, "development", context).map,
+    undefined,
+  );
+});
+
+for (const mode of ["development", "production"]) {
+  void test(`maps inline and external template expressions after ${mode} assembly`, (t) => {
+    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "vize-template-map-")));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    fs.mkdirSync(path.join(root, "src"));
+    const template = "<div>\n  <b>{{ count }}</b>\n</div>";
+    fs.writeFileSync(path.join(root, "src", "template.html"), template);
+    for (const external of [false, true]) {
+      const block = external
+        ? '<template src="./template.html" />'
+        : `<template>\n${template}\n</template>`;
+      const source = `<script setup>\nconst count = 2\n</script>\n${block}`;
+      const { code, map } = compileModule(
+        { sourceMap: true, compilerOptions: { templateSourceMap: true } },
+        mode,
+        { source, rootContext: root },
+      );
+      assert.ok(map);
+      const lines = code.split("\n");
+      const line = lines.findIndex((row) => row.includes("toDisplayString("));
+      assert.notEqual(line, -1);
+      const column = lines[line].indexOf("count");
+      assert.notEqual(column, -1);
+      const original = originalPositionFor(new TraceMap(JSON.stringify(map)), {
+        line: line + 1,
+        column,
+      });
+      assert.equal(original.source, path.join(root, "src", external ? "template.html" : "App.vue"));
+      assert.equal(original.line, external ? 2 : 6);
+      assert.equal(original.column, 8);
+      assert.ok(map.sourcesContent?.includes(external ? template : source));
+    }
+  });
+}
+
 void test("SSR aliases reach native and top-level false disables SSR explicitly", () => {
   const server = compile({ compilerOptions: { ssr: true }, hotReload: true });
   assert.match(server, /ssrRender/);

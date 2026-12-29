@@ -124,10 +124,24 @@ resolve from the block's own directory.
 
 The SFC loader passes native source maps to Rspack after accounting for generated
 imports, export rewrites, component metadata, and template asset replacements.
-External script content maps back to its source file. Rspack's `devtool` controls
-final bundle map emission. Mapping coverage follows the native compiler: the
-current SFC map covers script code; template-only SFCs can return no map. The
-loader does not synthesize template mappings.
+External blocks map back to their source files. Rspack's `devtool` controls
+final bundle map emission. By default the native compiler maps script code only,
+so a template-only SFC can return no map.
+
+To trace generated render code back to the template, enable
+`compilerOptions.templateSourceMap` on the SFC loader or in Rsbuild's
+`loaderOptions`. The native compiler performs an extra template pass for these
+mappings. This option defaults to `false` and has no effect when source maps
+are disabled.
+
+```typescript
+pluginVize({
+  loaderOptions: {
+    sourceMap: true,
+    compilerOptions: { templateSourceMap: true },
+  },
+});
+```
 
 CSS Modules support Rspack native CSS and `css-loader` with either default or
 named exports. Class maps are attached to the component's `$style` or the name
