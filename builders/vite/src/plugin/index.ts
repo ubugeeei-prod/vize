@@ -47,7 +47,7 @@ import { patchQuasarBridge } from "./quasar.ts";
 import { patchVoidIslandTransform } from "./void-islands.ts";
 import { patchCssModuleGenerateScopedName } from "./css-modules.ts";
 import { installDevMiddleware } from "./dev-middleware.ts";
-import { resolveVaporIndexedIf } from "./vapor-runtime.ts";
+import { resolveVaporIndexedIf } from "../../../shared/vapor-runtime.ts";
 import { mergeCompilerOptions, type VizeCompilerDefaults } from "./compiler-config.ts";
 import { createFileCompilerOptions } from "./compiler-scopes.ts";
 import { registerPluginPlan } from "../compiler.ts";

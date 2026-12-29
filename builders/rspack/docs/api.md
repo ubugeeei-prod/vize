@@ -177,6 +177,13 @@ The following fields customize generated elements and runtime imports.
 | `customRenderer`    | `boolean`  | Enables custom renderer tag handling. For example, `<scene>` becomes a native element. Defaults to `false`.                                         |
 | `runtimeModuleName` | `string`   | Selects the module that provides generated Vue helpers. Defaults to `"vue"`. Authored imports and SSR renderer imports keep their original sources. |
 
+For Vapor SFCs the compiler selects the indexed `createIf` calling convention
+when the project's Vue version is 3.6.0-rc.20 or later. Older or unresolved
+versions keep callback branches. If a bundler alias or external runtime differs
+from the Vue package resolved from `root`, set `compilerOptions.vaporIndexedIf`
+to `true` for indexed branches or `false` for callbacks. This applies to both
+`vapor: true` and `<script setup vapor>`.
+
 The singular loader option `customElement` selects which SFCs are built as
 custom elements, including how their styles are packaged. The plural
 `compilerOptions.customElements` controls tags used inside templates.
