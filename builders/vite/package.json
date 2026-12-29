@@ -76,6 +76,7 @@
   },
   "devDependencies": {
     "@types/node": "catalog:typescript",
+    "@vizejs/builder-shared": "workspace:*",
     "oxc-parser": "catalog:oxc",
     "oxfmt": "catalog:linting",
     "typescript": "catalog:typescript",

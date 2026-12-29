@@ -6,6 +6,7 @@
   "exports": {
     "./generated-names": "./generated-names.ts",
     "./mapped-module": "./mapped-module.ts",
+    "./sfc-jsx": "./sfc-jsx.ts",
     "./module-output": "./module-output.ts",
     "./vapor-runtime": "./vapor-runtime.ts",
     "./native-shape": "./native-shape.ts",
