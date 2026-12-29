@@ -365,6 +365,26 @@ const background = "rgb(21, 43, 65)";
         () => getComputedStyle(document.querySelector("button")).color !== "rgb(90, 80, 70)",
       );
       assert.equal(await button.textContent(), "changed 9", "removing a style keeps the component");
+
+      if (nativeCss && typescript) {
+        source = `<script setup lang="tsx">
+import { ref } from "vue";
+const count = ref<number>(1);
+const Badge = () => <strong>{count.value}</strong>;
+</script>
+<template><button id="counter" @click="count++">tsx <Badge /></button></template>`;
+        await write("App.vue", source);
+        await button.click();
+        assert.equal(await button.textContent(), "tsx 2");
+        await edit("tsx <Badge", "updated <Badge");
+        // The native JSX shape refuses an import snapshot until type-only imports
+        // can be separated from runtime values. Reload the component, keeping the page.
+        assert.equal(await button.textContent(), "updated 1");
+        await button.click();
+        assert.equal(await button.textContent(), "updated 2");
+        await edit("<strong>{count.value}", "<strong>new {count.value}");
+        assert.equal(await button.textContent(), "updated new 1", "JSX edits reload the script");
+      }
       assert.deepEqual(errors, []);
     },
   );
