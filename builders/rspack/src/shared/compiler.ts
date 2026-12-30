@@ -117,12 +117,15 @@ export function emitJsxModule(result: ReturnType<typeof compileJsxSource>, style
 // Compilation Cache
 
 interface CacheEntry {
+  generation: number;
   contentHash: string;
   result: CompiledModule;
 }
 
 /** Content-hash keyed cache for watch mode. */
 let currentCache = new Map<string, CacheEntry>();
+let generation = 0;
+let pendingByCompilation = new WeakMap<SfcCompilation, Map<string, Promise<CompiledModule>>>();
 
 function computeContentHash(source: string): string {
   return createHash("sha256").update(source).digest("hex").slice(0, 16);
@@ -132,6 +135,7 @@ function computeContentHash(source: string): string {
 export function clearCompilationCache(): void {
   // In-flight loader requests must not repopulate a cleared cache.
   currentCache = new Map();
+  pendingByCompilation = new WeakMap();
 }
 
 /** Keep equivalent loader configurations in the same order for both the cache and HMR. */
@@ -181,11 +185,26 @@ export function compileLoaderFile(
   }
   const file = prepareFile(filePath, source, options);
   if ("code" in file) return file;
+  let pending = pendingByCompilation.get(compilation);
+  if (!pending) {
+    pending = new Map();
+    pendingByCompilation.set(compilation, pending);
+  }
+  const key = file.contentHash + file.cacheKey;
+  const existing = pending.get(key);
+  if (existing) return existing;
+
   // Snapshot the only array in the native options before yielding to other loaders.
   if (file.napiOptions.customElements) {
     file.napiOptions.customElements = [...file.napiOptions.customElements];
   }
-  return enqueueSfc(compilation, file).then((result) => finishFile(file, result));
+  const request = enqueueSfc(compilation, file)
+    .then((result) => finishFile(file, result))
+    .finally(() => {
+      pending.delete(key);
+    });
+  pending.set(key, request);
+  return request;
 }
 
 function prepareFile(filePath: string, source: string, options: CompileFileOptions) {
@@ -227,6 +246,7 @@ function prepareFile(filePath: string, source: string, options: CompileFileOptio
   return {
     source,
     compilationCache: currentCache,
+    generation: ++generation,
     scopeId,
     napiOptions,
     cacheKey,
@@ -276,7 +296,15 @@ function finishFile(
 
   // Only cache successful compilations
   if (compiled.errors.length === 0) {
-    compilationCache.set(cacheKey, { contentHash, result: compiled });
+    // A synchronous edit or another compilation can finish before a queued miss.
+    const current = compilationCache.get(cacheKey);
+    if (!current || current.generation < file.generation) {
+      compilationCache.set(cacheKey, {
+        generation: file.generation,
+        contentHash,
+        result: compiled,
+      });
+    }
   }
 
   return compiled;

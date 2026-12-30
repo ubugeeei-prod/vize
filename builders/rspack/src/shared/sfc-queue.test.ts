@@ -77,3 +77,43 @@ void test("a throwing native call does not strand other requests", async () => {
   await assert.rejects(bad, /templateSyntax/);
   assert.deepEqual((await good).errors, []);
 });
+
+void test("a queued result cannot replace a newer synchronous cache entry", async () => {
+  clearCompilationCache();
+  const older = compileLoaderFile({}, filename, source, {});
+  const edit = "<template>updated</template>";
+  const newer = compileFile(filename, edit);
+  assert.notEqual((await older).code, newer.code);
+  assert.equal(compileFile(filename, edit), newer);
+  assert.notEqual(compileFile(filename, source), newer);
+});
+
+void test("only identical pending work in the same compilation shares one promise", async () => {
+  clearCompilationCache();
+  const compilation = {};
+  const request = () => compileLoaderFile(compilation, filename, source, {});
+  const first = request();
+  const repeat = request();
+  const other = compileLoaderFile({}, filename, source, {});
+  const changed = compileLoaderFile(compilation, filename, "<template>edit</template>", {});
+  const ssr = compileLoaderFile(compilation, filename, source, { ssr: true });
+  clearCompilationCache();
+  const fresh = request();
+  const [a, b, c, d, e, f] = await Promise.all([first, repeat, other, changed, ssr, fresh]);
+  assert.equal(first, repeat);
+  assert.equal(a, b);
+  assert.notEqual(a, c);
+  assert.notEqual(a.code, d.code);
+  assert.notEqual(a.code, e.code);
+  assert.notEqual(a, f);
+  assert.equal(request(), f);
+});
+
+void test("an unsuccessful pending compile can be retried", async () => {
+  clearCompilationCache();
+  const compilation = {};
+  const request = () => compileLoaderFile(compilation, filename, "<template><div></template>", {});
+  const first = await request();
+  assert.ok(first.errors.length > 0);
+  assert.notEqual(await request(), first);
+});
