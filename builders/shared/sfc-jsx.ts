@@ -1,4 +1,5 @@
 /** Lower JSX left in an assembled SFC module, before the host parses JavaScript. */
+import jsTokens from "js-tokens";
 import { LINE_BREAK, type SfcErrorDetail } from "./code-frame.ts";
 import type { ParseSfc } from "./sfc-src.ts";
 import type { SourceMapV3 } from "./source-map.ts";
@@ -95,7 +96,7 @@ export function findSfcJsxScript(
 // authored binding that is spelled like one of its helpers, and these are the
 // same `vue` exports under the same names, so they are set aside while the
 // JSX is lowered and merged with the JSX helper imports afterwards.
-const HELPER_IMPORT = /^import \{ ([^{}\n]+) \} from (["'])vue\2;?[ \t]*$/gm;
+const HELPER_IMPORT = /^import \{ ([^{}\n]+) \} from (["'])vue\2;?[ \t]*$/my;
 const HELPER_SPECIFIER = /^[\w$]+ as (_[\w$]+)$/;
 const HELPER_PLACEHOLDER = /\/\*vize-sfc-helpers:\d+\*\//g;
 
@@ -108,6 +109,24 @@ function helperSpecifiers(list: string): [specifier: string, local: string][] | 
     specifiers.push([specifier, local]);
   }
   return specifiers;
+}
+
+// Only match a helper line at an import token. A template literal or comment
+// can contain the exact same line, including its leading and trailing newlines.
+function* helperImports(code: string) {
+  const last = code.lastIndexOf("import { ");
+  if (last < 0) return;
+  let start = 0;
+  for (const { type, value } of jsTokens(code, { jsx: true })) {
+    if (type === "IdentifierName" && value === "import") {
+      HELPER_IMPORT.lastIndex = start;
+      const match = HELPER_IMPORT.exec(code);
+      const specifiers = match && helperSpecifiers(match[1]);
+      if (specifiers) yield { start, end: HELPER_IMPORT.lastIndex, specifiers };
+    }
+    start += value.length;
+    if (start > last) return;
+  }
 }
 
 const blank = (text: string) => text.replace(/[^\r\n\u2028\u2029]/g, " ");
@@ -180,16 +199,19 @@ export function lowerSfcJsx(
   const suffix = emitted.code.slice(end);
   // Each helper import becomes a placeholder on its own line, so the lines the
   // SFC map describes stay where they are.
-  const masked = emitted.code.slice(0, end).replace(HELPER_IMPORT, (line, list: string) => {
-    const specifiers = helperSpecifiers(list);
-    if (!specifiers) return line;
+  const body = emitted.code.slice(0, end);
+  let masked = "";
+  let offset = 0;
+  for (const entry of helperImports(body)) {
     let placeholder: string;
     do {
       placeholder = `/*vize-sfc-helpers:${next++}*/`;
     } while (reserved.has(placeholder));
-    setAside.set(placeholder, specifiers);
-    return placeholder;
-  });
+    setAside.set(placeholder, entry.specifiers);
+    masked += body.slice(offset, entry.start) + placeholder;
+    offset = entry.end;
+  }
+  masked += body.slice(offset);
 
   // A problem that has no place in the authored script points at its block.
   const where = `in <script lang="${script.lang}"> (line ${script.line})`;
@@ -219,10 +241,12 @@ export function lowerSfcJsx(
     return host.fail(details);
   }
 
+  if (setAside.size === 0) return { ...lowered, code: lowered.code + suffix };
+
   // What remains of this pattern is the JSX compiler's helper preamble.
   const imported = new Map<string, string>();
-  for (const [, list] of lowered.code.matchAll(HELPER_IMPORT)) {
-    for (const [specifier, local] of helperSpecifiers(list) ?? []) imported.set(local, specifier);
+  for (const { specifiers } of helperImports(lowered.code)) {
+    for (const [specifier, local] of specifiers) imported.set(local, specifier);
   }
   // A same-line substitution, so the lowered map still holds.
   const code = lowered.code.replace(HELPER_PLACEHOLDER, (placeholder) => {

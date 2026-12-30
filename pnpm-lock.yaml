@@ -913,6 +913,9 @@ importers:
       diff:
         specifier: 9.0.0
         version: 9.0.0
+      js-tokens:
+        specifier: 10.0.0
+        version: 10.0.0
       oxc-parser:
         specifier: catalog:oxc
         version: 0.157.0

@@ -70,6 +70,33 @@ void test("restores only generated helpers and preserves authored placeholder te
   );
 });
 
+void test("import-shaped template text and comments do not become Vue helpers", () => {
+  const text = [
+    "const message = `雪",
+    "import { ref as _ref } from 'vue';",
+    "`;",
+    "/*",
+    "import { computed as _computed } from 'vue';",
+    "*/",
+  ].join("\r\n");
+  const echo = host((code) => ({ code, map: null, warnings: [] }));
+  assert.equal(lowerSfcJsx(input(text), echo).code, text);
+
+  // The fake _ref must neither be masked nor count as a preamble binding.
+  const real = 'import { ref as _ref } from "vue"';
+  const code = [text, real, render].join("\n");
+  const result = lowerSfcJsx(
+    input(code),
+    host((masked) => {
+      assert.ok(masked.startsWith(text));
+      assert.ok(!masked.includes(real));
+      assert.equal(masked.split("\n").length, code.split("\n").length);
+      return { code: helper + "\n" + masked, map: null, warnings: [] };
+    }),
+  );
+  assert.equal(result.code, helper + "\n" + code);
+});
+
 void test("rejects an authored alias that would be rebound to a different helper", () => {
   const code = `import { ref as _createElementVNode } from "vue"\n${render}`;
   assert.throws(
