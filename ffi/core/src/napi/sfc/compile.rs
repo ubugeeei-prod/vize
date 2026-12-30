@@ -60,17 +60,24 @@ pub fn compile_sfc(
         }
     };
 
-    // The call runs on the host's thread, whose stack may be far smaller than
-    // the CLI's worker stacks; a script too large for it compiles on one.
+    with_script_stack(&descriptor, || {
+        compile_descriptor(&descriptor, opts, vue_version, &type_projects, filename)
+    })
+}
+
+/// Both the calling thread and Rayon's global workers can have small stacks.
+/// Include module finalization, which walks the generated script again.
+pub(super) fn with_script_stack<R>(
+    descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
+    compile: impl FnOnce() -> R,
+) -> R {
     let script_len = descriptor
         .script
         .iter()
         .chain(&descriptor.script_setup)
         .map(|block| block.content.len())
         .sum();
-    vize_shared_lib::recursion::with_stack_for_script(script_len, || {
-        compile_descriptor(&descriptor, opts, vue_version, &type_projects, filename)
-    })
+    vize_shared_lib::recursion::with_stack_for_script(script_len, compile)
 }
 
 fn compile_descriptor(
