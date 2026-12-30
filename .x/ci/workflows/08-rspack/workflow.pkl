@@ -54,6 +54,7 @@ jobs {
       ci.use("./.github/actions/setup-ubuntu-archive")
       new Dynamic { run = "vp install --frozen-lockfile --prefer-offline" }
       ci.command("Build the source native image", "vp run --filter @vizejs/native build:ci")
+      ci.command("Check SFC batch worker stack headroom", "node --test ffi/node/test/sfc-batch-stack.test.cjs")
       new Dynamic {
         name = "Check CSS module HMR identity without a browser"
         run = "node --test builders/rspack/src/shared/output.test.ts builders/rspack/src/shared/hotReload.test.ts"

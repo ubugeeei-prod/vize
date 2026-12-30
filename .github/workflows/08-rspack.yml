@@ -44,6 +44,8 @@ jobs:
       - run: vp install --frozen-lockfile --prefer-offline
       - name: Build the source native image
         run: vp run --filter @vizejs/native build:ci
+      - name: Check SFC batch worker stack headroom
+        run: node --test ffi/node/test/sfc-batch-stack.test.cjs
       - name: Check CSS module HMR identity without a browser
         run: node --test builders/rspack/src/shared/output.test.ts builders/rspack/src/shared/hotReload.test.ts
       - name: Install the isolated Rspack 2 runtime from the HMR docs
