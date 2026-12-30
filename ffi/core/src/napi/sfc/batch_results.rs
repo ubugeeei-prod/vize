@@ -1,4 +1,5 @@
 use super::codegen_options::sfc_codegen_options;
+use super::compile::with_script_stack;
 use super::error_details::error_details;
 use napi::{Env, Result, Status, bindgen_prelude::Object};
 use napi_derive::napi;
@@ -237,136 +238,138 @@ fn compile_sfc_batch_with_results_inner<M: BatchProducts>(
                 scope_id: Some(scope_id.clone()),
             };
 
-            let compile_result = type_projects
-                .for_descriptor(&descriptor, std::path::Path::new(&file.path))
-                .and_then(|type_project| {
-                    super::codegen_options::with_sfc_options(
-                        whitespace,
-                        opts.vapor_indexed_if,
-                        || {
-                            mode.compile(CompileCall {
-                                descriptor: &descriptor,
-                                options: compile_opts,
-                                template_syntax,
-                                custom_elements: custom_elements.clone(),
-                                // A requested map is the compiler's structured SFC module map.
-                                codegen_options: sfc_codegen_options(
-                                    include_source_map,
-                                    opts.runtime_module_name.as_deref(),
-                                    opts.runtime_global_name.as_deref(),
-                                ),
-                                script_output,
-                                experimentals: experimentals.sfc_options(),
-                                nuxt_page_meta: opts.nuxt_page_meta.unwrap_or(false),
-                                project: type_project.as_deref(),
-                            })
-                            .map(|(result, paths)| {
-                                (
-                                    type_project.track(result),
-                                    type_project_to_napi(&type_project),
-                                    paths,
-                                )
-                            })
-                        },
-                    )
-                });
+            with_script_stack(&descriptor, || {
+                let compile_result = type_projects
+                    .for_descriptor(&descriptor, std::path::Path::new(&file.path))
+                    .and_then(|type_project| {
+                        super::codegen_options::with_sfc_options(
+                            whitespace,
+                            opts.vapor_indexed_if,
+                            || {
+                                mode.compile(CompileCall {
+                                    descriptor: &descriptor,
+                                    options: compile_opts,
+                                    template_syntax,
+                                    custom_elements: custom_elements.clone(),
+                                    // A requested map is the compiler's structured SFC module map.
+                                    codegen_options: sfc_codegen_options(
+                                        include_source_map,
+                                        opts.runtime_module_name.as_deref(),
+                                        opts.runtime_global_name.as_deref(),
+                                    ),
+                                    script_output,
+                                    experimentals: experimentals.sfc_options(),
+                                    nuxt_page_meta: opts.nuxt_page_meta.unwrap_or(false),
+                                    project: type_project.as_deref(),
+                                })
+                                .map(|(result, paths)| {
+                                    (
+                                        type_project.track(result),
+                                        type_project_to_napi(&type_project),
+                                        paths,
+                                    )
+                                })
+                            },
+                        )
+                    });
 
-            match compile_result {
-                Ok((result, type_project, paths)) => {
-                    success_count.fetch_add(1, Ordering::Relaxed);
-                    // Empty diagnostic vectors are the common case; skip the
-                    // per-element map/collect (and the empty-array boundary
-                    // crossing) when there is nothing to report.
-                    let error_details =
-                        error_details(&file.source, Some(&descriptor), &result.errors);
-                    let errors = if result.errors.is_empty() {
-                        vec![]
-                    } else {
-                        result
-                            .errors
-                            .into_iter()
-                            .map(|e| e.message.into())
-                            .collect()
-                    };
-                    let warnings = if result.warnings.is_empty() {
-                        vec![]
-                    } else {
-                        result
-                            .warnings
-                            .into_iter()
-                            .map(|e| e.message.into())
-                            .collect()
-                    };
-                    let macro_artifacts = if include_macro_artifacts {
-                        macro_artifacts_to_napi(result.macro_artifacts)
-                    } else {
-                        vec![]
-                    };
-                    // The emitter is the last stop before the bundler, so the
-                    // code crossing this boundary must already be plain
-                    // JavaScript — the JS plugin no longer re-strips it.
-                    // `is_ts` callers opted out: they asked for TypeScript in
-                    // the output and strip it themselves.
-                    // Same reason as `module_shape`: the map is carried
-                    // through the strip to describe the post-strip bytes the
-                    // bundler receives (#3399).
-                    let (code, shape, map) =
-                        finalize_module_output_with_map(result.code, is_ts, result.map);
-                    let code: String = code.into();
-                    let module_shape = shape.map(ModuleShapeNapi::from);
-                    let map = map.and_then(|map| serde_json::to_string(&map).ok());
-                    M::row(
+                match compile_result {
+                    Ok((result, type_project, paths)) => {
+                        success_count.fetch_add(1, Ordering::Relaxed);
+                        // Empty diagnostic vectors are the common case; skip the
+                        // per-element map/collect (and the empty-array boundary
+                        // crossing) when there is nothing to report.
+                        let error_details =
+                            error_details(&file.source, Some(&descriptor), &result.errors);
+                        let errors = if result.errors.is_empty() {
+                            vec![]
+                        } else {
+                            result
+                                .errors
+                                .into_iter()
+                                .map(|e| e.message.into())
+                                .collect()
+                        };
+                        let warnings = if result.warnings.is_empty() {
+                            vec![]
+                        } else {
+                            result
+                                .warnings
+                                .into_iter()
+                                .map(|e| e.message.into())
+                                .collect()
+                        };
+                        let macro_artifacts = if include_macro_artifacts {
+                            macro_artifacts_to_napi(result.macro_artifacts)
+                        } else {
+                            vec![]
+                        };
+                        // The emitter is the last stop before the bundler, so the
+                        // code crossing this boundary must already be plain
+                        // JavaScript — the JS plugin no longer re-strips it.
+                        // `is_ts` callers opted out: they asked for TypeScript in
+                        // the output and strip it themselves.
+                        // Same reason as `module_shape`: the map is carried
+                        // through the strip to describe the post-strip bytes the
+                        // bundler receives (#3399).
+                        let (code, shape, map) =
+                            finalize_module_output_with_map(result.code, is_ts, result.map);
+                        let code: String = code.into();
+                        let module_shape = shape.map(ModuleShapeNapi::from);
+                        let map = map.and_then(|map| serde_json::to_string(&map).ok());
+                        M::row(
+                            BatchFileResultNapi {
+                                path: file.path,
+                                module_shape,
+                                type_project,
+                                code,
+                                map,
+                                css: result.css.map(Into::into),
+                                scope_id: scope_id.into(),
+                                has_scoped,
+                                errors,
+                                error_details,
+                                warnings,
+                                template_hash,
+                                style_hash,
+                                script_hash,
+                                styles,
+                                custom_blocks,
+                                macro_artifacts,
+                                dependencies: dependencies_to_napi(result.dependencies),
+                            },
+                            paths,
+                        )
+                    }
+                    Err(error) => M::row(
                         BatchFileResultNapi {
                             path: file.path,
-                            module_shape,
-                            type_project,
-                            code,
-                            map,
-                            css: result.css.map(Into::into),
+                            code: String::new(),
+                            map: None,
+                            css: None,
                             scope_id: scope_id.into(),
                             has_scoped,
-                            errors,
-                            error_details,
-                            warnings,
+                            error_details: error_details(
+                                &file.source,
+                                Some(&descriptor),
+                                std::slice::from_ref(&error),
+                            ),
+                            errors: vec![error.message.into()],
+                            warnings: vec![],
                             template_hash,
                             style_hash,
                             script_hash,
                             styles,
                             custom_blocks,
-                            macro_artifacts,
-                            dependencies: dependencies_to_napi(result.dependencies),
+                            macro_artifacts: vec![],
+                            dependencies: None,
+                            module_shape: None,
+                            type_project: None,
                         },
-                        paths,
-                    )
+                        M::Paths::default(),
+                    ),
                 }
-                Err(error) => M::row(
-                    BatchFileResultNapi {
-                        path: file.path,
-                        code: String::new(),
-                        map: None,
-                        css: None,
-                        scope_id: scope_id.into(),
-                        has_scoped,
-                        error_details: error_details(
-                            &file.source,
-                            Some(&descriptor),
-                            std::slice::from_ref(&error),
-                        ),
-                        errors: vec![error.message.into()],
-                        warnings: vec![],
-                        template_hash,
-                        style_hash,
-                        script_hash,
-                        styles,
-                        custom_blocks,
-                        macro_artifacts: vec![],
-                        dependencies: None,
-                        module_shape: None,
-                        type_project: None,
-                    },
-                    M::Paths::default(),
-                ),
-            }
+            })
         })
         .collect();
 
