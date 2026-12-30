@@ -1,6 +1,7 @@
 import { sources, type LoaderContext } from "@rspack/core";
 import { compileJsx, parseSfc, type SfcErrorDetailNapi } from "@vizejs/native";
 import { authoredJsxErrors, findSfcJsxScript, lowerSfcJsx } from "@vizejs/builder-shared/sfc-jsx";
+import jsTokens from "js-tokens";
 import { emitJsxModule } from "../shared/compiler.ts";
 import type { generateOutputWithMap } from "../shared/output.ts";
 import { parseSourceMap } from "../shared/source-map.ts";
@@ -40,6 +41,7 @@ export function prepareSfcJsx(
     const lowered = lowerSfcJsx(
       { filePath, source, script, compiled, emitted, ssr, settings: { vapor } },
       {
+        tokenize: jsTokens,
         parseSfc,
         // An SSR SFC consumes VNodes from its JSX expressions. The native
         // standalone SSR mode would instead compile a server render function.

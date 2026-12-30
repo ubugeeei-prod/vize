@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import jsTokens from "js-tokens";
 import { findSfcJsxScript, lowerSfcJsx } from "./sfc-jsx.ts";
 
 type Input = Parameters<typeof lowerSfcJsx>[0];
@@ -21,6 +22,7 @@ function input(code: string): Input {
 // required to exercise the rules for an assembled module.
 function host(compile: Host["compile"]): Host {
   return {
+    tokenize: jsTokens,
     compile,
     parseSfc() {
       assert.fail("unexpected diagnostic reparse");
