@@ -207,6 +207,24 @@ void test("the JSX options of the plugin reach the lowering, and its errors fail
   assert.equal(jsxCalls.at(-1)?.jsxMode, "vapor");
 });
 
+void test("ignores script tags in HTML comments without moving later script lines", () => {
+  const comment = '<!-- 雪 <script lang="jsx"> -->';
+  assert.equal(
+    findSfcJsxScript(comment + '\n<script lang="ts">const n: number = 1</script>'),
+    null,
+  );
+  const source = [
+    comment,
+    "<!--",
+    "<script setup lang=jsx></script>",
+    "-->",
+    '<script setup lang="tsx">const App = () => <div /></script>',
+  ].join("\r\n");
+  assert.deepEqual(findSfcJsxScript(source), { lang: "tsx", line: 5 });
+  const quoted = '<template><p title="<!--" /></template>\n<script setup lang="tsx"></script>';
+  assert.deepEqual(findSfcJsxScript(quoted), { lang: "tsx", line: 2 });
+});
+
 void test("a > or a lang inside a quoted attribute value does not end or name the script tag", async () => {
   assert.deepEqual(findSfcJsxScript(`<template />\n<script setup data-note=">" lang="tsx">`), {
     lang: "tsx",

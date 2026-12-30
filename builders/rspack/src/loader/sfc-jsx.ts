@@ -20,7 +20,7 @@ export function prepareSfcJsx(
   },
 ) {
   const { source, ssr, vapor, owner, external } = context;
-  const script = findSfcJsxScript(source);
+  const script = findSfcJsxScript(source, parseSfc);
   if (!script) return;
   const filePath = loader.resourcePath;
   // Invalid JSX can prevent the SFC compiler from describing its exports.

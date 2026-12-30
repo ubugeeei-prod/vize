@@ -1,12 +1,20 @@
 /** Keep Vite configuration, diagnostics, logging and map composition in the adapter. */
 import { parseSfc } from "@vizejs/native";
-import { lowerSfcJsx as lower, type SfcJsxScript } from "@vizejs/builder-shared/sfc-jsx";
+import {
+  findSfcJsxScript as find,
+  lowerSfcJsx as lower,
+  type SfcJsxScript,
+} from "@vizejs/builder-shared/sfc-jsx";
 import { compileJsxModule, VizeSfcCompileError } from "../compiler.ts";
 import { composeSourceMaps, parseSourceMap, type SourceMapV3 } from "../utils/source-map.ts";
 import type { CompiledModule } from "../types.ts";
 import type { VizePluginState } from "./state.ts";
 
-export { findSfcJsxScript, type SfcJsxScript } from "@vizejs/builder-shared/sfc-jsx";
+export type { SfcJsxScript };
+
+export function findSfcJsxScript(source: string): SfcJsxScript | null {
+  return find(source, parseSfc);
+}
 
 /**
  * Lower the JSX in an assembled SFC module, keeping its map pointed at the

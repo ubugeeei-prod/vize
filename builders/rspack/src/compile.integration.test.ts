@@ -297,6 +297,18 @@ const Badge = () => <strong class="badge">{format(count.value)}</strong>;
   });
 }
 
+void test("a commented JSX tag and authored helper marker survive TSX assembly", async (t) => {
+  const sfc = `<!-- <script lang="jsx"> -->
+<script setup lang="tsx">
+const message: string = "/*vize-sfc-helpers:0*/";
+const Badge = () => <strong>{message}</strong>;
+</script>
+<template><section><Badge /></section></template>`;
+  const { component } = await build(t, { files: { "App.vue": sfc } });
+  const html = await renderToString(createSSRApp(component));
+  assert.ok(html.includes("<strong>/*vize-sfc-helpers:0*/</strong>"), html);
+});
+
 void test("SFC JSX keeps the external script as the original source", async (t) => {
   const script = "export default function Badge() {\n  return <span>external</span>;\n}";
   const { component, code, map } = await build(t, {
