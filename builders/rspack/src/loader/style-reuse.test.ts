@@ -16,7 +16,7 @@ void test("style requests reuse the SFC descriptor only for matching loader inpu
 <style lang="scss">  $color: green;  </style>`;
   const taps: ((stats: { compilation: object }) => void)[] = [];
   const done = { tap: (_name: string, release: (typeof taps)[number]) => taps.push(release) };
-  const compiler = { hooks: { done } };
+  const compiler = { hooks: { done, failed: { tap() {} } } };
   const compilation = { compiler };
   const dependencies: string[] = [];
   function load(input: string, owner: object | undefined, index?: number, file = "/src/App.vue") {
