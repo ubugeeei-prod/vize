@@ -69,7 +69,7 @@ void test("the SFC loader forwards native maps through output assembly", () => {
   });
   assert.equal(original.line, 1);
   assert.equal(original.column, source.indexOf("name:"));
-  assert.ok(original.source?.endsWith("/src/App.vue"));
+  assert.equal(original.source, path.resolve("/project", "src", "App.vue"));
   assert.deepEqual(map.sourcesContent, [source]);
 });
 
