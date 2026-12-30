@@ -63,11 +63,28 @@ export interface SfcJsxScript {
  * read. Vue rejects script blocks of different languages, so the first block
  * found names the language of both.
  */
-export function findSfcJsxScript(source: string): SfcJsxScript | null {
+export function findSfcJsxScript(
+  source: string,
+  parse: (source: string) => Pick<ReturnType<ParseSfc>, "script" | "scriptSetup">,
+): SfcJsxScript | null {
   if (!JSX_LANG.test(source)) return null;
+  // A comment can contain a script tag, and a quoted value can contain "<!--".
+  // Only ask the host parser for real tag offsets when a match is ambiguous.
+  const comment = source.indexOf("<!--");
+  let starts: number[] | undefined;
   for (const tag of source.matchAll(SCRIPT_OPEN)) {
     const lang = openingTagLang(source, tag.index + "<script".length);
     if (lang === "jsx" || lang === "tsx") {
+      if (comment !== -1 && comment < tag.index) {
+        if (!starts) {
+          const { script, scriptSetup } = parse(source);
+          const bytes = Buffer.from(source);
+          starts = [script, scriptSetup].flatMap((block) =>
+            block ? [bytes.toString("utf8", 0, block.loc.tagStart).length] : [],
+          );
+        }
+        if (!starts.includes(tag.index)) continue;
+      }
       return { lang, line: source.slice(0, tag.index).split(LINE_BREAK).length };
     }
   }
@@ -80,7 +97,7 @@ export function findSfcJsxScript(source: string): SfcJsxScript | null {
 // JSX is lowered and merged with the JSX helper imports afterwards.
 const HELPER_IMPORT = /^import \{ ([^{}\n]+) \} from (["'])vue\2;?[ \t]*$/gm;
 const HELPER_SPECIFIER = /^[\w$]+ as (_[\w$]+)$/;
-const HELPER_PLACEHOLDER = /\/\*vize-sfc-helpers:(\d+)\*\//g;
+const HELPER_PLACEHOLDER = /\/\*vize-sfc-helpers:\d+\*\//g;
 
 /** Each specifier with its local name, or `null` when one is not a helper. */
 function helperSpecifiers(list: string): [specifier: string, local: string][] | null {
@@ -147,7 +164,10 @@ export function lowerSfcJsx(
   },
   host: Host,
 ): Output {
-  const setAside: [string, string][][] = [];
+  // Reserve markers already present in strings, comments or other authored text.
+  const reserved = new Set(emitted.code.match(HELPER_PLACEHOLDER));
+  const setAside = new Map<string, [string, string][]>();
+  let next = 0;
   // A script-only Vapor component gets a generated marker and default
   // export, followed by any HMR code. Keep that suffix outside the JSX
   // pass so only authored references participate in component escape checks.
@@ -163,8 +183,12 @@ export function lowerSfcJsx(
   const masked = emitted.code.slice(0, end).replace(HELPER_IMPORT, (line, list: string) => {
     const specifiers = helperSpecifiers(list);
     if (!specifiers) return line;
-    setAside.push(specifiers);
-    return `/*vize-sfc-helpers:${setAside.length - 1}*/`;
+    let placeholder: string;
+    do {
+      placeholder = `/*vize-sfc-helpers:${next++}*/`;
+    } while (reserved.has(placeholder));
+    setAside.set(placeholder, specifiers);
+    return placeholder;
   });
 
   // A problem that has no place in the authored script points at its block.
@@ -201,9 +225,11 @@ export function lowerSfcJsx(
     for (const [specifier, local] of helperSpecifiers(list) ?? []) imported.set(local, specifier);
   }
   // A same-line substitution, so the lowered map still holds.
-  const code = lowered.code.replace(HELPER_PLACEHOLDER, (_, index: string) => {
+  const code = lowered.code.replace(HELPER_PLACEHOLDER, (placeholder) => {
+    const specifiers = setAside.get(placeholder);
+    if (!specifiers) return placeholder;
     const kept: string[] = [];
-    for (const [specifier, local] of setAside[Number(index)] ?? []) {
+    for (const [specifier, local] of specifiers) {
       const preamble = imported.get(local);
       if (preamble === undefined) kept.push(specifier);
       // An authored import can share a helper's local name, such as

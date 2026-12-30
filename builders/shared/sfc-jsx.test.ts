@@ -32,12 +32,14 @@ function host(compile: Host["compile"]): Host {
 }
 
 void test("reads the last lang attribute and counts the opening line across CRLF", () => {
-  assert.deepEqual(findSfcJsxScript('<template/>\r\n<script setup lang="ts" lang=tsx>'), {
+  const detect = (source: string) =>
+    findSfcJsxScript(source, () => assert.fail("unexpected parse"));
+  assert.deepEqual(detect('<template/>\r\n<script setup lang="ts" lang=tsx>'), {
     lang: "tsx",
     line: 2,
   });
-  assert.equal(findSfcJsxScript('<script lang="jsx" lang="js">'), null);
-  assert.equal(findSfcJsxScript('<script lang="ts" title=\'lang="jsx"\'>'), null);
+  assert.equal(detect('<script lang="jsx" lang="js">'), null);
+  assert.equal(detect('<script lang="ts" title=\'lang="jsx"\'>'), null);
 });
 
 const helper = 'import { createElementVNode as _createElementVNode } from "vue"';
@@ -53,6 +55,19 @@ void test("merges identical helpers while retaining other imports on their mappe
   const original = 'import { createElementVNode as _createElementVNode, ref as _ref } from "vue"';
   const result = lowerSfcJsx(input(`${original}\n${render}`), withHelper);
   assert.equal(result.code, `${helper}\nimport { ref as _ref } from "vue"\n${render}`);
+});
+
+void test("restores only generated helpers and preserves authored placeholder text", () => {
+  const authored = 'const labels = ["/*vize-sfc-helpers:0*/", "/*vize-sfc-helpers:9*/"]';
+  const identity = host((code) => ({ code, map: null, warnings: [] }));
+  assert.equal(lowerSfcJsx(input(authored), identity).code, authored);
+
+  const original = 'import { createElementVNode as _createElementVNode, ref as _ref } from "vue"';
+  const result = lowerSfcJsx(input([original, render, authored].join("\n")), withHelper);
+  assert.equal(
+    result.code,
+    [helper, 'import { ref as _ref } from "vue"', render, authored].join("\n"),
+  );
 });
 
 void test("rejects an authored alias that would be rebound to a different helper", () => {
