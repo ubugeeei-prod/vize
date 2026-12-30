@@ -1,5 +1,4 @@
 /** Lower JSX left in an assembled SFC module, before the host parses JavaScript. */
-import jsTokens from "js-tokens";
 import { LINE_BREAK, type SfcErrorDetail } from "./code-frame.ts";
 import type { ParseSfc } from "./sfc-src.ts";
 import type { SourceMapV3 } from "./source-map.ts";
@@ -24,6 +23,9 @@ interface Output {
 }
 
 interface Host {
+  // Filtered builds can install just the adapter and link shared sources.
+  // Let the adapter bundle the tokenizer from its own dev dependencies.
+  tokenize: (code: string, options: { jsx: true }) => Iterable<{ type: string; value: string }>;
   parseSfc: ParseSfc;
   compile: (
     code: string,
@@ -113,11 +115,11 @@ function helperSpecifiers(list: string): [specifier: string, local: string][] | 
 
 // Only match a helper line at an import token. A template literal or comment
 // can contain the exact same line, including its leading and trailing newlines.
-function* helperImports(code: string) {
+function* helperImports(code: string, tokenize: Host["tokenize"]) {
   const last = code.lastIndexOf("import { ");
   if (last < 0) return;
   let start = 0;
-  for (const { type, value } of jsTokens(code, { jsx: true })) {
+  for (const { type, value } of tokenize(code, { jsx: true })) {
     if (type === "IdentifierName" && value === "import") {
       HELPER_IMPORT.lastIndex = start;
       const match = HELPER_IMPORT.exec(code);
@@ -202,7 +204,7 @@ export function lowerSfcJsx(
   const body = emitted.code.slice(0, end);
   let masked = "";
   let offset = 0;
-  for (const entry of helperImports(body)) {
+  for (const entry of helperImports(body, host.tokenize)) {
     let placeholder: string;
     do {
       placeholder = `/*vize-sfc-helpers:${next++}*/`;
@@ -245,7 +247,7 @@ export function lowerSfcJsx(
 
   // What remains of this pattern is the JSX compiler's helper preamble.
   const imported = new Map<string, string>();
-  for (const { specifiers } of helperImports(lowered.code)) {
+  for (const { specifiers } of helperImports(lowered.code, host.tokenize)) {
     for (const [specifier, local] of specifiers) imported.set(local, specifier);
   }
   // A same-line substitution, so the lowered map still holds.

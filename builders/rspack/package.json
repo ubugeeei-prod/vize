@@ -102,6 +102,7 @@
     "@vizejs/builder-shared": "workspace:*",
     "css-loader": "7.1.5",
     "happy-dom": "catalog:testing",
+    "js-tokens": "10.0.0",
     "rstack": "catalog:bundlers",
     "tsdown": "catalog:vite-stack",
     "typescript": "catalog:typescript",

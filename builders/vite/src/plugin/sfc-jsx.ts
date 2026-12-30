@@ -5,6 +5,7 @@ import {
   lowerSfcJsx as lower,
   type SfcJsxScript,
 } from "@vizejs/builder-shared/sfc-jsx";
+import jsTokens from "js-tokens";
 import { compileJsxModule, VizeSfcCompileError } from "../compiler.ts";
 import { composeSourceMaps, parseSourceMap, type SourceMapV3 } from "../utils/source-map.ts";
 import type { CompiledModule } from "../types.ts";
@@ -42,6 +43,7 @@ export function lowerSfcJsx(
   const lowered = lower(
     { filePath, script, emitted, compiled, source, ssr, settings },
     {
+      tokenize: jsTokens,
       parseSfc,
       compile(code, options) {
         try {
