@@ -327,6 +327,49 @@ for (const builtin of [false, true]) {
   });
 }
 
+for (const builtin of [false, true]) {
+  for (const errorRecovery of [undefined, true, false]) {
+    void test(`respects Lightning CSS errorRecovery=${errorRecovery} (css: ${builtin})`, async (t) => {
+      let errors = "";
+      const result = build(t, {
+        config: {
+          css: builtin,
+          logLevel: "silent",
+          tools: {
+            lightningcssLoader: {
+              targets: "Chrome 120",
+              ...(errorRecovery === undefined ? {} : { errorRecovery }),
+            },
+          },
+        },
+        plugins: [
+          {
+            name: "capture-css-errors",
+            setup(api) {
+              api.onAfterEnvironmentCompile(({ stats }) => {
+                errors = stats?.toString({ all: false, errors: true }) ?? "";
+              });
+            },
+          },
+        ],
+        files: {
+          "src/App.vue": '<template><div/></template><style scoped src="./other.css"></style>',
+          "src/other.css": ".root :deep(.b) { *zoom: 1; color: red; }",
+        },
+      });
+      if (errorRecovery === false) {
+        await assert.rejects(result, /Rspack build failed/);
+        assert.match(errors, /builtin:lightningcss-loader/);
+        assert.doesNotMatch(errors, /\[vize\] CSS parse error/);
+        return;
+      }
+      const { css } = await result;
+      assert.match(css, /\.root\[data-v-[\da-f]+\] \.b\s*\{\s*color: red/);
+      assert.doesNotMatch(css, /\*zoom|:deep\(/);
+    });
+  }
+}
+
 for (const importLoaders of [0, 1]) {
   void test(`preserves css-loader importLoaders: ${importLoaders} before Lightning CSS`, async (t) => {
     const { css } = await build(t, {
