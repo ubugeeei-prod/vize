@@ -63,6 +63,22 @@ fn scoped_functional_deep_branches_keep_their_own_scope_boundaries() {
             ":is(.r[data-v-x] .a) .tail, :is(.local) .tail[data-v-x]",
         ),
         (
+            ":is(.r :deep(.a), .local) .tail :deep(.b)",
+            ":is(.r[data-v-x] .a) .tail .b, :is(.local) .tail[data-v-x] .b",
+        ),
+        (
+            ":where(.r :deep(.a), .local) :is(.q :deep(.b))",
+            ":where(.r[data-v-x] .a) :is(.q .b), :where(.local)[data-v-x] :is(.q .b)",
+        ),
+        (
+            ":is(.r :deep(.a), .local):deep(.b)",
+            ":is(.r[data-v-x] .a) .b, :is(.local[data-v-x]) .b",
+        ),
+        (
+            ":is(.r :deep(.a), .local) :slotted(.b)",
+            ":is(.r[data-v-x] .a) .b[data-v-x-s], :is(.local[data-v-x]) .b[data-v-x-s]",
+        ),
+        (
             ":where(.p, .q) > :is(.r :deep(.a), .s :deep(.b))",
             ":where(.p, .q)[data-v-x] > :is(.r .a, .s .b)",
         ),
