@@ -1,6 +1,6 @@
-//! Vue 3.5.48 compileStyle scoped selector cases, including CSS that a
-//! browser-target transform can produce from an ordinary selector list.
-use vize_carton::cstr;
+//! Vue 3.5.48 compileStyle scoped selector cases and regressions for
+//! legacy markers and repeated mixed :has() continuations.
+use vize_carton::{String, cstr};
 use vize_compiler_sfc::{
     CssCompileOptions, SfcCompileOptions, SfcParseOptions, compile_css, compile_sfc, parse_sfc,
     vite_plugin::scope_css_for_pipeline,
@@ -10,6 +10,89 @@ use vize_compiler_sfc::{
 fn scoped_functional_deep_branches_keep_their_own_scope_boundaries() {
     for (selector, expected) in [
         (".a >>> .b :is(:deep(.c))", ".a[data-v-x] .b :is(.c)"),
+        (
+            ".root :is(.r :deep(.a), .local) :slotted(.k)",
+            ".root :is(.r .a, .local) .k[data-v-x-s]",
+        ),
+        (
+            ".root :is(.r :deep(.a), .local)",
+            ".root[data-v-x] :is(.r .a, .local)",
+        ),
+        (
+            ".root :where(.r :deep(.a), .local) ::v-slotted(.k:hover)",
+            ".root :where(.r .a, .local) .k[data-v-x-s]:hover",
+        ),
+        (
+            ":is(.p) :is(.r :deep(.a), .local) :slotted(.k)",
+            ":is(.p) :is(.r .a, .local) .k[data-v-x-s]",
+        ),
+        (
+            ".root :is(.x :deep(.y)) :is(.r :deep(.a), .local) :slotted(.k)",
+            ".root :is(.x .y) :is(.r .a, .local) .k[data-v-x-s]",
+        ),
+        (
+            ".root :is(.x :deep(.y)) :deep(.z) :slotted(.k)",
+            ".root[data-v-x] :is(.x .y) .z .k[data-v-x-s]",
+        ),
+        (
+            r#".root :is(.r :deep(.a), .local) [title=":slotted(.k)"]"#,
+            r#".root[data-v-x] :is(.r .a, .local) [title=":slotted(.k)"]"#,
+        ),
+        (
+            ".root :is(.a >>> .b, .c ::v-deep(.d))",
+            ".root[data-v-x] :is(.a .b, .c .d)",
+        ),
+        (
+            ".root :is(.a /deep/ .b, .c ::v-deep .d, :deep(.e))",
+            ".root[data-v-x] :is(.a .b, .c .d, .e)",
+        ),
+        (
+            ":is(.a >>> .b, .c /deep/ .d)",
+            ":is(.a[data-v-x] .b, .c[data-v-x] .d)",
+        ),
+        (
+            ".root :is(.a >>> .b, .c ::v-deep .d)",
+            ".root[data-v-x] :is(.a .b, .c .d)",
+        ),
+        (
+            r#".root :is([title=">>> /deep/ ::v-deep"], .c :deep(.d))"#,
+            r#".root[data-v-x] :is([title=">>> /deep/ ::v-deep"], .c .d)"#,
+        ),
+        (":is(.r :deep(.a)) >>> .b", ":is(.r[data-v-x] .a) .b"),
+        (":is(.r :deep(.a))/deep/.b", ":is(.r[data-v-x] .a) .b"),
+        (":is(.r :deep(.a)) ::v-deep .b", ":is(.r[data-v-x] .a) .b"),
+        (
+            ":is(.r :deep(.a), .local) >>> .b",
+            ":is(.r[data-v-x] .a) .b, :is(.local[data-v-x]) .b",
+        ),
+        (
+            ".root :is(:deep(.a), .local\u{a0})",
+            ".root[data-v-x] :is(.a, .local\u{a0})",
+        ),
+        (
+            ".root :is(:deep(.a),\x0c.local\x0c)",
+            ".root[data-v-x] :is(.a, .local)",
+        ),
+        (
+            ".root\u{3000} :is(:deep(.a), .local\u{3000})",
+            ".root\u{3000}[data-v-x] :is(.a, .local\u{3000})",
+        ),
+        (
+            ":is(.r\u{a0} :deep(.a), .local\u{3000})",
+            ":is(.r\u{a0}[data-v-x] .a, .local\u{3000}[data-v-x])",
+        ),
+        (
+            ":has(.r :deep(.a), .b, #c) .tail",
+            ":has(.r[data-v-x] .a) .tail, :has(.b) .tail[data-v-x], :has(#c) .tail[data-v-x]",
+        ),
+        (
+            ":has(.r :deep(.a), .b, #c) :has(.s :deep(.d)) .tail",
+            ":has(.r[data-v-x] .a) :has(.s .d) .tail, :has(.b) :has(.s[data-v-x] .d) .tail, :has(#c) :has(.s[data-v-x] .d) .tail",
+        ),
+        (
+            ":has(.r :deep(.a), .b, #c) :has(.s :deep(.d), .e) .tail",
+            ":has(.r[data-v-x] .a) :has(.s .d, .e) .tail, :has(.b, #c) :has(.s[data-v-x] .d) .tail, :has(.b, #c) :has(.e) .tail[data-v-x]",
+        ),
         (":global(.dark) :is(.r :deep(.a))", ".dark"),
         (":is(.r :deep(.a)) :global(.g)", ".g"),
         (
@@ -165,6 +248,30 @@ fn scoped_functional_deep_branches_keep_their_own_scope_boundaries() {
                 "compile_css: {css}"
             );
         }
+    }
+}
+
+#[test]
+fn mixed_has_chains_share_the_local_continuation() {
+    for count in [2, 6, 14] {
+        let chain = ":has(.r :deep(.a), .b, .c) ".repeat(count);
+        let css = cstr!("{chain}.tail{{color:red}}");
+        let output = scope_css_for_pipeline(&css, "data-v-x");
+        // One selector per possible first deep boundary, plus the two
+        // independent local branches of the final :has().
+        let mut expected = String::default();
+        for boundary in 0..count {
+            expected.push_str(&":has(.b, .c) ".repeat(boundary));
+            expected.push_str(":has(.r[data-v-x] .a) ");
+            expected.push_str(&":has(.r .a, .b, .c) ".repeat(count - boundary - 1));
+            expected.push_str(".tail, ");
+        }
+        let prefix = ":has(.b, .c) ".repeat(count - 1);
+        expected.push_str(&prefix);
+        expected.push_str(":has(.b) .tail[data-v-x], ");
+        expected.push_str(&prefix);
+        expected.push_str(":has(.c) .tail[data-v-x]{color:red}");
+        assert_eq!(output, expected);
     }
 }
 

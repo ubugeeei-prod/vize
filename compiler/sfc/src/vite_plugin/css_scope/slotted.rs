@@ -10,7 +10,7 @@ pub(super) fn scope_slotted_selector(
     scope_id: &str,
 ) -> String {
     let (before, inner, after) = slotted.parts(body);
-    let before = before.trim_end();
+    let before = before.trim_ascii_end();
     let mut scoped = String::with_capacity(body.len() + scope_id.len() * 2 + 4);
 
     if !before.is_empty() {
@@ -28,11 +28,11 @@ pub(super) fn scope_slotted_selector(
 }
 
 fn selector_ends_with_combinator(selector: &str) -> bool {
-    trailing_combinator_start(selector.trim_end()).is_some()
+    trailing_combinator_start(selector.trim_ascii_end()).is_some()
 }
 
 pub(super) fn push_slotted_target(output: &mut String, inner: &str, scope_id: &str) {
-    let target = strip_slotted_leading_universal(inner.trim());
+    let target = strip_slotted_leading_universal(inner.trim_ascii());
     if target.starts_with(":where(") || target.starts_with(":is(") {
         let mut slotted_id = String::from(scope_id);
         slotted_id.push_str("-s");

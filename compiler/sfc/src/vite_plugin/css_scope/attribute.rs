@@ -10,9 +10,9 @@ pub(super) fn add_scope_to_selector_end(selector: &str, scope_id: &str) -> Strin
         return scoped;
     }
     if let Some((prefix, boundary, suffix)) = split_before_trailing_universal_or_pseudo(selector) {
-        let mut output = add_scope_to_selector_end(prefix.trim_end(), scope_id);
+        let mut output = add_scope_to_selector_end(prefix.trim_ascii_end(), scope_id);
         output.push_str(boundary);
-        output.push_str(suffix.trim_start());
+        output.push_str(suffix.trim_ascii_start());
         return output;
     }
 
@@ -52,7 +52,7 @@ pub(super) fn scope_functional_anchor(selector: &str, scope_id: &str) -> Option<
         if index > 0 {
             output.push(',');
         }
-        output.push_str(add_scope_to_selector_end(branch.trim(), scope_id).as_str());
+        output.push_str(add_scope_to_selector_end(branch.trim_ascii(), scope_id).as_str());
     }
     output.push_str(selector.get(function.inner_end..)?);
     Some(output)
