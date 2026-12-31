@@ -3,7 +3,8 @@
 use super::{
     PseudoFunction, Scanner, add_scope_before_trailing_combinator, add_scope_to_selector_end,
     attribute::only_pseudos_and_combinators, find_pseudo_function_any, find_pseudo_function_from,
-    scope_selector_list, scope_simple_selector, split_selector_list, unwrap_deep_selectors,
+    push_scope_attr, scope_selector_list, scope_simple_selector, split_selector_list,
+    unwrap_deep_selectors,
 };
 use vize_carton::String;
 
@@ -20,7 +21,10 @@ pub(crate) fn scope_functional_list(selector: &str, attr: &str) -> Option<String
     Some(scope_selector_list(selector, id))
 }
 
-fn deep_container(selector: &str) -> Option<PseudoFunction> {
+/// Return the function containing a deep boundary and the end of the
+/// first top-level :is() or :where() that precedes it, if any.
+fn deep_container(selector: &str) -> Option<(PseudoFunction, Option<usize>)> {
+    let mut anchor = None;
     let mut scanner = Scanner::new(selector, 0);
     let mut depth = 0usize;
     while let Some(i) = scanner.next_syntax_index() {
@@ -36,7 +40,10 @@ fn deep_container(selector: &str) -> Option<PseudoFunction> {
                 if let Some(marker) = CONTAINERS.iter().find(|marker| tail.starts_with(**marker)) {
                     let function = find_pseudo_function_from(selector, marker, i)?;
                     if find_pseudo_function_any(function.parts(selector).1, DEEP).is_some() {
-                        return Some(function);
+                        return Some((function, anchor));
+                    }
+                    if anchor.is_none() && matches!(*marker, ":is(" | ":where(") {
+                        anchor = Some(function.end);
                     }
                 }
             }
@@ -71,7 +78,7 @@ pub(super) fn scope_branch(selector: &str, id: &str, depth: usize) -> String {
     if depth >= 64 {
         return String::from(selector);
     }
-    let Some(function) = deep_container(selector) else {
+    let Some((function, anchor)) = deep_container(selector) else {
         return scope_simple_selector(selector, id);
     };
     let (before, inner, after) = function.parts(selector);
@@ -79,9 +86,8 @@ pub(super) fn scope_branch(selector: &str, id: &str, depth: usize) -> String {
         .get(function.start..function.inner_start)
         .unwrap_or_default();
     let branches = split_selector_list(inner);
-    let anchored = !only_pseudos_and_combinators(before)
-        || before.contains(":is(")
-        || before.contains(":where(");
+    let has_compound = !only_pseudos_and_combinators(before);
+    let anchored = has_compound || anchor.is_some();
     let mixed_tail = !anchored
         && !after.is_empty()
         && branches
@@ -92,10 +98,16 @@ pub(super) fn scope_branch(selector: &str, id: &str, depth: usize) -> String {
         return add_scope_to_selector_end(selector, id);
     }
     let mut output = String::with_capacity(selector.len() + id.len() + 2);
-    if anchored {
+    if has_compound {
         let prefix = before.trim_end();
         output.push_str(&add_scope_before_trailing_combinator(prefix, id));
         output.push_str(before.get(prefix.len()..).unwrap_or_default());
+    } else if let Some((head, tail)) = anchor.and_then(|end| before.split_at_checked(end)) {
+        // The earlier function itself owns this scope. Moving the attribute
+        // inside :where() would drop its specificity.
+        output.push_str(head);
+        push_scope_attr(&mut output, id);
+        output.push_str(tail);
     } else if !mixed_tail {
         output.push_str(before);
     }
