@@ -12,8 +12,14 @@ fn normalize(selector: &str) -> String {
         return String::from(selector);
     };
 
-    let before = selector.get(..marker.start).unwrap_or_default().trim_end();
-    let after = selector.get(marker.end..).unwrap_or_default().trim_start();
+    let before = selector
+        .get(..marker.start)
+        .unwrap_or_default()
+        .trim_ascii_end();
+    let after = selector
+        .get(marker.end..)
+        .unwrap_or_default()
+        .trim_ascii_start();
     let target = deep_target(after).unwrap_or_else(|| String::from(after));
     let target = strip_legacy_markers(target.as_str());
 
@@ -39,7 +45,7 @@ fn deep_target(after: &str) -> Option<String> {
     Some(target)
 }
 
-fn strip_legacy_markers(selector: &str) -> String {
+pub(super) fn strip_legacy_markers(selector: &str) -> String {
     let mut output = String::with_capacity(selector.len());
     let mut cursor = 0usize;
     let mut changed = false;
@@ -49,13 +55,13 @@ fn strip_legacy_markers(selector: &str) -> String {
             selector
                 .get(cursor..marker.start)
                 .unwrap_or_default()
-                .trim_end(),
+                .trim_ascii_end(),
         );
         push_descendant_space(&mut output);
         cursor = skip_ws(selector, marker.end);
         if let Some(target) = parenthesized_deep_target(selector, cursor) {
             let inner = selector.get(target.inner_start..target.inner_end);
-            output.push_str(strip_legacy_markers(inner.unwrap_or_default()).trim());
+            output.push_str(strip_legacy_markers(inner.unwrap_or_default()).trim_ascii());
             cursor = target.end;
         }
         changed = true;
@@ -94,7 +100,7 @@ fn push_descendant_space(output: &mut String) {
         && output
             .chars()
             .next_back()
-            .is_some_and(|char| !char.is_whitespace())
+            .is_some_and(|char| !char.is_ascii_whitespace())
     {
         output.push(' ');
     }
@@ -105,7 +111,7 @@ fn skip_ws(input: &str, cursor: usize) -> usize {
         .get(cursor..)
         .unwrap_or_default()
         .char_indices()
-        .find(|(_, char)| !char.is_whitespace())
+        .find(|(_, char)| !char.is_ascii_whitespace())
         .map_or(input.len(), |(index, _)| cursor + index)
 }
 
@@ -124,6 +130,10 @@ fn find_marker_from(selector: &str, cursor: usize) -> Option<Marker> {
     }
 
     None
+}
+
+pub(super) fn contains_marker(selector: &str) -> bool {
+    find_marker_from(selector, 0).is_some()
 }
 
 pub(super) fn is_marker_at(selector: &str, index: usize) -> bool {

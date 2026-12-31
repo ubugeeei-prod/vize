@@ -181,7 +181,7 @@ fn transform_preserved_nested_body(css: &str, scope_id: &str) -> String {
             output.push_str(transform_preserved_nested_body(body, scope_id).as_str());
             output.push('}');
         } else {
-            output.push_str(scope_selector_list(statement.trim(), scope_id).as_str());
+            output.push_str(scope_selector_list(statement.trim_ascii(), scope_id).as_str());
             output.push('{');
             output.push_str(body);
             output.push('}');
@@ -299,14 +299,14 @@ fn combine_selector_lists(
 
     let Some(parents) = parent_selectors else {
         for selector in selectors {
-            output.push(String::from(selector.trim()));
+            output.push(String::from(selector.trim_ascii()));
         }
         return output;
     };
 
     for parent in parents {
         for selector in &selectors {
-            output.push(combine_selector(parent.as_str(), selector.trim()));
+            output.push(combine_selector(parent.as_str(), selector.trim_ascii()));
         }
     }
 
@@ -322,7 +322,7 @@ fn combine_selector(parent: &str, selector: &str) -> String {
     output.push_str(parent);
     if selector
         .chars()
-        .find(|char| !char.is_whitespace())
+        .find(|char| !char.is_ascii_whitespace())
         .is_some_and(|char| matches!(char, '>' | '+' | '~'))
     {
         output.push_str(selector);
@@ -500,7 +500,7 @@ fn scope_simple_selector(body: &str, scope_id: &str) -> String {
         find_pseudo_function_any(body.as_str(), &["::v-deep(", "::deep(", ":deep("])
     {
         let (before, inner, after) = deep.parts(body.as_str());
-        let before = before.trim_end();
+        let before = before.trim_ascii_end();
         let scoped_before = if before.is_empty() {
             scope_attr(scope_id)
         } else {
@@ -535,7 +535,7 @@ fn split_leading_trivia(value: &str) -> (&str, &str) {
         };
         cursor += rest
             .char_indices()
-            .find(|(_, char)| !char.is_whitespace())
+            .find(|(_, char)| !char.is_ascii_whitespace())
             .map_or(rest.len(), |(index, _)| index);
         let Some((leading, rest)) = value.split_at_checked(cursor) else {
             return ("", value);
@@ -552,7 +552,7 @@ fn split_leading_trivia(value: &str) -> (&str, &str) {
 }
 
 fn add_scope_before_trailing_combinator(selector: &str, scope_id: &str) -> String {
-    let trimmed = selector.trim_end();
+    let trimmed = selector.trim_ascii_end();
     let Some(combinator_start) = trailing_combinator_start(trimmed) else {
         return add_scope_to_selector_end(selector, scope_id);
     };
@@ -560,7 +560,7 @@ fn add_scope_before_trailing_combinator(selector: &str, scope_id: &str) -> Strin
     let target = selector
         .get(..combinator_start)
         .unwrap_or_default()
-        .trim_end();
+        .trim_ascii_end();
     let mut output = if target.is_empty() {
         scope_attr(scope_id)
     } else {
@@ -600,7 +600,7 @@ fn find_last_compound_start(selector: &str) -> usize {
             '>' | '+' | '~' if paren_depth == 0 && bracket_depth == 0 => {
                 return index + char.len_utf8();
             }
-            char if paren_depth == 0 && bracket_depth == 0 && char.is_whitespace() => {
+            char if paren_depth == 0 && bracket_depth == 0 && char.is_ascii_whitespace() => {
                 whitespace_start = Some(index + char.len_utf8());
             }
             _ if whitespace_start.is_some() => {
@@ -747,7 +747,7 @@ fn find_matching_paren(input: &str, open_paren: usize) -> Option<usize> {
 fn first_non_ws(value: &str) -> Option<usize> {
     value
         .char_indices()
-        .find(|(_, char)| !char.is_whitespace())
+        .find(|(_, char)| !char.is_ascii_whitespace())
         .map(|(index, _)| index)
 }
 
@@ -755,7 +755,7 @@ fn trailing_trim_end(value: &str) -> usize {
     value
         .char_indices()
         .rev()
-        .find(|(_, char)| !char.is_whitespace())
+        .find(|(_, char)| !char.is_ascii_whitespace())
         .map_or(0, |(index, char)| index + char.len_utf8())
 }
 
