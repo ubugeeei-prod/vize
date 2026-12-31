@@ -4539,6 +4539,50 @@
       }
     },
     {
+      "id": "compiler/sfc/scoped-functional-deep",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "scoped-functional-deep",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "9748fe8a4554122239da117630608bcefff773d1d94faee4e2bbdc826cf3e5e7",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "scoped-functional-deep/module.expected.txt",
+        "sha256": "32ea111b6f8d08b575f0c71edbaca67e76595907cbb108454d919ca0d241fb15",
+        "cssPath": "scoped-functional-deep/style.expected.css",
+        "cssSha256": "86999142a3daca00544f3e8679ea07fc9cb02125ba5d57666176839011a5df3a",
+        "source": "compiler/sfc/tests/scoped_functional_deep.rs:scoped_functional_deep_matches_the_pinned_ssr_and_css_reference"
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "The SSR module and scoped CSS pin the legacy SFC compiler output. Whole-product native SFC compilation remains unavailable."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/sfc/scoped-jsx-script",
       "state": "active",
       "targets": ["ssr"],
