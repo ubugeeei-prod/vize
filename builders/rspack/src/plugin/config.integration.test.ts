@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { test, type TestContext } from "node:test";
 import { rspack, type RuleSetRule, type Stats } from "@rspack/core";
+import { TraceMap, originalPositionFor, sourceContentFor } from "@jridgewell/trace-mapping";
 import { VizePlugin } from "./index.ts";
 import { packageLoaderAliases } from "../test/helpers.ts";
 import type { VizeRspackPluginOptions, VizeSfcLoaderOptions } from "../types/index.ts";
@@ -20,6 +21,7 @@ async function build(
     plugin?: VizeRspackPluginOptions;
     rules?: RuleSetRule[];
     entry?: string;
+    sourceMap?: boolean;
     files?: Record<string, string>;
   } = {},
 ) {
@@ -41,7 +43,7 @@ async function build(
     mode: "production",
     context: root,
     entry: "./entry.js",
-    devtool: false,
+    devtool: options.sourceMap ? "source-map" : false,
     output: { path: outputPath, filename: "bundle.js" },
     optimization: { minimize: false, concatenateModules: false },
     experiments: { css: true },
@@ -70,7 +72,51 @@ async function build(
     .filter((name) => name.endsWith(".css"))
     .map((name) => fs.readFileSync(path.join(outputPath, name), "utf8"))
     .join("\n");
-  return { css, modules: info.modules ?? [] };
+  const cssMap = options.sourceMap
+    ? fs.readFileSync(path.join(outputPath, "bundle.css.map"), "utf8")
+    : undefined;
+  return { css, cssMap, modules: info.modules ?? [] };
+}
+
+for (const lightning of [false, true]) {
+  void test(`style maps trace rules to both SFC blocks and external CSS (Lightning CSS: ${lightning})`, async (t) => {
+    const sfc = `<template><div>🍀</div></template>
+<style scoped>
+.first { padding: 2px; }
+</style>
+<style scoped>.second { margin: 3px; }</style>
+<style scoped src="./other.css"></style>`;
+    const external = "\n\n.external { display: block; }";
+    const { css, cssMap } = await build(
+      t,
+      { test: /\.vue$/, loader },
+      {
+        sourceMap: true,
+        rules: lightning
+          ? [{ test: /\.css$/, type: "css/auto", use: ["builtin:lightningcss-loader"] }]
+          : [],
+        files: { "src/App.vue": sfc, "src/other.css": external },
+      },
+    );
+    assert.ok(cssMap);
+    const map = new TraceMap(cssMap);
+    for (const [selector, file, line, column, content] of [
+      [".first", "App.vue", 3, 0, sfc],
+      [".second", "App.vue", 5, "<style scoped>".length, sfc],
+      [".external", "other.css", 3, 0, external],
+    ] as const) {
+      const index = css.indexOf(selector);
+      assert.notEqual(index, -1);
+      const prefix = css.slice(0, index);
+      const pos = originalPositionFor(map, {
+        line: prefix.split("\n").length,
+        column: index - prefix.lastIndexOf("\n") - 1,
+      });
+      assert.ok(pos.source && pos.source.endsWith("/" + file), JSON.stringify(pos));
+      assert.deepEqual([pos.line, pos.column], [line, column]);
+      assert.equal(sourceContentFor(map, pos.source), content);
+    }
+  });
 }
 
 void test("SFC compiler options select renderer tags and the generated helper module", async (t) => {
