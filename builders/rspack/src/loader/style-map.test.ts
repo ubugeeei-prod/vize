@@ -100,6 +100,14 @@ void test("disabled or invalid maps do not invent locations for intermediate CSS
   assert.equal(run(scopeLoader, result.code, "{").map, undefined);
 });
 
+void test("an inline scoped rule maps to the live selector below a matching comment", () => {
+  const source = "<style scoped>\n/* .a */\n.a { color:blue }\n</style>";
+  const extracted = run(styleLoader, source, undefined, "?vue&type=style&index=0&scoped=x");
+  const result = run(scopeLoader, extracted.code, extracted.map);
+  const { line, column } = trace(result, ".a");
+  assert.deepEqual([line, column], [3, 0]);
+});
+
 void test("a selector inside a removed comment cannot capture the real rule's source", () => {
   const source = "/* .a */\n.a { color: red; }";
   const input = {
