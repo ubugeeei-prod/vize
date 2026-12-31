@@ -298,3 +298,65 @@ void test("binds an expression used only in an external CSS Module", async (t) =
   assert.ok(js.includes(`"${name}"`));
   assert.doesNotMatch(css, /data-v-/);
 });
+
+for (const builtin of [false, true]) {
+  void test(`scopes deep selectors before Lightning CSS rewrites them (css: ${builtin})`, async (t) => {
+    const { js, css } = await build(t, {
+      config: {
+        css: builtin,
+        tools: { lightningcssLoader: { targets: "Chrome 120", pseudoClasses: { hover: "hot" } } },
+      },
+      files: {
+        "src/App.vue": `<template><div class="root" :class="$style.card"/></template>
+<style scoped>.root :deep(#a), .root :deep(.b) { color: red; }</style>
+<style scoped src="./external.css"></style>
+<style module scoped>.card { border-left: 2px solid green; }</style>
+<style>.root .panel .b { color: blue; }</style>`,
+        "src/external.css": ".root :deep(.b:hover) { padding: 42px; }",
+      },
+    });
+    const scope = /\[data-v-[0-9a-f]+\]/.exec(css)?.[0];
+    assert.ok(scope, css);
+    const normalized = css.replaceAll(scope, "[scope]").replaceAll(/\s+/g, " ");
+    assert.match(normalized, /\.root\[scope\] #a,\s*\.root\[scope\] \.b\s*\{/);
+    assert.match(normalized, /\.root\[scope\] \.b\.hot\s*\{/);
+    assert.match(normalized, /\.root \.panel \.b\s*\{/);
+    const card = /\.([\w-]*card[\w-]*)\[scope\]/.exec(normalized)?.[1];
+    assert.ok(card && card !== "card" && js.includes(card), css);
+    assert.doesNotMatch(css, /:deep\(/);
+  });
+}
+
+for (const importLoaders of [0, 1]) {
+  void test(`preserves css-loader importLoaders: ${importLoaders} before Lightning CSS`, async (t) => {
+    const { css } = await build(t, {
+      config: {
+        css: false,
+        tools: {
+          // Rsbuild computes importLoaders after merging tools.cssLoader.
+          bundlerChain(chain, { CHAIN_ID }) {
+            chain.module
+              .rule(CHAIN_ID.RULE.CSS)
+              .oneOf(CHAIN_ID.ONE_OF.CSS_MAIN)
+              .use(CHAIN_ID.USE.CSS)
+              .tap((options) => ({
+                ...(typeof options === "object" ? options : {}),
+                importLoaders,
+              }));
+          },
+          lightningcssLoader: { targets: "Chrome 120", pseudoClasses: { hover: "hot" } },
+        },
+      },
+      files: {
+        "src/App.vue": `<template><div class="root"/></template>
+<style scoped>
+@import "./imported.css";
+.root :deep(.b:hover) { color: red; }
+</style>`,
+        "src/imported.css": ".imported:hover { color: blue; }",
+      },
+    });
+    assert.match(css, /\.root\[data-v-[0-9a-f]+\] \.b\.hot/);
+    assert.match(css, importLoaders ? /\.imported\.hot/ : /\.imported:hover/);
+  });
+}

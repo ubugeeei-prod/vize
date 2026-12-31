@@ -43,9 +43,9 @@ function isStyleBranch(name: string, branch: ChainRule, CHAIN_ID: ChainIdentifie
 
 /**
  * Insert the scope loader into every CSS branch of every style rule (CSS,
- * Sass, Less, Stylus, ...). It runs after the preprocessors and right before
- * `css-loader` (or last, for Rspack's built-in CSS); unscoped blocks and
- * regular stylesheets pass through unchanged.
+ * Sass, Less, Stylus, ...). Resolve Vue selectors after preprocessors and
+ * before the adjacent Lightning CSS transform. Regular stylesheets and
+ * unscoped blocks pass through the scope loader unchanged.
  */
 export function applyScopeLoader(
   chain: RspackChain,
@@ -53,23 +53,30 @@ export function applyScopeLoader(
   scopeLoader: string,
 ): number {
   let inserted = 0;
-  for (const rule of chain.module.rules.values() as ChainRule[]) {
+  for (const rule of chain.module.rules.values()) {
     for (const name of rule.oneOfs.order().order) {
       const branch = rule.oneOf(name);
       if (!isStyleBranch(name, branch, CHAIN_ID) || branch.uses.has(SCOPE_USE)) continue;
+      // Loaders run right to left. Only cross the adjacent built-in loader:
+      // it can merge a selector list into :is() while :deep() is still opaque.
+      const uses = branch.uses.order().order;
+      const cssIndex = uses.indexOf(CHAIN_ID.USE.CSS);
+      const next = uses[cssIndex + 1];
+      const lightning = next && branch.use(next).get("loader") === "builtin:lightningcss-loader";
       const scope = branch.use(SCOPE_USE).loader(scopeLoader);
-      if (branch.uses.has(CHAIN_ID.USE.CSS)) {
-        scope.after(CHAIN_ID.USE.CSS);
-        // `@import`ed files keep passing through every loader they did before.
+      if (lightning) scope.after(next);
+      else if (cssIndex >= 0) scope.after(CHAIN_ID.USE.CSS);
+      else if (next) scope.before(next);
+
+      if (cssIndex >= 0) {
+        // Count scope only when it falls inside the original @import chain.
         branch.use(CHAIN_ID.USE.CSS).tap((options) => {
           const value = options as { importLoaders?: unknown } | undefined;
-          return typeof value?.importLoaders === "number"
+          return typeof value?.importLoaders === "number" &&
+            value.importLoaders > (lightning ? 1 : 0)
             ? { ...value, importLoaders: value.importLoaders + 1 }
             : options;
         });
-      } else {
-        const first = branch.uses.order().order.find((use) => use !== SCOPE_USE);
-        if (first) scope.before(first);
       }
       inserted++;
     }
@@ -79,7 +86,7 @@ export function applyScopeLoader(
 
 /** Make `<style module>` blocks CSS Modules under Rspack's built-in CSS. */
 export function applyBuiltinCssModules(chain: RspackChain, CHAIN_ID: ChainIdentifier): void {
-  for (const rule of chain.module.rules.values() as ChainRule[]) {
+  for (const rule of chain.module.rules.values()) {
     for (const name of rule.oneOfs.order().order) {
       const branch = rule.oneOf(name);
       const type = branch.get("type");
