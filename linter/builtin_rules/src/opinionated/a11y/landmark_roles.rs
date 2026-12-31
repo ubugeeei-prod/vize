@@ -132,19 +132,32 @@ fn scopes_header_and_footer(element: &MarkupElement<'_>) -> bool {
 
 /// The first role of the `role` list that ARIA defines.
 fn applied_role<'a>(element: &MarkupElement<'a>) -> Option<&'a str> {
-    get_static_or_bound_literal_markup_value(element, "role")?
+    literal_role(element)?
         .split_ascii_whitespace()
         .find(|role| AriaRole::is_valid_role(role))
+}
+
+/// The text of the first literal `role`. `:[role]` does not count, since the
+/// attribute it sets is only known at runtime.
+fn literal_role<'a>(element: &MarkupElement<'a>) -> Option<&'a str> {
+    let mut role = None;
+    element.walk_bindings(&mut |binding| {
+        if role.is_none() && binding.is_static_unqualified_arg_exact("role") {
+            role = match binding.kind() {
+                MarkupBindingKind::Attribute => binding.static_value(),
+                MarkupBindingKind::Bind => binding.expression().and_then(string_literal_value),
+                _ => None,
+            };
+        }
+    });
+    role
 }
 
 /// Whether the `role` of `element` is a landmark, or is only known at runtime.
 fn can_declare_landmark(element: &MarkupElement<'_>) -> bool {
     match applied_role(element) {
         Some(role) => EXPLICIT_LANDMARK_ROLES.contains(&role),
-        None => {
-            has_bound_attribute(element, "role")
-                && get_static_or_bound_literal_markup_value(element, "role").is_none()
-        }
+        None => has_bound_attribute(element, "role") && literal_role(element).is_none(),
     }
 }
 
@@ -164,7 +177,7 @@ fn can_move_children(element: &MarkupElement<'_>) -> bool {
 fn is_disabled(element: &MarkupElement<'_>) -> bool {
     let mut disabled = false;
     element.walk_bindings(&mut |binding| {
-        disabled |= binding.is_unqualified_arg_exact("disabled")
+        disabled |= binding.is_static_unqualified_arg_exact("disabled")
             && match binding.kind() {
                 MarkupBindingKind::Attribute => true,
                 MarkupBindingKind::Bind => binding.expression().is_some_and(|value| {
