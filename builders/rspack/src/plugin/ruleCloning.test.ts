@@ -248,3 +248,74 @@ void describe("applyRuleCloning", () => {
     assert.equal(originalOptions.modules, true);
   });
 });
+
+const lightning = "builtin:lightningcss-loader";
+const scope = { loader: "@vizejs/rspack-plugin/scope-loader" };
+const style = { loader: "@vizejs/rspack-plugin/style-loader" };
+
+function styleBranches(use: unknown[], native: boolean) {
+  const rules = [
+    { test: /\.scss$/, use },
+    { test: /\.vue$/, loader: "@vizejs/rspack-plugin/loader" },
+  ];
+  applyRuleCloning(rules as never, native);
+  return (suffix: string) => {
+    const query = "?vue&type=style&index=0&lang=scss" + suffix;
+    const rule = rules[suffix.includes("&src") ? 2 : 1] as {
+      oneOf?: { resourceQuery: RegExp; use: unknown[]; type?: string }[];
+    };
+    const branch = rule.oneOf?.find((entry) => entry.resourceQuery?.test(query));
+    assert.ok(branch, query);
+    return branch;
+  };
+}
+
+void test("only scoped style clones move before adjacent Lightning CSS", () => {
+  const transform = { loader: lightning, options: { targets: "Chrome 120", exclude: 8 } };
+  const use = [transform, "sass-loader"];
+  const branch = styleBranches(use, true);
+  for (const suffix of ["", "&src"]) {
+    const scoped = branch("&scoped=x" + suffix);
+    assert.equal(scoped.type, "css/auto");
+    assert.deepEqual(scoped.use, [transform, scope, "sass-loader", style]);
+    assert.notEqual(scoped.use[0], transform);
+    const module = branch("&module=theme&scoped=x" + suffix);
+    assert.equal(module.type, "css/module");
+    assert.deepEqual(module.use, scoped.use);
+    assert.deepEqual(branch("&vars=x" + suffix).use, [scope, ...use, style]);
+    assert.deepEqual(branch("&scoped=" + suffix).use, [scope, ...use, style]);
+  }
+  assert.deepEqual(use, [transform, "sass-loader"]);
+});
+
+void test("scoped clones keep css-loader before Lightning CSS and preserve import processing", () => {
+  for (const importLoaders of [0, 1, 2]) {
+    const css = { loader: "css-loader", options: { importLoaders } };
+    const use = ["extract-loader", css, lightning, "sass-loader"];
+    const branch = styleBranches(use, false);
+    assert.deepEqual(branch("&scoped=x").use, [
+      "extract-loader",
+      { loader: "css-loader", options: { importLoaders: importLoaders === 2 ? 3 : importLoaders } },
+      lightning,
+      scope,
+      "sass-loader",
+      style,
+    ]);
+    assert.deepEqual(branch("").use, [
+      "extract-loader",
+      css,
+      scope,
+      lightning,
+      "sass-loader",
+      style,
+    ]);
+    assert.equal(css.options.importLoaders, importLoaders);
+  }
+});
+
+void test("scope placement does not cross PostCSS, custom loaders or a similarly named loader", () => {
+  for (const loader of ["postcss-loader", "custom-loader", "lightningcss-loader"]) {
+    const use = [loader, lightning, "sass-loader"];
+    assert.deepEqual(styleBranches(use, true)("&scoped=x").use, [scope, ...use, style]);
+  }
+});

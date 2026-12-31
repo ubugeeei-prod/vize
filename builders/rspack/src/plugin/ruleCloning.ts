@@ -186,45 +186,51 @@ function cloneRulesForVueStyle(rule: RuleSetRule, lang: string, nativeCss: boole
   const uses = normalizeUseFromRule(rule);
   if (uses.length === 0) return [];
 
-  // Scope CSS after preprocessors, before css-loader converts it to JavaScript.
-  // Native CSS rules contain only CSS-to-CSS loaders, so scope goes last there.
-  const clonedUse = deepCloneUse(uses);
+  // Loaders execute right to left. Lightning CSS can merge a comma list into
+  // :is() while :deep() is still opaque, changing specificity and losing
+  // pseudo-elements. Only move across the adjacent built-in transform.
+  const loaderName = (use: RuleSetUseItem) =>
+    typeof use === "string" ? use : use ? use.loader : undefined;
   const cssLoaderIndex = nativeCss
     ? -1
-    : clonedUse.findIndex((use) => {
-        const loader = typeof use === "string" ? use : use.loader;
-        return /(?:^|[/\\])css-loader(?:[/\\?]|$)/.test(loader ?? "");
-      });
-  clonedUse.splice(cssLoaderIndex + 1, 0, { loader: VIZE_SCOPE_LOADER_IDENT });
-  clonedUse.push({ loader: VIZE_STYLE_LOADER_IDENT });
+    : uses.findIndex((use) => /(?:^|[/\\])css-loader(?:[/\\?]|$)/.test(loaderName(use) ?? ""));
+  const boundary = cssLoaderIndex + 1;
+  const lightning = loaderName(uses[boundary]) === "builtin:lightningcss-loader";
 
-  const createRule = (resourceQuery: RegExp, fallbackType?: RuleSetRule["type"]): RuleSetRule => {
-    const cloned: RuleSetRule = {
-      resourceQuery,
-      use: deepCloneUse(clonedUse),
+  const createRules = (query: string, fallbackType?: RuleSetRule["type"]): RuleSetRule[] => {
+    // The filename alone cannot identify a <style module> in App.vue.
+    const type =
+      fallbackType === "css/module" && (!rule.type || rule.type === "css/auto")
+        ? fallbackType
+        : (rule.type ?? fallbackType);
+    const create = (beforeLightning: boolean): RuleSetRule => {
+      const use = deepCloneUse(uses);
+      const index = beforeLightning ? boundary + 1 : boundary;
+      use.splice(index, 0, { loader: VIZE_SCOPE_LOADER_IDENT });
+      use.push({ loader: VIZE_STYLE_LOADER_IDENT });
+      if (beforeLightning && cssLoaderIndex >= 0) {
+        // @import must still reach a preprocessor beyond Lightning CSS.
+        const css = use[cssLoaderIndex];
+        const options = css && typeof css === "object" ? css.options : undefined;
+        if (
+          options &&
+          typeof options === "object" &&
+          typeof options.importLoaders === "number" &&
+          options.importLoaders > 1
+        ) {
+          options.importLoaders++;
+        }
+      }
+      const scoped = beforeLightning ? "(?=.*[?&]scoped=[^&]+)" : "";
+      return { resourceQuery: new RegExp(query + scoped), use, ...(type && { type }) };
     };
-
-    // `css/auto` decides by filename, and every block request is `App.vue`,
-    // so a `<style module>` branch must say `css/module` itself.
-    if (fallbackType === "css/module" && (!rule.type || rule.type === "css/auto")) {
-      cloned.type = fallbackType;
-    } else if (rule.type) {
-      cloned.type = rule.type;
-    } else if (fallbackType) {
-      cloned.type = fallbackType;
-    }
-
-    return cloned;
+    return lightning ? [create(true), create(false)] : [create(false)];
   };
 
-  if (nativeCss) {
-    return [
-      createRule(new RegExp(`(?=.*type=style)(?=.*lang=${lang})(?=.*module=)`), "css/module"),
-      createRule(new RegExp(`(?=.*type=style)(?=.*lang=${lang})`), "css/auto"),
-    ];
-  }
-
-  return [createRule(new RegExp(`(?=.*type=style)(?=.*lang=${lang})`))];
+  const query = `(?=.*type=style)(?=.*lang=${lang})`;
+  return nativeCss
+    ? [...createRules(query + "(?=.*module=)", "css/module"), ...createRules(query, "css/auto")]
+    : createRules(query);
 }
 
 /** Fallback rule for plain `<style>` blocks (lang=css). */
