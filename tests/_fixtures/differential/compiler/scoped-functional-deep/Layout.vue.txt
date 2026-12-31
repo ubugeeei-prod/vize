@@ -1,0 +1,2 @@
+<template><div class="root"/></template>
+<style scoped>:is(.root :deep(.a), .root :deep(.b)){color:red}:where(.root :deep(.c), .root :deep(.d)){color:blue}</style>

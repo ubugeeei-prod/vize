@@ -118,3 +118,44 @@ fn scoped_functional_deep_branches_keep_their_own_scope_boundaries() {
         }
     }
 }
+
+#[test]
+fn scoped_functional_deep_matches_the_pinned_ssr_and_css_reference() {
+    let parse = SfcParseOptions {
+        filename: "Layout.vue".into(),
+        ..Default::default()
+    };
+    let descriptor = parse_sfc(
+        include_str!(
+            "../../../tests/_fixtures/differential/compiler/scoped-functional-deep/Layout.vue.txt"
+        ),
+        parse.clone(),
+    )
+    .unwrap();
+    let result = compile_sfc(
+        &descriptor,
+        SfcCompileOptions {
+            parse,
+            template: vize_compiler_sfc::TemplateCompileOptions {
+                ssr: true,
+                ..Default::default()
+            },
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(result.errors.is_empty(), "{:?}", result.errors);
+    assert!(result.warnings.is_empty(), "{:?}", result.warnings);
+    assert_eq!(
+        result.code.as_str(),
+        include_str!(
+            "../../../tests/_fixtures/differential/compiler/scoped-functional-deep/module.expected.txt"
+        )
+    );
+    assert_eq!(
+        result.css.as_deref(),
+        Some(include_str!(
+            "../../../tests/_fixtures/differential/compiler/scoped-functional-deep/style.expected.css"
+        ))
+    );
+}
