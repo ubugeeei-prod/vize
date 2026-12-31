@@ -272,7 +272,7 @@ fn pending_header(current: &str, start: usize) -> &str {
 /// Add scope to selector text while preserving leading CSS comments verbatim.
 fn scope_selector_with_leading_comments(selector: &str, attr_selector: &str) -> String {
     let Some(prefix_end) = leading_css_comment_trivia_end(selector) else {
-        return scope_selector(&normalize_deep_selectors(selector.trim()), attr_selector);
+        return scope_selector(selector.trim(), attr_selector);
     };
 
     let mut output = String::with_capacity(selector.len() + attr_selector.len());
@@ -283,10 +283,7 @@ fn scope_selector_with_leading_comments(selector: &str, attr_selector: &str) -> 
 
     let selector_body = selector_body.trim();
     if !selector_body.is_empty() {
-        output.push_str(&scope_selector(
-            &normalize_deep_selectors(selector_body),
-            attr_selector,
-        ));
+        output.push_str(&scope_selector(selector_body, attr_selector));
     }
 
     output

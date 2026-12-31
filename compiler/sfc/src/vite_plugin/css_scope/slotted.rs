@@ -31,7 +31,7 @@ fn selector_ends_with_combinator(selector: &str) -> bool {
     trailing_combinator_start(selector.trim_end()).is_some()
 }
 
-fn push_slotted_target(output: &mut String, inner: &str, scope_id: &str) {
+pub(super) fn push_slotted_target(output: &mut String, inner: &str, scope_id: &str) {
     let target = strip_slotted_leading_universal(inner.trim());
     if target.starts_with(":where(") || target.starts_with(":is(") {
         let mut slotted_id = String::from(scope_id);

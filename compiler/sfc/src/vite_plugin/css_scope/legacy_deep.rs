@@ -126,6 +126,10 @@ fn find_marker_from(selector: &str, cursor: usize) -> Option<Marker> {
     None
 }
 
+pub(super) fn is_marker_at(selector: &str, index: usize) -> bool {
+    marker_at(selector, index).is_some()
+}
+
 fn marker_at(selector: &str, index: usize) -> Option<Marker> {
     for marker in [">>>", "/deep/", "::v-deep"] {
         if selector
@@ -199,7 +203,7 @@ impl<'a> Scanner<'a> {
 
             match byte {
                 b'\\' => {
-                    self.cursor += if next.is_some() { 2 } else { 1 };
+                    self.cursor += 1 + next.map_or(0, byte_char_len);
                 }
                 b'/' if next == Some(b'*') => {
                     self.cursor += 2;
