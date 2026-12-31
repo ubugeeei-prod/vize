@@ -186,7 +186,7 @@ function loadExperimentalExample(key: string) {
         <!-- Code Tab -->
         <div v-if="activeTab === 'code'" class="code-output">
           <div class="code-header">
-            <h4>{{ CODE_OUTPUT_LABELS[codeOutputTarget] }} Output</h4>
+            <h3>{{ CODE_OUTPUT_LABELS[codeOutputTarget] }} Output</h3>
             <div class="code-header-actions">
               <div class="code-mode-toggle">
                 <button
@@ -286,7 +286,7 @@ function loadExperimentalExample(key: string) {
         <!-- AST Tab -->
         <div v-else-if="activeTab === 'ast'" class="ast-output">
           <div class="ast-header">
-            <h4>Abstract Syntax Tree</h4>
+            <h3>Abstract Syntax Tree</h3>
             <div class="ast-options">
               <label class="ast-option">
                 <input v-model="astHideLoc" type="checkbox" />
@@ -314,7 +314,7 @@ function loadExperimentalExample(key: string) {
 
         <!-- Helpers Tab -->
         <div v-else-if="activeTab === 'helpers'" class="helpers-output">
-          <h4>Runtime Helpers Used ({{ output.helpers?.length ?? 0 }})</h4>
+          <h3>Runtime Helpers Used ({{ output.helpers?.length ?? 0 }})</h3>
           <ul v-if="output.helpers?.length > 0" class="helpers-list">
             <li v-for="helper in output.helpers" :key="helper" class="helper-item">
               <span class="helper-name">{{ helper }}</span>
@@ -325,27 +325,27 @@ function loadExperimentalExample(key: string) {
 
         <!-- SFC Tab -->
         <div v-else-if="activeTab === 'sfc' && sfcResult" class="sfc-output">
-          <h4>SFC Descriptor</h4>
+          <h3>SFC Descriptor</h3>
 
           <div v-if="sfcResult.descriptor.template" class="sfc-block">
-            <h5>
+            <h4>
               Template
               {{
                 sfcResult.descriptor.template.lang ? `(${sfcResult.descriptor.template.lang})` : ""
               }}
-            </h5>
+            </h4>
             <CodeHighlight :code="sfcResult.descriptor.template.content" language="html" :theme />
           </div>
 
           <div v-if="sfcResult.descriptor.scriptSetup" class="sfc-block">
-            <h5>
+            <h4>
               Script Setup
               {{
                 sfcResult.descriptor.scriptSetup.lang
                   ? `(${sfcResult.descriptor.scriptSetup.lang})`
                   : ""
               }}
-            </h5>
+            </h4>
             <CodeHighlight
               :code="sfcResult.descriptor.scriptSetup.content"
               language="typescript"
@@ -354,10 +354,10 @@ function loadExperimentalExample(key: string) {
           </div>
 
           <div v-if="sfcResult.descriptor.script" class="sfc-block">
-            <h5>
+            <h4>
               Script
               {{ sfcResult.descriptor.script.lang ? `(${sfcResult.descriptor.script.lang})` : "" }}
-            </h5>
+            </h4>
             <CodeHighlight
               :code="sfcResult.descriptor.script.content"
               language="typescript"
@@ -366,7 +366,7 @@ function loadExperimentalExample(key: string) {
           </div>
 
           <div v-if="sfcResult.descriptor.styles?.length > 0" class="sfc-block">
-            <h5>Styles ({{ sfcResult.descriptor.styles?.length }})</h5>
+            <h4>Styles ({{ sfcResult.descriptor.styles?.length }})</h4>
             <div
               v-for="style in sfcResult.descriptor.styles"
               :key="style.loc.start"
@@ -383,7 +383,7 @@ function loadExperimentalExample(key: string) {
 
         <!-- CSS Tab -->
         <div v-else-if="activeTab === 'css'" class="css-output">
-          <h4>CSS Compilation (LightningCSS)</h4>
+          <h3>CSS Compilation (LightningCSS)</h3>
 
           <div class="css-options">
             <label class="option checkbox">
@@ -398,7 +398,7 @@ function loadExperimentalExample(key: string) {
 
           <template v-if="cssResult">
             <div class="css-compiled">
-              <h5>Compiled CSS</h5>
+              <h4>Compiled CSS</h4>
               <div class="code-actions">
                 <button
                   type="button"
@@ -417,7 +417,7 @@ function loadExperimentalExample(key: string) {
             </div>
 
             <div v-if="cssResult.cssVars?.length > 0" class="css-vars">
-              <h5>CSS Variables (v-bind)</h5>
+              <h4>CSS Variables (v-bind)</h4>
               <ul class="helpers-list">
                 <li v-for="v in cssResult.cssVars" :key="v" class="helper-item">
                   <span class="helper-name">{{ v }}</span>
@@ -426,7 +426,7 @@ function loadExperimentalExample(key: string) {
             </div>
 
             <div v-if="cssResult.errors?.length > 0" class="css-errors">
-              <h5>Errors</h5>
+              <h4>Errors</h4>
               <pre v-for="err in cssResult.errors" :key="err" class="error-message">{{ err }}</pre>
             </div>
           </template>
@@ -438,7 +438,7 @@ function loadExperimentalExample(key: string) {
           v-else-if="activeTab === 'bindings' && sfcResult?.script?.bindings"
           class="bindings-output"
         >
-          <h4>Script Setup Bindings</h4>
+          <h3>Script Setup Bindings</h3>
 
           <div class="bindings-summary">
             <div v-for="(count, type) in bindingsSummary" :key="type" class="summary-card">
@@ -487,7 +487,7 @@ function loadExperimentalExample(key: string) {
             </div>
           </div>
 
-          <h4>Token Stream</h4>
+          <h3>Token Stream</h3>
           <div class="token-stream">
             <div
               v-for="token in lexicalTokens"
@@ -508,7 +508,7 @@ function loadExperimentalExample(key: string) {
             </div>
           </div>
 
-          <h4>By Type</h4>
+          <h3>By Type</h3>
           <div class="token-groups">
             <template v-for="(tokens, type) in tokensByType" :key="type">
               <div v-if="tokens.length > 0" class="token-group">
