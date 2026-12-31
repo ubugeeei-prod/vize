@@ -99,3 +99,31 @@ void test("disabled or invalid maps do not invent locations for intermediate CSS
   assert.equal(run(scopeLoader, result.code).map, undefined);
   assert.equal(run(scopeLoader, result.code, "{").map, undefined);
 });
+
+void test("a selector inside a removed comment cannot capture the real rule's source", () => {
+  const source = "/* .a */\n.a { color: red; }";
+  const input = {
+    version: 3,
+    file: "style.css",
+    sources: ["header.scss", "rule.scss"],
+    sourcesContent: source.split("\n"),
+    names: [],
+    mappings: "AAAA;ACAA",
+  };
+  const pos = trace(run(scopeLoader, source, input), ".a");
+  assert.deepEqual([pos.source, pos.line, pos.column], ["rule.scss", 1, 0]);
+});
+
+void test("masked Unicode comments keep later columns and quoted markers intact", () => {
+  const prefix = '<style scoped>.prefix { content: "/* literal */"; } /* .a 🐱 */ ';
+  const source = "<style></style>\n" + prefix + ".a { color: red; }</style>";
+  const extracted = run(styleLoader, source);
+  const result = run(scopeLoader, extracted.code, extracted.map);
+  assert.match(result.code, /\/\* literal \*\//);
+  assert.deepEqual(trace(result, ".a"), {
+    source: resourcePath,
+    line: 2,
+    column: prefix.length,
+    content: [source],
+  });
+});

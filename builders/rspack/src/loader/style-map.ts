@@ -40,6 +40,38 @@ export function preprocessorMap(context: LoaderContext, source: string, input: S
   return result ? JSON.stringify(result) : undefined;
 }
 
+/** Apply the native comment mask before diffing the printed selectors.
+ * Otherwise a selector repeated inside a comment can win the diff. */
+export function commentMap(
+  filename: string,
+  source: string,
+  input: StyleMap,
+  masked: string,
+): StyleMap {
+  if (!input || source === masked) return input;
+  const json = typeof input === "string" ? input : JSON.stringify(input);
+  if (!parseSourceMap(json)) return;
+  const edited = new sources.ReplaceSource(new sources.SourceMapSource(source, filename, json));
+  let extra = 0;
+  let cursor = 0;
+  while (cursor < source.length) {
+    const start = source.indexOf("/*", cursor);
+    if (start < 0) break;
+    cursor = start + 2;
+    // The native pass leaves comment-like text in quoted strings untouched.
+    const from = start + extra;
+    if (masked.startsWith("/*", from)) continue;
+    const end = source.indexOf("*/", cursor);
+    cursor = end < 0 ? source.length : end + 2;
+    // Native padding is byte-wide. Loader source-map columns are UTF-16.
+    const width = Buffer.byteLength(source.slice(start, cursor));
+    edited.replace(start, cursor - 1, masked.slice(from, from + width));
+    extra += width - (cursor - start);
+  }
+  const result = edited.map({ columns: true });
+  return result ? JSON.stringify(result) : undefined;
+}
+
 /** Keep the preprocessor's sources and the exact range of the requested SFC block. */
 export function styleMap(
   filename: string,
