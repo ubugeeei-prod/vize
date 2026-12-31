@@ -158,6 +158,48 @@ void test("preprocessors that restart their maps at line one keep distinct inlin
   }
 });
 
+for (const [prefix, mappings, line] of [
+  ["\n", "AACA", 3], // Block-relative
+  ["\n", "AAEA", 3], // Already composed
+  ["\n\n", "AAEA", 4], // Overlaps a blank line inside the block
+] as const) {
+  void test(`preprocessor with full SFC content traces ${mappings} to line ${line}`, async (t) => {
+    const sfc =
+      '<template><div/></template>\n<style scoped lang="scss">' +
+      prefix +
+      ".a { color:red; }</style>";
+    const { css, cssMap } = await build(
+      t,
+      { test: /\.vue$/, loader },
+      {
+        sourceMap: true,
+        rules: [{ test: /\.scss$/, type: "css/auto", use: ["./preprocessor.cjs"] }],
+        files: {
+          "src/App.vue": sfc,
+          "preprocessor.cjs": `module.exports = function(block) {
+          this.callback(null, block.trimStart(), {
+            version: 3, sources: [this.resourcePath], names: [],
+            sourcesContent: [this.fs.readFileSync(this.resourcePath, "utf8")],
+            mappings: "${mappings}"
+          });
+        };`,
+        },
+      },
+    );
+    assert.ok(cssMap);
+    const offset = css.indexOf(".a[");
+    assert.notEqual(offset, -1);
+    const before = css.slice(0, offset);
+    const map = new TraceMap(cssMap);
+    const pos = originalPositionFor(map, {
+      line: before.split("\n").length,
+      column: offset - before.lastIndexOf("\n") - 1,
+    });
+    assert.deepEqual([pos.line, pos.column], [line, 0]);
+    assert.deepEqual(map.sourcesContent, [sfc]);
+  });
+}
+
 void test("SFC compiler options select renderer tags and the generated helper module", async (t) => {
   const options = {
     compilerOptions: {

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { TraceMap, originalPositionFor } from "@jridgewell/trace-mapping";
 import scopeLoader from "./scope-loader.ts";
 import styleLoader from "./style-loader.ts";
-import type { StyleMap } from "./style-map.ts";
+import { preprocessorMap, styleMap, type StyleMap } from "./style-map.ts";
 
 const scoped = "?vue&type=style&scoped=sample&index=1&lang=css";
 const resourcePath = "/project/App.vue";
@@ -89,6 +89,81 @@ void test("scoping composes object and string maps from preprocessors after comm
     });
     assert.equal(run(scopeLoader, source, input, "?vue&type=style").map, input);
     assert.equal(run(styleLoader, source, input, "?vue&type=script").map, input);
+  }
+});
+
+void test("sourceRoot resolves the SFC without rebasing imported or unmapped lines", () => {
+  for (const [root, filename] of [
+    ["/project/", resourcePath],
+    ["file:///project", resourcePath],
+    ["file:///C:/project", "C:\\project\\App.vue"],
+    ["C:\\project", "C:\\project\\App.vue"],
+  ]) {
+    const context = { resourcePath: filename, _module: {} } as unknown as Parameters<
+      typeof preprocessorMap
+    >[0];
+    const block = ".rule { color: red; }";
+    const tag = '<style lang="scss">';
+    const source = "<template>🍀</template>\n" + tag + block + "</style>";
+    styleMap(filename, source, undefined, block, 0, context._module);
+    const partial = ".other { color: blue; }";
+    const code = "/* generated */\n" + partial + "\n" + block;
+    const input = JSON.stringify({
+      version: 3,
+      sourceRoot: root,
+      sources: ["_other.scss", "App.vue"],
+      sourcesContent: [partial, source],
+      names: [],
+      mappings: ";AAAA;ACAA",
+    });
+    const map = preprocessorMap(context, code, input);
+    const rule = trace({ code, map }, ".rule");
+    assert.deepEqual([rule.line, rule.column], [2, tag.length]);
+    assert.ok(rule.content?.includes(source));
+    const other = trace({ code, map }, ".other");
+    assert.deepEqual([other.line, other.column], [1, 0]);
+    assert.ok(other.source?.endsWith("_other.scss"));
+    assert.ok(other.content?.includes(partial));
+  }
+});
+
+void test("overlapping nonempty lines use the mapped selector to disambiguate the origin", () => {
+  const context = { resourcePath, _module: {} } as unknown as Parameters<typeof preprocessorMap>[0];
+  const code = ".rule { color: red; }";
+  const block = "\n$color: red;\n" + code;
+  const source = '<template/>\n<style lang="scss">' + block + "</style>";
+  styleMap(resourcePath, source, undefined, block, 0, context._module);
+  const input = JSON.stringify({
+    version: 3,
+    sources: [resourcePath],
+    sourcesContent: [source],
+    names: [],
+    mappings: "AAEA",
+  });
+  const map = preprocessorMap(context, code, input);
+  const rule = trace({ code, map }, ".rule");
+  assert.deepEqual([rule.line, rule.column], [4, 0]);
+});
+
+void test("same-line SFC coordinates apply the opening tag offset only once", () => {
+  const tag = '<style lang="scss">';
+  const code = ".same { color: red; }";
+  const source = tag + code + "</style>";
+  for (const mappings of ["AAAA", "AAAmB"]) {
+    const context = { resourcePath, _module: {} } as unknown as Parameters<
+      typeof preprocessorMap
+    >[0];
+    styleMap(resourcePath, source, undefined, code, 0, context._module);
+    const input = JSON.stringify({
+      version: 3,
+      sources: [resourcePath],
+      sourcesContent: [source],
+      names: [],
+      mappings,
+    });
+    const map = preprocessorMap(context, code, input);
+    const rule = trace({ code, map }, ".same");
+    assert.deepEqual([rule.line, rule.column], [1, tag.length]);
   }
 });
 

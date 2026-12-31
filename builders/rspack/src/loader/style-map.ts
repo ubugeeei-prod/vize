@@ -1,6 +1,8 @@
 import type { LoaderContext } from "@rspack/core";
 import { parseSfc } from "@vizejs/native";
 import { diffWordsWithSpace } from "diff";
+import { posix } from "node:path";
+import { fileURLToPath } from "node:url";
 import sources from "webpack-sources";
 import { parseSourceMap } from "../shared/source-map.ts";
 
@@ -11,10 +13,76 @@ type StyleModule = LoaderContext["_module"];
 // A preprocessor can create a new map from the extracted text, ignoring
 // its input map. The module belongs to this one request, including its block
 // index. A filename key would mix concurrent blocks and separate compilations.
-const extracted = new WeakMap<
-  StyleModule,
-  { code: string; map: string; line: number; source: string }
->();
+interface ExtractedBlock {
+  code: string;
+  map: string;
+  source: string;
+  css: string;
+  line: number;
+  column: number;
+}
+const extracted = new WeakMap<StyleModule, ExtractedBlock>();
+
+function sourcePath(name: string): string | undefined {
+  if (name.startsWith("file:")) {
+    try {
+      const url = new URL(name);
+      name = fileURLToPath(url, { windows: !!url.host || /^\/[a-z]:\//i.test(url.pathname) });
+    } catch {
+      return;
+    }
+  }
+  return posix.normalize(name.replaceAll("\\", "/"));
+}
+
+// A preprocessor may read the full SFC back for sourcesContent but emit
+// coordinates in the extracted text. Compare the mapped spans in both spaces.
+// If neither interpretation wins, preserve the supplied map.
+function blockSource(source: string, filename: string, json: string, block: ExtractedBlock) {
+  const path = sourcePath(filename);
+  let target: string | undefined;
+  let index = -1;
+  let relative: string[] | undefined;
+  let absolute: string[] | undefined;
+  let blockMatch = false;
+  let fileMatch = false;
+  new sources.SourceMapSource(source, filename, json).streamChunks(
+    { columns: true },
+    (chunk, _line, _column, i, line, column) => {
+      if (i !== index || !chunk?.trim() || !relative || !absolute || fileMatch) return;
+      const local = relative[line - 1]?.slice(column);
+      const col = line === block.line ? column - block.column : column;
+      const original = col < 0 ? undefined : absolute[line - block.line]?.slice(col);
+      if (!local && !original) return;
+      if (!local || !original) {
+        if (local) blockMatch = true;
+        else fileMatch = true;
+        return;
+      }
+      // Overlapping line ranges (e.g. after blank lines or variables).
+      const token = chunk.match(/^[^\s{;]+/u)?.[0];
+      if (!token || local.startsWith(token) === original.startsWith(token)) return;
+      if (local.startsWith(token)) blockMatch = true;
+      else fileMatch = true;
+    },
+    (i, name, content) => {
+      // webpack-sources supplies the exact identifier it will use for
+      // composition, including sourceRoot. Normalize only for comparison.
+      if (!name || sourcePath(name) !== path) return;
+      if (content === block.code) {
+        target = name;
+        blockMatch = true;
+      } else if (content === block.source) {
+        target = name;
+        index = i;
+        relative = block.code.split("\n");
+        absolute = block.css.split("\n");
+      }
+    },
+    () => {},
+  );
+  return blockMatch && !fileMatch ? target : undefined;
+}
 
 export function preprocessorMap(context: LoaderContext, source: string, input: StyleMap): StyleMap {
   const block = extracted.get(context._module);
@@ -22,19 +90,9 @@ export function preprocessorMap(context: LoaderContext, source: string, input: S
   extracted.delete(context._module);
   if (!input || input === block.map) return input;
   const json = typeof input === "string" ? input : JSON.stringify(input);
-  const map = parseSourceMap(json);
-  if (!map) return input;
-  const filename = context.resourcePath.replaceAll("\\", "/");
-  const index = map.sources.findIndex((name) => name.replaceAll("\\", "/") === filename);
-  if (index < 0) return input;
-  const name = map.sources[index];
-  if (map.sourcesContent?.[index] !== block.code) {
-    // Stylus can read the entire file back for sourcesContent while its
-    // positions still start at the block. Never offset an already composed map.
-    if (map.sourcesContent?.[index] !== block.source) return input;
-    const first = sources.util.sourceMap.originalPositionFor(json, 1, 0);
-    if (first?.source !== name || first.line >= block.line) return input;
-  }
+  if (!parseSourceMap(json)) return input;
+  const name = blockSource(source, context.resourcePath, json, block);
+  if (!name) return input;
   const combined = new sources.SourceMapSource(source, name, json, block.code, block.map, true);
   const result = combined.map({ columns: true });
   return result ? JSON.stringify(result) : undefined;
@@ -88,6 +146,7 @@ export function styleMap(
     : new sources.OriginalSource(source, filename);
   const edited = new sources.ReplaceSource(original);
   let startLine = 0;
+  let column = 0;
   let offset = 0;
   let css = source;
   if (index !== undefined) {
@@ -96,6 +155,7 @@ export function styleMap(
     // The parser counts UTF-8 bytes. webpack-sources uses UTF-16 offsets.
     offset = Buffer.from(source).subarray(0, style.loc.start).toString().length;
     startLine = style.loc.startLine;
+    column = offset - source.lastIndexOf("\n", offset - 1) - 1;
     css = style.content;
     const end = offset + css.length;
     if (source.slice(offset, end) !== css) return;
@@ -121,7 +181,7 @@ export function styleMap(
   if (!map) return;
   const result = JSON.stringify(map);
   if (owner && index !== undefined) {
-    extracted.set(owner, { code, map: result, line: startLine, source });
+    extracted.set(owner, { code, map: result, line: startLine, column, source, css });
   }
   return result;
 }
