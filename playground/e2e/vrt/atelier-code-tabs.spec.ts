@@ -70,7 +70,7 @@ test("atelier code targets expose VDOM, SSR, and Vapor outputs with stable toggl
   await expect(jsButton).toBeEnabled();
 
   await ssrButton.click();
-  await expect(page.locator(".code-header h4")).toHaveText("SSR Output");
+  await expect(page.locator(".code-header h3")).toHaveText("SSR Output");
   await expect(tsButton).toBeDisabled();
   await expect(jsButton).toBeDisabled();
   await expect(page.getByText("SFC Output")).toHaveCount(0);
@@ -102,7 +102,7 @@ test("atelier code targets expose VDOM, SSR, and Vapor outputs with stable toggl
   ).toBe(true);
 
   await vaporButton.click();
-  await expect(page.locator(".code-header h4")).toHaveText("Vapor Output");
+  await expect(page.locator(".code-header h3")).toHaveText("Vapor Output");
   await expect(tsButton).toBeDisabled();
   await expect(jsButton).toBeDisabled();
   await expect(page.getByText("Template Fragments")).toHaveCount(0);
