@@ -15,16 +15,11 @@ function exists(loader: LoaderContext<VizeSfcLoaderOptions>, file: string): Prom
 /** Each loader execution owns its module's watches, even for shared tsconfigs. */
 export async function watchCompilerInputs(
   loader: LoaderContext<VizeSfcLoaderOptions>,
-  { dependencies, typeProject }: CompiledModule,
+  { dependencies, typeProject }: Pick<CompiledModule, "dependencies" | "typeProject">,
 ): Promise<void> {
   const files = new Set(dependencies);
-  if (typeProject) {
-    const inputs = typeProjectInputs(typeProject.root, typeProject.revision);
-    if (!inputs) {
-      throw new Error(`[vize] TypeScript project changed while compiling ${loader.resourcePath}`);
-    }
-    for (const file of inputs) files.add(file);
-  }
+  const inputs = typeProject ? typeProjectInputs(typeProject.root, typeProject.revision) : [];
+  for (const file of inputs ?? []) files.add(file);
 
   // A nearer tsconfig that does not exist yet can change resolution on creation.
   const paths = [...files];
@@ -32,5 +27,10 @@ export async function watchCompilerInputs(
   for (const [index, file] of paths.entries()) {
     if (present[index]) loader.addDependency(file);
     else loader.addMissingDependency(file);
+  }
+
+  // A failed build still needs its known watches to recover on the next edit.
+  if (!inputs) {
+    throw new Error(`[vize] TypeScript project changed while compiling ${loader.resourcePath}`);
   }
 }

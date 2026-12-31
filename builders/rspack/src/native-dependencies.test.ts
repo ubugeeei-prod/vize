@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { test, type TestContext } from "node:test";
 import { rspack, type Stats } from "@rspack/core";
+import { watchCompilerInputs } from "./loader/compiler-inputs.ts";
 import { VizePlugin } from "./plugin/index.ts";
 import { packageLoaderAliases } from "./test/helpers.ts";
 
@@ -51,6 +52,26 @@ function project(t: TestContext, source: string) {
   }
   return { file, write, build };
 }
+
+void test("a stale project revision still registers known files and missing inputs", async (t) => {
+  const { file, write } = project(t, "<template><div/></template>");
+  write("src/props.ts", "export interface Props {}");
+  const files: string[] = [];
+  const missing: string[] = [];
+  const loader = {
+    fs,
+    resourcePath: file("src/App.vue"),
+    addDependency: (path: string) => files.push(path),
+    addMissingDependency: (path: string) => missing.push(path),
+  };
+  const inputs = {
+    dependencies: [file("src/props.ts"), file("src/tsconfig.json")],
+    typeProject: { root: file("."), revision: "0" },
+  };
+  await assert.rejects(watchCompilerInputs(loader as never, inputs), /TypeScript project changed/);
+  assert.deepEqual(files, [file("src/props.ts")]);
+  assert.deepEqual(missing, [file("src/tsconfig.json")]);
+});
 
 void test("a nested Pug include invalidates unchanged SFC source across builds", async (t) => {
   const { file, write, build } = project(
