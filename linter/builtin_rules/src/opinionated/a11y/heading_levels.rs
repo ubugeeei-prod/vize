@@ -86,23 +86,25 @@ impl HeadingLevels {
         // Sort by document order (source offset)
         headings.sort_by_key(|h| h.range.start);
 
+        let mut reported: Vec<(u32, u8)> = Vec::new();
         for (index, heading) in headings.iter().enumerate() {
-            // Each skip is reported once, where the source shows it.
-            let skips_in_source = index
-                .checked_sub(1)
-                .and_then(|prior| headings.get(prior))
-                .is_some_and(|prior| heading.level > prior.level + 1);
-            if !skips_in_source {
-                continue;
-            }
             // A heading of another `v-if` branch never comes before this one.
-            let prev_level = headings
+            let Some(prior) = headings
                 .iter()
                 .take(index)
                 .rev()
                 .find(|prior| MarkupBranch::can_coexist(&prior.branches, &heading.branches))
-                .map_or(0, |prior| prior.level);
-            if prev_level > 0 && heading.level > prev_level + 1 {
+            else {
+                continue;
+            };
+            let prev_level = prior.level;
+            if heading.level > prev_level + 1 {
+                // Branches that skip the same levels after the same heading share one report.
+                let skip = (prior.range.start, heading.level);
+                if reported.contains(&skip) {
+                    continue;
+                }
+                reported.push(skip);
                 let message = ctx.t_fmt(
                     "a11y/heading-levels.message",
                     &[
@@ -256,6 +258,12 @@ mod tests {
                 1,
             ),
             (r##"<h1>T</h1><h2 v-if="a">A</h2><h4 v-else>B</h4>"##, 1),
+            (r##"<h1>T</h1><h2 v-if="a">A</h2><h3 v-else>B</h3>"##, 1),
+            (r##"<h1>T</h1><h3 v-if="a">A</h3><h4 v-else>B</h4>"##, 2),
+            (
+                r##"<h1>T</h1><h3 v-if="a">A</h3><h2 v-else-if="b">B</h2><h3 v-else>C</h3>"##,
+                1,
+            ),
         ] {
             let source = vize_shared_lib::cstr!("<template>{template}</template>");
             let result = linter.lint_sfc(&source, "test.vue");
