@@ -35,7 +35,7 @@ defineOptions({ name: "AppStyles03" });
 
 /* SFC Output */
 :is(.sfc-output, .css-output) {
-  & h4 {
+  & h3 {
     font-size: 0.75rem;
     font-weight: 600;
     color: var(--text-muted);
@@ -52,7 +52,7 @@ defineOptions({ name: "AppStyles03" });
 }
 
 :is(.sfc-block, .css-compiled, .css-vars, .css-errors) {
-  & h5 {
+  & h4 {
     font-size: 0.8125rem;
     font-weight: 600;
     color: var(--text-secondary);
@@ -152,7 +152,7 @@ defineOptions({ name: "AppStyles03" });
 }
 
 .css-errors {
-  & h5 {
+  & h4 {
     color: var(--color-error);
   }
 }
@@ -370,7 +370,7 @@ defineOptions({ name: "AppStyles03" });
 
 /* Bindings Tab - Professional UI */
 .bindings-output {
-  & h4 {
+  & h3 {
     font-size: 0.6875rem;
     font-weight: 500;
     color: var(--text-muted);
