@@ -1,7 +1,7 @@
 /** Scope Loader — applies scoped CSS transformation after preprocessors, before css-loader. No-op for non-scoped blocks. */
 
 import type { LoaderContext } from "@rspack/core";
-import { styleMap, type StyleMap } from "./style-map.ts";
+import { preprocessorMap, styleMap, type StyleMap } from "./style-map.ts";
 import * as native from "@vizejs/native";
 import { stripCssCommentsForScoped } from "../shared/utils.ts";
 
@@ -29,9 +29,11 @@ export default function vizeScopeLoader(
   const params = new URLSearchParams(resourceQuery.slice(1));
   const scoped = params.get("scoped");
 
+  const upstream = this.sourceMap ? preprocessorMap(this, source, inputMap) : inputMap;
+
   // Not scoped — pass through
   if (!scoped) {
-    callback(null, source, inputMap);
+    callback(null, source, upstream);
     return;
   }
 
@@ -60,6 +62,6 @@ export default function vizeScopeLoader(
   // A preprocessor may already have mapped the input to multiple source files.
   // Reuse only the spans that survived comment removal and scoped CSS printing.
   const map =
-    this.sourceMap && inputMap ? styleMap(resourcePath, source, inputMap, result.code) : undefined;
+    this.sourceMap && upstream ? styleMap(resourcePath, source, upstream, result.code) : undefined;
   callback(null, result.code, map);
 }

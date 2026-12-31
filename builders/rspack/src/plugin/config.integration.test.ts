@@ -119,6 +119,45 @@ for (const lightning of [false, true]) {
   });
 }
 
+void test("preprocessors that restart their maps at line one keep distinct inline origins", async (t) => {
+  const sfc = `<template><div/></template>
+<style scoped lang="scss">.first { color: red; }</style>
+<style scoped lang="scss">.second { color: blue; }</style>
+<style lang="scss">.third { color: black; }</style>`;
+  const { css, cssMap } = await build(
+    t,
+    { test: /\.vue$/, loader },
+    {
+      sourceMap: true,
+      rules: [{ test: /\.scss$/, type: "css/auto", use: ["./preprocessor.cjs"] }],
+      files: {
+        "src/App.vue": sfc,
+        // Sass emits the block text. Stylus can read back the full file while
+        // still reporting positions relative to the extracted block.
+        "preprocessor.cjs": `module.exports = function(block) {
+        const content = block.includes(".second") ? this.fs.readFileSync(this.resourcePath, "utf8") : block;
+        this.callback(null, block, {
+          version: 3, sources: [this.resourcePath], sourcesContent: [content], names: [], mappings: "AAAA"
+        });
+      };`,
+      },
+    },
+  );
+  assert.ok(cssMap);
+  const map = new TraceMap(cssMap);
+  assert.deepEqual(map.sourcesContent, [sfc]);
+  for (const [i, selector] of [".first", ".second", ".third"].entries()) {
+    const offset = css.indexOf(selector);
+    assert.notEqual(offset, -1);
+    const prefix = css.slice(0, offset);
+    const pos = originalPositionFor(map, {
+      line: prefix.split("\n").length,
+      column: offset - prefix.lastIndexOf("\n") - 1,
+    });
+    assert.deepEqual([pos.line, pos.column], [i + 2, sfc.split("\n")[i + 1].indexOf(selector)]);
+  }
+});
+
 void test("SFC compiler options select renderer tags and the generated helper module", async (t) => {
   const options = {
     compilerOptions: {
