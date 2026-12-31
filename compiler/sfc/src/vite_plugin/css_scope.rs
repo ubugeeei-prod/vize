@@ -2,6 +2,9 @@ use vize_carton::{SmallVec, String};
 
 mod at_rules;
 mod attribute;
+mod functional;
+pub(crate) use functional::scope_functional_list;
+use legacy_deep::Scanner;
 mod legacy_deep;
 mod nesting;
 mod slotted;
@@ -447,30 +450,12 @@ fn split_selector_list(selector_list: &str) -> SmallVec<[&str; 4]> {
     let mut selectors = SmallVec::new();
     let mut start = 0usize;
     let mut paren_depth = 0usize;
-    let mut bracket_depth = 0usize;
-    let mut quote = None;
-
-    let mut iter = selector_list.char_indices().peekable();
-    while let Some((index, char)) = iter.next() {
-        if let Some(active_quote) = quote {
-            if char == '\\' {
-                iter.next();
-            } else if char == active_quote {
-                quote = None;
-            }
-            continue;
-        }
-
-        match char {
-            '\\' => {
-                iter.next();
-            }
-            '\'' | '"' => quote = Some(char),
-            '(' => paren_depth += 1,
-            ')' => paren_depth = paren_depth.saturating_sub(1),
-            '[' => bracket_depth += 1,
-            ']' => bracket_depth = bracket_depth.saturating_sub(1),
-            ',' if paren_depth == 0 && bracket_depth == 0 => {
+    let mut scanner = Scanner::new(selector_list, 0);
+    while let Some(index) = scanner.next_syntax_index() {
+        match selector_list.as_bytes().get(index) {
+            Some(b'(') => paren_depth += 1,
+            Some(b')') => paren_depth = paren_depth.saturating_sub(1),
+            Some(b',') if paren_depth == 0 => {
                 selectors.push(selector_list.get(start..index).unwrap_or_default());
                 start = index + 1;
             }
@@ -495,17 +480,19 @@ fn scope_selector(selector: &str, scope_id: &str) -> String {
     ) else {
         return String::from(selector);
     };
-    const GLOBAL_MARKERS: &[&str] = &["::v-global(", ":global("];
-    if let Some(global) = find_pseudo_function_any(body, GLOBAL_MARKERS) {
-        // Vue replaces the whole selector with the :global() argument.
-        let unscoped = global.parts(body).1;
-        let mut output = String::with_capacity(selector.len());
-        output.push_str(leading);
-        output.push_str(unscoped);
-        output.push_str(trailing);
-        return output;
-    }
+    let body = functional::scope_branch(body, scope_id, 0);
+    let mut output = String::with_capacity(leading.len() + body.len() + trailing.len());
+    output.push_str(leading);
+    output.push_str(body.as_str());
+    output.push_str(trailing);
+    output
+}
 
+fn scope_simple_selector(body: &str, scope_id: &str) -> String {
+    if let Some(global) = find_pseudo_function_any(body, &["::v-global(", ":global("]) {
+        // Vue replaces the whole selector with the :global() argument.
+        return String::from(global.parts(body).1);
+    }
     let mut body = legacy_deep::normalize_scoped_selector_body(body);
     if let Some(slotted) = find_pseudo_function_any(body.as_str(), &["::v-slotted(", ":slotted("]) {
         body = slotted::scope_slotted_selector(body.as_str(), &slotted, scope_id);
@@ -529,11 +516,7 @@ fn scope_selector(selector: &str, scope_id: &str) -> String {
         body = add_scope_to_selector_end(body.as_str(), scope_id);
     }
 
-    let mut output = String::with_capacity(leading.len() + body.len() + trailing.len());
-    output.push_str(leading);
-    output.push_str(body.as_str());
-    output.push_str(trailing);
-    output
+    body
 }
 
 fn split_leading_trivia(value: &str) -> (&str, &str) {
@@ -709,13 +692,19 @@ fn find_pseudo_function_any_from(
     markers: &[&str],
     cursor: usize,
 ) -> Option<PseudoFunction> {
-    markers
-        .iter()
-        .filter_map(|marker| {
-            let start = cursor + input.get(cursor..)?.find(marker)?;
-            find_pseudo_function_from(input, marker, start)
-        })
-        .min_by_key(|function| function.start)
+    if !input.get(cursor..)?.contains(':') {
+        return None;
+    }
+    let mut scanner = Scanner::new(input, cursor);
+    while let Some(index) = scanner.next_syntax_index() {
+        if input.as_bytes().get(index) == Some(&b':') {
+            let tail = input.get(index..)?;
+            if let Some(marker) = markers.iter().find(|marker| tail.starts_with(**marker)) {
+                return find_pseudo_function_from(input, marker, index);
+            }
+        }
+    }
+    None
 }
 
 fn find_pseudo_function_from(input: &str, marker: &str, start: usize) -> Option<PseudoFunction> {
@@ -731,24 +720,11 @@ fn find_pseudo_function_from(input: &str, marker: &str, start: usize) -> Option<
 
 fn find_matching_paren(input: &str, open_paren: usize) -> Option<usize> {
     let mut depth = 0usize;
-    let mut quote = None;
-    let mut iter = input.get(open_paren..)?.char_indices().peekable();
-
-    while let Some((relative, char)) = iter.next() {
-        let index = open_paren + relative;
-        if let Some(active_quote) = quote {
-            if char == '\\' {
-                iter.next();
-            } else if char == active_quote {
-                quote = None;
-            }
-            continue;
-        }
-
-        match char {
-            '\'' | '"' => quote = Some(char),
-            '(' => depth += 1,
-            ')' => {
+    let mut scanner = Scanner::new(input, open_paren);
+    while let Some(index) = scanner.next_syntax_index() {
+        match input.as_bytes().get(index) {
+            Some(b'(') => depth += 1,
+            Some(b')') => {
                 depth = depth.saturating_sub(1);
                 if depth == 0 {
                     return Some(index);

@@ -8,6 +8,7 @@
 mod boundary;
 mod css;
 mod css_scope;
+pub(crate) use css_scope::scope_functional_list;
 mod css_vars;
 mod hmr;
 pub(crate) mod js_string;

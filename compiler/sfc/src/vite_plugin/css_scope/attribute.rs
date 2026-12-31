@@ -58,7 +58,7 @@ pub(super) fn scope_functional_anchor(selector: &str, scope_id: &str) -> Option<
     Some(output)
 }
 
-fn only_pseudos_and_combinators(mut tail: &str) -> bool {
+pub(super) fn only_pseudos_and_combinators(mut tail: &str) -> bool {
     while !tail.is_empty() {
         tail = tail.trim_start_matches([' ', '\t', '\n', '\r', '\u{c}', '>', '+', '~', '|', '*']);
         if tail.is_empty() {

@@ -389,12 +389,11 @@ fn leading_css_comment_trivia_end(value: &str) -> Option<usize> {
 
 /// Add scope attribute to a selector
 fn scope_selector(selector: &str, attr_selector: &str) -> String {
-    // Normalize legacy deep combinators (`>>>`, `/deep/`, `::v-deep`, etc.)
-    // to their modern `:deep(...)` / `:slotted(...)` / `:global(...)` form
-    // before splitting on `,`. (#971)
+    if let Some(scoped) = crate::vite_plugin::scope_functional_list(selector, attr_selector) {
+        return scoped;
+    }
+    // Normalize legacy combinators before splitting on top-level commas (#971).
     let normalized = normalize_deep_selectors(selector);
-    // Split on top-level commas only — a comma inside `:not(a, b)` or
-    // `:is(a, b)` is part of one selector, not a list separator.
     split_top_level_commas(&normalized)
         .into_iter()
         .map(|s| scope_single_selector(s.trim(), attr_selector))

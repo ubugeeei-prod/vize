@@ -243,6 +243,11 @@ fn scope_selector(out: &mut StringBuilder<'_>, selector: &str, attr_selector: &s
         return;
     }
 
+    if let Some(scoped) = crate::vite_plugin::scope_functional_list(selector, attr_selector) {
+        out.push_str(&scoped);
+        return;
+    }
+
     // Handle multiple selectors separated by top-level commas. Commas inside
     // functional pseudo-class arguments belong to the same selector.
     let mut first = true;

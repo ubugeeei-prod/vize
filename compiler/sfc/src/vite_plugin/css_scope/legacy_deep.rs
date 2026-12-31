@@ -150,7 +150,7 @@ fn has_marker_boundary(selector: &str, index: usize) -> bool {
         .is_none_or(|char| !matches!(char, '-' | '_' | 'a'..='z' | 'A'..='Z' | '0'..='9'))
 }
 
-struct Scanner<'a> {
+pub(super) struct Scanner<'a> {
     selector: &'a str,
     cursor: usize,
     quote: Option<u8>,
@@ -159,7 +159,7 @@ struct Scanner<'a> {
 }
 
 impl<'a> Scanner<'a> {
-    fn new(selector: &'a str, cursor: usize) -> Self {
+    pub(super) fn new(selector: &'a str, cursor: usize) -> Self {
         Self {
             selector,
             cursor,
@@ -169,7 +169,7 @@ impl<'a> Scanner<'a> {
         }
     }
 
-    fn next_syntax_index(&mut self) -> Option<usize> {
+    pub(super) fn next_syntax_index(&mut self) -> Option<usize> {
         let selector = self.selector;
         let bytes = selector.as_bytes();
         while let Some(&byte) = bytes.get(self.cursor) {
