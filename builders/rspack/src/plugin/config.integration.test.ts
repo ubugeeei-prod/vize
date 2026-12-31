@@ -288,3 +288,41 @@ void test("scoped styles keep separate specificity before Lightning CSS rewrites
   assert.match(normalized, /\.root \.panel \.b\s*\{/);
   assert.doesNotMatch(css, /:deep\(/);
 });
+
+void test("adjacent Lightning CSS keeps its own error recovery policy for scoped styles", async (t) => {
+  const buildStyle = (errorRecovery?: boolean) =>
+    build(
+      t,
+      { test: /\.vue$/, loader },
+      {
+        rules: [
+          {
+            test: /\.css$/,
+            type: "css/auto",
+            use: [
+              {
+                loader: "builtin:lightningcss-loader",
+                options: {
+                  targets: "Chrome 120",
+                  ...(errorRecovery === undefined ? {} : { errorRecovery }),
+                },
+              },
+            ],
+          },
+        ],
+        files: {
+          "src/App.vue": '<template><div/></template><style scoped src="./other.css"></style>',
+          "src/other.css": ".root :deep(#a), .root :deep(.b) { *zoom: 1; color: red; }",
+        },
+      },
+    );
+  for (const recovery of [undefined, true]) {
+    const { css } = await buildStyle(recovery);
+    assert.match(
+      css,
+      /\.root\[data-v-[0-9a-f]+\] #a,\s*\.root\[data-v-[0-9a-f]+\] \.b\s*\{\s*color: red/,
+    );
+    assert.doesNotMatch(css, /:deep\(|\*zoom/);
+  }
+  await assert.rejects(buildStyle(false), /Unexpected token|CSS parse error/);
+});
