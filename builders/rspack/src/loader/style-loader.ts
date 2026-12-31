@@ -46,7 +46,14 @@ export default function vizeStyleLoader(
     const code = styleCss(params.has("src") && css.includes("v-bind(") ? escapeStyleEnd(css) : css);
     const external = file !== resourcePath;
     const map = this.sourceMap
-      ? styleMap(file, external ? css : source, external ? undefined : inputMap, code, index)
+      ? styleMap(
+          file,
+          external ? css : source,
+          external ? undefined : inputMap,
+          code,
+          index,
+          params.get("lang") !== "css" ? this._module : undefined,
+        )
       : undefined;
     callback(null, code, map);
   };
