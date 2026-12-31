@@ -6,7 +6,7 @@ use super::{
     push_scope_attr, scope_selector_list, scope_simple_selector, split_selector_list,
     unwrap_deep_selectors,
 };
-use vize_carton::{SmallVec, String};
+use vize_carton::{Allocator, SmallVec, String};
 
 const CONTAINERS: &[&str] = &[":is(", ":where(", ":has(", ":not("];
 const DEEP: &[&str] = &[":deep(", "::v-deep(", "::deep("];
@@ -61,7 +61,7 @@ fn deep_container(selector: &str) -> Option<(PseudoFunction, Option<usize>)> {
 
 // Even with a scope anchor outside the function, .a:deep(.b) has a
 // descendant boundary. Unwrapping the parentheses alone would give .a.b.
-fn inherited(mut selector: &str, id: &str) -> String {
+fn push_inherited(target: &mut String, mut selector: &str, id: &str) {
     let mut output = String::default();
     while let Some(deep) = find_pseudo_function_any(
         selector,
@@ -75,7 +75,13 @@ fn inherited(mut selector: &str, id: &str) -> String {
     ) {
         let (before, inner, after) = deep.parts(selector);
         output.push_str(before);
-        if !output.is_empty() && !output.ends_with(['(', ',', ' ', '\n', '\t', '\r']) {
+        // A suffix can start with :deep() directly after the closing ')'.
+        let left = if output.is_empty() {
+            target.as_str()
+        } else {
+            output.as_str()
+        };
+        if !left.is_empty() && !left.ends_with(['(', ',', ' ', '\n', '\t', '\r']) {
             output.push(' ');
         }
         if selector
@@ -89,7 +95,7 @@ fn inherited(mut selector: &str, id: &str) -> String {
         selector = after;
     }
     output.push_str(selector);
-    unwrap_deep_selectors(&output)
+    target.push_str(&unwrap_deep_selectors(&output));
 }
 
 // Only an outer global replaces the entire selector. A global in a list
@@ -128,7 +134,6 @@ enum Step<'a> {
     Scope(&'a str),
     Text(&'a str),
     Inherited(&'a str),
-    Local(String),
 }
 
 pub(super) fn scope_branch(selector: &str, id: &str) -> String {
@@ -136,14 +141,14 @@ pub(super) fn scope_branch(selector: &str, id: &str) -> String {
         return scope_simple_selector(selector, id);
     }
     let mut output = String::with_capacity(selector.len() + id.len() + 2);
+    let scratch = Allocator::new();
     let mut pending = SmallVec::<[Step<'_>; 8]>::new();
     pending.push(Step::Scope(selector));
     while let Some(step) = pending.pop() {
         match step {
-            Step::Scope(branch) => expand(branch, id, &mut output, &mut pending),
+            Step::Scope(branch) => expand(branch, id, &mut output, &mut pending, &scratch),
             Step::Text(text) => output.push_str(text),
-            Step::Inherited(text) => output.push_str(&inherited(text, id)),
-            Step::Local(text) => output.push_str(&add_scope_to_selector_end(&text, id)),
+            Step::Inherited(text) => push_inherited(&mut output, text, id),
         }
     }
     output
@@ -154,6 +159,7 @@ fn expand<'a>(
     id: &str,
     output: &mut String,
     pending: &mut SmallVec<[Step<'a>; 8]>,
+    scratch: &'a Allocator,
 ) {
     if let Some(global) = outer_global(selector) {
         output.push_str(global);
@@ -204,9 +210,10 @@ fn expand<'a>(
             // A local branch transfers scope to the tail. Keep the wrapper
             // around each branch to retain :where() specificity.
             if find_pseudo_function_any(branch, DEEP).is_none() {
-                pending.push(Step::Local(vize_carton::cstr!(
-                    "{before}{marker}{branch}){after}"
-                )));
+                // The tail can have its own deep or slotted boundary. Revisit
+                // the shorter selector on the same stack, just as Vue does.
+                let local = scratch.alloc_concat_strs_array([before, marker, branch, ")", after]);
+                pending.push(Step::Scope(local));
             } else {
                 pending.push(Step::Inherited(after));
                 pending.push(Step::Text(")"));
