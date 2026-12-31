@@ -108,7 +108,7 @@ test("experimental controls drive compiler, typechecker, and Croquis in Vapor mo
   await expect(page.locator(".output-panel")).toContainText("Ready");
   for (const target of ["SSR", "Vapor"]) {
     await page.getByRole("button", { name: target, exact: true }).click();
-    await expect(page.locator(".code-header h4")).toHaveText(`${target} Output`);
+    await expect(page.locator(".code-header h3")).toHaveText(`${target} Output`);
     await expect(page.locator(".output-panel")).toContainText("Ready");
   }
   await page.getByLabel("Patterned templates", { exact: true }).uncheck();
