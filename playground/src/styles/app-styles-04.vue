@@ -50,7 +50,7 @@ defineOptions({ name: "AppStyles04" });
 }
 
 .tokens-output {
-  & h4 {
+  & h3 {
     font-size: 0.6875rem;
     font-weight: 500;
     color: var(--text-muted);
@@ -61,7 +61,7 @@ defineOptions({ name: "AppStyles04" });
 }
 
 .tokens-output {
-  & h4:first-of-type {
+  & h3:first-of-type {
     margin-top: 0;
   }
 }
