@@ -1,6 +1,7 @@
 /** Style Loader — extracts a style block by index from .vue source. Chain: [scope-loader] ← (preprocessor) ← [vizeStyleLoader] */
 
 import type { LoaderContext } from "@rspack/core";
+import { styleMap, type StyleMap } from "./style-map.ts";
 import { transformViteCssVarsForPipeline } from "@vizejs/native";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -12,23 +13,20 @@ import type { VizeStyleLoaderOptions } from "../types/index.ts";
 export default function vizeStyleLoader(
   this: LoaderContext<VizeStyleLoaderOptions>,
   source: string,
+  inputMap?: StyleMap,
 ): void {
   const callback = this.async();
   const { resourceQuery, resourcePath } = this;
 
   if (!resourceQuery) {
-    callback(null, source);
+    callback(null, source, inputMap);
     return;
   }
 
   const params = new URLSearchParams(resourceQuery.slice(1));
   const type = params.get("type");
-  if (type === "style" && params.has("src") && source.includes("v-bind(")) {
-    source = escapeStyleEnd(source);
-  }
-
   if (type !== "style") {
-    callback(null, source);
+    callback(null, source, inputMap);
     return;
   }
 
@@ -44,9 +42,18 @@ export default function vizeStyleLoader(
       : css;
   };
 
+  const emit = (css: string, index?: number, file = resourcePath) => {
+    const code = styleCss(params.has("src") && css.includes("v-bind(") ? escapeStyleEnd(css) : css);
+    const external = file !== resourcePath;
+    const map = this.sourceMap
+      ? styleMap(file, external ? css : source, external ? undefined : inputMap, code, index)
+      : undefined;
+    callback(null, code, map);
+  };
+
   // A `<style src>` request's resource is the src file itself.
   if (params.has("src")) {
-    callback(null, styleCss(source));
+    emit(source);
     return;
   }
 
@@ -75,19 +82,20 @@ export default function vizeStyleLoader(
     this.addDependency(resolvedStylePath);
 
     fs.readFile(resolvedStylePath, "utf-8")
-      .then((externalCss) => {
-        callback(null, styleCss(externalCss));
-      })
-      .catch(() => {
-        this.emitWarning(
-          new Error(
-            `[vize] <style src> target not found: ${style.src} (resolved: ${resolvedStylePath}) in ${resourcePath}`,
-          ),
-        );
-        callback(null, "");
-      });
+      .then(
+        (externalCss) => emit(externalCss, undefined, resolvedStylePath),
+        () => {
+          this.emitWarning(
+            new Error(
+              `[vize] <style src> target not found: ${style.src} (resolved: ${resolvedStylePath}) in ${resourcePath}`,
+            ),
+          );
+          callback(null, "");
+        },
+      )
+      .catch(callback);
     return;
   }
 
-  callback(null, styleCss(style.content));
+  emit(style.content, index);
 }
