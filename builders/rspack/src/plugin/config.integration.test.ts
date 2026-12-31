@@ -247,3 +247,44 @@ for (const isProduction of [true, false]) {
     assert.equal(external.endsWith("-frame"), !isProduction);
   });
 }
+
+void test("scoped styles keep separate specificity before Lightning CSS rewrites selectors", async (t) => {
+  const { css } = await build(
+    t,
+    { test: /\.vue$/, loader },
+    {
+      rules: [
+        {
+          test: /\.css$/,
+          type: "css/auto",
+          use: [
+            {
+              loader: "builtin:lightningcss-loader",
+              options: { targets: "Chrome 120", pseudoClasses: { hover: "hot" } },
+            },
+          ],
+        },
+      ],
+      files: {
+        "src/App.vue": `<template><div class="root"/></template>
+<style scoped>
+.root :deep(#a), .root :deep(.b) { color: red; }
+.root :deep(.a::before), .root :deep(.b::before) { content: "ok"; }
+</style>
+<style scoped src="./other.css"></style>
+<style>.root .panel .b { color: blue; }</style>`,
+        "src/other.css": ".root :deep(.b:hover) { padding: 42px; }",
+      },
+    },
+  );
+  // Wrapping #a and .b in :is() would give the second branch ID specificity.
+  // Pseudo-elements are also invalid in an :is() argument.
+  const scope = /\[data-v-[0-9a-f]+\]/.exec(css)?.[0];
+  assert.ok(scope, css);
+  const normalized = css.replaceAll(scope, "[scope]").replaceAll(/\s+/g, " ");
+  assert.match(normalized, /\.root\[scope\] #a,\s*\.root\[scope\] \.b\s*\{/);
+  assert.match(normalized, /\.root\[scope\] \.a::?before,\s*\.root\[scope\] \.b::?before\s*\{/);
+  assert.match(normalized, /\.root\[scope\] \.b\.hot\s*\{/);
+  assert.match(normalized, /\.root \.panel \.b\s*\{/);
+  assert.doesNotMatch(css, /:deep\(/);
+});
