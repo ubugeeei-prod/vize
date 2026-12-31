@@ -179,8 +179,8 @@ defineOptions({ name: "AppStyles02" });
   }
 }
 
-:is(.code-output, .ast-output, .helpers-output) {
-  & h4 {
+:is(.code-header, .ast-output, .helpers-output) {
+  & h3 {
     font-size: 0.6875rem;
     font-weight: 500;
     color: var(--text-muted);
@@ -199,7 +199,7 @@ defineOptions({ name: "AppStyles02" });
 }
 
 .ast-header {
-  & h4 {
+  & h3 {
     margin-bottom: 0;
   }
 }
@@ -355,7 +355,7 @@ defineOptions({ name: "AppStyles02" });
 }
 
 .code-header {
-  & h4 {
+  & h3 {
     margin-bottom: 0;
   }
 }
