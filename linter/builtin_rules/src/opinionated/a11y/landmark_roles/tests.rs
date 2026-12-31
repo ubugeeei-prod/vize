@@ -242,6 +242,18 @@ fn header_and_footer_in_sectioning_content_are_not_landmarks() {
             0,
         ),
         (
+            r##"<div :[role]="'region'"><header>A</header></div><header>B</header>"##,
+            2,
+        ),
+        (
+            r##"<main><Teleport to="body" :[disabled]="true"><header>A</header></Teleport></main><header>B</header>"##,
+            2,
+        ),
+        (
+            r##"<article><header :[role]="'banner'">A</header></article><header>B</header>"##,
+            2,
+        ),
+        (
             r##"<template v-if="ok" role="region"><header>A</header></template><header>B</header>"##,
             2,
         ),
