@@ -480,7 +480,7 @@ fn scope_selector(selector: &str, scope_id: &str) -> String {
     ) else {
         return String::from(selector);
     };
-    let body = functional::scope_branch(body, scope_id, 0);
+    let body = functional::scope_branch(body, scope_id);
     let mut output = String::with_capacity(leading.len() + body.len() + trailing.len());
     output.push_str(leading);
     output.push_str(body.as_str());
@@ -509,7 +509,14 @@ fn scope_simple_selector(body: &str, scope_id: &str) -> String {
         let mut scoped = String::with_capacity(scoped_before.len() + inner.len() + after.len() + 1);
         scoped.push_str(scoped_before.as_str());
         scoped.push(' ');
-        scoped.push_str(inner);
+        if inner.contains("deep(") {
+            scoped.push_str(&unwrap_pseudo_functions(
+                inner,
+                &["::v-deep(", "::deep(", ":deep("],
+            ));
+        } else {
+            scoped.push_str(inner);
+        }
         scoped.push_str(after);
         body = scoped;
     } else {

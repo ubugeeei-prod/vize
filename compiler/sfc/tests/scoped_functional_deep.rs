@@ -9,6 +9,23 @@ use vize_compiler_sfc::{
 #[test]
 fn scoped_functional_deep_branches_keep_their_own_scope_boundaries() {
     for (selector, expected) in [
+        (".a >>> .b :is(:deep(.c))", ".a[data-v-x] .b :is(.c)"),
+        (":global(.dark) :is(.r :deep(.a))", ".dark"),
+        (":is(.r :deep(.a)) :global(.g)", ".g"),
+        (
+            ":is(.r :deep(.a)) :slotted(.s)",
+            ":is(.r[data-v-x] .a) .s[data-v-x-s]",
+        ),
+        (
+            ":where(.r :deep(.a), .r :deep(.b)) ::v-slotted(.s:hover)",
+            ":where(.r[data-v-x] .a, .r[data-v-x] .b) .s[data-v-x-s]:hover",
+        ),
+        (
+            r":is(.r :deep(.\é), .s :deep(.b))",
+            r":is(.r[data-v-x] .\é, .s[data-v-x] .b)",
+        ),
+        (".a >>> .b :is(::v-deep(.c))", ".a[data-v-x] .b :is( .c)"),
+        (".a /deep/ .b :is(::v-deep(.c))", ".a[data-v-x] .b :is( .c)"),
         (
             ".r:is(.a:deep(.b), .c:deep(.d))",
             ".r[data-v-x]:is(.a .b, .c .d)",
@@ -170,4 +187,22 @@ fn scoped_functional_deep_matches_the_pinned_ssr_and_css_reference() {
             "../../../tests/_fixtures/differential/compiler/scoped-functional-deep/style.expected.css"
         ))
     );
+}
+
+#[test]
+fn selector_scanning_handles_utf8_escapes_and_deeply_nested_lists() {
+    for (css, expected) in [
+        (
+            r".\é,.b{color:red}",
+            r".\é[data-v-x],.b[data-v-x]{color:red}",
+        ),
+        (r".r :deep(.\é){color:red}", r".r[data-v-x] .\é{color:red}"),
+    ] {
+        assert_eq!(scope_css_for_pipeline(css, "data-v-x"), expected);
+    }
+    let start = ":is(".repeat(96);
+    let end = ")".repeat(96);
+    let css = cstr!("{start}.r :deep(.a), .s :deep(.b){end}{{color:red}}");
+    let expected = cstr!("{start}.r[data-v-x] .a, .s[data-v-x] .b{end}{{color:red}}");
+    assert_eq!(scope_css_for_pipeline(&css, "data-v-x"), expected);
 }
