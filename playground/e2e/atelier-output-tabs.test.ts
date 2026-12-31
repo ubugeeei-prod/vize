@@ -139,7 +139,7 @@ describe("Atelier output tabs", () => {
       },
     });
 
-    const outputHeading = () => wrapper.find(".code-header h4");
+    const outputHeading = () => wrapper.find(".code-header h3");
     const codeOutputs = () => wrapper.findAll(".code-highlight-stub");
     const codeViewButtons = () =>
       wrapper.findAll(".code-view-toggle .toggle-btn").map((button) => ({
