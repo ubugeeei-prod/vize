@@ -172,7 +172,8 @@ pub(super) fn generate_event_handler_expressions(
                     == Some(content)
                 && let Some(plan) = assignment_flow::plan(content, &scoped_access)
             {
-                let (range, spans) = plan.emit(ts, src_start, &handler_indent);
+                let (range, spans) =
+                    plan.emit(ts, src_start, &handler_indent, mappings.semantic_links);
                 flow_spans = spans;
                 range
             } else if !ctx.check_emits && (is_callable_reference || inline_callback_arg.is_some()) {

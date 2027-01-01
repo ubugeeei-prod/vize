@@ -43,6 +43,16 @@ fn readonly_assignment_keeps_the_write_and_maps_each_read() {
             output.code
         );
     }
+    let write = output.code.find("plain = \n").unwrap();
+    let shadow = output.code.find("const plain = __vize_assigned").unwrap() + "const ".len();
+    assert_eq!(
+        output.mapping.semantic_links(),
+        &[crate::virtual_ts::VizeSemanticLink {
+            source_range: write..write + "plain".len(),
+            target_range: shadow..shadow + "plain".len(),
+            kind: crate::virtual_ts::VizeSemanticLinkKind::VueSetupTemplateRefUnwrap,
+        }]
+    );
     let alias = output.code.find("__vize_assigned = ").unwrap();
     let target = template.find("plain").unwrap();
     assert_eq!(

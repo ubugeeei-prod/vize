@@ -31,6 +31,7 @@ pub(super) fn generate_expression_match(
     let ScopeMappings {
         navigation,
         diagnostics,
+        semantic_links,
     } = mappings;
     emit_match(
         ts,
@@ -42,7 +43,7 @@ pub(super) fn generate_expression_match(
             if matches!(scope.data(), ScopeData::VMatch(_)) {
                 super::node::generate_scope_contents(
                     ts,
-                    &mut ScopeMappings::new(mappings, diagnostics),
+                    &mut ScopeMappings::new(mappings, diagnostics, semantic_links),
                     ctx,
                     scope,
                     indent,
@@ -50,7 +51,7 @@ pub(super) fn generate_expression_match(
             } else {
                 super::closures::generate_scope_node(
                     ts,
-                    &mut ScopeMappings::new(mappings, diagnostics),
+                    &mut ScopeMappings::new(mappings, diagnostics, semantic_links),
                     ctx,
                     scope,
                     indent,
