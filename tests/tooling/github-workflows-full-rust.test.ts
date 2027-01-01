@@ -444,6 +444,12 @@ void test("full-only extraction preserves all seventeen complete original job ob
         step.uses = "wild-linker/action@0bbbfa5df4380cab8e63cb8505a1ce65e1d10203";
     }
   }
+  // Full tooling later moved its full-history checkout to the Blacksmith Git mirror.
+  const mirrorCheckout = original["test-scripts"].steps.find(
+    (step: Step) => step.uses === "useblacksmith/checkout@a6f249f8370a56aa9dc4adfee19b3127d0f7f9ec",
+  );
+  assert.ok(mirrorCheckout);
+  mirrorCheckout.uses = "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd";
   assert.equal(
     createHash("sha256")
       .update(restoreCiLibraryPaths(JSON.stringify(original)))
