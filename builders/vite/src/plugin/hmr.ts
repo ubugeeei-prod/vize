@@ -240,7 +240,7 @@ async function handleVueFileHotUpdate(
       : compileHotUpdatedSfc(state, file, source)
   ).catch((error: unknown) => {
     // Keep the last good client product to classify repairs and preserve setup
-    // state. An exact undo still needs an update to dismiss the error (#14326).
+    // state. An exact undo still needs an update to dismiss the error.
     let failed = failedHotUpdates.get(state.cache);
     if (!failed) failedHotUpdates.set(state.cache, (failed = new Set()));
     failed.add(file);

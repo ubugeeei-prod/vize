@@ -128,7 +128,7 @@ assert.equal(emittedUpdateType("", true), undefined);
 
 console.log("✅ vite-plugin-vize hmr tests passed!");
 
-// #14813: some test hosts expose a hot stub without Vite's persistent data.
+// Some test hosts expose a hot stub without Vite's persistent data.
 {
   const code = generateHmrCode("stub", "full-reload", "").replaceAll("import.meta.hot", "hot");
   assert.doesNotThrow(() =>

@@ -39,7 +39,7 @@ export function leavingVueImportsToHost(
   const { handler, ...rest } = typeof hook === "function" ? { handler: hook } : hook;
   const filter: unknown = "filter" in rest ? rest.filter : undefined;
   // An alias may already have rewritten `vue` to its dist entry. Let the host
-  // finish that same resolution instead of applying aliases again (#14327).
+  // finish that same resolution instead of applying aliases again.
   const excluded = exclude(and(id(VUE_RUNTIME_IMPORT), importerId(importers)));
   return Object.assign({}, rest, {
     handler: function (source, importer, options) {

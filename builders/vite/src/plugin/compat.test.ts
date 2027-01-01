@@ -143,7 +143,7 @@ for (const ssr of [false, true]) {
   );
 }
 
-// #14813: virtual SFCs from other plugins use the same HMR policy.
+// Virtual SFCs from other plugins use the same HMR policy.
 for (const hmr of [false, true, undefined]) {
   for (const ssr of [false, true]) {
     const state = createState({
