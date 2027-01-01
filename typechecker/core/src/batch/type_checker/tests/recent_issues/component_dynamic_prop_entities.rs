@@ -99,3 +99,44 @@ const state = { label: 'ok', 雪: 'snow' }
         }
     }
 }
+
+#[test]
+fn dynamic_prop_single_entity_reports_unknown_names() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let app = r#"<script setup lang="ts">
+import Child from './Child.vue'
+const key = 'value' as const
+</script>
+<template>
+  <Child :[key]="&#109;" />
+  <Child v-bind:[key]='&#120;' />
+</template>"#;
+    let child = include_str!(
+        "../../../../../../../tests/_fixtures/differential/typechecker/component-dynamic-prop-entities/Child.vue.txt"
+    );
+    let config = include_str!(
+        "../../../../../../../tests/_fixtures/differential/typechecker/component-dynamic-prop-entities/tsconfig.json.txt"
+    );
+    let root = create_project_case(
+        "dynamic-prop-single-entity",
+        &[
+            ("tsconfig.json", config),
+            ("src/App.vue", app),
+            ("src/Child.vue", child),
+        ],
+    );
+    let diagnostics = snapshot_project_diagnostics(&root).unwrap();
+    std::fs::remove_dir_all(root).unwrap();
+    assert_eq!(
+        diagnostics,
+        [("6:18", "m"), ("7:24", "x")].map(|(position, name)| (
+            "src/App.vue".into(),
+            Some(2339),
+            vize_carton::cstr!(
+                "{position}:error Property '{name}' does not exist on the component instance."
+            ),
+        ))
+    );
+}
