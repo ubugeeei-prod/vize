@@ -14,11 +14,19 @@ enum Shape {
     Ref,
 }
 
+#[derive(Default)]
+pub(super) struct Projections {
+    pub reads: FxHashSet<String>,
+    pub stable: FxHashSet<String>,
+    pub written_unions: Vec<String>,
+}
+
 pub(super) fn collect(
     parses: Option<&ScriptParses<'_>>,
     script: Option<&str>,
     candidates: &FxHashSet<String>,
-) -> (FxHashSet<String>, FxHashSet<String>) {
+    reads: &FxHashSet<String>,
+) -> Projections {
     let Some(script) = script.filter(|_| !candidates.is_empty()) else {
         return Default::default();
     };
@@ -85,8 +93,7 @@ pub(super) fn collect(
                 refs.insert(name);
             }
         }
-        let mut projected = FxHashSet::default();
-        let mut stable = FxHashSet::default();
+        let mut result = Projections::default();
         for (name, declaration) in declarations {
             if !candidates.contains(name) {
                 continue;
@@ -103,12 +110,24 @@ pub(super) fn collect(
             let Some(shape) = input_shape(argument, &refs, &ref_apis) else {
                 continue;
             };
-            projected.insert(name.into());
-            if shape == Shape::Plain {
-                stable.insert(name.into());
+            if reads.contains(name) {
+                result.reads.insert(name.into());
+                if shape == Shape::Plain {
+                    result.stable.insert(name.into());
+                }
+            } else if shape == Shape::Plain
+                && let Expression::TSAsExpression(cast) = argument.without_parentheses()
+                && let TSType::TSUnionType(union) = &cast.type_annotation
+                && union
+                    .types
+                    .iter()
+                    .all(|ty| matches!(ty, TSType::TSTypeLiteral(_)))
+            {
+                // Never treat an assignment to a ref as replacing its value.
+                result.written_unions.push(name.into());
             }
         }
-        (projected, stable)
+        result
     })
 }
 

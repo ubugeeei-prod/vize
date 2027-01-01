@@ -69,6 +69,7 @@ pub(super) struct TemplateRefUnwraps {
     narrowed_bindings: FxHashSet<String>,
     /// Source-proven plain readonly objects retain their original captured type.
     readonly_const_shadows: FxHashSet<String>,
+    written_plain_unions: Vec<String>,
     /// Dialect and preamble decisions resolved once at collection time; they
     /// also select the `__U` helper this shadow set is emitted against.
     legacy_helpers: bool,
@@ -243,9 +244,13 @@ impl TemplateRefUnwraps {
             .map(|name| name.as_str())
             .collect();
 
-        let readonly_reads = readonly_wrapper::read_only(summary, legacy_helpers);
-        let (readonly_projections, readonly_const_shadows) =
-            readonly_projection::collect(parses, script_content, &readonly_reads);
+        let candidates = readonly_wrapper::candidates(summary, legacy_helpers);
+        let readonly_reads = readonly_wrapper::read_only(summary, candidates.clone());
+        let readonly_projection::Projections {
+            reads: readonly_projections,
+            stable: readonly_const_shadows,
+            written_unions: written_plain_unions,
+        } = readonly_projection::collect(parses, script_content, &candidates, &readonly_reads);
         let mut setup_bindings: Vec<String> =
             crate::virtual_ts::script_facts::with_bindings(summary, |bindings| {
                 bindings
@@ -317,6 +322,7 @@ impl TemplateRefUnwraps {
             deferred_bindings,
             narrowed_bindings,
             readonly_const_shadows,
+            written_plain_unions,
             legacy_helpers,
             dialect: generation_options.dialect,
             hoist_shared_preamble: generation_options.hoist_shared_preamble,

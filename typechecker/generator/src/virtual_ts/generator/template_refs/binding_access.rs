@@ -15,6 +15,7 @@ impl TemplateRefUnwraps {
     ) -> TemplateBindingAccess<'a> {
         let mut access = TemplateBindingAccess::for_template(parses, summary, options);
         access.setup_ref_captures = &self.setup_bindings;
+        access.written_plain_unions = &self.written_plain_unions;
         access
     }
 }

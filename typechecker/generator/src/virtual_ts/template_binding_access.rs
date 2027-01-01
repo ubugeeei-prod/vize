@@ -78,6 +78,7 @@ impl InstanceStorage<'_> {
 pub(crate) struct TemplateBindingAccess<'a> {
     summary: Option<&'a Croquis>,
     pub(crate) setup_ref_captures: &'a [String],
+    pub(crate) written_plain_unions: &'a [String],
     names: Cow<'a, FxHashMap<String, Receiver>>,
     /// Authored Options API members that already have lexical declarations.
     /// They stay out of the property-receiver projection.
@@ -92,6 +93,7 @@ impl Default for TemplateBindingAccess<'_> {
         Self {
             summary: None,
             setup_ref_captures: &[],
+            written_plain_unions: &[],
             names: Cow::Owned(FxHashMap::default()),
             lexical: Cow::Owned(FxHashSet::default()),
             instance: None,
@@ -360,6 +362,7 @@ impl<'a> TemplateBindingAccess<'a> {
         TemplateBindingAccess {
             summary: self.summary,
             setup_ref_captures: self.setup_ref_captures,
+            written_plain_unions: self.written_plain_unions,
             names: Cow::Borrowed(self.names.as_ref()),
             lexical: Cow::Borrowed(self.lexical.as_ref()),
             instance: self

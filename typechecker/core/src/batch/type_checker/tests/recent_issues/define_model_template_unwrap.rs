@@ -314,8 +314,6 @@ fn readonly_mixed_write_retains_original_binding() {
         Some(2588),
         "14:19:error Cannot assign to 'plain' because it is a constant.".into(),
     ));
-    expected.push(("src/App.vue".into(), Some(2339), r#"14:54:error Property 'b' does not exist on type '{ readonly kind: "a"; readonly a: number; } | { readonly kind: "b"; readonly b: number; }'.
-Property 'b' does not exist on type '{ readonly kind: "a"; readonly a: number; }'."#.into()));
     expected.sort();
     for vapor in [false, true] {
         let dialect = |source: &str| {
@@ -337,6 +335,40 @@ Property 'b' does not exist on type '{ readonly kind: "a"; readonly a: number; }
         assert_eq!(
             snapshot_project_diagnostics(&project).unwrap(),
             expected,
+            "vapor={vapor}"
+        );
+        // The const write remains an error. Its assigned value still determines
+        // which members are valid for subsequent direct reads in this handler.
+        let wrong_member = app.replace("plain.b.toFixed()", "plain.a.toFixed()");
+        std::fs::write(project.join("src/App.vue"), wrong_member).unwrap();
+        let mut invalid = expected.clone();
+        invalid.push((
+            "src/App.vue".into(),
+            Some(2339),
+            r#"14:54:error Property 'a' does not exist on type '{ readonly kind: "b"; readonly b: number; }'."#.into(),
+        ));
+        invalid.sort();
+        assert_eq!(
+            snapshot_project_diagnostics(&project).unwrap(),
+            invalid,
+            "vapor={vapor}"
+        );
+        let missing = app.replace(
+            "{ kind: 'b', b: 1 }; plain.b.toFixed()",
+            "{ kind: 'b' }; plain.kind.toUpperCase()",
+        );
+        std::fs::write(project.join("src/App.vue"), missing).unwrap();
+        let mut incomplete = expected.clone();
+        incomplete.push((
+            "src/App.vue".into(),
+            Some(2322),
+            r#"14:19:error Type '{ kind: "b"; }' is not assignable to type '{ readonly kind: "a"; readonly a: number; } | { readonly kind: "b"; readonly b: number; }'.
+Property 'b' is missing in type '{ kind: "b"; }' but required in type '{ readonly kind: "b"; readonly b: number; }'."#.into(),
+        ));
+        incomplete.sort();
+        assert_eq!(
+            snapshot_project_diagnostics(&project).unwrap(),
+            incomplete,
             "vapor={vapor}"
         );
         std::fs::remove_dir_all(project).unwrap();

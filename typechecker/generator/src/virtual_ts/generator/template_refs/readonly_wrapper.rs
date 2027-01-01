@@ -6,15 +6,12 @@ use oxc_span::SourceType;
 use vize_carton::{FxHashSet, String, cstr};
 use vize_semantic::{Croquis, ScopeData, ScopeKind, TemplateExpressionKind};
 
-/// Only wrappers proven not to have authored writes may use the unwrapped
-/// template shadow. Model writebacks have their own captured type check;
-/// unrepresented pattern syntax or failed analysis keeps original bindings.
-pub(super) fn read_only(summary: &Croquis, legacy: bool) -> FxHashSet<String> {
+pub(super) fn candidates(summary: &Croquis, legacy: bool) -> FxHashSet<String> {
     if legacy {
         return FxHashSet::default();
     }
     use vize_semantic::reactivity::ReactiveKind;
-    let mut candidates: FxHashSet<String> = summary
+    summary
         .reactivity
         .sources()
         .iter()
@@ -26,7 +23,13 @@ pub(super) fn read_only(summary: &Croquis, legacy: bool) -> FxHashSet<String> {
             )
         })
         .map(|source| source.name.as_str().into())
-        .collect();
+        .collect()
+}
+
+/// Only wrappers proven not to have authored writes may use the unwrapped
+/// template shadow. Model writebacks have their own captured type check;
+/// unrepresented pattern syntax or failed analysis keeps original bindings.
+pub(super) fn read_only(summary: &Croquis, mut candidates: FxHashSet<String>) -> FxHashSet<String> {
     if candidates.is_empty() || has_unrepresented_pattern(summary) {
         return FxHashSet::default();
     }
@@ -211,7 +214,7 @@ mod tests {
             analyzer.analyze_template(&root);
             let summary = analyzer.finish();
             assert_eq!(
-                super::read_only(&summary, false),
+                super::read_only(&summary, super::candidates(&summary, false)),
                 FxHashSet::default(),
                 "{template}"
             );
@@ -237,7 +240,11 @@ mod tests {
             analyzer.analyze_template(&root);
             let summary = analyzer.finish();
             let expected: FxHashSet<_> = ["ro".into()].into_iter().collect();
-            assert_eq!(super::read_only(&summary, false), expected, "{template}");
+            assert_eq!(
+                super::read_only(&summary, super::candidates(&summary, false)),
+                expected,
+                "{template}"
+            );
         }
     }
 

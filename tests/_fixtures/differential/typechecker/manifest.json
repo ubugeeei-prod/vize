@@ -75176,7 +75176,7 @@
               "html-template",
               "ts"
             ],
-            "selector": "define_model_template_unwrap::readonly_mixed_write_retains_original_binding proves direct writes preserve the existing original-binding diagnostics, while safe readonly reads still unwrap. This is a no-regression witness, not full Vue oracle equality."
+            "selector": "define_model_template_unwrap::readonly_mixed_write_retains_original_binding checks constant-assignment errors, safe readonly reads and subsequent member access on the assigned plain union branch. Direct write diagnostics still differ from vue-tsc."
           }
         ]
       }
