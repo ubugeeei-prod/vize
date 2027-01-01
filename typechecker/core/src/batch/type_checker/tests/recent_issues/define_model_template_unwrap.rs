@@ -298,7 +298,7 @@ fn readonly_mixed_write_retains_original_binding() {
         env!("CARGO_MANIFEST_DIR"),
         "/../../tests/_fixtures/differential/typechecker/readonly-ref-mixed-write/tsconfig.json.txt"
     ));
-    let mut expected = ["11:6", "12:25", "13:48", "15:24"]
+    let mut expected = ["11:6", "12:25", "13:48", "15:32"]
         .map(|position| {
             (
                 vize_shared_lib::String::from("src/App.vue"),

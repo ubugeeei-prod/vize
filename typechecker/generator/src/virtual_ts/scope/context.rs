@@ -267,6 +267,7 @@ pub(crate) struct VForPropsContext<'a, 'template> {
 }
 
 pub(super) struct EventHandlerExprContext<'a> {
+    pub(super) template_source: Option<&'a str>,
     pub(super) expressions_by_scope: &'a FxHashMap<u32, Vec<&'a vize_semantic::TemplateExpression>>,
     pub(super) diagnostic_ownership:
         Option<&'a crate::virtual_ts::diagnostic_ownership::DiagnosticOwnershipCollector>,
