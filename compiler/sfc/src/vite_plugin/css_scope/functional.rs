@@ -44,7 +44,7 @@ pub(super) fn outer_markers(selector: &str) -> impl Iterator<Item = (usize, &str
             match selector.as_bytes().get(index) {
                 Some(b'(') => depth += 1,
                 Some(b')') => depth = depth.saturating_sub(1),
-                Some(b':' | b'>' | b'/') if depth == 0 => {
+                Some(b':' | b'>' | b'/' | b'*') if depth == 0 => {
                     return Some((index, selector.get(index..)?));
                 }
                 _ => {}
