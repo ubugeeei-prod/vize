@@ -56,8 +56,11 @@ fn render_generic_projection(
     let mut diagnostics = Vec::new();
     emit_scope_closures(
         &mut result.0,
-        &mut super::super::context::ScopeMappings::new(&mut result.1, &mut diagnostics),
-        &mut result.2,
+        &mut super::super::context::ScopeMappings::new(
+            &mut result.1,
+            &mut diagnostics,
+            &mut result.2,
+        ),
         &summary,
         &access,
         0,

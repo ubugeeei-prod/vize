@@ -73,7 +73,7 @@ use self::setup_type_exports::SetupTypeExportsPlan;
 use self::type_only_imports::syntactic_type_only_imported_names;
 use super::{
     macro_type_mappings::MacroTypeMappings,
-    scope::{ScopeGenerationOptions, ScopeMappings, generate_scope_closures},
+    scope::{ScopeGenerationOptions, generate_scope_closures},
     types::{
         DEFAULT_LIB_REFERENCES, VirtualTsGenerationOptions, VirtualTsOptions, VirtualTsOutput,
         VizeMapping, emit_lib_reference_directives,
@@ -614,7 +614,7 @@ pub fn generate_virtual_ts_with_shared_parses(
                     "canon.virtual_ts.generate_scope_closures",
                     generate_scope_closures(
                         &mut ts,
-                        &mut ScopeMappings::new(&mut mappings, &mut diagnostic_mappings),
+                        (&mut mappings, &mut diagnostic_mappings),
                         &mut semantic_links,
                         summary,
                         &template_binding_access,

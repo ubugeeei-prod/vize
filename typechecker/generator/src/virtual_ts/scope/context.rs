@@ -1,5 +1,6 @@
 //! Shared parameter-bundling contexts for recursive scope generation.
 
+use crate::virtual_ts::VizeSemanticLink;
 use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 use vize_carton::CompactString;
 use vize_carton::FxHashMap;
@@ -379,16 +380,19 @@ impl<'a> ComponentPropsContext<'a, '_> {
 pub(crate) struct ScopeMappings<'a> {
     pub(crate) navigation: &'a mut Vec<VizeMapping>,
     pub(crate) diagnostics: &'a mut Vec<VizeMapping>,
+    pub(crate) semantic_links: &'a mut Vec<VizeSemanticLink>,
 }
 
 impl<'a> ScopeMappings<'a> {
     pub(crate) fn new(
         navigation: &'a mut Vec<VizeMapping>,
         diagnostics: &'a mut Vec<VizeMapping>,
+        semantic_links: &'a mut Vec<VizeSemanticLink>,
     ) -> Self {
         Self {
             navigation,
             diagnostics,
+            semantic_links,
         }
     }
 }

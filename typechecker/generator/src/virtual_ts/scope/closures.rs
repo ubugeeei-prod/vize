@@ -3,7 +3,6 @@ use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 use vize_carton::{FxHashMap, FxHashSet, String, profile};
 use vize_semantic::{Croquis, ScopeId, ScopeKind};
 
-use crate::virtual_ts::VizeSemanticLink;
 use crate::virtual_ts::component_reference::component_binding_reference;
 use crate::virtual_ts::expressions::{ExpressionListEmitContext, TemplateValueCheckTables};
 
@@ -23,7 +22,6 @@ use super::vif_guard::common_vif_guard_prefix_outside_v_for_scope;
 pub(super) fn emit_scope_closures(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut ScopeMappings<'_>,
-    semantic_links: &mut Vec<VizeSemanticLink>,
     summary: &Croquis,
     template_binding_access: &TemplateBindingAccess,
     template_offset: u32,
@@ -373,7 +371,6 @@ pub(super) fn emit_scope_closures(
                 callback_owners.generate_expressions(
                     ts,
                     mappings,
-                    semantic_links,
                     options.diagnostic_ownership,
                     scope_id,
                     exprs,
@@ -406,6 +403,7 @@ pub(super) fn emit_scope_closures(
                     &mut ScopeMappings::new(
                         &mut packet.diagnostic.mappings,
                         &mut packet.diagnostic.diagnostic_mappings,
+                        &mut packet.diagnostic.semantic_links,
                     ),
                     &packet_ctx,
                     scope,
@@ -445,7 +443,7 @@ pub(super) fn emit_scope_closures(
                 ts,
                 mappings.navigation,
                 mappings.diagnostics,
-                semantic_links,
+                mappings.semantic_links,
                 &props_ctx,
                 usages,
                 (

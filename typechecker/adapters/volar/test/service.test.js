@@ -7,6 +7,7 @@ import { createVizeLanguagePlugin } from "../src/index.js";
 import { currentPacketReference } from "./authored-prop-types-reference.js";
 import { assertListenerStarts } from "./listener-wrapper-reference.js";
 import "./listener-wrapper-reference.test.js";
+import "./readonly-handler.test.js";
 import {
   directory,
   workspace,
@@ -19,7 +20,6 @@ import {
   query,
   fixture,
 } from "./service-harness.js";
-
 const basic = `<script setup lang="ts">\nimport { suffix } from './lib';\nconst title: string = 'hi';\nconst count: number = 'bad';\nconst record = { alpha: 1, beta: 'two' };\nrecord.alpha;\nfunction label(value: string) { return value + suffix; }\n</script>\n<template><p>{{ title.toUpperCase() }} {{ label(title) }} {{ absent }}</p></template>\n`;
 
 void test("actual native projection through Volar and TypeScript: complete packets and lifecycle", () => {

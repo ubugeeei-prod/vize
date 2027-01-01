@@ -1,7 +1,8 @@
 //! Keep an illegal const write visible while recovering the assigned union
 //! member for subsequent reads in the same straight-line event handler.
 use crate::virtual_ts::{
-    TextBuf, template_binding_access::TemplateBindingAccess, types::VizeSubSpan,
+    TextBuf, VizeSemanticLink, VizeSemanticLinkKind,
+    template_binding_access::TemplateBindingAccess, types::VizeSubSpan,
 };
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{AssignmentTarget, Expression, Statement};
@@ -85,6 +86,7 @@ impl Plan<'_> {
         ts: &mut TextBuf,
         start: usize,
         indent: &str,
+        links: &mut Vec<VizeSemanticLink>,
     ) -> (Range<usize>, Vec<VizeSubSpan>) {
         // A failed assignment to a const never narrows it in TypeScript. The
         // inner assignment gives the RHS the declared type and evaluates it
@@ -116,7 +118,17 @@ impl Plan<'_> {
         };
         ts.push_str(" = ");
         copy(ts, self.value);
-        append!(*ts, "\n{indent}{{ const {name} = __vize_assigned;");
+        append!(*ts, "\n{indent}{{ const ");
+        // The assignment target still resolves to the setup symbol. Link that
+        // use to the block-local declaration so editor queries cross the shadow.
+        let shadow = ts.len();
+        ts.push_str(name);
+        links.push(VizeSemanticLink {
+            source_range: begin + self.target.start..begin + self.target.end,
+            target_range: shadow..ts.len(),
+            kind: VizeSemanticLinkKind::VueSetupTemplateRefUnwrap,
+        });
+        ts.push_str(" = __vize_assigned;");
         copy(ts, self.reads);
         spans.insert(1, target);
         let end = ts.len();

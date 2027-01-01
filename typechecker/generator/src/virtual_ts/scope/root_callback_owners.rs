@@ -16,7 +16,6 @@ use super::{
     root_owner_packets::{RootOwnerBuffer, RootOwnerPackets},
 };
 use crate::virtual_ts::{
-    VizeSemanticLink,
     diagnostic_ownership::DiagnosticOwnershipCollector,
     expressions::{ExpressionListEmitContext, generate_expressions},
     template_binding_access::TemplateBindingAccess,
@@ -212,7 +211,6 @@ impl RootCallbackOwners {
         &mut self,
         ts: &mut crate::virtual_ts::TextBuf,
         mappings: &mut ScopeMappings<'_>,
-        links: &mut Vec<VizeSemanticLink>,
         ownership: Option<&DiagnosticOwnershipCollector>,
         scope: u32,
         expressions: &[&TemplateExpression],
@@ -239,7 +237,7 @@ impl RootCallbackOwners {
                 ts,
                 mappings.navigation,
                 mappings.diagnostics,
-                links,
+                mappings.semantic_links,
                 ownership,
             );
             first = end;
