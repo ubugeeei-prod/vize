@@ -15,7 +15,7 @@ env {
 }
 steps = new Listing {
   new Dynamic {
-    uses = ci.checkout
+    uses = ci.blacksmithCheckout
     with { `fetch-depth` = 0 }
   }
   new Dynamic {

@@ -91,7 +91,7 @@ test("every live source CLI restore caller physically checks out the pinned mani
     let checkout: Step | undefined;
     let count = 0;
     for (const step of expand(steps)) {
-      if (step.uses?.startsWith("actions/checkout@")) checkout = step;
+      if (/^(actions|useblacksmith)\/checkout@/u.test(step.uses ?? "")) checkout = step;
       if (step.uses !== "./.github/actions/restore-source-cli") continue;
       assert.ok(checkout, "checkout must precede restore");
       assert.equal(checkout.if, undefined);

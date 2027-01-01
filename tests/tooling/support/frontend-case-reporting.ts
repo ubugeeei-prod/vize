@@ -259,10 +259,14 @@ export function restoreToolingCasePacketJob(
   const steps = before.steps ?? [];
   const worker = steps.at(-1);
   assert.equal(worker?.uses, "./.github/actions/test-affected-tooling");
+  // The full-history checkout now fetches through Blacksmith's Git mirror with the same inputs.
+  const checkout = steps[0];
+  assert.equal(checkout?.uses, "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd");
   assert.deepEqual(workflow.jobs["affected-tooling"], {
     ...before,
     steps: [
-      ...steps.slice(0, -1),
+      { ...checkout, uses: "useblacksmith/checkout@a6f249f8370a56aa9dc4adfee19b3127d0f7f9ec" },
+      ...steps.slice(1, -1),
       {
         ...worker,
         with: { ...(worker.with as Record<string, string>), job: before.name },
