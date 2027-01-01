@@ -86,6 +86,34 @@ fn scoped_functional_deep_branches_keep_their_own_scope_boundaries() {
             ":has(.r[data-v-x] .a) .tail, :has(.b) .tail[data-v-x], :has(#c) .tail[data-v-x]",
         ),
         (
+            ":has(.r :deep(.a), .local) :where(.a,.b)",
+            ":has(.r[data-v-x] .a) :where(.a,.b), :has(.local) :where(.a[data-v-x],.b[data-v-x])",
+        ),
+        (
+            ":has(.r :deep(.a), .local) :is(.x)",
+            ":has(.r[data-v-x] .a) :is(.x), :has(.local) :is(.x[data-v-x])",
+        ),
+        (
+            ":has(.r :deep(.a), .local) > :where(.a,.b):hover",
+            ":has(.r[data-v-x] .a) > :where(.a,.b):hover, :has(.local) > :where(.a[data-v-x],.b[data-v-x]):hover",
+        ),
+        (
+            ":has(.r :deep(.a), .local) :is(.p) :where(.a,.b)",
+            ":has(.r[data-v-x] .a) :is(.p) :where(.a,.b), :has(.local) :is(.p[data-v-x]) :where(.a,.b)",
+        ),
+        (
+            ":has(.r :deep(.a), .local) .p :where(.a,.b)",
+            ":has(.r[data-v-x] .a) .p :where(.a,.b), :has(.local) .p[data-v-x] :where(.a,.b)",
+        ),
+        (
+            ":has(.r :deep(.a), .local) :where(.a,.b) .p",
+            ":has(.r[data-v-x] .a) :where(.a,.b) .p, :has(.local) :where(.a,.b) .p[data-v-x]",
+        ),
+        (
+            ":has(.r :deep(.a), .local) :where(.a,.b) :slotted(.k)",
+            ":has(.r[data-v-x] .a) :where(.a,.b) .k[data-v-x-s], :has(.local) :where(.a[data-v-x],.b[data-v-x]) .k[data-v-x-s]",
+        ),
+        (
             ":has(.r :deep(.a), .b, #c) :has(.s :deep(.d)) .tail",
             ":has(.r[data-v-x] .a) :has(.s .d) .tail, :has(.b) :has(.s[data-v-x] .d) .tail, :has(#c) :has(.s[data-v-x] .d) .tail",
         ),
@@ -252,6 +280,31 @@ fn scoped_functional_deep_branches_keep_their_own_scope_boundaries() {
 }
 
 #[test]
+fn pipeline_scopes_the_first_outer_list_after_other_pseudos() {
+    for (selector, expected) in [
+        (
+            ":has(.local) :where(.a,.b)",
+            ":has(.local) :where(.a[data-v-x],.b[data-v-x])",
+        ),
+        (
+            ":not(:is(.x)) > :is(.y)",
+            ":not(:is(.x)) > :is(.y[data-v-x])",
+        ),
+        (
+            r#":has([title=":is(.x)"]):where(.a,.b)"#,
+            r#":has([title=":is(.x)"]):where(.a[data-v-x],.b[data-v-x])"#,
+        ),
+    ] {
+        let css = cstr!("{selector}{{color:red}}");
+        assert_eq!(
+            scope_css_for_pipeline(&css, "data-v-x"),
+            cstr!("{expected}{{color:red}}"),
+            "{css}"
+        );
+    }
+}
+
+#[test]
 fn mixed_has_chains_share_the_local_continuation() {
     for count in [2, 6, 14] {
         let chain = ":has(.r :deep(.a), .b, .c) ".repeat(count);
@@ -277,17 +330,36 @@ fn mixed_has_chains_share_the_local_continuation() {
 
 #[test]
 fn scoped_functional_deep_matches_the_pinned_ssr_and_css_reference() {
+    assert_scoped_reference(
+        include_str!(
+            "../../../tests/_fixtures/differential/compiler/scoped-functional-deep/Layout.vue.txt"
+        ),
+        include_str!(
+            "../../../tests/_fixtures/differential/compiler/scoped-functional-deep/module.expected.txt"
+        ),
+        include_str!(
+            "../../../tests/_fixtures/differential/compiler/scoped-functional-deep/style.expected.css"
+        ),
+    );
+    assert_scoped_reference(
+        include_str!(
+            "../../../tests/_fixtures/differential/compiler/scoped-functional-tail/Layout.vue.txt"
+        ),
+        include_str!(
+            "../../../tests/_fixtures/differential/compiler/scoped-functional-tail/module.expected.txt"
+        ),
+        include_str!(
+            "../../../tests/_fixtures/differential/compiler/scoped-functional-tail/style.expected.css"
+        ),
+    );
+}
+
+fn assert_scoped_reference(source: &str, module: &str, css: &str) {
     let parse = SfcParseOptions {
         filename: "Layout.vue".into(),
         ..Default::default()
     };
-    let descriptor = parse_sfc(
-        include_str!(
-            "../../../tests/_fixtures/differential/compiler/scoped-functional-deep/Layout.vue.txt"
-        ),
-        parse.clone(),
-    )
-    .unwrap();
+    let descriptor = parse_sfc(source, parse.clone()).unwrap();
     let result = compile_sfc(
         &descriptor,
         SfcCompileOptions {
@@ -302,18 +374,8 @@ fn scoped_functional_deep_matches_the_pinned_ssr_and_css_reference() {
     .unwrap();
     assert!(result.errors.is_empty(), "{:?}", result.errors);
     assert!(result.warnings.is_empty(), "{:?}", result.warnings);
-    assert_eq!(
-        result.code.as_str(),
-        include_str!(
-            "../../../tests/_fixtures/differential/compiler/scoped-functional-deep/module.expected.txt"
-        )
-    );
-    assert_eq!(
-        result.css.as_deref(),
-        Some(include_str!(
-            "../../../tests/_fixtures/differential/compiler/scoped-functional-deep/style.expected.css"
-        ))
-    );
+    assert_eq!(result.code.as_str(), module);
+    assert_eq!(result.css.as_deref(), Some(css));
 }
 
 #[test]

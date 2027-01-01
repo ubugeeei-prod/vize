@@ -1,0 +1,1 @@
+:has(.r[data-v-b84fad59] .a) :where(.a,.b), :has(.local) :where(.a[data-v-b84fad59],.b[data-v-b84fad59]){color:red}:has(.r[data-v-b84fad59] .a) :is(.x), :has(.local) :is(.x[data-v-b84fad59]){color:blue}
