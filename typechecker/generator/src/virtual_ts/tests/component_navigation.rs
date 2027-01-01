@@ -284,6 +284,42 @@ fn dynamic_prop_name_and_trimmed_value_keep_exact_authored_ranges() {
 }
 
 #[test]
+fn dynamic_prop_entity_value_does_not_reuse_identical_key_bytes() {
+    use crate::virtual_ts::mapping::map_generated_range_to_source;
+    let script = "import Child from './Child.vue'\nconst holder = { label:'value' }";
+    for template in [
+        "<Child :[holder.missing]=\"holder.miss&#105;ng\" />",
+        "<Child v-bind:[holder.missing]='holder.miss&#105;ng' />",
+        "<Child :[holder.missing]=\"holder.missin&#103;\" />",
+        "<Child v-bind:[holder.missing]='holder.missin&#103;' />",
+    ] {
+        let output = generate(script, template, true);
+        let check = ")(holder.missing)]: ";
+        let start = output.code.find(check).unwrap();
+        let key = start + 2;
+        let value = start + check.len();
+        let key_src = template.find("holder.missing").unwrap();
+        let value_src = template.rfind("holder.").unwrap();
+        assert_eq!(
+            map_generated_range_to_source(
+                output.mapping.spans(),
+                key,
+                key + "holder.missing".len()
+            ),
+            Some((key_src, key_src + "holder.missing".len()))
+        );
+        assert_eq!(
+            map_generated_range_to_source(
+                output.mapping.spans(),
+                value,
+                value + "holder.missing".len()
+            ),
+            Some((value_src, template.len() - "\" />".len()))
+        );
+    }
+}
+
+#[test]
 fn computed_slot_value_mapping_owns_the_authored_value_not_the_key() {
     use crate::virtual_ts::mapping::map_generated_range_to_source;
     let script = "const state = { label: 'ok' }";
@@ -390,6 +426,29 @@ fn computed_keyword_payloads_keep_existing_reserved_binding_normalization() {
 }
 
 #[test]
+fn dynamic_prop_single_entity_owns_the_complete_authored_value() {
+    use crate::virtual_ts::mapping::map_generated_range_to_source;
+    let script = "import Child from './Child.vue'\nconst key = 'value' as const";
+    for (template, entity, decoded) in [
+        (r#"<Child :[key]="&#109;" />"#, "&#109;", "m"),
+        (r#"<Child v-bind:[key]='&#120;' />"#, "&#120;", "x"),
+        (r#"<Child :[key]="  &#x96ea;  " />"#, "&#x96ea;", "雪"),
+    ] {
+        let output = generate(script, template, true);
+        let marker = ")(key)]: ";
+        let start = output.code.find(marker).unwrap() + marker.len();
+        let end = start + decoded.len();
+        assert_eq!(&output.code[start..end], decoded);
+        let source = template.find(entity).unwrap();
+        assert_eq!(
+            map_generated_range_to_source(output.mapping.spans(), start, end),
+            Some((source, source + entity.len())),
+            "{template}",
+        );
+    }
+}
+
+#[test]
 fn dynamic_prop_terminal_comments_keep_exact_ranges_and_delimiters() {
     use crate::virtual_ts::mapping::map_generated_range_to_source;
     let script = "import Child from './Child.vue'\nconst names = { key: 'value' }\nconst state = { label: 'ready' }";
@@ -435,36 +494,6 @@ fn dynamic_prop_terminal_comments_keep_exact_ranges_and_delimiters() {
                     |span| span.src_range == (value_source..value_source + value.len())
                         && span.gen_range == (value_at..value_end)
                 )
-        );
-    }
-}
-
-#[test]
-fn dynamic_prop_entity_value_does_not_reuse_identical_key_bytes() {
-    use crate::virtual_ts::mapping::map_generated_range_to_source;
-    let script = "import Child from './Child.vue'\nconst holder = { label:'value' }";
-    for template in [
-        "<Child :[holder.missing]=\"holder.miss&#105;ng\" />",
-        "<Child v-bind:[holder.missing]='holder.miss&#105;ng' />",
-    ] {
-        let output = generate(script, template, true);
-        let check = ")(holder.missing)]: ";
-        let start = output.code.find(check).unwrap();
-        let key = start + 2;
-        let value = start + check.len();
-        let key_src = template.find("holder.missing").unwrap();
-        let value_src = template.find("holder.miss&#105;ng").unwrap();
-        assert_eq!(
-            map_generated_range_to_source(
-                output.mapping.spans(),
-                key,
-                key + "holder.missing".len()
-            ),
-            Some((key_src, key_src + "holder.missing".len()))
-        );
-        assert_eq!(
-            map_generated_range_to_source(output.mapping.spans(), value, value + "holder".len()),
-            Some((value_src, value_src + "holder".len()))
         );
     }
 }

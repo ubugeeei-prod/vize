@@ -131,7 +131,8 @@ pub(super) fn collect_component_prop_expression_ranges(
                     continue;
                 }
                 // A legacy external callback can exclude this component
-                // from the props call. Keep both standalone checks then.
+                // from the props call. Keep the key independent and let
+                // the callback exemption below handle only the value.
                 if !has_checkable_binding {
                     continue;
                 }
@@ -216,7 +217,7 @@ pub(super) fn collect_component_prop_expression_ranges(
                         owner,
                     );
                 }
-                if prop.name_is_dynamic {
+                if prop.name_is_dynamic && !legacy_external {
                     continue;
                 }
                 let Some(value) = prop.value.as_ref() else {

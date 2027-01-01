@@ -212,3 +212,42 @@ fn count_mismatch(root: &Path, file: &str, line: u32) -> Value {
         "message":"Type 'string' is not assignable to type 'number'.",
     })
 }
+
+#[test]
+fn legacy_dynamic_callbacks_keep_independent_key_and_scalar_checks() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let source = r#"<script setup lang="ts">
+const propName = 'rules'
+const state = { key: 'rules' }
+</script>
+<template>
+  <TypedControl :[propName]="[(value) => !!value]" />
+  <TypedControl v-bind:[state.missing]="[(value) => !!value]" />
+  <TypedControl :[propName]="[(value) => !!value]" :[state.key]="state.bad" />
+</template>"#;
+    let input = json!({
+        "externalBindings": ["TypedControl"],
+        "externalDeclarations": ["declare const TypedControl: { new (): { $props: { rules?: Array<(value: string) => boolean> } } };"],
+        "files": [
+            {"path": "src/App.vue", "source": source},
+            {"path": "tsconfig.json", "source": r#"{"compilerOptions":{"strict":true,"noEmit":true,"types":[]},"include":["src/**/*.vue"]}"#}
+        ]
+    });
+    let observation = observe(&input, true, "dynamic-callbacks");
+    assert_eq!(observation["kind"], "result", "{observation:#}");
+    let file = Path::new(observation["projectRoot"].as_str().unwrap()).join("src/App.vue");
+    let expected = [(6, 30, "missing"), (7, 71, "bad")].map(|(line, column, name)| {
+        json!({
+            "file": file, "line": line, "column": column, "code": 2339,
+            "severity": 1, "blockType": "Some(Template)",
+            "message": cstr!("Property '{name}' does not exist on type '{{ key: string; }}'."),
+        })
+    });
+    assert_eq!(
+        observation["diagnostics"],
+        json!(expected),
+        "{observation:#}"
+    );
+}

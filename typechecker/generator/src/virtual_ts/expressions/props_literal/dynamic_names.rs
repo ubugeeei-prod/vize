@@ -264,6 +264,27 @@ pub(super) fn append_dynamic_name_entry(
         && let Some(template) = source_context.template
     {
         rebase_entities(mapping, trimmed, template, source_context.offset as usize);
+        // The diagnostic lookup includes both ends and takes the first match.
+        // An authenticated singleton entity has no adjacent fragment to mark
+        // its end. Anchor that boundary before the compressed character, leaving
+        // the ordinary byte affinity of unrelated shortened tokens intact.
+        if let [only] = mapping.sub_spans.as_slice()
+            && only.gen_range == mapping.gen_range
+            && only.src_range == mapping.src_range
+            && trimmed.chars().count() == 1
+            && trimmed.len() < mapping.src_range.len()
+            && ts.get(mapping.gen_range.clone()) == Some(trimmed)
+        {
+            let end = mapping.gen_range.end;
+            let authored = mapping.src_range.end;
+            mapping.sub_spans.insert(
+                0,
+                VizeSubSpan {
+                    gen_range: end..end,
+                    src_range: authored..authored,
+                },
+            );
+        }
     }
     if crate::virtual_ts::expressions::prop_sources::ends_in_line_comment(trimmed) {
         ts.push('\n');
