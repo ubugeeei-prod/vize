@@ -174,7 +174,25 @@ pub fn map_generated_range_to_source(
         map_generated_offset_to_source(start_mapping, start_offset)
     };
     let src_end = mapping_for_end_offset(mappings, start_mapping, end_offset)
-        .map(|mapping| map_generated_offset_to_source(mapping, end_offset))
+        .map(|mapping| {
+            // A final entity has no following fragment to witness its boundary.
+            // Require a contiguous predecessor and agreement with both row ends.
+            if start_offset < end_offset
+                && end_offset == mapping.gen_range.end
+                && let [.., previous, last] = mapping.sub_spans.as_slice()
+                && !previous.gen_range.is_empty()
+                && !last.gen_range.is_empty()
+                && start_offset <= last.gen_range.start
+                && previous.gen_range.end == last.gen_range.start
+                && previous.src_range.end == last.src_range.start
+                && last.gen_range.len() < last.src_range.len()
+                && last.gen_range.end == end_offset
+                && last.src_range.end == mapping.src_range.end
+            {
+                return last.src_range.end;
+            }
+            map_generated_offset_to_source(mapping, end_offset)
+        })
         .unwrap_or_else(|| {
             let generated_len = end_offset.saturating_sub(start_offset);
             src_start

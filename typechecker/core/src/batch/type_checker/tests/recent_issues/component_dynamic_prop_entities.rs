@@ -63,6 +63,7 @@ const state = { label: 'ok', 雪: 'snow' }
   <Child :[key]="state&#46;missing" />
   <Child :[key]="state&#x2e;missing" />
   <Child v-bind:[key]="state&#46;missing /* &quot;雪&quot; */" />
+  <Child :[key]="state.missin&#103;" />
   <Child :[key]="state&#46;label" />
 </template>
 "#;
@@ -80,7 +81,9 @@ const state = { label: 'ok', 雪: 'snow' }
                 app.to_owned()
             }
             .replace('\n', newline);
-            let repaired = source.replace("missing", "label");
+            let repaired = source
+                .replace("missing", "label")
+                .replace("missin&#103;", "labe&#108;");
             let root = create_project_case(
                 "component-dynamic-prop-entity-boundaries",
                 &[
@@ -95,7 +98,7 @@ const state = { label: 'ok', 雪: 'snow' }
             std::fs::write(root.join("src/App.vue"), &repaired).unwrap();
             assert_eq!(snapshot_project_diagnostics(&root).unwrap(), []);
             std::fs::remove_dir_all(root).unwrap();
-            assert_eq!(diagnostics, [(7,28),(8,29),(9,34)].map(|(line,column)| ("src/App.vue".into(),Some(2339),vize_carton::cstr!("{line}:{column}:error Property 'missing' does not exist on type '{{ label: string; 雪: string; }}'."))), "vapor={vapor}, newline={newline:?}");
+            assert_eq!(diagnostics, [(10,24),(7,28),(8,29),(9,34)].map(|(line,column)| ("src/App.vue".into(),Some(2339),vize_carton::cstr!("{line}:{column}:error Property 'missing' does not exist on type '{{ label: string; 雪: string; }}'."))), "vapor={vapor}, newline={newline:?}");
         }
     }
 }

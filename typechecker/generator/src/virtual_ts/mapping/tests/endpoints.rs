@@ -197,3 +197,40 @@ fn adjacent_multibyte_entity_fragments_retain_source_boundaries() {
         Some((27, 31))
     );
 }
+
+#[test]
+fn a_compressed_suffix_needs_a_contiguous_predecessor_and_both_row_ends() {
+    let mut mapping = VizeMapping {
+        gen_range: 10..14,
+        src_range: 40..49,
+        sub_spans: vec![
+            VizeSubSpan {
+                gen_range: 10..13,
+                src_range: 40..43,
+            },
+            VizeSubSpan {
+                gen_range: 13..14,
+                src_range: 43..49,
+            },
+        ],
+    };
+    let range = |row: &VizeMapping, start| {
+        super::map_generated_range_to_source(std::slice::from_ref(row), start, 14)
+    };
+    assert_eq!(range(&mapping, 11), Some((41, 49)));
+    assert_eq!(range(&mapping, 14), Some((48, 49)));
+    mapping.src_range.end += 1;
+    assert_eq!(range(&mapping, 11), Some((41, 44)));
+    mapping.src_range.end -= 1;
+    mapping.gen_range.end += 1;
+    assert_eq!(range(&mapping, 11), Some((41, 44)));
+    mapping.gen_range.end -= 1;
+    mapping.sub_spans[0].gen_range.end = 12;
+    mapping.sub_spans[1].gen_range.start = 12;
+    assert_eq!(range(&mapping, 13), Some((44, 45)));
+    assert_eq!(range(&mapping, 12), Some((43, 49)));
+    mapping.sub_spans[0].gen_range.end = 13;
+    mapping.sub_spans[1].gen_range.start = 13;
+    mapping.sub_spans[0].src_range.end -= 1;
+    assert_eq!(range(&mapping, 11), Some((41, 44)));
+}
