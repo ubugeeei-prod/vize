@@ -13,6 +13,8 @@
 //! arithmetic lives here and is consumed by both paths.
 
 mod document;
+mod entities;
+pub(crate) use entities::rebase_entities;
 mod model;
 mod rows;
 

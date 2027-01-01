@@ -311,11 +311,39 @@ pub(super) fn generate_event_handler_expressions(
                 }
                 None => (gen_range, Vec::new()),
             };
-            mappings.push(VizeMapping {
+            let mut mapping = VizeMapping {
                 gen_range: gen_range.clone(),
                 src_range: src_start..src_end,
                 sub_spans,
-            });
+            };
+            // A complete inline body copied verbatim has decoded byte offsets.
+            // Keep repaired, rewritten and listener-specific mappings intact.
+            if !unfinished
+                && !has_listener_value
+                && rewritten.is_none()
+                && mapping.sub_spans.is_empty()
+                && let Some(template) = ctx.template_source
+                && let Some(raw) = template.get(expr.start as usize..expr.end as usize)
+                && raw.len() != content.len()
+                && vize_parser::patterns::attribute_source_span(
+                    raw,
+                    content,
+                    oxc_span::Span::new(0, content.len() as u32),
+                )
+                .is_some()
+            {
+                mapping.sub_spans.push(VizeSubSpan {
+                    gen_range: value_range.clone(),
+                    src_range: src_start..src_end,
+                });
+                crate::virtual_ts::mapping::rebase_entities(
+                    &mut mapping,
+                    content,
+                    template,
+                    ctx.template_offset as usize,
+                );
+            }
+            mappings.push(mapping);
             map_rewritten_template_binding(
                 ts,
                 mappings,

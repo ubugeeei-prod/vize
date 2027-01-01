@@ -24,6 +24,31 @@ fn generate(script: &str, template: &str, script_setup: bool) -> super::super::V
 }
 
 #[test]
+fn inline_event_entities_keep_utf8_identifier_ranges() {
+    use crate::virtual_ts::mapping::map_generated_range_to_source;
+    let script = "import { readonly, ref } from 'vue'\nconst ro = readonly(ref(0))\nconst é = true";
+    for (template, decoded) in [
+        (
+            r#"<button @click="é &amp;&amp; ro++"></button>"#,
+            "é && ro++",
+        ),
+        (r#"<button @click="é&amp;&amp;ro++"></button>"#, "é&&ro++"),
+    ] {
+        let output = generate(script, template, true);
+        let handler = output.code.find(decoded).unwrap();
+        for name in ["é", "ro"] {
+            let start = handler + output.code[handler..].find(name).unwrap();
+            let source = template.find(name).unwrap();
+            assert_eq!(
+                map_generated_range_to_source(output.mapping.spans(), start, start + name.len()),
+                Some((source, source + name.len())),
+                "{name}",
+            );
+        }
+    }
+}
+
+#[test]
 fn component_template_navigation_mappings() {
     use vize_semantic::{Analyzer, AnalyzerOptions};
 
