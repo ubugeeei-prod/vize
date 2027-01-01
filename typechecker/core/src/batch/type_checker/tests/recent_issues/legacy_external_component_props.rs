@@ -201,6 +201,7 @@ fn legacy_external_callbacks_and_partial_declarations_keep_the_loose_surface() {
         ],
         "complete diagnostic vector for qualified compatibility files: {observation:#}"
     );
+    assert_dynamic_callbacks_keep_independent_key_and_scalar_checks();
     // Do not pin MixedCallbacks.vue to a false-clean result. Its full result
     // remains visible and may improve when callback ownership is qualified.
 }
@@ -213,11 +214,7 @@ fn count_mismatch(root: &Path, file: &str, line: u32) -> Value {
     })
 }
 
-#[test]
-fn legacy_dynamic_callbacks_keep_independent_key_and_scalar_checks() {
-    if resolve_test_tsgo_binary().is_none() {
-        return;
-    }
+fn assert_dynamic_callbacks_keep_independent_key_and_scalar_checks() {
     let source = r#"<script setup lang="ts">
 const propName = 'rules'
 const state = { key: 'rules' }
