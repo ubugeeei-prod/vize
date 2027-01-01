@@ -36,22 +36,22 @@ test("the lock binds the upstream registry identity without a local patch", () =
 test("changed registry, version, graph, aliases or direct importer reject recognition", () => {
   for (const mutate of [
     (next: typeof lock) => {
-      next.packages["node-forge@1.4.4"].resolution.integrity += "x";
+      next.packages["node-forge@1.5.0"].resolution.integrity += "x";
     },
     (next: typeof lock) => {
       next.overrides["node-forge"] = "1.4.0";
     },
     (next: typeof lock) => {
-      next.snapshots["unreviewed@1.0.0"] = { dependencies: { "node-forge": "1.4.4" } };
+      next.snapshots["unreviewed@1.0.0"] = { dependencies: { "node-forge": "1.5.0" } };
     },
     (next: typeof lock) => {
-      next.snapshots["unreviewed@1.0.0"] = { dependencies: { renamed: "node-forge@1.4.4" } };
+      next.snapshots["unreviewed@1.0.0"] = { dependencies: { renamed: "node-forge@1.5.0" } };
     },
     (next: typeof lock) => {
       next.snapshots["unreviewed@1.0.0"] = { dependencies: { renamed: "listhen@1.10.1" } };
     },
     (next: typeof lock) => {
-      next.importers["."].dependencies = { "node-forge": { specifier: "1.4.4", version: "1.4.4" } };
+      next.importers["."].dependencies = { "node-forge": { specifier: "1.5.0", version: "1.5.0" } };
     },
     (next: typeof lock) => {
       next.importers["."].dependencies = { listhen: { specifier: "1.10.1", version: "1.10.1" } };
@@ -68,19 +68,19 @@ test("changed registry, version, graph, aliases or direct importer reject recogn
     },
     (next: typeof lock) => {
       next.importers["."].dependencies = {
-        renamed: { specifier: "npm:node-forge", version: "node-forge@1.4.4" },
+        renamed: { specifier: "npm:node-forge", version: "node-forge@1.5.0" },
       };
     },
     (next: typeof lock) => {
       next.importers["."].dependencies = {
-        renamed: { specifier: "*", version: "node-forge@1.4.4" },
+        renamed: { specifier: "*", version: "node-forge@1.5.0" },
       };
     },
     (next: typeof lock) => {
-      next.packages["node-forge@1.4.0"] = next.packages["node-forge@1.4.4"];
+      next.packages["node-forge@1.4.0"] = next.packages["node-forge@1.5.0"];
     },
     (next: typeof lock) => {
-      next.snapshots["node-forge@1.4.4(patch_hash=unexpected)"] = {};
+      next.snapshots["node-forge@1.5.0(patch_hash=unexpected)"] = {};
     },
   ]) {
     const next = structuredClone(lock);
@@ -189,7 +189,7 @@ test("a direct or browser-distribution consumer does not inherit the Node listhe
 
 function installedForge(): string {
   const store = path.join(root, "node_modules/.pnpm");
-  const entry = fs.readdirSync(store).find((name) => name.startsWith("node-forge@1.4.4"));
+  const entry = fs.readdirSync(store).find((name) => name.startsWith("node-forge@1.5.0"));
   assert.ok(entry, "real installed Forge required");
   return fs.realpathSync(path.join(store, entry, "node_modules/node-forge"));
 }
@@ -234,7 +234,7 @@ test("only four observed pnpm launchers vary while all listhen source files rema
 });
 
 test("upstream canonical DER rejects original and partial repairs while retaining RSA, X509 and PKCS12", () => {
-  const candidateHash = "7de298acd2ecc2124763430c9d139a2c4cdf9958b1402962f7455703e992cb63";
+  const candidateHash = "391bc9f600a905cdc5fcd8ff29fd923a5ce0d5d54bf0bae1b963101bc3677a12";
   const packageRoot = path.join(scratch, "node-forge");
   fs.cpSync(installedForge(), packageRoot, { recursive: true });
   const rsaFile = path.join(packageRoot, "lib/rsa.js");

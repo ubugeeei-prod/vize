@@ -11,15 +11,15 @@ import { assertNoPackageConsumers, protectedModule } from "./node-forge-consumer
 
 export const advisoryId = "GHSA-86w9-cpqp-85rv";
 export const rsaPrivateKeyAdvisoryId = "GHSA-w73w-hhm4-q25p";
-export const rsaHash = "7de298acd2ecc2124763430c9d139a2c4cdf9958b1402962f7455703e992cb63";
-const forgeHash = "8f31edea285752d3bbba8f6d2286361d04b216eed3d361b67c8f32de4789c767";
+export const rsaHash = "391bc9f600a905cdc5fcd8ff29fd923a5ce0d5d54bf0bae1b963101bc3677a12";
+const forgeHash = "6b733dbae5081d162b1655bb8859750bc8ae046e6eb243fe7c65e6962d34e365";
 const listhenHash = "9e1fc5a27ba0c408bad0ec59d376ba8bb1b7b27ff2cd451ed437b69331b84979";
 const forgeIntegrity =
-  "sha512-T6VRRpF3+czIGcXW/LOeoD7Ej28d8CF1UMEAbJyJRUtYMvyXAgxUPW2kbUibumvV9LiUQAznJOFyeYclzSJMMg==";
+  "sha512-tgu4P1sZf7VLoFb6MYApMTG1R2wEItBN7GFtY180fgwO7ePGH7yIzRK97YsRiRJJZZTwEFOHnz+naCvz8DJgMQ==";
 const listhenIntegrity =
   "sha512-6nt/86SkqUQSLW1ofz8MxC6RhRMqOl3ONISe6qqvJ3xj09aJWQx6DhgSZpugs3PX4PXdOas/WD6A9jx6J2N19A==";
-const forgeRef = "1.4.4";
-const listhenRef = "1.10.1(@parcel/watcher@2.6.0)";
+const forgeRef = "1.5.0";
+const listhenRef = "1.10.1(@parcel/watcher@2.6.0)(srvx@0.11.15)";
 
 function record(value: unknown): Record<string, unknown> {
   assert.ok(value && typeof value === "object" && !Array.isArray(value), "expected record");

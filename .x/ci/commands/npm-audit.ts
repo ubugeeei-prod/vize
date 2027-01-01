@@ -41,7 +41,7 @@ try {
     "npm-audit: verified upstream Node listhen Forge source",
     JSON.stringify({ advisory: advisoryId, keyAdvisory: rsaPrivateKeyAdvisoryId, ...proof }),
   );
-  console.log("npm-audit: upstream version is 1.4.4; browser dist is outside this Node-only proof");
+  console.log("npm-audit: upstream version is 1.5.0; browser dist is outside this Node-only proof");
   console.log(
     "npm-audit: verified installed Node Braces depth remediation",
     JSON.stringify({ advisory: bracesAdvisoryId, ...braces }),
