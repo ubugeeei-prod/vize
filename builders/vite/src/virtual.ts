@@ -50,7 +50,7 @@ export function toPluginVisibleVirtualId(realPath: string, _ssr = false, querySu
   params.delete("vize-ssr");
   const rest = params.toString();
   // A plain SFC keeps its authored identity, as with @vitejs/plugin-vue.
-  // Host pre transforms commonly select `id.endsWith(".vue")` (#14650).
+  // Host pre transforms commonly select `id.endsWith(".vue")`.
   if (!querySuffix && realPath.endsWith(".vue")) return realPath;
   // Nuxt collects client CSS by exact module ID and recognizes .vue after removing queries.
   // SSR routing belongs to Vite's environment; keep the same identity in both graphs.
