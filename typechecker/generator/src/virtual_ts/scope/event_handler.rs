@@ -11,6 +11,7 @@ use crate::virtual_ts::expressions::{
 use crate::virtual_ts::types::{VizeMapping, VizeSubSpan};
 
 use super::context::{EventHandlerExprContext, ScopeMappings};
+mod assignment_flow;
 mod contextual_listener;
 use super::handler_shape::is_single_expression_statement;
 use super::vif_guard::append_ignored_vif_guard_open;
@@ -157,9 +158,24 @@ pub(super) fn generate_event_handler_expressions(
             // declaration's assignability error at the declared name, so the
             // synthetic identifier is what maps back to the attribute (#3462).
             let mut listener_spans = None;
-            let gen_range = if !ctx.check_emits
-                && (is_callable_reference || inline_callback_arg.is_some())
+            let mut flow_spans = Vec::new();
+            let gen_range = if !has_listener_value
+                && !unfinished
+                && rewritten.is_none()
+                && exprs.len() == 1
+                && ctx.data.target_component.is_none()
+                && guard.is_none()
+                && ctx.enclosing_vif_guard.is_none()
+                && ctx
+                    .template_source
+                    .and_then(|raw| raw.get(expr.start as usize..expr.end as usize))
+                    == Some(content)
+                && let Some(plan) = assignment_flow::plan(content, &scoped_access)
             {
+                let (range, spans) = plan.emit(ts, src_start, &handler_indent);
+                flow_spans = spans;
+                range
+            } else if !ctx.check_emits && (is_callable_reference || inline_callback_arg.is_some()) {
                 append!(*ts, "{indent}void (", indent = handler_indent);
                 let value_range = append_handler_content(ts, content);
                 ts.push_str(");  // handler expression (emit checks disabled)\n");
@@ -309,7 +325,7 @@ pub(super) fn generate_event_handler_expressions(
                         ],
                     )
                 }
-                None => (gen_range, Vec::new()),
+                None => (gen_range, flow_spans),
             };
             let mut mapping = VizeMapping {
                 gen_range: gen_range.clone(),

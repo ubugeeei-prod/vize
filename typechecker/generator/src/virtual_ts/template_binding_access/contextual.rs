@@ -1,12 +1,25 @@
 use super::{Cow, TemplateBindingAccess};
 
 impl TemplateBindingAccess<'_> {
+    pub(crate) fn is_top_level_handler(&self) -> bool {
+        let Some(summary) = self.summary else {
+            return false;
+        };
+        summary
+            .scopes
+            .get_scope(self.scope_id)
+            .filter(|scope| scope.kind == vize_semantic::ScopeKind::EventHandler)
+            .and_then(|scope| summary.scopes.get_scope(scope.parent()?))
+            .is_some_and(|parent| parent.kind == vize_semantic::ScopeKind::ScriptSetup)
+    }
+
     /// Contextual keywords are valid JS identifiers: their value references
     /// belong to the semantic owner, including authored function scopes.
     pub(crate) fn contextual_reserved_bindings(&self) -> TemplateBindingAccess<'_> {
         TemplateBindingAccess {
             summary: self.summary,
             setup_ref_captures: self.setup_ref_captures,
+            written_plain_unions: self.written_plain_unions,
             names: Cow::Owned(
                 self.names
                     .iter()

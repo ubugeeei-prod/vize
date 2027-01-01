@@ -24,6 +24,65 @@ fn generate(script: &str, template: &str, script_setup: bool) -> super::super::V
 }
 
 #[test]
+fn readonly_assignment_keeps_the_write_and_maps_each_read() {
+    use crate::virtual_ts::mapping::map_generated_range_to_source;
+    let script = "import { readonly } from 'vue'; const plain = readonly({kind:'a', a:1} as {kind:'a'; a:number} | {kind:'b'; b:number});";
+    let template = r#"<button @click="plain = { kind: 'b', b: 1 }; plain.b.toFixed()"></button>"#;
+    let output = generate(script, template, true);
+    for part in ["plain = \n", "{ kind: 'b', b: 1 }", "plain.b.toFixed()"] {
+        let pos = output
+            .code
+            .find(part)
+            .unwrap_or_else(|| panic!("{part}: {}", output.code));
+        let part = part.strip_suffix('\n').unwrap_or(part);
+        let src = template.find(part).unwrap();
+        assert_eq!(
+            map_generated_range_to_source(output.mapping.spans(), pos, pos + part.len()),
+            Some((src, src + part.len())),
+            "{part}: {}",
+            output.code
+        );
+    }
+    let alias = output.code.find("__vize_assigned = ").unwrap();
+    let target = template.find("plain").unwrap();
+    assert_eq!(
+        map_generated_range_to_source(
+            output.mapping.spans(),
+            alias,
+            alias + "__vize_assigned".len()
+        ),
+        Some((target, target + "plain".len()))
+    );
+    assert_eq!(
+        output.code.matches("__vize_assigned = ").count(),
+        1,
+        "{}",
+        output.code
+    );
+}
+
+#[test]
+fn readonly_assignment_recovery_stays_inside_one_straight_line_handler() {
+    let script = "import { readonly, ref } from 'vue'; const plain = readonly({kind:'a', a:1} as {kind:'a'; a:number} | {kind:'b'; b:number}); const ro = readonly(ref({b:1}));";
+    for template in [
+        r#"<button @click="ro = { b: 1 }; ro.b.toFixed()"></button>"#,
+        r#"<button @click="if ($event.shiftKey) return; plain = { kind: 'b', b: 1 }; plain.b.toFixed()"></button>"#,
+        r#"<button @click="plain = { kind: 'b', b: 1 }; plain = { kind: 'a', a: 1 }; plain.a.toFixed()"></button>"#,
+        r#"<button @click="plain = { kind: 'b', b: 1 }; () => plain.b.toFixed()"></button>"#,
+        r#"<button @click="plain = { kind: 'b', b: __vize_assigned }; plain.b.toFixed()"></button>"#,
+        r#"<button v-for="plain in list" @click="plain = { kind: 'b', b: 1 }; plain.b.toFixed()"></button>"#,
+        r#"<button @click="plain = { kind: &quot;b&quot;, b: 1 }; plain.b.toFixed()"></button>"#,
+    ] {
+        let output = generate(script, template, true);
+        assert_eq!(
+            output.code.matches("let __vize_assigned:").count(),
+            0,
+            "{template}"
+        );
+    }
+}
+
+#[test]
 fn inline_event_entities_keep_utf8_identifier_ranges() {
     use crate::virtual_ts::mapping::map_generated_range_to_source;
     let script = "import { readonly, ref } from 'vue'\nconst ro = readonly(ref(0))\nconst é = true";
