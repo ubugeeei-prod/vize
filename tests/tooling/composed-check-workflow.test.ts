@@ -30,6 +30,15 @@ const workflow = (name: string) =>
 function producerBefore(name: string, id: string, producer: Record<string, unknown>) {
   if (name === "pr-source-checks.yml" && id === "pr-native-runtime")
     return beforeNativeCanonGroups(producer);
+  if (name === "pr-source-checks.yml" && id === "affected-tooling") {
+    // The full-history checkout now fetches through Blacksmith's Git mirror with the same inputs.
+    const original = structuredClone(producer);
+    assert(Array.isArray(original.steps));
+    const checkout = original.steps[0] as { uses?: string };
+    assert.equal(checkout.uses, "useblacksmith/checkout@a6f249f8370a56aa9dc4adfee19b3127d0f7f9ec");
+    checkout.uses = "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd";
+    return original;
+  }
   if (name === "check.yml" && (id === "iteration-plan" || id === "full-qualification"))
     return beforeV1ReleaseRouting(producer, id);
   if (name === "check.yml" && id === "source-coverage")
