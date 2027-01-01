@@ -202,6 +202,23 @@ filter = '''(package(=vize_compiler_sfc) & (
   test(~historical_original_bare_read_vectors_refuse_writes_and_reopen) |
   test(~physically_copied_native_distribution_refuses_whole_mutable_emit_transaction)
 ))'''
+priority = 90
+
+# Start the 115-350s empty_vue_star_exports tests before the 30-110s tests above.
+# Each keeps one core; started late they end the Type checker cohort alone.
+[[profile.default.overrides]]
+filter = '''package(=vize_typechecker) & (
+  test(~changed_body_reference_order_missing_duplicate_and_extra_bytes_are_refused) |
+  test(~configured_native_refuses_erasure_at_unproved_source_boundaries) |
+  test(~authentic_six_counterfactual_packets_and_provider_bytes_remain_complete) |
+  test(~constructor_postimage_rejects_missing_duplicate_unknown_and_extra_bytes) |
+  test(~slot_factory_union_postimage_rejects_unrelated_or_missing_bytes) |
+  test(~complete_current_package_and_compiled_preamble_reconstruct_frozen_inputs) |
+  test(~every_physical_body_and_entry_reference_is_authenticated) |
+  test(~physical_layout_reconstructs_frozen_entries_before_alias_history) |
+  test(~layout_metadata_chunk_order_and_unknown_inputs_are_refused) |
+  test(~actual_ten_file_package_reconstructs_all_complete_immutable_c3_entries)
+)'''
 priority = 100
 
 [profile.pr]
