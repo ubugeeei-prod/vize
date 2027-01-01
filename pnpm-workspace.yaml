@@ -36,6 +36,7 @@ packages:
   - ".x/benchmarks/scripts"
   - "linter/core/tests/fixtures/unsafe-template-binding/reports-8752-8755"
 
+pnpmfile: .x/config/pnpm/pnpmfile.cjs
 minimumReleaseAgeExclude:
   - "hono@4.13.16"
   # First-party native binaries are published by our own release; any version.
@@ -66,24 +67,25 @@ overrides:
   dompurify: "3.5.0"
   esbuild: "0.28.1"
   fast-uri: "3.1.9"
-  glob@>=9.0.0 <14.0.6: 14.0.6
+  glob@>=9.0.0 <15.0.5: 15.0.9
   cross-spawn@>=7.0.0 <7.1.1: 7.1.1
   vite-plus@1.5.0: 1.5.1
-  "glob>minimatch": "11.0.10"
+  "glob>minimatch": "11.0.25"
   h3: "1.15.11"
   "happy-dom@>=17.0.0 <=21.0.3": "21.0.4"
   hono: "4.13.16"
   ip-address: "10.7.4"
   launch-editor: "2.14.2"
-  minimatch: "11.0.10"
+  minimatch: "11.0.25"
+  "@isaacs/nonrecursive-glob-match": 1.1.11
   "nanoid@>=3.0.0 <3.3.17": "3.3.17"
   nanotar: "0.3.0"
   nitropack: "2.13.4"
-  node-forge: "1.4.4"
+  node-forge: "1.5.0"
   "postcss@>=8.0.0 <8.5.26": "8.5.26"
   nuxt: "4.6.4"
   qs: "6.16.1"
-  "readdir-glob>minimatch": "11.0.10"
+  "readdir-glob>minimatch": "11.0.25"
   shell-quote: "1.11.0"
   # v4 removes unsafe argument forms; Devtools' default import is patched below.
   simple-git: "4.0.1"
@@ -100,14 +102,14 @@ overrides:
   svgo: "4.1.0"
   # Only @mapbox/node-pre-gyp (via @vercel/nft) resolves tar; nft reads its
   # binary-path helpers and never calls the tar archive API that v8 changed.
-  tar: "8.0.4"
+  tar: "8.1.9"
   undici: "8.12.2"
   "vite@>=7.0.0 <7.3.5": "7.3.5"
   "vite@>=8.0.0 <8.1.7": "8.1.7"
   "vite@>=8.2.0 <8.2.4": "8.2.4"
   "vite@>=8.3.0 <8.3.7": "8.3.7"
   yaml: "2.9.1"
-  ws@>=8.0.0 <8.23.1: 8.23.1
+  ws@>=8.0.0 <8.23.4: 8.23.4
   "zod@>=4.0.0 <4.6.6": "4.6.6"
 
 catalogs:
@@ -165,7 +167,7 @@ catalogs:
     "@iarna/toml": "2.2.5"
     "@pkl-community/pkl": "0.30.2"
     ajv: "8.20.0"
-    glob: "14.0.6"
+    glob: "15.0.9"
     json-schema-to-typescript: 16.0.0
     pkg-pr-new: 0.0.93
     prettier: 3.9.10
