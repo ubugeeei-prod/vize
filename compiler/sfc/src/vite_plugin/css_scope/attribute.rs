@@ -1,6 +1,6 @@
 use super::{
     find_last_compound_start, find_matching_paren, find_pseudo_function_from,
-    find_scope_insert_position, push_scope_attr, split_selector_list,
+    find_scope_insert_position, functional::outer_markers, push_scope_attr, split_selector_list,
 };
 use crate::css::scoped_selector::split_before_trailing_universal_or_pseudo;
 use vize_carton::String;
@@ -31,19 +31,21 @@ pub(super) fn add_scope_to_selector_end(selector: &str, scope_id: &str) -> Strin
     output
 }
 
-/// Vue recursively scopes a leading :is/:where only while it remains the
-/// selector's scope anchor. A later class, type or attribute owns that role.
+/// Vue scopes the first outer :is/:where when no ordinary selector owns the
+/// scope. A preceding :has() or :not() can contain its own, unrelated list.
 pub(super) fn scope_functional_anchor(selector: &str, scope_id: &str) -> Option<String> {
-    let marker = if selector.starts_with(":where(") {
-        ":where("
-    } else if selector.starts_with(":is(") {
-        ":is("
-    } else {
+    if !selector.contains(":is(") && !selector.contains(":where(") {
         return None;
-    };
-    let function = find_pseudo_function_from(selector, marker, 0)?;
-    let (_, inner, after) = function.parts(selector);
-    if !only_pseudos_and_combinators(after) {
+    }
+    let (start, marker) = outer_markers(selector).find_map(|(index, tail)| {
+        [":is(", ":where("]
+            .into_iter()
+            .find(|marker| tail.starts_with(marker))
+            .map(|marker| (index, marker))
+    })?;
+    let function = find_pseudo_function_from(selector, marker, start)?;
+    let (before, inner, after) = function.parts(selector);
+    if !only_pseudos_and_combinators(before) || !only_pseudos_and_combinators(after) {
         return None;
     }
     let mut output = String::with_capacity(selector.len() + scope_id.len() + 2);

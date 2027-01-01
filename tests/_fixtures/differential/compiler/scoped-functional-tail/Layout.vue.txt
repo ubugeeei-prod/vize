@@ -1,0 +1,2 @@
+<template><div class="root"/></template>
+<style scoped>:has(.r :deep(.a), .local) :where(.a,.b){color:red}:has(.r :deep(.a), .local) :is(.x){color:blue}</style>

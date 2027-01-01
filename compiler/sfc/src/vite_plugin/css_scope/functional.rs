@@ -36,7 +36,7 @@ pub(crate) fn scope_functional_list(selector: &str, attr: &str) -> Option<String
 
 // Quoted contents, escaped characters, attributes and nested pseudo arguments
 // cannot establish a boundary for the enclosing selector.
-fn outer_markers(selector: &str) -> impl Iterator<Item = (usize, &str)> {
+pub(super) fn outer_markers(selector: &str) -> impl Iterator<Item = (usize, &str)> {
     let mut scanner = Scanner::new(selector, 0);
     let mut depth = 0usize;
     std::iter::from_fn(move || {
