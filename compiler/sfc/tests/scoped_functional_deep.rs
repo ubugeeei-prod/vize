@@ -90,6 +90,18 @@ fn scoped_functional_deep_branches_keep_their_own_scope_boundaries() {
             ":has(.r[data-v-x] .a) :where(.a,.b), :has(.local) :where(.a[data-v-x],.b[data-v-x])",
         ),
         (
+            ":has(.r :deep(.a), .local) * :where(.a,.b)",
+            ":has(.r[data-v-x] .a) * :where(.a,.b), :has(.local) *[data-v-x] :where(.a,.b)",
+        ),
+        (
+            ":has(.r :deep(.a), .local) > *:hover :is(.x)",
+            ":has(.r[data-v-x] .a) > *:hover :is(.x), :has(.local) > *[data-v-x]:hover :is(.x)",
+        ),
+        (
+            ":has(.r :deep(.a), .local) * :where(.a,.b) :slotted(.k)",
+            ":has(.r[data-v-x] .a) * :where(.a,.b) .k[data-v-x-s], :has(.local) * :where(.a,.b) .k[data-v-x-s]",
+        ),
+        (
             ":has(.r :deep(.a), .local) :is(.x)",
             ":has(.r[data-v-x] .a) :is(.x), :has(.local) :is(.x[data-v-x])",
         ),
@@ -289,6 +301,16 @@ fn pipeline_scopes_the_first_outer_list_after_other_pseudos() {
         (
             ":not(:is(.x)) > :is(.y)",
             ":not(:is(.x)) > :is(.y[data-v-x])",
+        ),
+        (":has(*) :is(.x)", ":has(*) :is(.x[data-v-x])"),
+        (
+            ":has(.local) * * :is(.x)",
+            ":has(.local) *[data-v-x] * :is(.x)",
+        ),
+        (":is(.p) * :where(.x)", ":is(.p[data-v-x]) * :where(.x)"),
+        (
+            ":has(.local) * :is(.x) .p",
+            ":has(.local) * :is(.x) .p[data-v-x]",
         ),
         (
             r#":has([title=":is(.x)"]):where(.a,.b)"#,

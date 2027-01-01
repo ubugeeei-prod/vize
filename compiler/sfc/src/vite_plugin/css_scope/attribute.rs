@@ -6,7 +6,7 @@ use crate::css::scoped_selector::split_before_trailing_universal_or_pseudo;
 use vize_carton::String;
 
 pub(super) fn add_scope_to_selector_end(selector: &str, scope_id: &str) -> String {
-    if let Some(scoped) = scope_functional_anchor(selector, scope_id) {
+    if let Some(scoped) = scope_anchor(selector, scope_id, true) {
         return scoped;
     }
     if let Some((prefix, boundary, suffix)) = split_before_trailing_universal_or_pseudo(selector) {
@@ -31,21 +31,43 @@ pub(super) fn add_scope_to_selector_end(selector: &str, scope_id: &str) -> Strin
     output
 }
 
-/// Vue scopes the first outer :is/:where when no ordinary selector owns the
-/// scope. A preceding :has() or :not() can contain its own, unrelated list.
+/// A slot supplies its own attribute. Only a functional anchor still needs
+/// recursive scoping in the prefix before :slotted().
 pub(super) fn scope_functional_anchor(selector: &str, scope_id: &str) -> Option<String> {
-    if !selector.contains(":is(") && !selector.contains(":where(") {
+    scope_anchor(selector, scope_id, false)
+}
+
+/// Without a class, type or attribute, Vue uses the first outer :is/:where
+/// or non-leading universal. A list nested inside :has() cannot own this scope.
+fn scope_anchor(selector: &str, scope_id: &str, scope_universal: bool) -> Option<String> {
+    if !selector.contains(['(', '*']) {
         return None;
     }
     let (start, marker) = outer_markers(selector).find_map(|(index, tail)| {
+        if index > 0 && tail.starts_with('*') && !tail.starts_with("*|") {
+            return Some((index, "*"));
+        }
         [":is(", ":where("]
             .into_iter()
             .find(|marker| tail.starts_with(marker))
             .map(|marker| (index, marker))
     })?;
+    if !only_pseudos_and_combinators(selector.get(..start)?) {
+        return None;
+    }
+    if marker == "*" {
+        let (head, tail) = selector.split_at_checked(start + 1)?;
+        if !scope_universal || !only_pseudos_and_combinators(tail) {
+            return None;
+        }
+        let mut output = String::from(head);
+        push_scope_attr(&mut output, scope_id);
+        output.push_str(tail);
+        return Some(output);
+    }
     let function = find_pseudo_function_from(selector, marker, start)?;
-    let (before, inner, after) = function.parts(selector);
-    if !only_pseudos_and_combinators(before) || !only_pseudos_and_combinators(after) {
+    let (_, inner, after) = function.parts(selector);
+    if !only_pseudos_and_combinators(after) {
         return None;
     }
     let mut output = String::with_capacity(selector.len() + scope_id.len() + 2);
