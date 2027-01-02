@@ -340,3 +340,29 @@ fn a_resolved_loop_read_cannot_capture_an_unrelated_authored_reference() {
         .collect::<Vec<_>>();
     assert_eq!(actual, [decoded]);
 }
+
+#[test]
+fn decoded_bindings_map_each_free_instance_read_to_its_complete_token() {
+    for template in [
+        r#"<div :title="'雪&nbsp; missing' + /* missing */ missing + missing" />"#,
+        r#"<Foo v-bind:[key]="&quot;雪 missing&quot; + missing + missing" />"#,
+    ] {
+        let (code, spans) = setup_output(
+            "const key = 'value'",
+            template,
+            &VirtualTsOptions::default(),
+        );
+        parses(&code);
+        let actual: Vec<_> = spans
+            .iter()
+            .filter(|mapping| {
+                code.get(..mapping.gen_range.start)
+                    .is_some_and(|head| head.ends_with("__vize_public_instance."))
+            })
+            .map(|mapping| mapping.src_range.clone())
+            .collect();
+        let first = template.rfind("missing + missing").unwrap();
+        let last = template.rfind("missing").unwrap();
+        assert_eq!(actual, [first..first + 7, last..last + 7], "{template}");
+    }
+}

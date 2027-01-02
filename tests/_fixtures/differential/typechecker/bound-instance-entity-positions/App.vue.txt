@@ -1,0 +1,15 @@
+<script setup lang="ts">
+import Foo from './Child.vue'
+const key = 'value' as const
+const ok = 'ok'
+</script>
+<template>
+<Foo :[key]="'&nbsp;' + nope" />
+<Foo :value="'&nbsp;' + nope" />
+<div :title="'&nbsp;' + nope + nope" />
+<div :title="'雪&nbsp;' + nope + other" />
+<div v-for="nope in [ok]" :title="'&nbsp;' + nope" />
+<div :title="'&nbsp;' + [1].map(nope => nope) + nope" />
+<div :title="'&nbsp;' + nope + 'nope'" />
+<div :title="nope" />
+</template>

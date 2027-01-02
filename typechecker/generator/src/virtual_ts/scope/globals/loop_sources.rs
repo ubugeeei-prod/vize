@@ -148,16 +148,16 @@ pub(super) fn authored_references(
     result
 }
 
-/// A decoded iterable may shift even the first historical fact. Recover only
+/// A decoded attribute may shift even the first historical fact. Recover only
 /// actual, complete free runtime tokens, with identical multiplicity and an
 /// authenticated source window. Refuse the whole recovery if any name fails.
-fn recover_decoded<'a>(
+pub(super) fn recover_decoded<'a>(
     authored: &str,
     source: &str,
     start: u32,
     original: impl Iterator<Item = &'a UndefinedRef>,
 ) -> Option<Vec<UndefinedRef>> {
-    // Authenticate once per loop, including every decoded byte. A stale or
+    // Authenticate once per expression, including every decoded byte. A stale or
     // truncated expression cannot borrow a plausible offset from another node.
     attribute_source_span(authored, source, Span::new(0, source.len() as u32))?;
     let mut counts = FxHashMap::default();

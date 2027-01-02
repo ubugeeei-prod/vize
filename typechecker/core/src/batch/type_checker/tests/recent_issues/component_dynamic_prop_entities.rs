@@ -143,3 +143,60 @@ const key = 'value' as const
         ))
     );
 }
+
+/// vue-tsc 3.3.14 checks each free read, including repeated names. Offsets
+/// are in the authored attribute, even for a decoded multibyte prefix.
+#[test]
+fn bound_instance_reads_after_entities_keep_each_authored_position() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let app = include_str!(
+        "../../../../../../../tests/_fixtures/differential/typechecker/bound-instance-entity-positions/App.vue.txt"
+    );
+    let child = include_str!(
+        "../../../../../../../tests/_fixtures/differential/typechecker/bound-instance-entity-positions/Child.vue.txt"
+    );
+    let config = include_str!(
+        "../../../../../../../tests/_fixtures/differential/typechecker/bound-instance-entity-positions/tsconfig.json.txt"
+    );
+    for vapor in [false, true] {
+        let source = if vapor {
+            app.replace("<script setup ", "<script setup vapor ")
+        } else {
+            app.to_owned()
+        };
+        let root = create_project_case(
+            "bound-instance-entity-positions",
+            &[
+                ("tsconfig.json", config),
+                ("src/Child.vue", child),
+                ("src/App.vue", &source),
+            ],
+        );
+        let diagnostics = snapshot_project_diagnostics(&root).unwrap();
+        let repaired = source.replace("const ok", "const nope = '', other = ''\nconst ok");
+        std::fs::write(root.join("src/App.vue"), repaired).unwrap();
+        let clean = snapshot_project_diagnostics(&root).unwrap();
+        std::fs::remove_dir_all(root).unwrap();
+        assert_eq!(clean, [], "vapor={vapor}");
+        let expected = [
+            (10, 26, "nope"),
+            (10, 33, "other"),
+            (12, 49, "nope"),
+            (13, 25, "nope"),
+            (14, 14, "nope"),
+            (7, 25, "nope"),
+            (8, 25, "nope"),
+            (9, 25, "nope"),
+            (9, 32, "nope"),
+        ]
+        .map(|(line, column, name)| {
+            let message = vize_carton::cstr!(
+                "{line}:{column}:error Property '{name}' does not exist on the component instance."
+            );
+            ("src/App.vue".into(), Some(2339), message)
+        });
+        assert_eq!(diagnostics, expected, "vapor={vapor}");
+    }
+}

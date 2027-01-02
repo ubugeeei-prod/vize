@@ -78,3 +78,57 @@ pub(super) fn expand(
     }
     result
 }
+
+/// An unresolved read in a v-bind value has a decoded offset. Like loop
+/// sources, repeated reads can all point to the first occurrence. Preserve
+/// the semantic facts and recover only the instance checks' source locations.
+pub(super) fn recover_bindings(
+    summary: &Croquis,
+    template: &str,
+    references: &mut [UndefinedRef],
+    decoded: &super::loop_sources::DecodedParents,
+) {
+    if references.is_empty() || !template.contains('&') {
+        return;
+    }
+    let mut values = summary
+        .template_expressions
+        .iter()
+        .filter_map(|expr| {
+            if expr.kind != vize_semantic::TemplateExpressionKind::VBind {
+                return None;
+            }
+            let authored = template.get(expr.start as usize..expr.end as usize)?;
+            // An expanding entity can place a decoded offset beyond its owner.
+            (expr.content.len() < authored.len() && authored.contains('&'))
+                .then_some((expr, authored))
+        })
+        .peekable();
+    if values.peek().is_none() {
+        return;
+    }
+
+    // Index once without reordering declarations. A decoded loop source
+    // may have spilled into the following attribute's source window.
+    let mut index: Vec<_> = references
+        .iter_mut()
+        .filter(|item| decoded.get(item).is_none())
+        .map(|item| (item.offset, item))
+        .collect();
+    index.sort_by_key(|(offset, _)| *offset);
+    for (expr, authored) in values {
+        let start = index.partition_point(|(offset, _)| *offset < expr.start);
+        let end = index.partition_point(|(offset, _)| *offset < expr.end);
+        let Some(items) = index.get_mut(start..end).filter(|items| !items.is_empty()) else {
+            continue;
+        };
+        let original = items.iter().map(|(_, item)| &**item);
+        if let Some(recovered) =
+            super::loop_sources::recover_decoded(authored, &expr.content, expr.start, original)
+        {
+            for ((_, item), read) in items.iter_mut().zip(recovered) {
+                **item = read;
+            }
+        }
+    }
+}
