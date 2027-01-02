@@ -25,6 +25,7 @@ use super::{
     TextEdit, get_implicit_role, get_static_or_bound_literal_attribute_value,
 };
 use vize_ast::ExpressionNode;
+use vize_linter_rule::a11y_markup::is_vue_is_component;
 use vize_linter_rule::diagnostic::Severity;
 use vize_linter_rule::rule::RuleCategory;
 
@@ -158,6 +159,14 @@ impl MarkupRule for NoRedundantRoles {
             return;
         }
 
+        if Self::is_page_landmark(element.tag(), role_value)
+            && ctx.has_ancestor(|ancestor| {
+                !is_vue_is_component(&ancestor) && Self::scopes_page_landmarks(ancestor.tag())
+            })
+        {
+            return;
+        }
+
         let diagnostic_range = element.range();
         let Some(attribute_range) = Self::redundant_role_attribute_range(element, literal_bind)
         else {
@@ -211,6 +220,10 @@ impl Rule for NoRedundantRoles {
                 get_static_or_bound_literal_attribute_value(element, "class"),
                 role_value,
             )
+            && !(Self::is_page_landmark(element.tag, role_value)
+                && ctx.has_ancestor(|ancestor| {
+                    !ancestor.vue_is_component && Self::scopes_page_landmarks(&ancestor.tag)
+                }))
         {
             if let Some((attribute_start, attribute_end)) = relief_role_attribute_span(element) {
                 report_redundant_role(
