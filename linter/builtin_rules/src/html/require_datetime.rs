@@ -276,4 +276,27 @@ mod tests {
         let result = linter.lint_template(r#"<time>PT1H30M</time>"#, "test.vue");
         assert_eq!(result.warning_count, 0);
     }
+
+    #[test]
+    fn accepts_a_duration_without_the_p_prefix() {
+        let linter = create_linter();
+        for (text, expected) in [
+            ("4h 18m 3s", 0),
+            ("4H18M", 0),
+            ("3s 4h", 0),
+            ("1w 2d", 0),
+            ("3.5s", 0),
+            ("3.5h", 1),
+            ("3.s", 1),
+            ("3.1234s", 1),
+            ("4h 4h", 1),
+            ("4 hours", 1),
+            ("h", 1),
+            ("4h 18", 1),
+        ] {
+            let source = vize_shared_lib::cstr!("<template><time>{text}</time></template>");
+            let result = linter.lint_sfc(&source, "test.vue");
+            assert_eq!(result.warning_count, expected, "{text}");
+        }
+    }
 }
