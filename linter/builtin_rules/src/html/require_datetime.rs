@@ -286,6 +286,7 @@ mod tests {
             ("3s 4h", 0),
             ("1w 2d", 0),
             ("3.5s", 0),
+            ("4 h 18 m", 0),
             ("3.5h", 1),
             ("3.s", 1),
             ("3.1234s", 1),
@@ -293,6 +294,9 @@ mod tests {
             ("4 hours", 1),
             ("h", 1),
             ("4h 18", 1),
+            ("1 2h", 1),
+            ("3. 5s", 1),
+            ("3 .5s", 1),
         ] {
             let source = vize_shared_lib::cstr!("<template><time>{text}</time></template>");
             let result = linter.lint_sfc(&source, "test.vue");
