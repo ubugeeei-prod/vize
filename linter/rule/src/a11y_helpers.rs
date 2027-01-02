@@ -351,7 +351,15 @@ pub fn get_implicit_role_by_attr<'a>(
         "tbody" | "tfoot" | "thead" => Some("rowgroup"),
         "td" => Some("cell"),
         "textarea" => Some("textbox"),
-        "th" => Some("columnheader"),
+        "th" => match attr("scope") {
+            AuthoredAttr::Static(scope)
+                if scope.eq_ignore_ascii_case("row") || scope.eq_ignore_ascii_case("rowgroup") =>
+            {
+                Some("rowheader")
+            }
+            AuthoredAttr::Dynamic => None,
+            AuthoredAttr::Missing | AuthoredAttr::Static(_) => Some("columnheader"),
+        },
         "tr" => Some("row"),
         _ => None,
     }
