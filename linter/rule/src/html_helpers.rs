@@ -69,6 +69,37 @@ pub fn has_palpable_content(element: &ElementNode) -> bool {
     false
 }
 
+/// The HTML duration format without `P`, such as `4h 18m 3s`.
+///
+/// Each unit appears once, in any order and case. Only seconds take a fraction.
+fn is_component_duration(s: &str) -> bool {
+    let mut seen = Vec::new();
+    let mut chars = s.chars().filter(|c| !c.is_ascii_whitespace()).peekable();
+    while chars.peek().is_some() {
+        let mut digits = 0;
+        while chars.next_if(char::is_ascii_digit).is_some() {
+            digits += 1;
+        }
+        let mut fraction = 0;
+        let has_fraction = chars.next_if_eq(&'.').is_some();
+        while has_fraction && chars.next_if(char::is_ascii_digit).is_some() {
+            fraction += 1;
+        }
+        let Some(unit) = chars.next().map(|unit| unit.to_ascii_lowercase()) else {
+            return false;
+        };
+        if digits == 0
+            || (has_fraction && (unit != 's' || !(1..=3).contains(&fraction)))
+            || !matches!(unit, 'w' | 'd' | 'h' | 'm' | 's')
+            || seen.contains(&unit)
+        {
+            return false;
+        }
+        seen.push(unit);
+    }
+    !seen.is_empty()
+}
+
 /// Simple datetime format validation for `<time>` element.
 /// Accepts common ISO 8601 subsets: dates, times, datetimes, durations.
 pub fn is_valid_datetime(s: &str) -> bool {
@@ -82,6 +113,10 @@ pub fn is_valid_datetime(s: &str) -> bool {
         return rest
             .chars()
             .all(|c| c.is_ascii_digit() || "YMWDTHS.".contains(c));
+    }
+
+    if is_component_duration(s) {
+        return true;
     }
 
     // Must contain at least one digit
