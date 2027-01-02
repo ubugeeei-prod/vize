@@ -1,5 +1,5 @@
 <script setup lang="ts">
-defineProps<{ text: string }>();
+defineProps<{ text: string; cell: object }>();
 </script>
 
 <template>
@@ -7,6 +7,7 @@ defineProps<{ text: string }>();
     <table>
       <tr><th scope="row" role="columnheader">{{ text }}</th></tr>
       <tr><th data-reported scope="row" role="rowheader">{{ text }}</th></tr>
+      <tr><th scope="row" v-bind="cell" role="rowheader">{{ text }}</th></tr>
       <tr><th data-reported scope="col" role="columnheader">{{ text }}</th></tr>
     </table>
   </div>
