@@ -38,7 +38,9 @@ export function detectHmrUpdateType(
     return detectViteHmrUpdateType(undefined, toHmrHashes(next)) as HmrUpdateType;
   }
 
-  if (prev.scriptHash !== next.scriptHash) {
+  // Adding the first scoped style or removing the last changes __scopeId
+  // on the component, which neither a rerender nor a CSS update replaces.
+  if (prev.scriptHash !== next.scriptHash || prev.hasScoped !== next.hasScoped) {
     return "full-reload";
   }
 

@@ -72,6 +72,28 @@ function hotUpdate(previousSource: string, nextSource: string) {
   assert.deepEqual(sent, [], "a script save asks for no rerender");
 }
 
+// Vue's rerender keeps the existing component options, including __scopeId.
+// Changing the first or last scoped block must replace those options even
+// when the same save changes a template or CSS hash.
+for (const scoped of [false, true]) {
+  const styled = (text: string, color: string, scope: boolean) =>
+    page(text) + `<style${scope ? " scoped" : ""}>p { color: ${color}; }</style>`;
+  const before = styled("a", "red", scoped);
+  for (const after of [styled("b", "red", !scoped), styled("a", "blue", !scoped)]) {
+    const { state, ctx, sent } = hotUpdate(before, after);
+    assert.deepEqual(await handleHotUpdateHook(state, ctx), [{ url: toVirtualId(vueFile) }]);
+    assert.equal(state.pendingHmrUpdateTypes.get(vueFile), "full-reload");
+    assert.deepEqual(sent, []);
+  }
+
+  const { state, ctx, sent, scopeId } = hotUpdate(before, styled("b", "blue", scoped));
+  await handleHotUpdateHook(state, ctx);
+  assert.equal(state.pendingHmrUpdateTypes.get(vueFile), "template-only");
+  assert.deepEqual(sent, [
+    { type: "custom", event: VIZE_RERENDER_EVENT, data: { ids: [scopeId] } },
+  ]);
+}
+
 // Run the emitted HMR code the way the Vite client does: `hot.data` survives
 // re-executions of one module, and the listeners of the previous instance
 // receive the custom events sent before an update.
