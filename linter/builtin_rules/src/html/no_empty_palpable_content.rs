@@ -78,6 +78,30 @@ fn is_content_bind(tag: &str, bind: &DirectiveNode<'_>) -> bool {
         }
 }
 
+/// Whether `option` is a suggestion of a `<datalist>` that shows its value.
+///
+/// The browser lists the value there, so the text is optional.
+fn is_datalist_suggestion(ctx: &LintContext<'_>, option: &ElementNode<'_>) -> bool {
+    option.tag == "option"
+        && ctx.has_ancestor(|ancestor| ancestor.tag == "datalist")
+        && option.props.iter().any(|prop| match prop {
+            PropNode::Attribute(attr) => {
+                attr.name == "value"
+                    && attr
+                        .value
+                        .as_ref()
+                        .is_some_and(|value| !value.content.is_empty())
+            }
+            PropNode::Directive(dir) => {
+                dir.name == "bind"
+                    && matches!(
+                        &dir.arg,
+                        Some(ExpressionNode::Simple(arg)) if arg.is_static && arg.content == "value"
+                    )
+            }
+        })
+}
+
 struct ContentDirectives {
     names: Vec<vize_shared_lib::String>,
 }
@@ -140,7 +164,7 @@ impl Rule for NoEmptyPalpableContent {
             }
         });
 
-        if has_content_source {
+        if has_content_source || is_datalist_suggestion(ctx, element) {
             return;
         }
 
@@ -332,5 +356,30 @@ mod tests {
         let linter = create_linter();
         let result = linter.lint_template(r#"<select><option></option></select>"#, "test.vue");
         assert_eq!(result.warning_count, 1);
+    }
+
+    #[test]
+    fn a_datalist_option_can_show_its_value() {
+        let linter = create_linter();
+        for (template, expected) in [
+            (r#"<datalist><option value="a"></option></datalist>"#, 0),
+            (r#"<datalist><option value="a" /></datalist>"#, 0),
+            (
+                r#"<datalist><option v-for="i in items" :key="i" :value="i" /></datalist>"#,
+                0,
+            ),
+            (
+                r#"<datalist><template v-if="a"><option :value="a" /></template></datalist>"#,
+                0,
+            ),
+            (r#"<datalist><option></option></datalist>"#, 1),
+            (r#"<datalist><option value=""></option></datalist>"#, 1),
+            (r#"<datalist><option :[name]="a"></option></datalist>"#, 1),
+            (r#"<select><option value="a"></option></select>"#, 1),
+        ] {
+            let source = vize_shared_lib::cstr!("<template>{template}</template>");
+            let result = linter.lint_sfc(&source, "test.vue");
+            assert_eq!(result.warning_count, expected, "{template}");
+        }
     }
 }
