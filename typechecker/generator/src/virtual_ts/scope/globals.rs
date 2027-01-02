@@ -85,12 +85,16 @@ pub(super) fn generate_undefined_refs(
         && !options.virtual_ts_options.strict_instance_globals;
     let decoded = loop_sources::DecodedParents::collect(summary);
     let undefined_refs = if resolve_on_public_instance || resolve_on_instance {
-        loop_sources::authored_references(
+        let mut references = loop_sources::authored_references(
             summary,
             undefined_refs,
             &decoded,
             options.template_ast.map(|root| root.source),
-        )
+        );
+        if let Some(root) = options.template_ast {
+            authored_occurrences::recover_bindings(summary, root.source, &mut references, &decoded);
+        }
+        references
     } else {
         undefined_refs
     };
