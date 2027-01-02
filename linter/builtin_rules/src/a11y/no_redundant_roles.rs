@@ -70,6 +70,21 @@ impl NoRedundantRoles {
         get_implicit_role_by_attr(tag, |name| markup_authored_attr(element, name))
     }
 
+    /// Whether `role` is the page landmark of a `<header>` or `<footer>`.
+    ///
+    /// HTML-AAM gives them that role only outside of sectioning content and
+    /// `<main>`. Inside, the explicit role is what makes the landmark.
+    fn is_page_landmark(tag: &str, role: &str) -> bool {
+        matches!(
+            (tag, role),
+            ("header", "banner") | ("footer", "contentinfo")
+        )
+    }
+
+    fn scopes_page_landmarks(tag: &str) -> bool {
+        matches!(tag, "article" | "aside" | "main" | "nav" | "section")
+    }
+
     /// Range of the first static `role` attribute, matching the value probe.
     fn redundant_role_attribute_range(
         element: &MarkupElement<'_>,
@@ -420,6 +435,34 @@ mod tests {
                 "{source}: {:?}",
                 result.diagnostics
             );
+        }
+    }
+
+    #[test]
+    fn page_landmarks_are_not_redundant_in_sectioning_content() {
+        let linter = create_linter();
+        for (template, expected) in [
+            (r#"<article><header role="banner">a</header></article>"#, 0),
+            (
+                r#"<main><div><footer role="contentinfo">a</footer></div></main>"#,
+                0,
+            ),
+            (
+                r#"<section><header :role="'banner'">a</header></section>"#,
+                0,
+            ),
+            (r#"<header role="banner">a</header>"#, 1),
+            (r#"<div><footer role="contentinfo">a</footer></div>"#, 1),
+            // `is="vue:name"` renders a component, which may not be a section.
+            (
+                r#"<section is="vue:panel"><header role="banner">a</header></section>"#,
+                1,
+            ),
+            (r#"<article><button role="button">a</button></article>"#, 1),
+        ] {
+            let sfc = vize_shared_lib::cstr!("<template>{template}</template>");
+            let result = linter.lint_sfc(&sfc, "test.vue");
+            assert_eq!(result.warning_count, expected, "{template}");
         }
     }
 }
