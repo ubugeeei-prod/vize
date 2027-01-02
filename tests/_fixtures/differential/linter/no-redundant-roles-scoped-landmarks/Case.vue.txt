@@ -1,0 +1,12 @@
+<script setup lang="ts">
+defineProps<{ text: string }>();
+</script>
+
+<template>
+  <div>
+    <article><header role="banner">{{ text }}</header></article>
+    <section><footer role="contentinfo">{{ text }}</footer></section>
+    <header data-reported role="banner">{{ text }}</header>
+    <footer data-reported role="contentinfo">{{ text }}</footer>
+  </div>
+</template>
