@@ -1,0 +1,14 @@
+<script setup lang="ts">
+defineProps<{ sizes: string[] }>();
+</script>
+
+<template>
+  <div>
+    <datalist id="sizes">
+      <option value="S"></option>
+      <option v-for="size in sizes" :key="size" :value="size" />
+      <option data-reported></option>
+    </datalist>
+    <select aria-label="Size"><option data-reported value="S"></option></select>
+  </div>
+</template>
