@@ -63,6 +63,23 @@ fn has_aria_attribute_or_binding(element: &ElementNode, name: &str) -> bool {
     })
 }
 
+/// Whether the element itself exposes the state that `prop` would describe.
+///
+/// `role="heading"` on an `<h2>` is redundant, but its level is not missing.
+fn is_native_state(tag: &str, input_type: Option<&str>, role: &str, prop: &str) -> bool {
+    let is_input = |kind: &str| {
+        tag == "input" && input_type.is_some_and(|value| value.eq_ignore_ascii_case(kind))
+    };
+    match role {
+        "heading" => matches!(tag, "h1" | "h2" | "h3" | "h4" | "h5" | "h6"),
+        "meter" => tag == "meter",
+        "option" => tag == "option",
+        "slider" => is_input("range"),
+        "combobox" => tag == "select",
+        _ => prop == "aria-checked" && (is_input("checkbox") || is_input("radio")),
+    }
+}
+
 fn is_focusable_separator(element: &ElementNode) -> bool {
     if has_aria_attribute_or_binding(element, "tabindex") {
         return true;
@@ -134,11 +151,10 @@ impl MarkupRule for RoleHasRequiredAriaProps {
         else {
             return;
         };
-        let native_checked = element.is_unqualified_tag_exact("input")
-            && matches!(
-                get_static_or_bound_literal_markup_value(element, "type"),
-                Some("checkbox" | "radio")
-            );
+        let tag = Some(element.tag())
+            .filter(|tag| element.is_unqualified_tag_exact(tag))
+            .unwrap_or_default();
+        let input_type = get_static_or_bound_literal_markup_value(element, "type");
         let mut seen = Vec::new();
         for token in role.split_whitespace() {
             let token = token.to_ascii_lowercase();
@@ -149,13 +165,10 @@ impl MarkupRule for RoleHasRequiredAriaProps {
             if token == "separator" && !is_focusable_markup_separator(element) {
                 continue;
             }
-            report_missing(
-                ctx.lint(),
-                &token,
-                element.range(),
-                native_checked,
-                |prop| has_markup_attribute_or_binding(element, prop),
-            );
+            report_missing(ctx.lint(), &token, element.range(), |prop| {
+                is_native_state(tag, input_type, &token, prop)
+                    || has_markup_attribute_or_binding(element, prop)
+            });
         }
     }
 }
@@ -166,12 +179,11 @@ fn report_missing(
     ctx: &mut LintContext<'_>,
     role: &str,
     range: ByteRange,
-    native_checked: bool,
     has_prop: impl Fn(&str) -> bool,
 ) {
     let required_props = get_required_aria_props(role);
     for &required_prop in required_props {
-        if (required_prop == "aria-checked" && native_checked) || has_prop(required_prop) {
+        if has_prop(required_prop) {
             continue;
         }
         let message = ctx.t_fmt(
@@ -210,11 +222,7 @@ impl Rule for RoleHasRequiredAriaProps {
         let Some(role) = get_static_or_bound_literal_attribute_value(element, "role") else {
             return;
         };
-        let native_checked = element.tag == "input"
-            && matches!(
-                get_static_or_bound_literal_attribute_value(element, "type"),
-                Some("checkbox" | "radio")
-            );
+        let input_type = get_static_or_bound_literal_attribute_value(element, "type");
         let range =
             vize_linter_rule::ir::ByteRange::new(element.loc.span.start, element.loc.span.end);
         let mut seen = Vec::new();
@@ -227,8 +235,9 @@ impl Rule for RoleHasRequiredAriaProps {
             if token == "separator" && !is_focusable_separator(element) {
                 continue;
             }
-            report_missing(ctx, &token, range, native_checked, |prop| {
-                has_aria_attribute_or_binding(element, prop)
+            report_missing(ctx, &token, range, |prop| {
+                is_native_state(element.tag, input_type, &token, prop)
+                    || has_aria_attribute_or_binding(element, prop)
             });
         }
     }
@@ -445,5 +454,30 @@ mod tests {
             "test.vue",
         );
         assert_eq!(result.warning_count, 2);
+    }
+
+    #[test]
+    fn native_elements_supply_the_state_of_their_own_role() {
+        let linter = create_linter();
+        for (source, expected) in [
+            (r#"<h2 role="heading">a</h2>"#, 0),
+            (r#"<input type="range" role="slider" />"#, 0),
+            (r#"<input :type="'range'" role="slider" />"#, 0),
+            (r#"<input type="CHECKBOX" role="switch" />"#, 0),
+            (r#"<meter role="meter" value="1"></meter>"#, 0),
+            (r#"<select role="combobox"></select>"#, 0),
+            (r#"<select><option role="option">a</option></select>"#, 0),
+            // Another element, type or role still has to set the property.
+            (r#"<div role="heading">a</div>"#, 1),
+            (r#"<h2 role="slider">a</h2>"#, 1),
+            (r#"<input type="text" role="slider" />"#, 1),
+            (r#"<input :type="kind" role="slider" />"#, 1),
+            (r#"<input type="range" role="switch" />"#, 1),
+            (r#"<li role="option">a</li>"#, 1),
+        ] {
+            let sfc = vize_shared_lib::cstr!("<template>{source}</template>");
+            let result = linter.lint_sfc(&sfc, "test.vue");
+            assert_eq!(result.warning_count, expected, "{source}");
+        }
     }
 }
