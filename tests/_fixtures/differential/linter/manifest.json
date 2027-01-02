@@ -24254,6 +24254,38 @@
       }
     },
     {
+      "id": "linter/no-redundant-roles-scoped-landmarks",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "no-redundant-roles-scoped-landmarks",
+        "files": [
+          {
+            "path": "Case.vue.txt",
+            "role": "authored-regression",
+            "sha256": "afb51ee08aa6b1b975e4e2ef1dd9eb8bc078d5f37339257762f078ba496728a7"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/no-restricted-v-bind-key-12336",
       "state": "active",
       "targets": [
