@@ -1,0 +1,13 @@
+<script setup lang="ts">
+defineProps<{ text: string }>();
+</script>
+
+<template>
+  <div>
+    <table>
+      <tr><th scope="row" role="columnheader">{{ text }}</th></tr>
+      <tr><th data-reported scope="row" role="rowheader">{{ text }}</th></tr>
+      <tr><th data-reported scope="col" role="columnheader">{{ text }}</th></tr>
+    </table>
+  </div>
+</template>
