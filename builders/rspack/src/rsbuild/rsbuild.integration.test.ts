@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { eachMapping, TraceMap } from "@jridgewell/trace-mapping";
 import type { RsbuildPlugin } from "@rsbuild/core";
 import { workspaceRoot } from "../test/helpers.ts";
-import { build, read, render } from "./rsbuild-harness.ts";
+import { build, read, render } from "./test-harness.ts";
 
 void test("compiles <script setup lang='ts'> and strips its types", async (t) => {
   const { js } = await build(t);
