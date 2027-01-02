@@ -151,10 +151,20 @@ impl NoRedundantRoles {
 
 fn markup_authored_attr<'a>(element: &MarkupElement<'a>, name: &str) -> AuthoredAttr<'a> {
     let mut found = AuthoredAttr::Missing;
+    let mut seen = false;
     element.walk_bindings_named(name, &mut |binding| {
+        // Vue applies a later `v-bind="object"` over the attribute.
+        if seen
+            && name == "scope"
+            && binding.kind() == MarkupBindingKind::Bind
+            && binding.arg_name().is_none()
+        {
+            found = AuthoredAttr::Dynamic;
+        }
         if found != AuthoredAttr::Missing {
             return;
         }
+        seen |= binding.is_static_unqualified_arg_exact(name);
         match binding.kind() {
             MarkupBindingKind::Attribute if binding.is_unqualified_arg_exact(name) => {
                 found = AuthoredAttr::Static(binding.static_value().unwrap_or(""));
@@ -299,6 +309,10 @@ mod tests {
             (r#"scope="col" role="columnheader""#, 1),
             (r#"role="columnheader""#, 1),
             (r#"scope="col" role="rowheader""#, 0),
+            // A later object can replace the scope, an earlier one cannot.
+            (r#"scope="row" v-bind="cell" role="rowheader""#, 0),
+            (r#":scope="'row'" v-bind="cell" role="rowheader""#, 0),
+            (r#"v-bind="cell" scope="row" role="rowheader""#, 1),
         ] {
             let source = vize_shared_lib::cstr!(
                 "<template><table><tr><th {attributes}>a</th></tr></table></template>"
