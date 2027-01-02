@@ -63,20 +63,43 @@ fn has_aria_attribute_or_binding(element: &ElementNode, name: &str) -> bool {
     })
 }
 
-/// Whether the element itself exposes the state that `prop` would describe.
-///
-/// `role="heading"` on an `<h2>` is redundant, but its level is not missing.
-fn is_native_state(tag: &str, input_type: Option<&str>, role: &str, prop: &str) -> bool {
-    let is_input = |kind: &str| {
-        tag == "input" && input_type.is_some_and(|value| value.eq_ignore_ascii_case(kind))
-    };
-    match role {
-        "heading" => matches!(tag, "h1" | "h2" | "h3" | "h4" | "h5" | "h6"),
-        "meter" => tag == "meter",
-        "option" => tag == "option",
-        "slider" => is_input("range"),
-        "combobox" => tag == "select",
-        _ => prop == "aria-checked" && (is_input("checkbox") || is_input("radio")),
+/// The attributes that decide which state an element exposes natively.
+struct NativeElement<'a> {
+    tag: &'a str,
+    input_type: Option<&'a str>,
+    has_multiple: bool,
+    size: Option<&'a str>,
+}
+
+impl NativeElement<'_> {
+    /// Whether the element itself exposes the state that `prop` would describe.
+    ///
+    /// `role="heading"` on an `<h2>` is redundant, but its level is not missing.
+    fn has_state(&self, role: &str, prop: &str) -> bool {
+        match role {
+            "heading" => matches!(self.tag, "h1" | "h2" | "h3" | "h4" | "h5" | "h6"),
+            "meter" => self.tag == "meter",
+            "option" => self.tag == "option",
+            "slider" => self.is_input("range"),
+            "combobox" => self.is_drop_down(),
+            _ => prop == "aria-checked" && (self.is_input("checkbox") || self.is_input("radio")),
+        }
+    }
+
+    fn is_input(&self, kind: &str) -> bool {
+        self.tag == "input"
+            && self
+                .input_type
+                .is_some_and(|value| value.eq_ignore_ascii_case(kind))
+    }
+
+    /// A `<select>` with `multiple` or several rows is a listbox instead.
+    fn is_drop_down(&self) -> bool {
+        let has_rows = self
+            .size
+            .and_then(|size| size.trim().parse::<u32>().ok())
+            .is_some_and(|size| size > 1);
+        self.tag == "select" && !self.has_multiple && !has_rows
     }
 }
 
@@ -151,10 +174,14 @@ impl MarkupRule for RoleHasRequiredAriaProps {
         else {
             return;
         };
-        let tag = Some(element.tag())
-            .filter(|tag| element.is_unqualified_tag_exact(tag))
-            .unwrap_or_default();
-        let input_type = get_static_or_bound_literal_markup_value(element, "type");
+        let native = NativeElement {
+            tag: Some(element.tag())
+                .filter(|tag| element.is_unqualified_tag_exact(tag))
+                .unwrap_or_default(),
+            input_type: get_static_or_bound_literal_markup_value(element, "type"),
+            has_multiple: has_markup_attribute_or_binding(element, "multiple"),
+            size: get_static_or_bound_literal_markup_value(element, "size"),
+        };
         let mut seen = Vec::new();
         for token in role.split_whitespace() {
             let token = token.to_ascii_lowercase();
@@ -166,8 +193,7 @@ impl MarkupRule for RoleHasRequiredAriaProps {
                 continue;
             }
             report_missing(ctx.lint(), &token, element.range(), |prop| {
-                is_native_state(tag, input_type, &token, prop)
-                    || has_markup_attribute_or_binding(element, prop)
+                native.has_state(&token, prop) || has_markup_attribute_or_binding(element, prop)
             });
         }
     }
@@ -222,7 +248,12 @@ impl Rule for RoleHasRequiredAriaProps {
         let Some(role) = get_static_or_bound_literal_attribute_value(element, "role") else {
             return;
         };
-        let input_type = get_static_or_bound_literal_attribute_value(element, "type");
+        let native = NativeElement {
+            tag: element.tag,
+            input_type: get_static_or_bound_literal_attribute_value(element, "type"),
+            has_multiple: has_aria_attribute_or_binding(element, "multiple"),
+            size: get_static_or_bound_literal_attribute_value(element, "size"),
+        };
         let range =
             vize_linter_rule::ir::ByteRange::new(element.loc.span.start, element.loc.span.end);
         let mut seen = Vec::new();
@@ -236,8 +267,7 @@ impl Rule for RoleHasRequiredAriaProps {
                 continue;
             }
             report_missing(ctx, &token, range, |prop| {
-                is_native_state(element.tag, input_type, &token, prop)
-                    || has_aria_attribute_or_binding(element, prop)
+                native.has_state(&token, prop) || has_aria_attribute_or_binding(element, prop)
             });
         }
     }
@@ -466,7 +496,12 @@ mod tests {
             (r#"<input type="CHECKBOX" role="switch" />"#, 0),
             (r#"<meter role="meter" value="1"></meter>"#, 0),
             (r#"<select role="combobox"></select>"#, 0),
+            (r#"<select size="1" role="combobox"></select>"#, 0),
             (r#"<select><option role="option">a</option></select>"#, 0),
+            // With several rows, a select is a listbox. It lacks both properties.
+            (r#"<select multiple role="combobox"></select>"#, 2),
+            (r#"<select :multiple="many" role="combobox"></select>"#, 2),
+            (r#"<select size="4" role="combobox"></select>"#, 2),
             // Another element, type or role still has to set the property.
             (r#"<div role="heading">a</div>"#, 1),
             (r#"<h2 role="slider">a</h2>"#, 1),
