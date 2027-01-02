@@ -206,6 +206,18 @@ fn component_and_slot_listener_getters_flag_rc20_static_props() {
             r#"<Child v-bind="obj" @focus="b" />"#,
             "import { resolveComponent as _resolveComponent, createComponentWithFallback as _createComponentWithFallback, listenerGetters as _listenerGetters } from 'vue';\n\nexport function render(_ctx) {\n  const _component_Child = _resolveComponent(\"Child\")\n  const n0 = _createComponentWithFallback(_component_Child, { $: [\n    () => (_ctx.obj),\n    {\n      [_listenerGetters]: true,\n      onFocus: () => (_ctx.b)\n    }\n  ] }, null, true)\n  return n0\n}\n",
         ),
+        // A marked group reads every on* function as a getter, so inline
+        // statements and model updates must stay wrapped.
+        (
+            true,
+            r#"<Child @click="count++" />"#,
+            "import { resolveComponent as _resolveComponent, createComponentWithFallback as _createComponentWithFallback, listenerGetters as _listenerGetters } from 'vue';\n\nexport function render(_ctx) {\n  const _component_Child = _resolveComponent(\"Child\")\n  const n0 = _createComponentWithFallback(_component_Child, {\n    [_listenerGetters]: true,\n    onClick: () => ($event => (_ctx.count++))\n  }, null, true)\n  return n0\n}\n",
+        ),
+        (
+            true,
+            r#"<Child v-model="x" />"#,
+            "import { resolveComponent as _resolveComponent, createComponentWithFallback as _createComponentWithFallback, listenerGetters as _listenerGetters } from 'vue';\n\nexport function render(_ctx) {\n  const _component_Child = _resolveComponent(\"Child\")\n  const n0 = _createComponentWithFallback(_component_Child, {\n    [_listenerGetters]: true,\n    modelValue: () => (_ctx.x),\n    \"onUpdate:modelValue\": () => ($event => ((_ctx.x) = $event))\n  }, null, true)\n  return n0\n}\n",
+        ),
         (
             true,
             r#"<slot @click="a" @focus="b" />"#,
