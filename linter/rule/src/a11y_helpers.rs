@@ -230,9 +230,19 @@ pub fn get_implicit_role(tag: &str, element: &ElementNode) -> Option<&'static st
 }
 
 pub(super) fn relief_authored_attr<'a>(element: &'a ElementNode, name: &str) -> AuthoredAttr<'a> {
-    for prop in &element.props {
+    // Vue applies a later `v-bind="object"` over the attribute.
+    let can_be_replaced = |index: usize| {
+        name == "scope"
+            && element.props.iter().skip(index + 1).any(|prop| {
+                matches!(prop, PropNode::Directive(dir) if dir.name == "bind" && dir.arg.is_none())
+            })
+    };
+    for (index, prop) in element.props.iter().enumerate() {
         match prop {
             PropNode::Attribute(attr) if attr.name == name => {
+                if can_be_replaced(index) {
+                    return AuthoredAttr::Dynamic;
+                }
                 return AuthoredAttr::Static(
                     attr.value.as_ref().map(|value| value.content).unwrap_or(""),
                 );
@@ -243,6 +253,9 @@ pub(super) fn relief_authored_attr<'a>(element: &'a ElementNode, name: &str) -> 
                 };
                 if !arg.is_static || arg.content != name {
                     continue;
+                }
+                if can_be_replaced(index) {
+                    return AuthoredAttr::Dynamic;
                 }
                 return match &dir.exp {
                     Some(ExpressionNode::Simple(simple)) => authored_expression(simple.content),
