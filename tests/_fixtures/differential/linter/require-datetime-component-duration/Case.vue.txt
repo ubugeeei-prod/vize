@@ -1,0 +1,12 @@
+<script setup lang="ts">
+defineProps<{ text: string }>();
+</script>
+
+<template>
+  <div>
+    <time>4h 18m 3s</time>
+    <time datetime="PT4H">{{ text }}</time>
+    <time data-reported>4 hours</time>
+    <time data-reported>4h 4h</time>
+  </div>
+</template>
