@@ -1,0 +1,13 @@
+<script setup lang="ts">
+defineProps<{ text: string }>();
+</script>
+
+<template>
+  <div>
+    <h2 role="heading">{{ text }}</h2>
+    <input type="range" role="slider" aria-label="Volume" />
+    <select role="combobox" aria-label="Size"><option role="option">S</option></select>
+    <div data-reported role="heading">{{ text }}</div>
+    <div data-reported role="slider" tabindex="0" aria-label="Volume"></div>
+  </div>
+</template>
