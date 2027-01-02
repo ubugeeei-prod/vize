@@ -72,9 +72,10 @@ pub fn has_palpable_content(element: &ElementNode) -> bool {
 /// The HTML duration format without `P`, such as `4h 18m 3s`.
 ///
 /// Each unit appears once, in any order and case. Only seconds take a fraction.
+/// Whitespace can surround a number and its unit, but not split the number.
 fn is_component_duration(s: &str) -> bool {
     let mut seen = Vec::new();
-    let mut chars = s.chars().filter(|c| !c.is_ascii_whitespace()).peekable();
+    let mut chars = s.trim_ascii().chars().peekable();
     while chars.peek().is_some() {
         let mut digits = 0;
         while chars.next_if(char::is_ascii_digit).is_some() {
@@ -85,6 +86,7 @@ fn is_component_duration(s: &str) -> bool {
         while has_fraction && chars.next_if(char::is_ascii_digit).is_some() {
             fraction += 1;
         }
+        while chars.next_if(char::is_ascii_whitespace).is_some() {}
         let Some(unit) = chars.next().map(|unit| unit.to_ascii_lowercase()) else {
             return false;
         };
@@ -96,6 +98,7 @@ fn is_component_duration(s: &str) -> bool {
             return false;
         }
         seen.push(unit);
+        while chars.next_if(char::is_ascii_whitespace).is_some() {}
     }
     !seen.is_empty()
 }
