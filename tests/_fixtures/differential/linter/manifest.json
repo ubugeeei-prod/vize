@@ -27927,6 +27927,38 @@
       }
     },
     {
+      "id": "linter/require-datetime-component-duration",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "require-datetime-component-duration",
+        "files": [
+          {
+            "path": "Case.vue.txt",
+            "role": "authored-regression",
+            "sha256": "4546287977c73c60a6575fcd93d269aed0791b61fd4fb3100807df62e2532def"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/require-datetime-dynamic-text",
       "state": "active",
       "targets": [
