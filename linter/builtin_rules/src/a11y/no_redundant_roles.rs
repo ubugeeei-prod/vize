@@ -288,6 +288,27 @@ mod tests {
     }
 
     #[test]
+    fn the_scope_decides_the_role_of_a_header_cell() {
+        let linter = create_linter();
+        for (attributes, expected) in [
+            (r#"scope="row" role="columnheader""#, 0),
+            (r#"scope="rowgroup" role="columnheader""#, 0),
+            (r#":scope="scope" role="columnheader""#, 0),
+            (r#"scope="row" role="rowheader""#, 1),
+            (r#"scope="ROW" role="rowheader""#, 1),
+            (r#"scope="col" role="columnheader""#, 1),
+            (r#"role="columnheader""#, 1),
+            (r#"scope="col" role="rowheader""#, 0),
+        ] {
+            let source = vize_shared_lib::cstr!(
+                "<template><table><tr><th {attributes}>a</th></tr></table></template>"
+            );
+            let result = linter.lint_sfc(&source, "test.vue");
+            assert_eq!(result.warning_count, expected, "{attributes}");
+        }
+    }
+
+    #[test]
     fn test_valid_markerless_list_role_workaround() {
         let linter = create_linter();
         let result = linter.lint_sfc(
