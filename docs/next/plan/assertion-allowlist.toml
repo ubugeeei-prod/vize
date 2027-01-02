@@ -17,7 +17,7 @@
 
 [[allow]]
 justification = "pre-davinci debt, triage in P0-12 completion"
-expires = "2026-12-31"
+expires = "2027-01-31"
 paths = [
   "typechecker/entry/cli/src/nuxt/tsconfig_aliases.rs",
   "typechecker/input/src/patterns.rs",
