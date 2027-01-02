@@ -69813,6 +69813,45 @@
       }
     },
     {
+      "id": "typechecker/regression/bound-instance-entity-positions",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "bound-instance-entity-positions/App.vue.txt",
+          "sha256": "5dd575a7c5293f9ac563de68c761f2104f2d82d86b96960abf67701c0c4db5e5",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "bound-instance-entity-positions/Child.vue.txt",
+          "sha256": "9957c750a8cec644b144f75f4e1778275b823f5813565d192f7a7c756f809bdb",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "bound-instance-entity-positions/tsconfig.json.txt",
+          "sha256": "f61f22b7726466f2200e86b623a86fe5967c36c3bbf878027487684efecfd487",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "recent_issues::component_dynamic_prop_entities::bound_instance_reads_after_entities_keep_each_authored_position; broken and repaired instance reads in decoded v-bind values, VDOM and Vapor. Input-only registration."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/canon-cache-gc-12135",
       "state": "active",
       "targets": [

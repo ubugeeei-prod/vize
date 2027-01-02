@@ -151,27 +151,14 @@ fn bound_instance_reads_after_entities_keep_each_authored_position() {
     if resolve_test_tsgo_binary().is_none() {
         return;
     }
-    let app = r#"<script setup lang="ts">
-import Foo from './Child.vue'
-const key = 'value' as const
-const ok = 'ok'
-</script>
-<template>
-<Foo :[key]="'&nbsp;' + nope" />
-<Foo :value="'&nbsp;' + nope" />
-<div :title="'&nbsp;' + nope + nope" />
-<div :title="'雪&nbsp;' + nope + other" />
-<div v-for="nope in [ok]" :title="'&nbsp;' + nope" />
-<div :title="'&nbsp;' + [1].map(nope => nope) + nope" />
-<div :title="'&nbsp;' + nope + 'nope'" />
-<div :title="nope" />
-</template>
-"#;
+    let app = include_str!(
+        "../../../../../../../tests/_fixtures/differential/typechecker/bound-instance-entity-positions/App.vue.txt"
+    );
     let child = include_str!(
-        "../../../../../../../tests/_fixtures/differential/typechecker/component-dynamic-prop-entities/Child.vue.txt"
+        "../../../../../../../tests/_fixtures/differential/typechecker/bound-instance-entity-positions/Child.vue.txt"
     );
     let config = include_str!(
-        "../../../../../../../tests/_fixtures/differential/typechecker/component-dynamic-prop-entities/tsconfig.json.txt"
+        "../../../../../../../tests/_fixtures/differential/typechecker/bound-instance-entity-positions/tsconfig.json.txt"
     );
     for vapor in [false, true] {
         let source = if vapor {
